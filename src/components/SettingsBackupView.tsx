@@ -1,5 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { RootedState, Language, AiSettings, GoogleCalendarSettings, TimelineItem } from '../types';
+import {
+  RootedState,
+  Language,
+  AiSettings,
+  GoogleCalendarSettings,
+  TimelineItem,
+  SupabaseSettings,
+} from '../types';
 import {
   downloadJsonBackup,
   validateAndParseBackup,
@@ -12,6 +19,12 @@ import {
   fetchGoogleCalendarEvents,
   parseIcsCalendarFile,
 } from '../utils/googleCalendar';
+import {
+  testSupabaseConnection,
+  uploadStateToSupabase,
+  fetchStateFromSupabase,
+  getEffectiveSupabaseConfig,
+} from '../utils/supabaseClient';
 import { getLocalDateString } from '../utils/date';
 import {
   Download,
@@ -33,6 +46,11 @@ import {
   Mic,
   BookOpen,
   Shield,
+  Cloud,
+  Database,
+  Copy,
+  ExternalLink,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface SettingsBackupViewProps {
@@ -41,6 +59,7 @@ interface SettingsBackupViewProps {
   onUpdateLanguage: (language: Language) => void;
   onUpdateAiSettings: (aiSettings: AiSettings) => void;
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
+  onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
 }
 
@@ -50,6 +69,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateLanguage,
   onUpdateAiSettings,
   onUpdateGoogleCalendar,
+  onUpdateSupabaseSettings,
   onImportItems,
 }) => {
   const t = getT(state.language);
@@ -80,6 +100,109 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   );
   const [aiSavedNotice, setAiSavedNotice] = useState(false);
   const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(true);
+
+  // Supabase State
+  const effectiveSupabase = getEffectiveSupabaseConfig(state.supabaseSettings);
+  const [supabaseUrl, setSupabaseUrl] = useState(state.supabaseSettings?.url || '');
+  const [supabaseAnonKey, setSupabaseAnonKey] = useState(state.supabaseSettings?.anonKey || '');
+  const [supabaseSyncKey, setSupabaseSyncKey] = useState(state.supabaseSettings?.syncKey || 'lasse-rooted');
+  const [supabaseAutoSync, setSupabaseAutoSync] = useState(state.supabaseSettings?.autoSync ?? true);
+  const [supabaseTesting, setSupabaseTesting] = useState(false);
+  const [supabaseSyncing, setSupabaseSyncing] = useState(false);
+  const [supabaseTestMsg, setSupabaseTestMsg] = useState<{ success: boolean; message: string } | null>(null);
+  const [sqlCopied, setSqlCopied] = useState(false);
+  const [showSqlGuide, setShowSqlGuide] = useState(false);
+
+  const SQL_SNIPPET = `-- Rooted — Game of Life: Supabase Sync-Tabelle
+CREATE TABLE IF NOT EXISTS public.rooted_sync (
+    id TEXT PRIMARY KEY,
+    state_data JSONB NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
+CREATE POLICY "Allow anon sync operations" ON public.rooted_sync FOR ALL TO anon USING (true) WITH CHECK (true);
+CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);`;
+
+  const handleCopySql = () => {
+    navigator.clipboard.writeText(SQL_SNIPPET);
+    setSqlCopied(true);
+    setTimeout(() => setSqlCopied(false), 2500);
+  };
+
+  const handleTestSupabaseConnection = async () => {
+    setSupabaseTesting(true);
+    setSupabaseTestMsg(null);
+    const targetUrl = supabaseUrl.trim() || effectiveSupabase.url;
+    const targetKey = supabaseAnonKey.trim() || effectiveSupabase.anonKey;
+    const targetSyncKey = supabaseSyncKey.trim() || effectiveSupabase.syncKey;
+
+    const res = await testSupabaseConnection(targetUrl, targetKey, targetSyncKey);
+    setSupabaseTesting(false);
+    setSupabaseTestMsg(res);
+
+    if (res.success && onUpdateSupabaseSettings) {
+      onUpdateSupabaseSettings({
+        url: targetUrl,
+        anonKey: targetKey,
+        syncKey: targetSyncKey,
+        connected: true,
+        autoSync: supabaseAutoSync,
+        lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
+      });
+    }
+  };
+
+  const handleSaveSupabase = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (onUpdateSupabaseSettings) {
+      onUpdateSupabaseSettings({
+        url: supabaseUrl.trim() || undefined,
+        anonKey: supabaseAnonKey.trim() || undefined,
+        syncKey: supabaseSyncKey.trim() || 'lasse-rooted',
+        connected: state.supabaseSettings?.connected || false,
+        autoSync: supabaseAutoSync,
+        lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
+      });
+      setStatusMsg('Supabase-Einstellungen gespeichert.');
+      setTimeout(() => setStatusMsg(null), 3000);
+    }
+  };
+
+  const handleManualPush = async () => {
+    setSupabaseSyncing(true);
+    const res = await uploadStateToSupabase(state);
+    setSupabaseSyncing(false);
+    if (res.success) {
+      if (onUpdateSupabaseSettings) {
+        onUpdateSupabaseSettings({
+          ...(state.supabaseSettings || { syncKey: 'lasse-rooted', autoSync: true }),
+          connected: true,
+          lastSyncedAt: res.timestamp,
+        });
+      }
+      setStatusMsg('✅ Alle Daten erfolgreich in Supabase gesichert.');
+    } else {
+      setStatusMsg(`❌ Fehler: ${res.message}`);
+    }
+    setTimeout(() => setStatusMsg(null), 4000);
+  };
+
+  const handleManualPull = async () => {
+    if (!window.confirm('Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben.')) {
+      return;
+    }
+    setSupabaseSyncing(true);
+    const res = await fetchStateFromSupabase(state.supabaseSettings);
+    setSupabaseSyncing(false);
+    if (res.success && res.state) {
+      onRestoreState(res.state);
+      setStatusMsg('✅ Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
+    } else {
+      setStatusMsg(`❌ Fehler: ${res.message}`);
+    }
+    setTimeout(() => setStatusMsg(null), 4000);
+  };
 
   const handleExport = () => {
     downloadJsonBackup(state);
@@ -611,7 +734,200 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         </form>
       </div>
 
-      {/* 3. Datensicherung & Export */}
+      {/* 3. Supabase Cloud-Synchronisation (Multi-Device: Mac + iPhone) */}
+      <div className="rooted-card p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Cloud className="w-4 h-4 text-[#2E4736]" />
+            <h3 className="text-sm font-bold text-[#1C261F] font-serif">
+              Supabase Cloud-Synchronisation (Mac & iPhone)
+            </h3>
+          </div>
+          {state.supabaseSettings?.connected ? (
+            <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" /> Cloud Aktiv
+            </span>
+          ) : (
+            <span className="text-[11px] font-medium bg-[#EDE8DE] text-[#556358] px-2.5 py-0.5 rounded-full">
+              Lokal (Nicht verbunden)
+            </span>
+          )}
+        </div>
+
+        <p className="text-xs text-[#556358] leading-relaxed">
+          Sichere deine Daten in deiner eigenen <strong>kostenlosen Supabase-Cloud</strong>. So synchronisiert sich Rooted automatisch zwischen deinem Mac und deinem iPhone (PWA/Browser), ohne dass Daten durch Cache-Löschungen verloren gehen können.
+        </p>
+
+        {/* Input Form */}
+        <form onSubmit={handleSaveSupabase} className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Supabase Projekt-URL
+              </label>
+              <input
+                type="text"
+                value={supabaseUrl}
+                onChange={(e) => setSupabaseUrl(e.target.value)}
+                placeholder="https://xyzproject.supabase.co"
+                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Supabase Anon / Public Key
+              </label>
+              <input
+                type="password"
+                value={supabaseAnonKey}
+                onChange={(e) => setSupabaseAnonKey(e.target.value)}
+                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Persönlicher Sync-Schlüssel (Spielstand-ID)
+              </label>
+              <input
+                type="text"
+                value={supabaseSyncKey}
+                onChange={(e) => setSupabaseSyncKey(e.target.value)}
+                placeholder="lasse-rooted"
+                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+              />
+              <p className="text-[10px] text-[#7C8B80] mt-0.5">
+                Verwende auf dem iPhone denselben Schlüssel, um dieselben Daten zu synchronisieren.
+              </p>
+            </div>
+
+            <div className="pt-2">
+              <label className="flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={supabaseAutoSync}
+                  onChange={(e) => setSupabaseAutoSync(e.target.checked)}
+                  className="rounded border-[#BDB3A1] text-[#2E4736] focus:ring-[#2E4736] w-4 h-4 cursor-pointer"
+                />
+                <span className="text-xs text-[#1C261F] font-medium">
+                  Auto-Sync: Änderungen im Hintergrund sichern
+                </span>
+              </label>
+              {state.supabaseSettings?.lastSyncedAt && (
+                <p className="text-[10px] text-[#7C8B80] mt-1">
+                  Letzter Cloud-Sync: {new Date(state.supabaseSettings.lastSyncedAt).toLocaleString('de-DE')}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Test Feedback Message */}
+          {supabaseTestMsg && (
+            <div
+              className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
+                supabaseTestMsg.success
+                  ? 'bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]'
+                  : 'bg-amber-50 text-amber-900 border border-amber-200'
+              }`}
+            >
+              {supabaseTestMsg.success ? (
+                <CheckCircle2 className="w-4 h-4 text-[#2E4736] flex-shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              )}
+              <span className="flex-1">{supabaseTestMsg.message}</span>
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              disabled={supabaseTesting}
+              onClick={handleTestSupabaseConnection}
+              className="rooted-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${supabaseTesting ? 'animate-spin' : ''}`} />
+              <span>{supabaseTesting ? 'Teste Verbindung...' : 'Verbindung testen & aktivieren'}</span>
+            </button>
+
+            {state.supabaseSettings?.connected && (
+              <>
+                <button
+                  type="button"
+                  disabled={supabaseSyncing}
+                  onClick={handleManualPush}
+                  className="rooted-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>{supabaseSyncing ? 'Synchronisiere...' : 'Jetzt hochladen (Cloud-Save)'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={supabaseSyncing}
+                  onClick={handleManualPull}
+                  className="rooted-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer text-amber-900 border-amber-300 hover:bg-amber-50 disabled:opacity-50"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Aus Cloud wiederherstellen</span>
+                </button>
+              </>
+            )}
+
+            <button
+              type="submit"
+              className="px-3.5 py-1.5 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl cursor-pointer transition-colors ml-auto"
+            >
+              Nur Einstellungen speichern
+            </button>
+          </div>
+        </form>
+
+        {/* 1-Klick SQL Setup Helper */}
+        <div className="mt-4 pt-3 border-t border-[#DDD6C8]/60">
+          <button
+            type="button"
+            onClick={() => setShowSqlGuide((prev) => !prev)}
+            className="flex items-center justify-between w-full text-left text-xs font-semibold text-[#2E4736] hover:text-[#1C261F] transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5" />
+              <span>🛠️ 1-Klick SQL-Setup für Supabase (Einmalig erforderlich)</span>
+            </span>
+            {showSqlGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+
+          {showSqlGuide && (
+            <div className="mt-3 p-3 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-2.5 text-xs text-[#556358] animate-fade-in">
+              <ol className="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
+                <li>Öffne dein Supabase Dashboard auf <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
+                <li>Wähle dein Projekt und klicke links in der Leiste auf <strong>SQL Editor</strong>.</li>
+                <li>Klicke auf <strong>New query</strong>, füge das untenstehende Skript ein und klicke auf <strong>Run</strong>.</li>
+              </ol>
+
+              <div className="relative mt-2">
+                <pre className="p-2.5 bg-[#1C261F] text-[#EDE8DE] rounded-lg text-[10px] font-mono overflow-x-auto leading-relaxed max-h-36">
+                  {SQL_SNIPPET}
+                </pre>
+                <button
+                  type="button"
+                  onClick={handleCopySql}
+                  className="absolute top-2 right-2 px-2 py-1 bg-white/20 hover:bg-white/30 text-white rounded text-[10px] font-semibold flex items-center gap-1 backdrop-blur-sm cursor-pointer transition-colors"
+                >
+                  {sqlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  <span>{sqlCopied ? 'Kopiert!' : 'SQL kopieren'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 4. Datensicherung & Export */}
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center gap-2">
           <Download className="w-4 h-4 text-[#2E4736]" />
