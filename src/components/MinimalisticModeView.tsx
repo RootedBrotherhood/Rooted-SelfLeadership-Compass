@@ -20,22 +20,17 @@ import {
   Users,
   Heart,
   Check,
-  CheckCircle2,
-  ArrowRight,
-  Maximize2,
-  Bot,
-  Timer,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   ChevronUp,
   Copy,
+  ArrowRight,
   Edit3,
   Calendar,
   CalendarDays,
   Compass,
   Smile,
-  CheckSquare,
   Plus,
   Clock,
   Trash2,
@@ -62,8 +57,6 @@ interface MinimalisticModeViewProps {
   onSaveReview: (review: DailyReview) => void;
   onSwitchToDashboard: () => void;
   onOpenTodayTimeline: () => void;
-  onOpenAiChat: () => void;
-  onOpenFocusTimer: () => void;
   onCopyNotion: () => void;
 }
 
@@ -81,8 +74,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onSaveReview,
   onSwitchToDashboard,
   onOpenTodayTimeline,
-  onOpenAiChat,
-  onOpenFocusTimer,
   onCopyNotion,
 }) => {
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
@@ -230,60 +221,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           )}
         </div>
 
-        {/* Schnelle Aktionen & Navigation */}
-        <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 self-end sm:self-auto">
-          <button
-            type="button"
-            onClick={onCopyNotion}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-[#556358] hover:text-[#1C261F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Tag für Notion-Journal als Markdown kopieren"
-          >
-            <Copy className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Notion</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenFocusTimer}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Achtsamen Fokus-Timer starten"
-          >
-            <Timer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Timer</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenAiChat}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EAF0EB] hover:bg-[#D5E3D8] text-[#203626] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="KI Self-Leadership Coach öffnen"
-          >
-            <Bot className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">KI Coach</span>
-          </button>
-
-          {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
-          <button
-            type="button"
-            onClick={onOpenTodayTimeline}
-            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#1C261F] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="Zur vollständigen Tagesübersicht und To-Dos"
-          >
-            <CalendarDays className="w-3.5 h-3.5 text-[#2E4736]" />
-            <span className="hidden md:inline">Tagesplan</span>
-          </button>
-
-          {/* Zum großen Dashboard */}
-          <button
-            type="button"
-            onClick={onSwitchToDashboard}
-            className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-            title="Zum großen Dashboard wechseln"
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
-          </button>
-        </div>
       </div>
 
       {/* 2. WARUM & WER BIN ICH? (Visions- & Identitäts-Anker) */}

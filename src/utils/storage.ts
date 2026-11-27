@@ -177,9 +177,9 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   appMode: 'minimal',
   items: [],
   goals: [],
-  habits: SAMPLE_HABITS,
-  commitments: DEFAULT_COMMITMENTS,
-  visionItems: SAMPLE_VISION_ITEMS,
+  habits: [],
+  commitments: [],
+  visionItems: [],
   identity: DEFAULT_IDENTITY,
   aiSettings: DEFAULT_AI_SETTINGS,
   chatMessages: [],
@@ -286,19 +286,9 @@ export function loadRootedState(): RootedState {
             ...h,
             routineType: h.routineType || 'personal',
           }))
-        : SAMPLE_HABITS,
-      commitments: (() => {
-        const stored = Array.isArray(parsed.commitments) && parsed.commitments.length > 0
-          ? parsed.commitments
-          : DEFAULT_COMMITMENTS;
-        if (stored.length === 1 && stored[0].id === 'commitment-youtube') {
-          return [stored[0], ...DEFAULT_COMMITMENTS.slice(1)];
-        }
-        return stored;
-      })(),
-      visionItems: Array.isArray(parsed.visionItems) && parsed.visionItems.length > 0
-        ? parsed.visionItems
-        : SAMPLE_VISION_ITEMS,
+        : [],
+      commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
+      visionItems: Array.isArray(parsed.visionItems) ? parsed.visionItems : [],
       identity: parsed.identity || DEFAULT_IDENTITY,
       aiSettings: parsed.aiSettings || DEFAULT_AI_SETTINGS,
       chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],

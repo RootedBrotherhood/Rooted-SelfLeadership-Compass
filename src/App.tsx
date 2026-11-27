@@ -41,14 +41,12 @@ import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport
 import {
   CalendarDays,
   Target,
-  Sprout,
   ShieldCheck,
   ChevronDown,
   ChevronUp,
   CheckCircle2,
   Timer,
   Copy,
-  Sparkles,
   Bot,
   Minimize2,
   Maximize2,
@@ -118,10 +116,17 @@ export const App: React.FC = () => {
   // --- Aktionen für Commitments (YouTube & Co.) ---
   const handleToggleCommitmentAction = (
     commitmentId: string,
-    action: 'recorded' | 'published' | 'smallVersion' | 'completedSmallVersion',
-    date = selectedDate
+    actionOrDate: 'recorded' | 'published' | 'smallVersion' | 'completedSmallVersion' | string,
+    dateOrAction: string = selectedDate
   ) => {
-    const actKey = action === 'smallVersion' ? 'completedSmallVersion' : action;
+    const isActionFirst = ['recorded', 'published', 'smallVersion', 'completedSmallVersion'].includes(actionOrDate);
+    const action = isActionFirst
+      ? actionOrDate
+      : dateOrAction;
+    const date = isActionFirst ? dateOrAction : actionOrDate;
+    const actKey = action === 'smallVersion'
+      ? 'completedSmallVersion'
+      : action as 'recorded' | 'published' | 'completedSmallVersion';
     setState((prev) => {
       const commitments = prev.commitments.map((c) => {
         if (c.id !== commitmentId) return c;
@@ -212,12 +217,28 @@ export const App: React.FC = () => {
     }));
   };
 
-  const handleSaveCommitment = (commitment: Commitment) => {
+  const handleSaveCommitment = (commitment: Partial<Commitment>) => {
     setState((prev) => {
-      const exists = prev.commitments.some((c) => c.id === commitment.id);
+      const completeCommitment: Commitment = commitment.id
+        ? { ...prev.commitments.find((c) => c.id === commitment.id)!, ...commitment } as Commitment
+        : {
+            id: `commitment-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            title: commitment.title || '',
+            description: commitment.description,
+            reasonWhy: commitment.reasonWhy || '',
+            frequency: commitment.frequency || 'daily',
+            status: commitment.status || 'active',
+            isYouTubeCommitment: commitment.isYouTubeCommitment,
+            smallVersion: commitment.smallVersion || 'Eine 2-Minuten-Version für schwere Tage',
+            returnPlan: commitment.returnPlan || 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.',
+            nextConcreteAction: commitment.nextConcreteAction,
+            logs: commitment.logs || {},
+            createdAt: new Date().toISOString(),
+          };
+      const exists = prev.commitments.some((c) => c.id === completeCommitment.id);
       const updated = exists
-        ? prev.commitments.map((c) => (c.id === commitment.id ? commitment : c))
-        : [...prev.commitments, commitment];
+        ? prev.commitments.map((c) => (c.id === completeCommitment.id ? completeCommitment : c))
+        : [...prev.commitments, completeCommitment];
       return { ...prev, commitments: updated };
     });
   };
@@ -230,12 +251,25 @@ export const App: React.FC = () => {
   };
 
   // --- Aktionen für Vision Board & Daily Anchor ---
-  const handleSaveVisionItem = (item: VisionItem) => {
+  const handleSaveVisionItem = (item: Partial<VisionItem>) => {
     setState((prev) => {
-      const exists = prev.visionItems.some((v) => v.id === item.id);
+      const completeItem: VisionItem = item.id
+        ? { ...prev.visionItems.find((v) => v.id === item.id)!, ...item } as VisionItem
+        : {
+            id: `vision-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            title: item.title || '',
+            description: item.description,
+            imageUrl: item.imageUrl || '',
+            category: item.category || 'vision',
+            relatedGoalId: item.relatedGoalId,
+            isDailyAnchor: item.isDailyAnchor,
+            order: item.order ?? prev.visionItems.length,
+            createdAt: new Date().toISOString(),
+          };
+      const exists = prev.visionItems.some((v) => v.id === completeItem.id);
       const updated = exists
-        ? prev.visionItems.map((v) => (v.id === item.id ? item : v))
-        : [item, ...prev.visionItems];
+        ? prev.visionItems.map((v) => (v.id === completeItem.id ? completeItem : v))
+        : [completeItem, ...prev.visionItems];
       return { ...prev, visionItems: updated };
     });
   };
@@ -362,12 +396,22 @@ export const App: React.FC = () => {
   };
 
   // --- Aktionen für Ziele ---
-  const handleSaveGoal = (goal: Goal) => {
+  const handleSaveGoal = (goal: Partial<Goal>) => {
     setState((prev) => {
-      const exists = prev.goals.some((g) => g.id === goal.id);
+      const completeGoal: Goal = goal.id
+        ? { ...prev.goals.find((g) => g.id === goal.id)!, ...goal } as Goal
+        : {
+            id: `goal-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            title: goal.title || '',
+            whyItMatters: goal.whyItMatters || '',
+            color: goal.color,
+            imageUrl: goal.imageUrl,
+            createdAt: new Date().toISOString(),
+          };
+      const exists = prev.goals.some((g) => g.id === completeGoal.id);
       const updatedGoals = exists
-        ? prev.goals.map((g) => (g.id === goal.id ? goal : g))
-        : [...prev.goals, goal];
+        ? prev.goals.map((g) => (g.id === completeGoal.id ? completeGoal : g))
+        : [...prev.goals, completeGoal];
       return { ...prev, goals: updatedGoals };
     });
   };
@@ -393,12 +437,28 @@ export const App: React.FC = () => {
   };
 
   // --- Aktionen für Gewohnheiten ---
-  const handleSaveHabit = (habit: Habit) => {
+  const handleSaveHabit = (habit: Partial<Habit>) => {
     setState((prev) => {
-      const exists = prev.habits.some((h) => h.id === habit.id);
+      const completeHabit: Habit = habit.id
+        ? { ...prev.habits.find((h) => h.id === habit.id)!, ...habit } as Habit
+        : {
+            id: `habit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            title: habit.title || '',
+            description: habit.description,
+            routineType: habit.routineType,
+            frequency: habit.frequency || 'daily',
+            category: habit.category,
+            goalId: habit.goalId,
+            completedDates: habit.completedDates || [],
+            abstinenceStartDate: habit.abstinenceStartDate,
+            cleanDaysTarget: habit.cleanDaysTarget,
+            reasonWhy: habit.reasonWhy,
+            createdAt: new Date().toISOString(),
+          };
+      const exists = prev.habits.some((h) => h.id === completeHabit.id);
       const updatedHabits = exists
-        ? prev.habits.map((h) => (h.id === habit.id ? habit : h))
-        : [...prev.habits, habit];
+        ? prev.habits.map((h) => (h.id === completeHabit.id ? completeHabit : h))
+        : [...prev.habits, completeHabit];
       return { ...prev, habits: updatedHabits };
     });
   };
@@ -486,26 +546,6 @@ export const App: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsAiChatOpen(true)}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EAF0EB] hover:bg-[#D5E3D8] text-[#203626] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="KI Self-Leadership Coach öffnen"
-              >
-                <Bot className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">KI Coach</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsFocusModalOpen(true)}
-                className="p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Fokus-Timer"
-              >
-                <Timer className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Timer</span>
-              </button>
-
               {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
               <button
                 type="button"
@@ -552,8 +592,6 @@ export const App: React.FC = () => {
             handleToggleAppMode('dashboard');
             setActiveTab('today');
           }}
-          onOpenAiChat={() => setIsAiChatOpen(true)}
-          onOpenFocusTimer={() => setIsFocusModalOpen(true)}
           onCopyNotion={handleCopyNotion}
         />
 
@@ -568,7 +606,6 @@ export const App: React.FC = () => {
             handleToggleAppMode('dashboard');
             setActiveTab('settings');
           }}
-          onAddKeyStepAsItem={(step) => handleTransferKeyStep(step)}
         />
 
         {/* Pomodoro Fokus-Timer */}
@@ -747,7 +784,7 @@ export const App: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <span className="w-2 h-2 rounded-full bg-[#A8C4B0]" />
                   <span className="text-sm font-bold text-[#1C261F] font-serif">
-                    {t.checkInHeading}
+                    {t.checkInTitle}
                   </span>
                   {state.checkIns[selectedDate] && (
                     <span className="text-[11px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
@@ -766,8 +803,8 @@ export const App: React.FC = () => {
                 <div className="p-5 pt-1 border-t border-[#DDD6C8]/60">
                   <DailyCheckInCard
                     date={selectedDate}
-                    initialData={state.checkIns[selectedDate]}
-                    onSave={handleSaveCheckIn}
+                    checkIn={state.checkIns[selectedDate]}
+                    onSaveCheckIn={handleSaveCheckIn}
                     onTransferKeyStep={handleTransferKeyStep}
                     language={state.language}
                     aiSettings={state.aiSettings}
@@ -779,10 +816,11 @@ export const App: React.FC = () => {
 
             {/* Täglicher Gewohnheiten-Schnell-Check */}
             <HabitChecklistCard
+              date={selectedDate}
               habits={state.habits}
-              selectedDate={selectedDate}
+              goals={state.goals}
               onToggleHabit={handleToggleHabitForDate}
-              language={state.language}
+              onOpenHabitsTab={() => setActiveTab('habits')}
             />
 
             {/* Timeline mit Termin- und Aufgabenverwaltung */}
@@ -793,12 +831,12 @@ export const App: React.FC = () => {
               onSelectDate={setSelectedDate}
               onToggleComplete={handleToggleComplete}
               onDeleteItem={handleDeleteItem}
-              onMoveDate={handleMoveItemDate}
+              onMoveItemDate={handleMoveItemDate}
               onEditItem={(item) => {
                 setEditingItem(item);
                 setIsItemModalOpen(true);
               }}
-              onAddItem={() => {
+              onOpenNewItemModal={() => {
                 setEditingItem(null);
                 setIsItemModalOpen(true);
               }}
@@ -815,7 +853,7 @@ export const App: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <span className="w-2 h-2 rounded-full bg-[#DDD6C8]" />
                   <span className="text-sm font-bold text-[#1C261F] font-serif">
-                    {t.reviewHeading}
+                    {t.reviewTitle}
                   </span>
                   {state.reviews[selectedDate] && (
                     <span className="text-[11px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
@@ -834,11 +872,9 @@ export const App: React.FC = () => {
                 <div className="p-5 pt-1 border-t border-[#DDD6C8]/60">
                   <DailyReviewCard
                     date={selectedDate}
-                    initialData={state.reviews[selectedDate]}
-                    onSave={handleSaveReview}
+                    review={state.reviews[selectedDate]}
+                    onSaveReview={handleSaveReview}
                     language={state.language}
-                    aiSettings={state.aiSettings}
-                    identity={state.identity}
                   />
                 </div>
               )}
@@ -852,10 +888,9 @@ export const App: React.FC = () => {
             <CommitmentsView
               commitments={state.commitments}
               selectedDate={selectedDate}
-              onToggleAction={handleToggleCommitmentAction}
+              onToggleCommitmentAction={handleToggleCommitmentAction}
               onSaveCommitment={handleSaveCommitment}
               onDeleteCommitment={handleDeleteCommitment}
-              language={state.language}
             />
           </div>
         )}
@@ -864,13 +899,13 @@ export const App: React.FC = () => {
         {activeTab === 'vision' && (
           <div className="animate-fade-in">
             <VisionBoardView
-              items={state.visionItems}
+              visionItems={state.visionItems}
               goals={state.goals}
-              onSaveItem={handleSaveVisionItem}
-              onDeleteItem={handleDeleteVisionItem}
-              onSetDailyAnchor={handleSetDailyAnchor}
-              onReorderItems={handleReorderVisionItems}
               language={state.language}
+              onSaveVisionItem={handleSaveVisionItem}
+              onDeleteVisionItem={handleDeleteVisionItem}
+              onSetDailyAnchor={handleSetDailyAnchor}
+              onReorderVisionItems={handleReorderVisionItems}
             />
           </div>
         )}
@@ -880,11 +915,11 @@ export const App: React.FC = () => {
           <div className="animate-fade-in">
             <HabitsView
               habits={state.habits}
-              selectedDate={selectedDate}
+              goals={state.goals}
+              language={state.language}
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}
-              onToggleHabit={handleToggleHabitForDate}
-              language={state.language}
+              onToggleHabitDate={handleToggleHabitForDate}
             />
           </div>
         )}
@@ -1011,7 +1046,6 @@ export const App: React.FC = () => {
           setIsAiChatOpen(false);
           setActiveTab('settings');
         }}
-        onAddKeyStepAsItem={(step) => handleTransferKeyStep(step)}
       />
 
       {/* Mindful Focus Companion (Pomodoro & Erdungs-Impulse) */}

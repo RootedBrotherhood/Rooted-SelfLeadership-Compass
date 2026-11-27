@@ -11,11 +11,9 @@ import {
   Trash2,
   Settings,
   ShieldCheck,
-  CheckSquare,
-  Square,
   Flame,
   Lightbulb,
-  Youtube,
+  Video,
   Compass,
   ArrowRight,
 } from 'lucide-react';
@@ -26,7 +24,6 @@ interface AiChatDrawerProps {
   state: RootedState;
   onUpdateChatMessages: (messages: ChatMessage[]) => void;
   onOpenSettings?: () => void;
-  onAddKeyStepAsItem?: (stepText: string) => void;
 }
 
 export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
@@ -35,7 +32,6 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   state,
   onUpdateChatMessages,
   onOpenSettings,
-  onAddKeyStepAsItem,
 }) => {
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -224,7 +220,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
 
   const promptSuggestions = [
     {
-      icon: <Youtube className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Video className="w-3.5 h-3.5 text-red-500" />,
       label: 'YouTube-Thema strukturieren',
       text: 'Ich möchte heute ein YouTube-Video aufnehmen. Hilf mir, ein klares, authentisches Thema in 3 einfache Kernpunkte zu gliedern.',
     },

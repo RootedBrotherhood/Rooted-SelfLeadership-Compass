@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Commitment, CommitmentLog } from '../types';
-import { getLocalDateString } from '../utils/date';
 import {
   Video,
   CheckCircle2,
@@ -10,8 +9,6 @@ import {
   Plus,
   Play,
   Pause,
-  AlertCircle,
-  HelpCircle,
   X,
   Check,
   Edit2,

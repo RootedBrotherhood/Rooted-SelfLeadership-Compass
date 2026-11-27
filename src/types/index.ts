@@ -62,6 +62,7 @@ export interface CommitmentLog {
   recorded?: boolean; // Für YouTube: Video aufgenommen
   published?: boolean; // Für YouTube: Video veröffentlicht
   completedSmallVersion?: boolean; // Mini-Version für schwere Tage genutzt
+  smallVersion?: boolean; // Rückwärtskompatibilität für ältere lokale Daten
   notes?: string;
 }
 
