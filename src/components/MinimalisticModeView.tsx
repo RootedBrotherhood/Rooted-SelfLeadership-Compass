@@ -4,6 +4,7 @@ import {
   Commitment,
   CommitmentLog,
   DailyReview,
+  TimelineItem,
 } from '../types';
 import {
   formatHumanDate,
@@ -26,11 +27,20 @@ import {
   Timer,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Edit3,
   Calendar,
+  CalendarDays,
   Compass,
   Smile,
+  CheckSquare,
+  Plus,
+  Clock,
+  Trash2,
+  RotateCcw,
+  ListTodo,
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 
@@ -40,13 +50,18 @@ interface MinimalisticModeViewProps {
   onSelectDate: (date: string) => void;
   onToggleCommitmentAction: (
     commitmentId: string,
-    date: string,
-    action: 'recorded' | 'published' | 'completedSmallVersion'
+    action: 'recorded' | 'published' | 'smallVersion' | 'completedSmallVersion',
+    date?: string
   ) => void;
   onToggleCompleteItem: (itemId: string) => void;
+  onDeleteItem: (itemId: string) => void;
+  onMoveItemDate: (itemId: string, newDate: string) => void;
+  onSaveItem: (item: Partial<TimelineItem>) => void;
+  onRestoreSampleItems: (targetDate?: string) => void;
   onSaveCheckInKeyStep: (keyStep: string) => void;
   onSaveReview: (review: DailyReview) => void;
   onSwitchToDashboard: () => void;
+  onOpenTodayTimeline: () => void;
   onOpenAiChat: () => void;
   onOpenFocusTimer: () => void;
   onCopyNotion: () => void;
@@ -58,9 +73,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onSelectDate,
   onToggleCommitmentAction,
   onToggleCompleteItem,
+  onDeleteItem,
+  onMoveItemDate,
+  onSaveItem,
+  onRestoreSampleItems,
   onSaveCheckInKeyStep,
   onSaveReview,
   onSwitchToDashboard,
+  onOpenTodayTimeline,
   onOpenAiChat,
   onOpenFocusTimer,
   onCopyNotion,
@@ -68,6 +88,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
   const [keyStepInput, setKeyStepInput] = useState('');
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const [isTasksOpen, setIsTasksOpen] = useState(true);
+
+  // Schnelleingabe für neue Aufgabe / Termin
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskTime, setNewTaskTime] = useState('');
+  const [isAddingTask, setIsAddingTask] = useState(false);
 
   const todayStr = getLocalDateString();
   const isViewingToday = selectedDate === todayStr;
@@ -87,7 +113,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const checkIn = state.checkIns[selectedDate];
   const displayStepText = keyStepItem?.title || checkIn?.keyStep || '';
 
-  // 4. Heutiger Rückblick
+  // 4. Heutige Timeline-Aufgaben & Termine
+  const todayItems = (state.items || []).filter((it) => it.date === selectedDate);
+  const sortedTodayItems = [...todayItems].sort((a, b) => {
+    if (a.startTime && b.startTime) return a.startTime.localeCompare(b.startTime);
+    if (a.startTime && !b.startTime) return -1;
+    if (!a.startTime && b.startTime) return 1;
+    return 0;
+  });
+  const completedItemsCount = todayItems.filter((it) => it.isCompleted).length;
+
+  // 5. Heutiger Rückblick
   const currentReview = state.reviews[selectedDate] || {
     date: selectedDate,
     whatHelped: '',
@@ -102,6 +138,24 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     onSaveCheckInKeyStep(trimmed);
     setIsEditingKeyStep(false);
     setKeyStepInput('');
+  };
+
+  const handleQuickAddTask = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = newTaskTitle.trim();
+    if (!trimmed) return;
+
+    onSaveItem({
+      title: trimmed,
+      date: selectedDate,
+      type: newTaskTime ? 'appointment' : 'task',
+      startTime: newTaskTime || undefined,
+      isCompleted: false,
+    });
+
+    setNewTaskTitle('');
+    setNewTaskTime('');
+    setIsAddingTask(false);
   };
 
   const handleReviewChange = (field: keyof DailyReview, val: string) => {
@@ -126,6 +180,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       return <Heart className="w-4 h-4 text-rose-800" />;
     }
     return <Sparkles className="w-4 h-4 text-[#2E4736]" />;
+  };
+
+  // Helper für verknüpftes Ziel
+  const getGoalForItem = (goalId?: string) => {
+    if (!goalId) return null;
+    return state.goals.find((g) => g.id === goalId);
   };
 
   return (
@@ -170,8 +230,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           )}
         </div>
 
-        {/* Schnelle Aktionen */}
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        {/* Schnelle Aktionen & Navigation */}
+        <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 self-end sm:self-auto">
           <button
             type="button"
             onClick={onCopyNotion}
@@ -202,6 +262,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <span className="hidden sm:inline">KI Coach</span>
           </button>
 
+          {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
+          <button
+            type="button"
+            onClick={onOpenTodayTimeline}
+            className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#1C261F] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Zur vollständigen Tagesübersicht und To-Dos"
+          >
+            <CalendarDays className="w-3.5 h-3.5 text-[#2E4736]" />
+            <span className="hidden md:inline">Tagesplan</span>
+          </button>
+
+          {/* Zum großen Dashboard */}
           <button
             type="button"
             onClick={onSwitchToDashboard}
@@ -223,14 +295,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </span>
           <button
             onClick={onSwitchToDashboard}
-            className="text-stone-500 hover:text-emerald-800 text-[10px] font-medium transition-colors"
+            className="text-stone-500 hover:text-emerald-800 text-[10px] font-medium transition-colors cursor-pointer"
           >
             Vision Board anpassen &rarr;
           </button>
         </div>
 
         {dailyAnchor ? (
-          <div className="rooted-card overflow-hidden shadow-sm relative group border border-[#DDD6C8]/80 bg-white">
+          <div className="rooted-card overflow-hidden shadow-xs relative group border border-[#DDD6C8]/80 bg-white">
             <div className="relative aspect-[16/7] sm:aspect-[21/8] w-full overflow-hidden bg-stone-900">
               <img
                 src={dailyAnchor.imageUrl}
@@ -335,7 +407,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <p className="text-xs text-stone-500">Noch keine aktiven Commitments festgelegt.</p>
             <button
               onClick={onSwitchToDashboard}
-              className="text-xs font-semibold text-emerald-800 underline"
+              className="text-xs font-semibold text-emerald-800 underline cursor-pointer"
             >
               Commitments im Dashboard einrichten &rarr;
             </button>
@@ -383,7 +455,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         <button
                           type="button"
                           onClick={() =>
-                            onToggleCommitmentAction(c.id, selectedDate, 'recorded')
+                            onToggleCommitmentAction(c.id, 'recorded', selectedDate)
                           }
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                             isRecorded
@@ -415,7 +487,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         <button
                           type="button"
                           onClick={() =>
-                            onToggleCommitmentAction(c.id, selectedDate, 'published')
+                            onToggleCommitmentAction(c.id, 'published', selectedDate)
                           }
                           className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                             isPublished
@@ -452,7 +524,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     <button
                       type="button"
                       onClick={() =>
-                        onToggleCommitmentAction(c.id, selectedDate, 'recorded')
+                        onToggleCommitmentAction(c.id, 'recorded', selectedDate)
                       }
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
                         isRecorded
@@ -487,7 +559,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                       <button
                         type="button"
                         onClick={() =>
-                          onToggleCommitmentAction(c.id, selectedDate, 'completedSmallVersion')
+                          onToggleCommitmentAction(c.id, 'completedSmallVersion', selectedDate)
                         }
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${
                           isSmallUsed
@@ -513,12 +585,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
-      {/* 4. EIN KONKRETER NÄCHSTER SCHRITT */}
+      {/* 4. EIN KONKRETER NÄCHSTER SCHRITT (KERNFOKUS) */}
       <section className="space-y-2">
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#8E644D]" />
-            <span>3. Konkrete machbare Handlung</span>
+            <span>3. Konkrete machbare Handlung (Kernfokus)</span>
           </span>
           {keyStepItem && (
             <span className="text-[10px] text-stone-500 font-normal">
@@ -561,7 +633,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   setKeyStepInput(displayStepText);
                   setIsEditingKeyStep(true);
                 }}
-                className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors"
+                className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
                 title="Schritt bearbeiten"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -621,7 +693,262 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
-      {/* 5. TAGESRÜCKBLICK & NOTION EXPORT (OPTIONAL) */}
+      {/* 5. HEUTIGE AUFGABEN & TAGESPLAN (TO-DOS & TIMELINE) */}
+      <section className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]/90 shadow-xs">
+        <div className="w-full px-5 py-3.5 flex items-center justify-between border-b border-[#DDD6C8]/60 bg-[#FAF7F2]/60">
+          <button
+            type="button"
+            onClick={() => setIsTasksOpen(!isTasksOpen)}
+            className="flex items-center gap-2 text-left cursor-pointer group"
+          >
+            <ListTodo className="w-4 h-4 text-[#2E4736]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F] group-hover:text-[#2E4736] transition-colors">
+              4. Heutige Aufgaben & Tagesplan
+            </span>
+            <span className="text-[11px] font-semibold text-[#556358] bg-[#EDE8DE] px-2 py-0.5 rounded-full ml-1">
+              {completedItemsCount}/{todayItems.length}
+            </span>
+            {isTasksOpen ? (
+              <ChevronUp className="w-4 h-4 text-stone-400 group-hover:text-stone-700 ml-1" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-stone-400 group-hover:text-stone-700 ml-1" />
+            )}
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenTodayTimeline}
+              className="text-xs text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
+              title="Vollständigen Tagesplan mit Uhrzeiten öffnen"
+            >
+              <span>Vollansicht</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {isTasksOpen && (
+          <div className="p-4 sm:p-5 space-y-4">
+            {/* Wenn noch keine Aufgaben für heute existieren */}
+            {todayItems.length === 0 ? (
+              <div className="text-center py-5 px-3 space-y-3 bg-[#FAF7F2] rounded-2xl border border-dashed border-[#DDD6C8]">
+                <div className="w-10 h-10 rounded-full bg-white border border-[#DDD6C8] flex items-center justify-center mx-auto text-[#2E4736]">
+                  <CalendarDays className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-sm font-semibold text-[#1C261F]">
+                    Noch keine Aufgaben für diesen Tag angelegt
+                  </h4>
+                  <p className="text-xs text-[#556358] max-w-sm mx-auto">
+                    Möchtest du eine neue Aufgabe eintragen oder deine gewohnte Tagesstruktur als Vorlage laden?
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onRestoreSampleItems(selectedDate)}
+                    className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Beispiel-Tagesablauf laden</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsAddingTask(true)}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-xs font-medium text-[#1C261F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-[#2E4736]" />
+                    <span>Aufgabe hinzufügen</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Aufgaben-Liste */
+              <div className="space-y-2">
+                {sortedTodayItems.map((item) => {
+                  const goal = getGoalForItem(item.goalId);
+                  const tomorrowDate = shiftDateString(selectedDate, 1);
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition-all ${
+                        item.isCompleted
+                          ? 'bg-stone-50/80 border-[#DDD6C8]/60 text-stone-400'
+                          : item.isKeyFocus
+                          ? 'bg-amber-50/50 border-amber-200 text-[#1C261F]'
+                          : 'bg-white border-[#DDD6C8] hover:border-stone-300 text-[#1C261F]'
+                      }`}
+                    >
+                      {/* Checkbox & Titel */}
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onToggleCompleteItem(item.id)}
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer ${
+                            item.isCompleted
+                              ? 'bg-[#2E4736] text-white'
+                              : 'border border-stone-300 bg-white hover:border-[#2E4736]'
+                          }`}
+                        >
+                          {item.isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        </button>
+
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center flex-wrap gap-1.5">
+                            <span
+                              onClick={() => onToggleCompleteItem(item.id)}
+                              className={`text-xs sm:text-sm font-medium leading-tight cursor-pointer ${
+                                item.isCompleted ? 'line-through text-stone-400' : 'text-[#1C261F]'
+                              }`}
+                            >
+                              {item.title}
+                            </span>
+
+                            {item.isKeyFocus && (
+                              <span className="text-[10px] font-semibold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md">
+                                ★ Fokus
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Zusatzinfos (Uhrzeit, Ziel, Notiz) */}
+                          <div className="flex items-center flex-wrap gap-2 text-[11px] text-[#7C8B80]">
+                            {item.startTime && (
+                              <span className="flex items-center gap-1 text-[#2E4736] font-medium bg-[#EAF0EB] px-1.5 py-0.2 rounded">
+                                <Clock className="w-3 h-3" />
+                                {item.startTime}
+                                {item.endTime ? ` – ${item.endTime}` : ''}
+                              </span>
+                            )}
+
+                            {goal && (
+                              <span
+                                className="px-1.5 py-0.2 rounded text-[10px] font-medium truncate max-w-[130px]"
+                                style={{
+                                  backgroundColor: goal.color ? `${goal.color}20` : '#EDE8DE',
+                                  color: goal.color || '#556358',
+                                }}
+                              >
+                                {goal.title}
+                              </span>
+                            )}
+
+                            {item.notes && (
+                              <span className="truncate max-w-[150px] italic">
+                                {item.notes}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Aktionen pro Aufgabe: Verschieben & Löschen */}
+                      <div className="flex items-center gap-1 shrink-0">
+                        {!item.isCompleted && (
+                          <button
+                            type="button"
+                            onClick={() => onMoveItemDate(item.id, tomorrowDate)}
+                            className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 text-[10px] font-medium transition-colors"
+                            title="Auf morgen verschieben"
+                          >
+                            <span className="hidden sm:inline">Morgen &rarr;</span>
+                            <ArrowRight className="w-3.5 h-3.5 sm:hidden" />
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => onDeleteItem(item.id)}
+                          className="p-1 rounded text-stone-300 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          title="Löschen"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Schnelleingabe / Formular für neue Aufgabe */}
+            {isAddingTask ? (
+              <form
+                onSubmit={handleQuickAddTask}
+                className="p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] space-y-2.5 animate-fade-in"
+              >
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    placeholder="Neue Aufgabe oder To-Do..."
+                    value={newTaskTitle}
+                    onChange={(e) => setNewTaskTitle(e.target.value)}
+                    className="rooted-input flex-1 text-xs px-3 py-2 bg-white"
+                    autoFocus
+                  />
+                  <input
+                    type="time"
+                    value={newTaskTime}
+                    onChange={(e) => setNewTaskTime(e.target.value)}
+                    className="rooted-input text-xs px-2.5 py-2 bg-white w-full sm:w-28 text-stone-600"
+                    title="Optionale Uhrzeit"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddingTask(false);
+                      setNewTaskTitle('');
+                      setNewTaskTime('');
+                    }}
+                    className="px-3 py-1 rounded-lg text-xs text-stone-500 hover:bg-stone-200 transition-colors cursor-pointer"
+                  >
+                    Abbrechen
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!newTaskTitle.trim()}
+                    className="px-3 py-1 rounded-lg bg-[#2E4736] text-white text-xs font-semibold disabled:opacity-40 transition-colors cursor-pointer"
+                  >
+                    Hinzufügen
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsAddingTask(true)}
+                  className="text-xs font-semibold text-[#2E4736] hover:text-[#203626] inline-flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-[#EAF0EB] transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Aufgabe / Termin eintragen</span>
+                </button>
+
+                {todayItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onRestoreSampleItems(selectedDate)}
+                    className="text-[11px] text-[#7C8B80] hover:text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    title="Gewohnte Tagesablauf-Vorlage anhängen"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Vorlage ergänzen</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 6. TAGESRÜCKBLICK & NOTION EXPORT (OPTIONAL) */}
       <section className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]/80">
         <button
           type="button"
@@ -631,7 +958,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           <div className="flex items-center gap-2">
             <Smile className="w-4 h-4 text-emerald-800" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-              4. Kurzer Tagesrückblick (Optional)
+              5. Kurzer Tagesrückblick (Optional)
             </span>
             {currentReview.whatHelped && (
               <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">
@@ -705,7 +1032,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
-      {/* 6. SCHUTZ VOR SCHULDGEFÜHLEN / GENTLE RETURN BANNER */}
+      {/* 7. SCHUTZ VOR SCHULDGEFÜHLEN / GENTLE RETURN BANNER */}
       <div className="p-4 rounded-2xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/70 text-xs text-[#556358] flex items-start gap-3">
         <Sparkles className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
         <div className="space-y-1">
@@ -720,3 +1047,5 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     </div>
   );
 };
+
+export default MinimalisticModeView;

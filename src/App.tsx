@@ -18,6 +18,7 @@ import {
 import {
   loadRootedState,
   saveRootedState,
+  SAMPLE_GOALS,
 } from './utils/storage';
 import { getLocalDateString } from './utils/date';
 import { getT } from './utils/i18n';
@@ -117,20 +118,21 @@ export const App: React.FC = () => {
   // --- Aktionen für Commitments (YouTube & Co.) ---
   const handleToggleCommitmentAction = (
     commitmentId: string,
-    action: 'recorded' | 'published' | 'smallVersion',
+    action: 'recorded' | 'published' | 'smallVersion' | 'completedSmallVersion',
     date = selectedDate
   ) => {
+    const actKey = action === 'smallVersion' ? 'completedSmallVersion' : action;
     setState((prev) => {
       const commitments = prev.commitments.map((c) => {
         if (c.id !== commitmentId) return c;
         const currentLog = c.logs[date] || { date };
         const updatedLog = {
           ...currentLog,
-          [action]: !currentLog[action],
+          [actKey]: !currentLog[actKey],
         };
 
         // Falls wir smallVersion aktivieren, gilt es auch als Aufgenommen/Erledigt für den Tag
-        if (action === 'smallVersion' && updatedLog.smallVersion && c.isYouTubeCommitment) {
+        if (actKey === 'completedSmallVersion' && updatedLog.completedSmallVersion && c.isYouTubeCommitment) {
           updatedLog.recorded = true;
         }
 
@@ -144,6 +146,70 @@ export const App: React.FC = () => {
       });
       return { ...prev, commitments };
     });
+  };
+
+  // Beispieltagesablauf laden (für sofortige Orientierung)
+  const handleRestoreSampleItems = (targetDate = selectedDate) => {
+    const curatedItems: TimelineItem[] = [
+      {
+        id: `curated-${Date.now()}-1`,
+        title: 'Morgen-Check-in & Stille (Zeit für mich)',
+        type: 'appointment',
+        date: targetDate,
+        startTime: '08:00',
+        endTime: '08:30',
+        isCompleted: false,
+        notes: '2 Minuten im Körper ankommen, 3 bewusste Atemzüge, Tag spüren.',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: `curated-${Date.now()}-2`,
+        title: 'Fokus: 30 Min am Buch schreiben',
+        type: 'appointment',
+        date: targetDate,
+        startTime: '09:30',
+        endTime: '10:30',
+        isCompleted: false,
+        isKeyFocus: true,
+        notes: 'Handy im Flugmodus, roten Faden spüren.',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: `curated-${Date.now()}-3`,
+        title: 'YouTube-Video aufnehmen (5–10 Min frei sprechen)',
+        type: 'appointment',
+        date: targetDate,
+        startTime: '11:00',
+        endTime: '11:30',
+        isCompleted: false,
+        notes: 'Gedanken teilen, Prozess dokumentieren. Kein Schnitt-Perfektionismus nötig.',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: `curated-${Date.now()}-4`,
+        title: 'Austausch mit Männern / Nachricht an Community',
+        type: 'task',
+        date: targetDate,
+        isCompleted: false,
+        notes: 'Ehrliche Sprachnachricht oder Kontakt pflegen.',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: `curated-${Date.now()}-5`,
+        title: 'Spaziergang im Grünen & Durchatmen (Fundament)',
+        type: 'task',
+        date: targetDate,
+        isCompleted: false,
+        notes: 'Frische Luft ohne Leistungsdruck.',
+        createdAt: new Date().toISOString(),
+      },
+    ];
+
+    setState((prev) => ({
+      ...prev,
+      items: [...prev.items, ...curatedItems],
+      goals: prev.goals.length > 0 ? prev.goals : SAMPLE_GOALS,
+    }));
   };
 
   const handleSaveCommitment = (commitment: Commitment) => {
@@ -440,6 +506,20 @@ export const App: React.FC = () => {
                 <span className="hidden sm:inline">Timer</span>
               </button>
 
+              {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
+              <button
+                type="button"
+                onClick={() => {
+                  handleToggleAppMode('dashboard');
+                  setActiveTab('today');
+                }}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#1C261F] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Direkt zum Tagesplan & Aufgaben"
+              >
+                <CalendarDays className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span className="hidden sm:inline">Tagesplan</span>
+              </button>
+
               {/* Umschalten zum Full Dashboard */}
               <button
                 type="button"
@@ -460,10 +540,21 @@ export const App: React.FC = () => {
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
           onToggleCommitmentAction={handleToggleCommitmentAction}
+          onToggleCompleteItem={handleToggleComplete}
+          onDeleteItem={handleDeleteItem}
+          onMoveItemDate={handleMoveItemDate}
+          onSaveItem={handleSaveItem}
+          onRestoreSampleItems={handleRestoreSampleItems}
+          onSaveCheckInKeyStep={handleTransferKeyStep}
+          onSaveReview={handleSaveReview}
+          onSwitchToDashboard={() => handleToggleAppMode('dashboard')}
+          onOpenTodayTimeline={() => {
+            handleToggleAppMode('dashboard');
+            setActiveTab('today');
+          }}
           onOpenAiChat={() => setIsAiChatOpen(true)}
           onOpenFocusTimer={() => setIsFocusModalOpen(true)}
-          onSwitchToDashboard={() => handleToggleAppMode('dashboard')}
-          onTransferKeyStep={handleTransferKeyStep}
+          onCopyNotion={handleCopyNotion}
         />
 
         {/* Globaler KI-Chat Drawer */}
