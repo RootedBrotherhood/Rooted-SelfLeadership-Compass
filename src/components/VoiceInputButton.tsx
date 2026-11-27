@@ -1,0 +1,226 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Mic, Loader2, Sparkles } from 'lucide-react';
+import { transcribeAudioWithWhisper } from '../utils/whisper';
+
+interface VoiceInputButtonProps {
+  onTranscript: (text: string) => void;
+  language?: string;
+  className?: string;
+  title?: string;
+  whisperApiKey?: string;
+  whisperProvider?: 'groq' | 'openai';
+}
+
+export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
+  onTranscript,
+  language = 'de',
+  className = '',
+  title = 'Per Sprache diktieren',
+  whisperApiKey,
+  whisperProvider = 'groq',
+}) => {
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isWebSpeechSupported, setIsWebSpeechSupported] = useState(false);
+
+  // Whisper MediaRecorder Refs
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
+  // Web Speech Fallback Ref
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (SpeechRecognition) {
+      setIsWebSpeechSupported(true);
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = language === 'de' ? 'de-DE' : language === 'lv' ? 'lv-LV' : 'en-US';
+
+      recognition.onresult = (event: any) => {
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (finalTranscript.trim()) {
+          onTranscript(finalTranscript.trim());
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        if (event.error !== 'no-speech') {
+          console.warn('Speech recognition warning:', event.error);
+          setIsRecording(false);
+        }
+      };
+
+      recognition.onend = () => {
+        setIsRecording(false);
+      };
+
+      recognitionRef.current = recognition;
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch (_) {}
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+      }
+    };
+  }, [language, onTranscript]);
+
+  const startWhisperRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunksRef.current = [];
+      const mediaRecorder = new MediaRecorder(stream);
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        // Stream-Tracks stoppen (Mikrofon ausschalten)
+        stream.getTracks().forEach((track) => track.stop());
+
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        if (audioBlob.size > 1000) {
+          setIsTranscribing(true);
+          try {
+            const text = await transcribeAudioWithWhisper({
+              audioBlob,
+              apiKey: whisperApiKey!,
+              provider: whisperProvider,
+              language,
+            });
+            if (text) {
+              onTranscript(text);
+            }
+          } catch (err: any) {
+            console.error('Whisper Transkriptionsfehler:', err);
+            alert(`Whisper-Transkription fehlgeschlagen: ${err.message || 'Fehler'}`);
+          } finally {
+            setIsTranscribing(false);
+          }
+        }
+      };
+
+      mediaRecorder.start();
+      mediaRecorderRef.current = mediaRecorder;
+      setIsRecording(true);
+    } catch (err) {
+      console.error('Mikrofon-Zugriff verweigert:', err);
+      alert('Mikrofon-Zugriff nicht gestattet oder nicht verfügbar.');
+      setIsRecording(false);
+    }
+  };
+
+  const stopWhisperRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const toggleRecording = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Modus A: Whisper Cloud Transkription (wenn API Key vorhanden)
+    if (whisperApiKey && whisperApiKey.trim()) {
+      if (isRecording) {
+        stopWhisperRecording();
+      } else {
+        startWhisperRecording();
+      }
+      return;
+    }
+
+    // Modus B: Web Speech API Fallback
+    if (!recognitionRef.current) {
+      alert(
+        'Die Web Speech API wird von diesem Browser nicht unterstützt. Tipp: Hinterlege in den Einstellungen einen Groq/Whisper API-Key für KI-Transkription.'
+      );
+      return;
+    }
+
+    if (isRecording) {
+      recognitionRef.current.stop();
+      setIsRecording(false);
+    } else {
+      try {
+        recognitionRef.current.lang =
+          language === 'de' ? 'de-DE' : language === 'lv' ? 'lv-LV' : 'en-US';
+        recognitionRef.current.start();
+        setIsRecording(true);
+      } catch (err) {
+        console.warn('Recognition start error:', err);
+      }
+    }
+  };
+
+  if (!isWebSpeechSupported && (!whisperApiKey || !whisperApiKey.trim())) {
+    return null;
+  }
+
+  const isWhisperActive = Boolean(whisperApiKey && whisperApiKey.trim());
+
+  return (
+    <button
+      type="button"
+      onClick={toggleRecording}
+      disabled={isTranscribing}
+      title={
+        isTranscribing
+          ? 'Whisper KI transkribiert deine Worte...'
+          : isRecording
+          ? 'Aufnahme beenden & einfügen'
+          : isWhisperActive
+          ? 'Mit Whisper KI diktieren (hochpräzise)'
+          : `${title} (Tipp: In Einstellungen Whisper für 10x bessere Qualität aktivieren)`
+      }
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+        isTranscribing
+          ? 'bg-amber-100 text-amber-800 animate-pulse'
+          : isRecording
+          ? 'bg-red-500 text-white animate-pulse shadow-md ring-2 ring-red-300'
+          : isWhisperActive
+          ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
+          : 'bg-[#EDE8DE]/80 text-[#556358] hover:bg-[#DDD6C8] hover:text-[#1C261F]'
+      } ${className}`}
+    >
+      {isTranscribing ? (
+        <>
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+          <span className="text-[11px] font-semibold">Transkribiere...</span>
+        </>
+      ) : isRecording ? (
+        <>
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <Mic className="w-3.5 h-3.5" />
+          <span className="text-[11px] font-semibold">Aufnahme...</span>
+        </>
+      ) : (
+        <>
+          <Mic className="w-3.5 h-3.5" />
+          {isWhisperActive && <Sparkles className="w-2.5 h-2.5 text-emerald-600 -ml-0.5" />}
+          <span className="text-[11px] hidden sm:inline">
+            {isWhisperActive ? 'Whisper Diktat' : 'Diktieren'}
+          </span>
+        </>
+      )}
+    </button>
+  );
+};

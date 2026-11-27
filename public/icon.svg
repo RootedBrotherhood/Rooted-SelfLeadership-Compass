@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#2E4736"/>
+  <circle cx="256" cy="256" r="190" fill="#FAF7F2" opacity="0.12"/>
+  <!-- Erdungs-Hügel -->
+  <path d="M128 380 Q 256 340 384 380 L 384 410 L 128 410 Z" fill="#8E644D" opacity="0.85"/>
+  <!-- Baumstamm & Wurzeln -->
+  <path d="M246 250 L 246 370 Q 240 395 210 405 M 266 250 L 266 370 Q 272 395 302 405 M 256 340 L 256 415" stroke="#8E644D" stroke-width="14" stroke-linecap="round"/>
+  <!-- Baumkrone / Blätter -->
+  <circle cx="256" cy="200" r="75" fill="#5A7D65"/>
+  <circle cx="210" cy="225" r="55" fill="#476652"/>
+  <circle cx="302" cy="225" r="55" fill="#3B5744"/>
+  <circle cx="256" cy="155" r="45" fill="#6B9177"/>
+  <!-- Sanfter Lichtpunkt -->
+  <circle cx="240" cy="170" r="12" fill="#F5F2EB" opacity="0.4"/>
+</svg>

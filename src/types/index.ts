@@ -1,0 +1,155 @@
+export type EnergyLevel = 'low' | 'medium' | 'high';
+export type Language = 'de' | 'en' | 'lv';
+export type AppTheme = 'natural' | 'high-contrast' | 'dark';
+
+export interface Goal {
+  id: string;
+  title: string;
+  whyItMatters: string; // Was mir daran wichtig ist
+  color?: string;
+  imageUrl?: string; // Bild-URL oder Base64 Daten
+  createdAt: string;
+}
+
+export interface TimelineItem {
+  id: string;
+  title: string;
+  type: 'task' | 'appointment'; // Aufgabe oder fester Termin
+  date: string; // Format YYYY-MM-DD
+  startTime?: string; // Format HH:MM (z.B. "09:30")
+  endTime?: string; // Format HH:MM
+  isCompleted: boolean;
+  goalId?: string; // Optional verknüpftes Ziel
+  notes?: string;
+  isKeyFocus?: boolean; // Aus dem Tages-Check-in übernommen
+  createdAt: string;
+}
+
+export interface DailyCheckIn {
+  date: string; // YYYY-MM-DD
+  energyLevel?: EnergyLevel;
+  presentAndNeeded: string; // "Was ist gerade präsent und was brauche ich heute?"
+  keyStep: string; // "Was ist heute mein wichtigster machbarer Schritt?"
+  keyStepTransferred?: boolean;
+  aiAdvice?: string; // Individueller Ratschlag der KI
+  updatedAt: string;
+}
+
+export interface DailyReview {
+  date: string; // YYYY-MM-DD
+  whatHelped: string; // "Was hat heute geholfen?"
+  whatObserved: string; // "Was habe ich beobachtet?"
+  whatCouldBeEasier: string; // "Was darf morgen einfacher sein?"
+  updatedAt: string;
+}
+
+export type AppMode = 'minimal' | 'dashboard';
+
+export interface VisionItem {
+  id: string;
+  title: string;
+  description?: string;
+  imageUrl: string; // Base64 Data-URL oder Link
+  category: 'vision' | 'identity' | 'goal' | 'value';
+  relatedGoalId?: string;
+  isDailyAnchor?: boolean; // Als täglicher Identitäts-/Vision-Anker im Minimalistic Mode
+  order: number;
+  createdAt: string;
+}
+
+export interface CommitmentLog {
+  date: string; // YYYY-MM-DD
+  recorded?: boolean; // Für YouTube: Video aufgenommen
+  published?: boolean; // Für YouTube: Video veröffentlicht
+  completedSmallVersion?: boolean; // Mini-Version für schwere Tage genutzt
+  notes?: string;
+}
+
+export interface Commitment {
+  id: string;
+  title: string;
+  description?: string;
+  reasonWhy: string; // Warum mir dieses Commitment am Herzen liegt
+  frequency: 'daily' | 'weekdays' | 'custom';
+  status: 'active' | 'paused' | 'completed';
+  
+  // Getrenntes Tracking für YouTube
+  isYouTubeCommitment?: boolean; // Trennt Aufnehmen vs. Veröffentlichen
+  
+  // Schutzmechanismen gegen Überforderung & Schuldgefühle
+  smallVersion: string; // "Mini-Version für schwierige Tage (z.B. 1 Short oder 2 Min Aufnahme)"
+  returnPlan: string; // "Sanfter Wiedereinstieg nach Unterbrechung"
+  nextConcreteAction?: string; // Nächster machbarer Schritt
+  
+  logs: Record<string, CommitmentLog>; // Datum (YYYY-MM-DD) -> Log
+  createdAt: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+}
+
+export interface IdentityProfile {
+  name: string;
+  values: string[];
+  targetIdentity: string; // "Wer bin ich in meiner vollen Kraft? / Identity Shift"
+  currentIdentity: string; // "Aktuelle Wahrnehmung & Herausforderungen"
+  empoweringBeliefs: string; // "Stärkende Glaubenssätze"
+  limitingBeliefs: string; // "Alte Überzeugungen, die ich loslasse"
+  longTermVision: string; // "Langfristige Ausrichtung & Vision"
+}
+
+export interface AiSettings {
+  apiKey?: string;
+  provider: 'openrouter' | 'openai';
+  model?: string;
+  whisperApiKey?: string; // Für hochpräzises Diktat via Whisper
+  whisperProvider?: 'groq' | 'openai';
+}
+
+export type RoutineType = 'personal' | 'business' | 'abstinence';
+
+export interface Habit {
+  id: string;
+  title: string;
+  description?: string;
+  routineType?: RoutineType; // 'personal' | 'business' | 'abstinence'
+  frequency: 'daily' | 'weekdays' | 'weekends';
+  category?: 'grounding' | 'body' | 'mind' | 'focus';
+  goalId?: string; // Optional verknüpftes Ziel
+  completedDates: string[]; // Liste von Daten (YYYY-MM-DD)
+  abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
+  cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)
+  reasonWhy?: string; // Was schenkt mir dieses Freisein?
+  createdAt: string;
+}
+
+export interface GoogleCalendarSettings {
+  clientId?: string;
+  connected: boolean;
+  userEmail?: string;
+  autoSync?: boolean;
+}
+
+export interface RootedState {
+  version: number;
+  theme: AppTheme;
+  language: Language;
+  appMode?: AppMode; // 'minimal' | 'dashboard'
+  items: TimelineItem[];
+  goals: Goal[];
+  habits: Habit[];
+  commitments: Commitment[]; // Neues Commitments-System
+  visionItems: VisionItem[]; // Vision & Identity Board
+  identity: IdentityProfile;
+  aiSettings: AiSettings;
+  chatMessages?: ChatMessage[];
+  googleCalendar?: GoogleCalendarSettings;
+  checkIns: Record<string, DailyCheckIn>;
+  reviews: Record<string, DailyReview>;
+  activeDays: string[]; // Liste besuchter Tage (YYYY-MM-DD) für das Baumwachstum
+}
+

@@ -1,0 +1,189 @@
+import React, { useState, useEffect } from 'react';
+import { DailyReview, Language } from '../types';
+import { getT } from '../utils/i18n';
+import { Moon, Check, Copy } from 'lucide-react';
+import { VoiceInputButton } from './VoiceInputButton';
+
+interface DailyReviewCardProps {
+  date: string;
+  review?: DailyReview;
+  language?: Language;
+  onSaveReview: (review: DailyReview) => void;
+  onCopyForNotion?: () => void;
+}
+
+export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
+  date,
+  review,
+  language = 'de',
+  onSaveReview,
+  onCopyForNotion,
+}) => {
+  const t = getT(language);
+  const [whatHelped, setWhatHelped] = useState(review?.whatHelped || '');
+  const [whatObserved, setWhatObserved] = useState(review?.whatObserved || '');
+  const [whatCouldBeEasier, setWhatCouldBeEasier] = useState(review?.whatCouldBeEasier || '');
+  const [justSaved, setJustSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setWhatHelped(review?.whatHelped || '');
+    setWhatObserved(review?.whatObserved || '');
+    setWhatCouldBeEasier(review?.whatCouldBeEasier || '');
+  }, [date, review]);
+
+  const handleUpdate = (helped: string, observed: string, easier: string) => {
+    const updated: DailyReview = {
+      date,
+      whatHelped: helped,
+      whatObserved: observed,
+      whatCouldBeEasier: easier,
+      updatedAt: new Date().toISOString(),
+    };
+    onSaveReview(updated);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
+
+  const handleNotionCopyClick = () => {
+    if (onCopyForNotion) {
+      onCopyForNotion();
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-[#EDE8DE] flex items-center justify-center text-[#8E644D]">
+            <Moon className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#1C261F] font-serif">{t.reviewTitle}</h3>
+            <p className="text-xs text-[#556358]">{t.reviewSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {justSaved && (
+            <span className="text-xs text-[#2E4736] flex items-center gap-1 animate-fade-in font-medium">
+              <Check className="w-3.5 h-3.5" /> {t.saved}
+            </span>
+          )}
+
+          {onCopyForNotion && (
+            <button
+              type="button"
+              onClick={handleNotionCopyClick}
+              className="px-2.5 py-1 text-xs font-medium rounded-lg text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] inline-flex items-center gap-1 cursor-pointer transition-colors"
+              title="Formatiert den gesamten Tag als Markdown für Notion"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-emerald-700 font-semibold">Kopiert!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Für Notion</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-4 pt-2">
+        {/* 1. Was hat heute geholfen? */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="helped-input"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+            >
+              {t.helpedTitle}
+            </label>
+            <VoiceInputButton
+              language={language}
+              onTranscript={(text) => {
+                const combined = whatHelped ? `${whatHelped} ${text}` : text;
+                setWhatHelped(combined);
+                handleUpdate(combined, whatObserved, whatCouldBeEasier);
+              }}
+            />
+          </div>
+          <textarea
+            id="helped-input"
+            rows={2}
+            value={whatHelped}
+            onChange={(e) => setWhatHelped(e.target.value)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            placeholder="Eine Pause, ein gutes Gespräch, Fokus auf eine Sache..."
+            className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+          />
+        </div>
+
+        {/* 2. Was habe ich beobachtet? */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="observed-input"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+            >
+              {t.observedTitle}
+            </label>
+            <VoiceInputButton
+              language={language}
+              onTranscript={(text) => {
+                const combined = whatObserved ? `${whatObserved} ${text}` : text;
+                setWhatObserved(combined);
+                handleUpdate(whatHelped, combined, whatCouldBeEasier);
+              }}
+            />
+          </div>
+          <textarea
+            id="observed-input"
+            rows={2}
+            value={whatObserved}
+            onChange={(e) => setWhatObserved(e.target.value)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            placeholder="Über meine Energie, Ablenkungen oder Gedankenmuster..."
+            className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+          />
+        </div>
+
+        {/* 3. Was darf morgen einfacher sein? */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="easier-input"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+            >
+              {t.easierTitle}
+            </label>
+            <VoiceInputButton
+              language={language}
+              onTranscript={(text) => {
+                const combined = whatCouldBeEasier ? `${whatCouldBeEasier} ${text}` : text;
+                setWhatCouldBeEasier(combined);
+                handleUpdate(whatHelped, whatObserved, combined);
+              }}
+            />
+          </div>
+          <textarea
+            id="easier-input"
+            rows={2}
+            value={whatCouldBeEasier}
+            onChange={(e) => setWhatCouldBeEasier(e.target.value)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            placeholder="Früher stoppen, eine Sache weglassen, mehr Luft zwischen Terminen..."
+            className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,236 @@
+import React, { useState } from 'react';
+import { Habit, Goal } from '../types';
+import { Check, Plus, ArrowRight, Briefcase, ShieldCheck } from 'lucide-react';
+
+interface HabitChecklistCardProps {
+  date: string;
+  habits: Habit[];
+  goals: Goal[];
+  onToggleHabit: (habitId: string, date: string) => void;
+  onOpenHabitsTab: () => void;
+}
+
+export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
+  date,
+  habits,
+  goals,
+  onToggleHabit,
+  onOpenHabitsTab,
+}) => {
+  const [filterType, setFilterType] = useState<'all' | 'personal' | 'business' | 'abstinence'>('all');
+
+  const dayOfWeek = new Date(date).getDay(); // 0 = So, 6 = Sa
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+  const relevantHabits = habits.filter((h) => {
+    if (h.frequency === 'weekdays' && isWeekend) return false;
+    if (h.frequency === 'weekends' && !isWeekend) return false;
+    if (filterType !== 'all') {
+      const type = h.routineType || 'personal';
+      if (type !== filterType) return false;
+    }
+    return true;
+  });
+
+  const allRelevantForDate = habits.filter((h) => {
+    if (h.frequency === 'weekdays' && isWeekend) return false;
+    if (h.frequency === 'weekends' && !isWeekend) return false;
+    return true;
+  });
+
+  const completedCount = allRelevantForDate.filter((h) => h.completedDates.includes(date)).length;
+  const totalCount = allRelevantForDate.length;
+
+  const categoryLabels: Record<string, string> = {
+    grounding: 'Erdung',
+    body: 'Körper',
+    mind: 'Geist',
+    focus: 'Fokus',
+  };
+
+  return (
+    <div className="rooted-card p-5 space-y-4">
+      {/* Kopfzeile */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-[#EDE8DE] text-[#2E4736] flex items-center justify-center font-bold text-xs">
+            🌱
+          </div>
+          <div>
+            <h3 className="text-sm font-serif font-bold text-[#1C261F]">
+              Wurzel-Rituale & Routinen
+            </h3>
+            <p className="text-xs text-[#556358]">
+              Innere Anker, Outreach-Routinen & Tage in Klarheit.
+            </p>
+          </div>
+        </div>
+
+        {totalCount > 0 && (
+          <div className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EDE8DE] text-[#2E4736]">
+            <span>
+              {completedCount} / {totalCount}
+            </span>
+            {completedCount === totalCount && (
+              <span title="Alle heutigen Rituale erfüllt!">✨</span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Mini-Filter */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
+        <button
+          type="button"
+          onClick={() => setFilterType('all')}
+          className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
+            filterType === 'all'
+              ? 'bg-[#2E4736] text-white shadow-xs'
+              : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          Alle
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterType('personal')}
+          className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
+            filterType === 'personal'
+              ? 'bg-[#2E4736] text-white shadow-xs'
+              : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          <span>🌱</span>
+          <span>Self-Care</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterType('business')}
+          className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
+            filterType === 'business'
+              ? 'bg-[#8E644D] text-white shadow-xs'
+              : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          <Briefcase className="w-3 h-3" />
+          <span>Business</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilterType('abstinence')}
+          className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
+            filterType === 'abstinence'
+              ? 'bg-[#4A6B82] text-white shadow-xs'
+              : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          <ShieldCheck className="w-3 h-3" />
+          <span>Klarheit</span>
+        </button>
+      </div>
+
+      {/* Habit-Liste */}
+      {relevantHabits.length === 0 ? (
+        <div className="text-center py-4 bg-[#FAF7F2] rounded-xl border border-dashed border-[#DDD6C8] text-xs text-[#556358] space-y-2">
+          <p>Keine Einträge für diesen Filter vorhanden.</p>
+          <button
+            type="button"
+            onClick={onOpenHabitsTab}
+            className="text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Neues Ritual oder Routine anlegen
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {relevantHabits.map((habit) => {
+            const isCompleted = habit.completedDates.includes(date);
+            const linkedGoal = goals.find((g) => g.id === habit.goalId);
+            const isAbstinence = habit.routineType === 'abstinence';
+            const isBusiness = habit.routineType === 'business';
+
+            return (
+              <div
+                key={habit.id}
+                onClick={() => onToggleHabit(habit.id, date)}
+                className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                  isCompleted
+                    ? 'bg-[#F2F6F3] border-[#A8C4B0] text-[#1C261F]'
+                    : 'bg-white border-[#DDD6C8] hover:border-[#2E4736]/50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors flex-shrink-0 ${
+                      isCompleted
+                        ? 'bg-[#2E4736] border-[#2E4736] text-white shadow-sm'
+                        : 'border-[#DDD6C8] bg-white'
+                    }`}
+                  >
+                    {isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`text-xs font-medium ${
+                          isCompleted ? 'line-through text-[#7C8B80]' : 'text-[#1C261F]'
+                        }`}
+                      >
+                        {habit.title}
+                      </span>
+                      {isAbstinence && (
+                        <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded">
+                          🕊️ Klarheit
+                        </span>
+                      )}
+                      {isBusiness && (
+                        <span className="text-[10px] font-semibold text-[#8E644D] bg-[#EDE8DE] px-1.5 py-0.2 rounded">
+                          💼 Business
+                        </span>
+                      )}
+                    </div>
+                    {habit.description && (
+                      <span className="text-[11px] text-[#556358] block leading-tight mt-0.5">
+                        {habit.description}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  {habit.category && !isAbstinence && (
+                    <span className="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md bg-[#EDE8DE] text-[#2E4736]">
+                      {categoryLabels[habit.category] || habit.category}
+                    </span>
+                  )}
+                  {linkedGoal && (
+                    <span className="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 max-w-[100px] truncate">
+                      {linkedGoal.title}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Fußzeile / Link zu allen Ritualen */}
+      <div className="pt-1 flex items-center justify-between text-xs">
+        <span className="text-[11px] text-[#7C8B80]">
+          Beständigkeit schlägt Perfektion. Kein Verlust bei Pausen.
+        </span>
+        <button
+          type="button"
+          onClick={onOpenHabitsTab}
+          className="text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
+        >
+          Alle Rituale verwalten
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+};
