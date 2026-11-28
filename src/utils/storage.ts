@@ -7,6 +7,7 @@ import {
   VisionItem,
   IdentityProfile,
   AiSettings,
+  SupabaseSettings,
 } from '../types';
 import { getLocalDateString } from './date';
 
