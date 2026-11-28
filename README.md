@@ -19,6 +19,10 @@ Rooted is not another task manager. It is a **Self-Leadership Compass** grounded
 
 $$\text{Vision} \longrightarrow \text{Identity} \longrightarrow \text{Goal} \longrightarrow \text{Commitment} \longrightarrow \text{Action} \longrightarrow \text{Reflection} \longrightarrow \text{Return}$$
 
+> 📚 **Ausführliche Dokumentation:**
+> - [🌱 Selbstführungs-Kompass & Philosophie](docs/SELF_LEADERSHIP_KOMPASS.md) — Detaillierte Darstellung der 7 Bewegungen, 4 Ankerfragen, Baum-Metapher und Trennung der beiden Business-Stränge (AI-Creatives vs. Rooted Ecosystem).
+> - [🏛️ Architektur & Datenfluss](docs/ARCHITEKTUR_UND_DATENFLUSS.md) — Local-First Speicher, Supabase Multi-Device Synchronisation, Zero-OAuth Google Kalender & Vercel Hosting.
+
 ### The 4 Daily Anchor Questions
 
 Every morning, Rooted helps answer four fundamental questions in under 2 minutes:

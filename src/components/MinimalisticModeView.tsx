@@ -11,6 +11,7 @@ import {
   shiftDateString,
   getLocalDateString,
 } from '../utils/date';
+import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
 import {
   Anchor,
   Sparkles,
@@ -574,6 +575,22 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
+              <a
+                href={getGoogleCalendarIntentUrl(
+                  keyStepItem || {
+                    title: displayStepText,
+                    date: selectedDate,
+                    notes: 'Tagesfokus aus Rooted Minimalistic Mode',
+                  }
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="p-1.5 text-stone-400 hover:text-[#2E4736] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer inline-flex items-center"
+                title="In Google Kalender eintragen (inkl. Push-Erinnerung)"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+              </a>
+
               <button
                 type="button"
                 onClick={() => {
@@ -793,8 +810,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Aktionen pro Aufgabe: Verschieben & Löschen */}
+                      {/* Aktionen pro Aufgabe: Verschieben, Kalender & Löschen */}
                       <div className="flex items-center gap-1 shrink-0">
+                        <a
+                          href={getGoogleCalendarIntentUrl(item)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 transition-colors inline-flex items-center"
+                          title="In Google Kalender öffnen & speichern (inkl. Push-Erinnerung)"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                        </a>
+
                         {!item.isCompleted && (
                           <button
                             type="button"

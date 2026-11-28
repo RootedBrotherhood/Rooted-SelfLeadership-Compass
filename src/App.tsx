@@ -13,6 +13,8 @@ import {
   VisionItem,
   AppMode,
   SupabaseSettings,
+  AiSettings,
+  ChatMessage,
 } from './types';
 import {
   loadRootedState,
@@ -36,6 +38,7 @@ import { MinimalisticModeView } from './components/MinimalisticModeView';
 import { SettingsBackupView } from './components/SettingsBackupView';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
+import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import {
   CalendarDays,
@@ -52,6 +55,7 @@ import {
   Flame,
   Cloud,
   Calendar,
+  Bot,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -61,6 +65,7 @@ export const App: React.FC = () => {
     'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings'
   >('today');
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
+  const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
 
@@ -115,6 +120,14 @@ export const App: React.FC = () => {
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
     setState((prev) => ({ ...prev, supabaseSettings }));
+  };
+
+  const handleUpdateAiSettings = (aiSettings: AiSettings) => {
+    setState((prev) => ({ ...prev, aiSettings }));
+  };
+
+  const handleUpdateChatMessages = (chatMessages: ChatMessage[]) => {
+    setState((prev) => ({ ...prev, chatMessages }));
   };
 
   const handleSaveIdentity = (identity: IdentityProfile) => {
@@ -575,6 +588,17 @@ export const App: React.FC = () => {
                   <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
                 </button>
               )}
+              {/* KI Coach Begleiter */}
+              <button
+                type="button"
+                onClick={() => setIsAiChatOpen(true)}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#2E4736] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="KI Self-Leadership Begleiter öffnen"
+              >
+                <Bot className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span className="hidden sm:inline">KI Coach</span>
+              </button>
+
               {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
               <button
                 type="button"
@@ -624,6 +648,19 @@ export const App: React.FC = () => {
           onCopyNotion={handleCopyNotion}
         />
 
+        {/* Globaler KI-Begleiter Drawer */}
+        <AiChatDrawer
+          isOpen={isAiChatOpen}
+          onClose={() => setIsAiChatOpen(false)}
+          state={state}
+          onUpdateChatMessages={handleUpdateChatMessages}
+          onOpenSettings={() => {
+            setIsAiChatOpen(false);
+            handleToggleAppMode('dashboard');
+            setActiveTab('settings');
+          }}
+        />
+
         {/* Pomodoro Fokus-Timer */}
         <FocusTimerModal
           isOpen={isFocusModalOpen}
@@ -661,6 +698,17 @@ export const App: React.FC = () => {
                 <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
               </button>
             )}
+
+            {/* KI Coach Begleiter */}
+            <button
+              type="button"
+              onClick={() => setIsAiChatOpen(true)}
+              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="KI Self-Leadership Begleiter öffnen"
+            >
+              <Bot className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span className="hidden sm:inline">KI Coach</span>
+            </button>
 
             {/* Minimalistic Mode Umschalter */}
             <button
@@ -930,6 +978,7 @@ export const App: React.FC = () => {
               state={state}
               onRestoreState={handleRestoreState}
               onUpdateLanguage={handleUpdateLanguage}
+              onUpdateAiSettings={handleUpdateAiSettings}
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
@@ -1008,6 +1057,18 @@ export const App: React.FC = () => {
         initialItem={editingItem}
         defaultDate={selectedDate}
         goals={state.goals}
+      />
+
+      {/* Globaler KI-Begleiter Drawer */}
+      <AiChatDrawer
+        isOpen={isAiChatOpen}
+        onClose={() => setIsAiChatOpen(false)}
+        state={state}
+        onUpdateChatMessages={handleUpdateChatMessages}
+        onOpenSettings={() => {
+          setIsAiChatOpen(false);
+          setActiveTab('settings');
+        }}
       />
 
       {/* Mindful Focus Companion (Pomodoro & Erdungs-Impulse) */}

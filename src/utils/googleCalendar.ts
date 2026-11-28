@@ -174,3 +174,54 @@ export function parseIcsCalendarFile(icsText: string): Partial<TimelineItem>[] {
 
   return items;
 }
+
+/**
+ * Erzeugt eine direkte Google Kalender Web-Intent URL.
+ * Öffnet Google Calendar auf Desktop, Android oder iOS sofort mit vorausgefüllten Daten
+ * und ermöglicht das Speichern mit 1 Klick inklusive nativer Push-Erinnerungen (ohne OAuth).
+ */
+export function getGoogleCalendarIntentUrl(item: {
+  title: string;
+  date: string;
+  startTime?: string;
+  endTime?: string;
+  notes?: string;
+}): string {
+  const cleanDate = item.date.replace(/-/g, '');
+  let datesParam: string;
+
+  if (item.startTime) {
+    const startClean = item.startTime.replace(':', '') + '00';
+    let endClean: string;
+    if (item.endTime) {
+      endClean = item.endTime.replace(':', '') + '00';
+    } else {
+      const [sh, sm] = item.startTime.split(':').map(Number);
+      const endHour = (sh + 1) % 24;
+      endClean = String(endHour).padStart(2, '0') + String(sm).padStart(2, '0') + '00';
+    }
+    datesParam = `${cleanDate}T${startClean}/${cleanDate}T${endClean}`;
+  } else {
+    // Ganztägig: Enddatum exklusiv am Folgetag
+    const [y, m, d] = item.date.split('-').map(Number);
+    const nextDay = new Date(y, m - 1, d + 1);
+    const ny = nextDay.getFullYear();
+    const nm = String(nextDay.getMonth() + 1).padStart(2, '0');
+    const nd = String(nextDay.getDate()).padStart(2, '0');
+    datesParam = `${cleanDate}/${ny}${nm}${nd}`;
+  }
+
+  const detailsText = item.notes
+    ? `${item.notes}\n\n(Aus Rooted Self-Leadership)`
+    : 'Aus Rooted Self-Leadership Kompass';
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: item.title,
+    dates: datesParam,
+    details: detailsText,
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+

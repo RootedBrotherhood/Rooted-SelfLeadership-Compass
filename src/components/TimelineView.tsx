@@ -8,6 +8,7 @@ import {
   formatShortDate,
 } from '../utils/date';
 import { exportItemToIcs } from '../utils/ics';
+import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,6 +22,7 @@ import {
   ArrowRight,
   Sparkles,
   AlertCircle,
+  Calendar,
 } from 'lucide-react';
 
 interface TimelineViewProps {
@@ -301,10 +303,19 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                   {/* Aktionen rechts */}
                   <div className="flex items-center gap-1 mt-2 sm:mt-0 sm:ml-3 self-end sm:self-center">
+                    <a
+                      href={getGoogleCalendarIntentUrl(item)}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="In Google Kalender öffnen & speichern (inkl. Erinnerung)"
+                      className="p-1.5 text-[#556358] hover:text-[#2E4736] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer inline-flex items-center"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                    </a>
                     <button
                       type="button"
                       onClick={() => handleExportIcs(item)}
-                      title="Einmaliger .ics Export für deinen Kalender"
+                      title="Einmaliger .ics Export für deinen Kalender (Apple/Outlook)"
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -424,6 +435,23 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                   {/* Aktionen rechts */}
                   <div className="flex items-center gap-1 mt-2 sm:mt-0 sm:ml-3 self-end sm:self-center">
+                    <a
+                      href={getGoogleCalendarIntentUrl(item)}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="In Google Kalender öffnen & speichern (inkl. Erinnerung)"
+                      className="p-1.5 text-[#556358] hover:text-[#2E4736] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer inline-flex items-center"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleExportIcs(item)}
+                      title="Einmaliger .ics Export für deinen Kalender (Apple/Outlook)"
+                      className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onMoveItemDate(item.id, shiftDateString(item.date, 1))}
