@@ -200,12 +200,20 @@ export const App: React.FC = () => {
     setState((prev) => ({ ...prev, language: newLang }));
   };
 
-  const handleCompleteOnboarding = (selectedLanguage: Language, selectedMode: AppMode) => {
+  const handleCompleteOnboarding = (
+    selectedLanguage: Language,
+    selectedMode: AppMode,
+    initialTodayStep?: string
+  ) => {
     setState((prev) => ({
       ...prev,
       hasCompletedOnboarding: true,
       language: selectedLanguage,
       appMode: selectedMode,
+      todayFocusStep:
+        initialTodayStep && initialTodayStep.trim()
+          ? initialTodayStep.trim()
+          : prev.todayFocusStep,
     }));
     setIsOnboardingOpen(false);
   };

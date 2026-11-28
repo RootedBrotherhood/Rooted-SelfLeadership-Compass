@@ -7,12 +7,18 @@ import {
   Maximize2,
   Sprout,
   Sparkles,
-  ShieldCheck,
   Mail,
   Lock,
   Loader2,
   AlertCircle,
   UserCheck,
+  Compass,
+  Shield,
+  Target,
+  Repeat,
+  Heart,
+  CalendarCheck,
+  HelpCircle,
 } from 'lucide-react';
 import { Language, AppMode, RootedState, SupabaseSettings } from '../types';
 import {
@@ -30,7 +36,7 @@ interface RootedOnboardingModalProps {
     user: { email: string; id: string },
     downloadedState?: RootedState | null
   ) => void;
-  onComplete: (language: Language, mode: AppMode) => void;
+  onComplete: (language: Language, mode: AppMode, initialTodayStep?: string) => void;
   onClose?: () => void;
 }
 
@@ -43,9 +49,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   onComplete,
   onClose,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [selectedLang, setSelectedLang] = useState<Language>(initialLanguage);
   const [selectedMode, setSelectedMode] = useState<AppMode>(initialMode);
+  const [todayFocusInput, setTodayFocusInput] = useState<string>('');
 
   // Auth State
   const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
@@ -69,49 +76,59 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
       ? 'Laipni lūdzam Rooted'
       : 'Welcome to Rooted',
     step1Subtitle: isDe
-      ? 'Wähle deine bevorzugte Sprache, um deine persönliche Reise zu beginnen.'
+      ? 'Dein persönlicher Selbstführungs-Kompass. Wähle deine Sprache.'
       : isLv
-      ? 'Izvēlies valodu, lai sāktu savu personīgo ceļojumu.'
-      : 'Choose your preferred language to begin your journey.',
+      ? 'Tavs personīgais pašvadības kompass. Izvēlies valodu.'
+      : 'Your personal self-leadership compass. Choose your language.',
     step2Title: isDe
-      ? 'Dein Account & Synchronisation'
+      ? 'Dein sicherer Speicherort'
       : isLv
-      ? 'Tavs konts un sinhronizācija'
-      : 'Your Account & Cloud Sync',
+      ? 'Tava drošā datu krātuve'
+      : 'Your Secure Storage',
     step2Subtitle: isDe
-      ? 'Erstelle einen kostenlosen Account, um deine Daten isoliert und sicher zwischen deinen Geräten zu synchronisieren.'
+      ? 'Möchtest du deine Daten verschlüsselt in der Cloud synchronisieren oder 100% lokal bleiben?'
       : isLv
-      ? 'Izveido bezmaksas kontu, lai droši sinhronizētu savus datus starp ierīcēm.'
-      : 'Create a free account to securely sync your isolated data across your devices.',
+      ? 'Vai vēlies sinhronizēt datus mākonī vai palikt 100% lokāli šajā ierīcē?'
+      : 'Would you like to sync across devices in the cloud or keep everything 100% local?',
     step3Title: isDe
-      ? 'Die 4 Kernfragen der Selbstführung'
+      ? 'Die Landkarte & der Baum'
       : isLv
-      ? '4 Pašvadības pamatjautājumi'
-      : 'The 4 Core Questions of Self-Leadership',
+      ? 'Dzīves karte un koks'
+      : 'The Life Map & The Tree',
     step3Subtitle: isDe
-      ? 'Rooted hilft dir, täglich mit dem verbunden zu bleiben, was dir wirklich wichtig ist.'
+      ? 'Ein lebendiges Reflexionsmodell für deine Selbstführung – ohne Scham und ohne Druck.'
       : isLv
-      ? 'Rooted palīdz tev katru dienu palikt saiknē ar to, kas tev patiešām ir svarīgs.'
-      : 'Rooted helps you stay connected every day to what truly matters to you.',
+      ? 'Dzīvs refleksijas modelis tavai pašvadībai – bez kauna un bez spiediena.'
+      : 'A living reflection model for self-leadership – with no shame and no pressure.',
     step4Title: isDe
-      ? 'Wähle deinen Einstieg'
+      ? 'Was dich in der App erwartet'
       : isLv
-      ? 'Izvēlies savu sākuma režīmu'
-      : 'Choose Your Starting Experience',
+      ? 'Kas tevi sagaida lietotnē'
+      : 'What Awaits You in the App',
     step4Subtitle: isDe
-      ? 'Du kannst jederzeit zwischen beiden Ansichten wechseln.'
+      ? 'Fünf echte, klar aufeinander abgestimmte Bereiche für deinen Alltag.'
       : isLv
-      ? 'Tu vari jebkurā brīdī pārslēgties starp abiem skatiem.'
-      : 'You can switch between both views at any time.',
+      ? 'Piecas skaidras jomas tavai ikdienas skaidrībai.'
+      : 'Five clear, interconnected areas designed for your real life.',
+    step5Title: isDe
+      ? 'Dein erster Schritt & Modus'
+      : isLv
+      ? 'Tavs pirmais solis un režīms'
+      : 'Your First Step & Mode',
+    step5Subtitle: isDe
+      ? 'Beginne mit einer kleinen machbaren Handlung und wähle dein Tempo.'
+      : isLv
+      ? 'Sāc ar vienu mazu, reālu soli un izvēlies savu ritmu.'
+      : 'Start with one manageable action and choose your focus.',
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
     skip: isDe ? 'Überspringen' : isLv ? 'Izlaist' : 'Skip',
     guestBtn: isDe
-      ? 'Als Gast fortfahren (ohne Account)'
+      ? 'Als Gast fortfahren (lokal & ohne Account)'
       : isLv
-      ? 'Turpināt kā viesis (bez konta)'
-      : 'Continue as guest (no account)',
+      ? 'Turpināt kā viesis (lokāli bez konta)'
+      : 'Continue as guest (local only, no account)',
   };
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -179,15 +196,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   };
 
   const handleFinish = () => {
-    onComplete(selectedLang, selectedMode);
+    onComplete(selectedLang, selectedMode, todayFocusInput);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Progress & Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-[#DDD6C8]/60 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="px-5 sm:px-6 pt-5 pb-3.5 border-b border-[#DDD6C8]/60 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5">
             <span className="p-1.5 rounded-xl bg-[#EAF0EB] text-[#2E4736]">
               <Sprout className="w-5 h-5" />
             </span>
@@ -200,11 +217,11 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {[1, 2, 3, 4].map((s) => (
+            {[1, 2, 3, 4, 5].map((s) => (
               <div
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
-                  s === step ? 'w-6 bg-[#2E4736]' : s < step ? 'w-3 bg-[#BFD4C3]' : 'w-2 bg-[#DDD6C8]'
+                  s === step ? 'w-5 bg-[#2E4736]' : s < step ? 'w-2.5 bg-[#BFD4C3]' : 'w-1.5 bg-[#DDD6C8]'
                 }`}
               />
             ))}
@@ -212,7 +229,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="ml-3 text-xs text-stone-600 hover:text-stone-800 underline cursor-pointer"
+                className="ml-2 text-xs text-stone-600 hover:text-stone-800 underline cursor-pointer"
               >
                 {t.skip}
               </button>
@@ -221,26 +238,30 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
-          {/* STEP 1: Sprache wählen */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+          {/* STEP 1: Sprache wählen & Ankommen */}
           {step === 1 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
-              <div className="text-center space-y-2">
-                <h2 className="text-xl font-bold font-serif text-[#1C261F]">
+            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
+              <div className="text-center space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF0EB] text-[#2E4736] rounded-full text-[11px] font-semibold">
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Game of Life — 7-Tage-Test</span>
+                </div>
+                <h2 className="text-xl font-bold font-serif text-[#1C261F] pt-1">
                   {t.step1Title}
                 </h2>
-                <p className="text-xs text-stone-600 leading-relaxed">
+                <p className="text-xs text-stone-600 leading-relaxed max-w-sm mx-auto">
                   {t.step1Subtitle}
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-2">
+              <div className="space-y-2 pt-1">
                 {[
                   {
                     code: 'de' as const,
                     name: 'Deutsch',
                     flag: '🇩🇪',
-                    desc: 'Verwurzelte Klarheit, Fokus & Selbstführung',
+                    desc: 'Verwurzelte Klarheit, täglicher Fokus & Selbstführung',
                   },
                   {
                     code: 'en' as const,
@@ -261,19 +282,19 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       key={lang.code}
                       type="button"
                       onClick={() => setSelectedLang(lang.code)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+                      className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
                           ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
                           : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3] hover:bg-[#FAF7F2]'
                       }`}
                     >
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center gap-3">
                         <span className="text-2xl">{lang.flag}</span>
                         <div>
                           <div className="text-sm font-bold text-[#1C261F]">
                             {lang.name}
                           </div>
-                          <div className="text-xs text-stone-600">
+                          <div className="text-[11px] text-stone-600">
                             {lang.desc}
                           </div>
                         </div>
@@ -291,12 +312,20 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   );
                 })}
               </div>
+
+              <div className="p-3 bg-[#EDE8DE]/70 rounded-2xl border border-[#DDD6C8]/80 text-[11px] text-stone-600 leading-relaxed text-center">
+                {isDe
+                  ? '„Es geht nicht darum, mehr Zeit in der App zu verbringen – sondern sich im echten Leben mit dem zu verbinden, was zählt.“'
+                  : isLv
+                  ? '„Mērķis nav pavadīt vairāk laika lietotnē, bet gan reālajā dzīvē saistīties ar to, kas patiešām svarīgs.“'
+                  : '"The point is not to spend more time in the app – it is to remember what matters and act in real life."'}
+              </div>
             </div>
           )}
 
-          {/* STEP 2: Account & Multi-User Isolation */}
+          {/* STEP 2: Account & Cloud-Sync vs Gast */}
           {step === 2 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
+            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="text-center space-y-1.5">
                 <h2 className="text-xl font-bold font-serif text-[#1C261F]">
                   {t.step2Title}
@@ -307,13 +336,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
               </div>
 
               {loggedInUser ? (
-                <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-3 text-center">
+                <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2.5 text-center">
                   <div className="w-10 h-10 rounded-full bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center mx-auto">
                     <UserCheck className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-[#1C261F]">
-                      {isDe ? 'Bereits angemeldet' : 'Already signed in'}
+                      {isDe ? 'Bereits angemeldet' : 'Signed In'}
                     </h4>
                     <p className="text-xs text-emerald-800 font-medium mt-0.5">
                       {loggedInUser}
@@ -326,16 +355,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {/* Switch Signup / Login */}
-                  <div className="p-1 bg-[#EDE8DE] rounded-2xl flex">
+                <div className="space-y-3.5">
+                  <div className="p-1 bg-[#EDE8DE] rounded-xl flex">
                     <button
                       type="button"
                       onClick={() => {
                         setAuthTab('signup');
                         setAuthError(null);
                       }}
-                      className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                         authTab === 'signup'
                           ? 'bg-white text-[#1C261F] shadow-xs'
                           : 'text-stone-600'
@@ -349,7 +377,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                         setAuthTab('login');
                         setAuthError(null);
                       }}
-                      className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                         authTab === 'login'
                           ? 'bg-white text-[#1C261F] shadow-xs'
                           : 'text-stone-600'
@@ -359,7 +387,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     </button>
                   </div>
 
-                  <form onSubmit={handleAuthSubmit} className="space-y-3">
+                  <form onSubmit={handleAuthSubmit} className="space-y-2.5">
                     {authError && (
                       <div className="p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
@@ -408,11 +436,11 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     </button>
                   </form>
 
-                  <div className="text-center pt-2 border-t border-[#DDD6C8]/60">
+                  <div className="text-center pt-1.5 border-t border-[#DDD6C8]/60">
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer"
+                      className="text-xs text-stone-600 hover:text-stone-900 underline cursor-pointer"
                     >
                       {t.guestBtn}
                     </button>
@@ -422,9 +450,9 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             </div>
           )}
 
-          {/* STEP 3: Philosophie & Die 4 Fragen */}
+          {/* STEP 3: Die Landkarte & der Baum (Reflexionsmodell ohne Pathologisierung) */}
           {step === 3 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
+            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="text-center space-y-1.5">
                 <h2 className="text-xl font-bold font-serif text-[#1C261F]">
                   {t.step3Title}
@@ -434,77 +462,70 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </p>
               </div>
 
-              <div className="space-y-2.5 pt-1">
-                {[
-                  {
-                    num: '1',
-                    q: isDe ? 'Warum?' : isLv ? 'Kāpēc?' : 'Why?',
-                    sub: isDe
-                      ? 'Warum mache ich das? Was ist mir wirklich bedeutsam?'
-                      : isLv
-                      ? 'Kāpēc es to daru? Kas man ir patiesi nozīmīgs?'
-                      : 'Why am I doing this? What is deeply meaningful to me?',
-                  },
-                  {
-                    num: '2',
-                    q: isDe ? 'Wer bin ich?' : isLv ? 'Kas es esmu?' : 'Who am I?',
-                    sub: isDe
-                      ? 'Welche Identität, Werte und Qualitäten möchte ich verkörpern?'
-                      : isLv
-                      ? 'Kādu identitāti, vērtības un īpašības es vēlos iemiesot?'
-                      : 'What identity, values, and qualities do I want to embody?',
-                  },
-                  {
-                    num: '3',
-                    q: isDe ? 'Wohin gehe ich?' : isLv ? 'Kurp es eju?' : 'Where am I going?',
-                    sub: isDe
-                      ? 'Was ist meine Vision, und welches konkrete Ziel zählt jetzt?'
-                      : isLv
-                      ? 'Kāda ir mana vīzija, un kurš mērķis ir svarīgs tagad?'
-                      : 'What is my vision, and which concrete goal matters right now?',
-                  },
-                  {
-                    num: '4',
-                    q: isDe ? 'Was heute?' : isLv ? 'Kas šodien?' : 'What today?',
-                    sub: isDe
-                      ? 'Was sind meine 3 Non-Negotiables und die nächste machbare Handlung?'
-                      : isLv
-                      ? 'Kādas ir manas 3 prioritātes un nākamais reālais solis?'
-                      : 'What are my daily non-negotiables and the next concrete action?',
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.num}
-                    className="p-3 bg-white rounded-2xl border border-[#DDD6C8]/80 flex items-start gap-3"
-                  >
-                    <span className="w-6 h-6 rounded-xl bg-[#EDE8DE] text-[#2E4736] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                      {item.num}
-                    </span>
-                    <div>
-                      <h4 className="text-xs font-bold text-[#1C261F] font-serif">
-                        {item.q}
-                      </h4>
-                      <p className="text-[11px] text-stone-600 leading-snug">
-                        {item.sub}
-                      </p>
-                    </div>
+              <div className="space-y-2.5">
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-amber-50 text-amber-800 shrink-0">
+                    <Shield className="w-4 h-4" />
                   </div>
-                ))}
+                  <div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? '1. Wurzeln (State & Identität)' : '1. Roots (State & Identity)'}
+                    </h4>
+                    <p className="text-[11px] text-stone-600 leading-relaxed mt-0.5">
+                      {isDe
+                        ? 'Wer bin ich, wenn der Sturm tobt? Deine 3 Kernwerte und Commitments, die dich am Boden halten.'
+                        : 'Who am I in the storm? Your values and foundational commitments.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 shrink-0">
+                    <Repeat className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? '2. Stamm (Pattern & Rhythmus)' : '2. Trunk (Patterns & Routines)'}
+                    </h4>
+                    <p className="text-[11px] text-stone-600 leading-relaxed mt-0.5">
+                      {isDe
+                        ? 'Deine tägliche Beständigkeit: Morgen-Erdung, gesunde Gewohnheiten und bewusster Abend-Rückblick.'
+                        : 'Your daily cadence: morning grounding, healthy routines, and evening reflection.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-blue-50 text-blue-800 shrink-0">
+                    <Target className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? '3. Krone (Direction & Vision)' : '3. Crown (Direction & Goals)'}
+                    </h4>
+                    <p className="text-[11px] text-stone-600 leading-relaxed mt-0.5">
+                      {isDe
+                        ? 'Wohin wächst du? Dein Buch, Brotherhood, YouTube und echte Selbstfürsorge.'
+                        : 'Where are you growing? Your book, brotherhood, creative work, and true self-care.'}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="p-3 bg-[#EAF0EB]/70 border border-[#BFD4C3] rounded-2xl text-[11px] text-[#203626] text-center font-medium">
+              <div className="p-3 bg-[#EAF0EB]/80 border border-[#BFD4C3] rounded-2xl text-[11px] text-[#203626] leading-relaxed">
+                <span className="font-bold block mb-0.5">
+                  {isDe ? '🌿 Das Rooted-Versprechen:' : '🌿 The Rooted Promise:'}
+                </span>
                 {isDe
-                  ? 'Vision → Identität → Ziel → Commitment → Handlung → Reflexion → Rückkehr ohne Schuldgefühle'
-                  : isLv
-                  ? 'Vīzija → Identitāte → Mērķis → Apņemšanās → Rīcība → Refleksija → Atgriešanās'
-                  : 'Vision → Identity → Goal → Commitment → Action → Reflection → Gentle Return'}
+                  ? 'Der Baum ist kein diagnostischer Test und keine Bestrafung. Wenn du einen Tag verpasst, bricht nichts zusammen. Es zählt nur deine sanfte Rückkehr ohne Scham.'
+                  : 'The tree is not a clinical test. If you miss a day, nothing breaks. All that matters is a gentle return without guilt.'}
               </div>
             </div>
           )}
 
-          {/* STEP 4: Modus wählen */}
+          {/* STEP 4: Die echten Bereiche der App */}
           {step === 4 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
+            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="text-center space-y-1.5">
                 <h2 className="text-xl font-bold font-serif text-[#1C261F]">
                   {t.step4Title}
@@ -514,98 +535,198 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </p>
               </div>
 
-              <div className="space-y-3 pt-1">
-                {/* Modus 1: Minimalistischer Modus */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8]">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="p-1 rounded-lg bg-stone-100 text-[#2E4736]">
+                      <CalendarCheck className="w-3.5 h-3.5" />
+                    </span>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Heute (Tagesfokus)' : 'Today (Focus)'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {isDe
+                      ? 'Der wichtigste Kernschritt des Tages, 3 Non-Negotiables und sanfter Check-in.'
+                      : 'Today’s main focus step, 3 non-negotiables, and gentle check-in.'}
+                  </p>
+                </div>
+
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8]">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="p-1 rounded-lg bg-stone-100 text-[#2E4736]">
+                      <Shield className="w-3.5 h-3.5" />
+                    </span>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Commitments' : 'Commitments'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {isDe
+                      ? 'Buch, YouTube, Männer & Ich-Zeit – mit Mini-Versionen für schwere Tage.'
+                      : 'Book, YouTube, Men & Self-time – with mini versions for tough days.'}
+                  </p>
+                </div>
+
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8]">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="p-1 rounded-lg bg-stone-100 text-[#2E4736]">
+                      <Repeat className="w-3.5 h-3.5" />
+                    </span>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Routinen' : 'Habits'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {isDe
+                      ? 'Morgen- und Abendabläufe für Körper, Geist und mentale Klarheit.'
+                      : 'Morning & evening routines for body, mind, and calm focus.'}
+                  </p>
+                </div>
+
+                <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8]">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="p-1 rounded-lg bg-stone-100 text-[#2E4736]">
+                      <Sprout className="w-3.5 h-3.5" />
+                    </span>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Vision & Identität' : 'Vision & Tree'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {isDe
+                      ? 'Dein Vision-Ankerbild und der mitwachsende Lebensbaum.'
+                      : 'Your anchor image, identity values, and growing tree.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 bg-[#EDE8DE]/70 rounded-2xl border border-[#DDD6C8]/80 text-[11px] text-stone-600 text-center">
+                {isDe
+                  ? 'Alle Bereiche sind bereits mit deinen persönlichen Daten vorbefüllt und jederzeit anpassbar.'
+                  : 'All areas are preloaded with your personal foundation and fully editable.'}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 5: Erster Schritt & Einstiegsmodus */}
+          {step === 5 && (
+            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
+              <div className="text-center space-y-1.5">
+                <h2 className="text-xl font-bold font-serif text-[#1C261F]">
+                  {t.step5Title}
+                </h2>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  {t.step5Subtitle}
+                </p>
+              </div>
+
+              {/* Optional: Erste konkrete Handlung heute */}
+              <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <label className="text-xs font-bold text-[#1C261F] block">
+                  {isDe
+                    ? 'Was ist heute dein wichtigster Fokus-Schritt? (Optional)'
+                    : isLv
+                    ? 'Kas šodien ir tavs svarīgākais fokusa solis? (Neobligāti)'
+                    : 'What is your single most important step today? (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  value={todayFocusInput}
+                  onChange={(e) => setTodayFocusInput(e.target.value)}
+                  placeholder={
+                    isDe
+                      ? 'z. B. 1 Seite im Buch schreiben oder 10 Min durchatmen...'
+                      : 'e.g. Write 1 page or take a 10 min mindful walk...'
+                  }
+                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+                <span className="text-[10px] text-stone-500 block">
+                  {isDe
+                    ? 'Dieser Schritt erscheint direkt auf deiner heutigen Startseite.'
+                    : 'This step will appear directly on your daily home screen.'}
+                </span>
+              </div>
+
+              {/* Modus-Auswahl */}
+              <div className="space-y-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setSelectedMode('minimal')}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
                     selectedMode === 'minimal'
                       ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
                       : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                   }`}
                 >
                   <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="p-2 rounded-xl bg-[#2E4736] text-white">
-                        <Minimize2 className="w-4 h-4" />
+                    <div className="flex items-center gap-2">
+                      <span className="p-1.5 rounded-lg bg-[#2E4736] text-white">
+                        <Minimize2 className="w-3.5 h-3.5" />
                       </span>
                       <div>
-                        <div className="text-sm font-bold text-[#1C261F]">
-                          {isDe
-                            ? 'Minimalistischer Fokus'
-                            : isLv
-                            ? 'Minimālais fokuss'
-                            : 'Minimalist Focus'}
+                        <div className="text-xs font-bold text-[#1C261F]">
+                          {isDe ? 'Minimalistischer Fokus' : 'Minimalist Focus'}
                         </div>
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5">
-                          {isDe ? 'Empfohlen für 7 Tage' : isLv ? 'Ieteikts 7 dienām' : 'Recommended for 7 days'}
+                        <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                          {isDe ? 'Empfohlen für 7 Tage' : 'Recommended for 7 days'}
                         </span>
                       </div>
                     </div>
                     <div
-                      className={`w-5 h-5 rounded-full flex items-center justify-center border mt-1 ${
+                      className={`w-4 h-4 rounded-full flex items-center justify-center border mt-1 ${
                         selectedMode === 'minimal'
                           ? 'bg-[#2E4736] border-[#2E4736] text-white'
                           : 'border-stone-300'
                       }`}
                     >
-                      {selectedMode === 'minimal' && <Check className="w-3.5 h-3.5" />}
+                      {selectedMode === 'minimal' && <Check className="w-3 h-3" />}
                     </div>
                   </div>
-                  <p className="text-xs text-stone-600 mt-2.5 leading-relaxed">
+                  <p className="text-[11px] text-stone-600 mt-2 leading-relaxed">
                     {isDe
-                      ? 'Konzentration auf das Wesentliche: 3 tägliche Prioritäten, machbarer Tagesplan & sanfter Abend-Rückblick.'
-                      : isLv
-                      ? 'Fokuss uz galveno: 3 prioritātes, dienas plāns un mierīga vakara atskats.'
-                      : 'Zero clutter: 3 daily non-negotiables, focused schedule, and gentle evening review.'}
+                      ? 'Reiner Fokus auf 3 Prioritäten, Tages-Kernschritt und sanften Abendrückblick. Weniger als 2 Minuten am Tag.'
+                      : 'Clean focus on 3 priorities, daily main action, and peaceful evening review.'}
                   </p>
                 </button>
 
-                {/* Modus 2: Vollständiges Dashboard */}
                 <button
                   type="button"
                   onClick={() => setSelectedMode('dashboard')}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
                     selectedMode === 'dashboard'
                       ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
                       : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                   }`}
                 >
                   <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="p-2 rounded-xl bg-[#EDE8DE] text-[#2E4736]">
-                        <Maximize2 className="w-4 h-4" />
+                    <div className="flex items-center gap-2">
+                      <span className="p-1.5 rounded-lg bg-[#EDE8DE] text-[#2E4736]">
+                        <Maximize2 className="w-3.5 h-3.5" />
                       </span>
                       <div>
-                        <div className="text-sm font-bold text-[#1C261F]">
-                          {isDe
-                            ? 'Vollständiges Dashboard'
-                            : isLv
-                            ? 'Pilns panelis'
-                            : 'Full Dashboard'}
+                        <div className="text-xs font-bold text-[#1C261F]">
+                          {isDe ? 'Vollständiges Dashboard' : 'Full Dashboard'}
                         </div>
                         <span className="text-[10px] text-stone-500 block">
-                          {isDe ? 'Komplettes System' : isLv ? 'Pilna sistēma' : 'Full system'}
+                          {isDe ? 'Komplettes System' : 'Full system'}
                         </span>
                       </div>
                     </div>
                     <div
-                      className={`w-5 h-5 rounded-full flex items-center justify-center border mt-1 ${
+                      className={`w-4 h-4 rounded-full flex items-center justify-center border mt-1 ${
                         selectedMode === 'dashboard'
                           ? 'bg-[#2E4736] border-[#2E4736] text-white'
                           : 'border-stone-300'
                       }`}
                     >
-                      {selectedMode === 'dashboard' && <Check className="w-3.5 h-3.5" />}
+                      {selectedMode === 'dashboard' && <Check className="w-3 h-3" />}
                     </div>
                   </div>
-                  <p className="text-xs text-stone-600 mt-2.5 leading-relaxed">
+                  <p className="text-[11px] text-stone-600 mt-2 leading-relaxed">
                     {isDe
-                      ? 'Zugriff auf Zeitleiste, Vision & Identity Board, Gewohnheits-Routinen, Identitätsbaum und Ziele.'
-                      : isLv
-                      ? 'Pieeja laika skalai, vīzijas dēlim, ieradumiem un koka identitātei.'
-                      : 'Access to timeline, Vision & Identity Board, habits, identity tree, and goals.'}
+                      ? 'Zugriff auf alle Reiter: Zeitleiste, Vision Board, Routinen-Raster, Baum und Ziele.'
+                      : 'Access to timeline, Vision Board, habits matrix, tree, and goals.'}
                   </p>
                 </button>
               </div>
@@ -614,12 +735,12 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Footer Navigation */}
-        <div className="p-4 bg-[#EDE8DE]/40 border-t border-[#DDD6C8] flex items-center justify-between">
+        <div className="p-4 bg-[#EDE8DE]/40 border-t border-[#DDD6C8] flex items-center justify-between shrink-0">
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
-              className="px-4 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4 | 5)}
+              className="px-3.5 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t.btnBack}</span>
@@ -628,11 +749,11 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             <div />
           )}
 
-          {step < 4 ? (
+          {step < 5 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3 | 4)}
-              className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer ml-auto"
+              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3 | 4 | 5)}
+              className="px-4 py-2 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer ml-auto"
             >
               <span>{t.btnNext}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -641,7 +762,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             <button
               type="button"
               onClick={handleFinish}
-              className="px-6 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer ml-auto"
+              className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer ml-auto"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t.btnStart}</span>
