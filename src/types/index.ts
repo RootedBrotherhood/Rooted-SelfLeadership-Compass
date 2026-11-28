@@ -142,6 +142,8 @@ export interface SupabaseSettings {
   connected: boolean;
   lastSyncedAt?: string;
   autoSync?: boolean;
+  userEmail?: string;
+  userId?: string;
 }
 
 export interface RootedState {

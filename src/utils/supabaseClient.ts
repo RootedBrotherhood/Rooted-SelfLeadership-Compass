@@ -45,8 +45,8 @@ export function getSupabaseClient(settings?: SupabaseSettings): SupabaseClient |
   try {
     cachedClient = createClient(url, anonKey, {
       auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+        persistSession: true,
+        autoRefreshToken: true,
       },
     });
     cachedKey = clientIdentifier;
@@ -214,3 +214,85 @@ export async function fetchStateFromSupabase(
     };
   }
 }
+
+/**
+ * Registriert einen neuen Nutzer per E-Mail & Passwort
+ */
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { success: false, message: 'Supabase ist nicht konfiguriert.' };
+  }
+  try {
+    const { data, error } = await client.auth.signUp({
+      email: email.trim(),
+      password,
+    });
+    if (error) {
+      return { success: false, message: error.message };
+    }
+    return { success: true, user: data.user, session: data.session };
+  } catch (err: any) {
+    return { success: false, message: err.message || 'Registrierung fehlgeschlagen.' };
+  }
+}
+
+/**
+ * Meldet einen bestehenden Nutzer per E-Mail & Passwort an
+ */
+export async function signInWithEmail(
+  email: string,
+  password: string,
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { success: false, message: 'Supabase ist nicht konfiguriert.' };
+  }
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) {
+      return { success: false, message: error.message };
+    }
+    return { success: true, user: data.user, session: data.session };
+  } catch (err: any) {
+    return { success: false, message: err.message || 'Anmeldung fehlgeschlagen.' };
+  }
+}
+
+/**
+ * Meldet den aktuellen Nutzer ab
+ */
+export async function signOutSupabase(settings?: SupabaseSettings): Promise<{ success: boolean }> {
+  const client = getSupabaseClient(settings);
+  if (!client) return { success: true };
+  try {
+    await client.auth.signOut();
+    return { success: true };
+  } catch (err) {
+    console.error('Fehler beim Abmelden:', err);
+    return { success: false };
+  }
+}
+
+/**
+ * Holt den aktuellen Supabase-Nutzer (falls eingeloggt)
+ */
+export async function getSupabaseUser(settings?: SupabaseSettings): Promise<any | null> {
+  const client = getSupabaseClient(settings);
+  if (!client) return null;
+  try {
+    const { data } = await client.auth.getUser();
+    return data.user || null;
+  } catch {
+    return null;
+  }
+}
+

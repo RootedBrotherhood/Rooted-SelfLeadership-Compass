@@ -33,6 +33,8 @@ interface RootedMobileNavProps {
   onCopyNotion: () => void;
   syncStatus: 'idle' | 'syncing' | 'synced' | 'error';
   syncKey?: string;
+  userEmail?: string;
+  onOpenAuthModal?: () => void;
 }
 
 export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
@@ -49,6 +51,8 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
   onCopyNotion,
   syncStatus,
   syncKey = 'lasse-rooted',
+  userEmail,
+  onOpenAuthModal,
 }) => {
   if (!isOpen) return null;
 
@@ -206,7 +210,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
           </div>
 
           {/* 5. Cloud Sync & Multi-User Info */}
-          <div className="bg-white p-3 rounded-2xl border border-[#DDD6C8]/80 shadow-xs space-y-2 text-xs">
+          <div className="bg-white p-3 rounded-2xl border border-[#DDD6C8]/80 shadow-xs space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-bold text-stone-700 flex items-center gap-1.5">
                 <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
@@ -220,18 +224,47 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                   : 'Aktiv'}
               </span>
             </div>
-            <p className="text-[11px] text-stone-600">
-              User-ID: <strong className="font-mono text-[#2E4736]">{syncKey}</strong>
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                handleNavClick('settings');
-              }}
-              className="text-[11px] font-semibold text-[#2E4736] hover:underline block pt-0.5 cursor-pointer"
-            >
-              {isEn ? 'Change sync profile / key &rarr;' : isLv ? 'Mainīt sinhronizācijas atslēgu &rarr;' : 'Sync-Profil / Schlüssel anpassen &rarr;'}
-            </button>
+
+            {userEmail ? (
+              <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/60 text-[11px] text-[#203626]">
+                <div className="font-semibold text-emerald-900 truncate">
+                  👤 {userEmail}
+                </div>
+                <div className="text-[10px] text-emerald-700 font-mono mt-0.5 truncate">
+                  Key: {syncKey}
+                </div>
+              </div>
+            ) : (
+              <p className="text-[11px] text-stone-600">
+                User-ID: <strong className="font-mono text-[#2E4736]">{syncKey}</strong>
+              </p>
+            )}
+
+            <div className="flex flex-col gap-1.5 pt-1">
+              {onOpenAuthModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAuthModal();
+                  }}
+                  className="w-full text-center py-1.5 px-2 rounded-lg bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  {userEmail
+                    ? (isEn ? 'Manage Account / Switch' : isLv ? 'Pārvaldīt kontu' : 'Account wechseln / verwalten')
+                    : (isEn ? 'Login / Create Account' : isLv ? 'Pieslēgties / Izveidot' : 'Anmelden / Account erstellen')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  handleNavClick('settings');
+                }}
+                className="text-[11px] font-semibold text-[#2E4736] hover:underline text-center cursor-pointer"
+              >
+                {isEn ? 'Settings & Backup &rarr;' : isLv ? 'Iestatījumi un dublējumkopija &rarr;' : 'Einstellungen & Backup &rarr;'}
+              </button>
+            </div>
           </div>
         </div>
 

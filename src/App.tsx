@@ -21,7 +21,7 @@ import {
   saveRootedState,
   SAMPLE_GOALS,
 } from './utils/storage';
-import { uploadStateToSupabase } from './utils/supabaseClient';
+import { uploadStateToSupabase, signOutSupabase, getSupabaseUser } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
 import { getT } from './utils/i18n';
 import { TreeMetaphor } from './components/TreeMetaphor';
@@ -42,6 +42,7 @@ import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import { RootedMobileNav } from './components/RootedMobileNav';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
+import { RootedAuthModal } from './components/RootedAuthModal';
 import {
   CalendarDays,
   Target,
@@ -59,6 +60,8 @@ import {
   Calendar,
   Bot,
   Menu,
+  UserCheck,
+  User,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -75,6 +78,7 @@ export const App: React.FC = () => {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(
     state.hasCompletedOnboarding === false
   );
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const t = getT(state.language);
 
@@ -120,6 +124,77 @@ export const App: React.FC = () => {
       }));
     }
   }, [state.activeDays]);
+
+  // Supabase Nutzer-Session beim Start abfragen
+  useEffect(() => {
+    getSupabaseUser(state.supabaseSettings).then((user) => {
+      if (user && user.email) {
+        setState((prev) => {
+          if (prev.supabaseSettings?.userEmail === user.email) return prev;
+          return {
+            ...prev,
+            supabaseSettings: {
+              ...prev.supabaseSettings,
+              connected: true,
+              userEmail: user.email,
+              userId: user.id,
+              syncKey: `user_${user.id}`,
+            },
+          };
+        });
+      }
+    });
+  }, []);
+
+  const handleAuthSuccess = async (
+    user: { email: string; id: string },
+    downloadedState?: RootedState | null
+  ) => {
+    setIsAuthModalOpen(false);
+    if (downloadedState) {
+      setState({
+        ...downloadedState,
+        hasCompletedOnboarding: true,
+        supabaseSettings: {
+          ...downloadedState.supabaseSettings,
+          connected: true,
+          userEmail: user.email,
+          userId: user.id,
+          syncKey: `user_${user.id}`,
+        },
+      });
+      setSyncStatus('synced');
+    } else {
+      setState((prev) => {
+        const updated: RootedState = {
+          ...prev,
+          supabaseSettings: {
+            ...prev.supabaseSettings,
+            connected: true,
+            userEmail: user.email,
+            userId: user.id,
+            syncKey: `user_${user.id}`,
+          },
+        };
+        uploadStateToSupabase(updated).then((res) => {
+          if (res.success) setSyncStatus('synced');
+        });
+        return updated;
+      });
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOutSupabase(state.supabaseSettings);
+    setState((prev) => ({
+      ...prev,
+      supabaseSettings: {
+        ...prev.supabaseSettings,
+        userEmail: undefined,
+        userId: undefined,
+      },
+    }));
+  };
 
   const handleUpdateLanguage = (newLang: Language) => {
     setState((prev) => ({ ...prev, language: newLang }));
@@ -603,6 +678,22 @@ export const App: React.FC = () => {
                 </button>
               )}
 
+              {/* Account / Login Button */}
+              <button
+                type="button"
+                onClick={() => setIsAuthModalOpen(true)}
+                className={`p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                  state.supabaseSettings?.userEmail ? 'text-[#2E4736] bg-[#EAF0EB]' : 'text-stone-500'
+                }`}
+                title={state.supabaseSettings?.userEmail ? `Eingeloggt als ${state.supabaseSettings.userEmail}` : 'Account / Anmelden'}
+              >
+                {state.supabaseSettings?.userEmail ? (
+                  <UserCheck className="w-4 h-4 text-[#2E4736]" />
+                ) : (
+                  <User className="w-4 h-4" />
+                )}
+              </button>
+
               {/* Umschalten zum Full Dashboard */}
               <button
                 type="button"
@@ -696,15 +787,29 @@ export const App: React.FC = () => {
           onCopyNotion={handleCopyNotion}
           syncStatus={syncStatus}
           syncKey={state.supabaseSettings?.syncKey}
+          userEmail={state.supabaseSettings?.userEmail}
+          onOpenAuthModal={() => setIsAuthModalOpen(true)}
         />
 
-        {/* Onboarding Wizard mit Sprachauswahl */}
+        {/* Onboarding Wizard mit Sprachauswahl & Account Setup */}
         <RootedOnboardingModal
           isOpen={isOnboardingOpen}
           initialLanguage={state.language}
           initialMode={state.appMode || 'minimal'}
+          supabaseSettings={state.supabaseSettings}
+          onAuthSuccess={handleAuthSuccess}
           onComplete={handleCompleteOnboarding}
           onClose={() => setIsOnboardingOpen(false)}
+        />
+
+        {/* Supabase Account & Login Modal */}
+        <RootedAuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          language={state.language}
+          supabaseSettings={state.supabaseSettings}
+          onSuccess={handleAuthSuccess}
+          onContinueAsGuest={() => setIsAuthModalOpen(false)}
         />
       </div>
     );
@@ -737,6 +842,22 @@ export const App: React.FC = () => {
                 <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
               </button>
             )}
+
+            {/* Account / Login Button */}
+            <button
+              type="button"
+              onClick={() => setIsAuthModalOpen(true)}
+              className={`p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                state.supabaseSettings?.userEmail ? 'text-[#2E4736] bg-[#EAF0EB]' : 'text-stone-500'
+              }`}
+              title={state.supabaseSettings?.userEmail ? `Eingeloggt als ${state.supabaseSettings.userEmail}` : 'Account / Anmelden'}
+            >
+              {state.supabaseSettings?.userEmail ? (
+                <UserCheck className="w-4 h-4 text-[#2E4736]" />
+              ) : (
+                <User className="w-4 h-4" />
+              )}
+            </button>
 
             {/* Minimalistic Mode Umschalter */}
             <button
@@ -1023,6 +1144,8 @@ export const App: React.FC = () => {
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onSignOut={handleSignOut}
             />
           </div>
         )}
@@ -1154,15 +1277,29 @@ export const App: React.FC = () => {
         onCopyNotion={handleCopyNotion}
         syncStatus={syncStatus}
         syncKey={state.supabaseSettings?.syncKey}
+        userEmail={state.supabaseSettings?.userEmail}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
 
-      {/* Onboarding Wizard mit Sprachauswahl */}
+      {/* Onboarding Wizard mit Sprachauswahl & Account Setup */}
       <RootedOnboardingModal
         isOpen={isOnboardingOpen}
         initialLanguage={state.language}
         initialMode={state.appMode || 'minimal'}
+        supabaseSettings={state.supabaseSettings}
+        onAuthSuccess={handleAuthSuccess}
         onComplete={handleCompleteOnboarding}
         onClose={() => setIsOnboardingOpen(false)}
+      />
+
+      {/* Supabase Account & Login Modal */}
+      <RootedAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        language={state.language}
+        supabaseSettings={state.supabaseSettings}
+        onSuccess={handleAuthSuccess}
+        onContinueAsGuest={() => setIsAuthModalOpen(false)}
       />
     </div>
   );

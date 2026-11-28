@@ -1,20 +1,35 @@
 import React, { useState } from 'react';
 import {
   Check,
-  Compass,
   ArrowRight,
   ArrowLeft,
   Minimize2,
   Maximize2,
   Sprout,
   Sparkles,
+  ShieldCheck,
+  Mail,
+  Lock,
+  Loader2,
+  AlertCircle,
+  UserCheck,
 } from 'lucide-react';
-import { Language, AppMode } from '../types';
+import { Language, AppMode, RootedState, SupabaseSettings } from '../types';
+import {
+  signUpWithEmail,
+  signInWithEmail,
+  downloadStateFromSupabase,
+} from '../utils/supabaseClient';
 
 interface RootedOnboardingModalProps {
   isOpen: boolean;
   initialLanguage?: Language;
   initialMode?: AppMode;
+  supabaseSettings?: SupabaseSettings;
+  onAuthSuccess?: (
+    user: { email: string; id: string },
+    downloadedState?: RootedState | null
+  ) => void;
   onComplete: (language: Language, mode: AppMode) => void;
   onClose?: () => void;
 }
@@ -23,12 +38,24 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   isOpen,
   initialLanguage = 'de',
   initialMode = 'minimal',
+  supabaseSettings,
+  onAuthSuccess,
   onComplete,
   onClose,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedLang, setSelectedLang] = useState<Language>(initialLanguage);
   const [selectedMode, setSelectedMode] = useState<AppMode>(initialMode);
+
+  // Auth State
+  const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [loggedInUser, setLoggedInUser] = useState<string | null>(
+    supabaseSettings?.userEmail || null
+  );
 
   if (!isOpen) return null;
 
@@ -47,21 +74,31 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
       ? 'Izvēlies valodu, lai sāktu savu personīgo ceļojumu.'
       : 'Choose your preferred language to begin your journey.',
     step2Title: isDe
+      ? 'Dein Account & Synchronisation'
+      : isLv
+      ? 'Tavs konts un sinhronizācija'
+      : 'Your Account & Cloud Sync',
+    step2Subtitle: isDe
+      ? 'Erstelle einen kostenlosen Account, um deine Daten isoliert und sicher zwischen deinen Geräten zu synchronisieren.'
+      : isLv
+      ? 'Izveido bezmaksas kontu, lai droši sinhronizētu savus datus starp ierīcēm.'
+      : 'Create a free account to securely sync your isolated data across your devices.',
+    step3Title: isDe
       ? 'Die 4 Kernfragen der Selbstführung'
       : isLv
       ? '4 Pašvadības pamatjautājumi'
       : 'The 4 Core Questions of Self-Leadership',
-    step2Subtitle: isDe
+    step3Subtitle: isDe
       ? 'Rooted hilft dir, täglich mit dem verbunden zu bleiben, was dir wirklich wichtig ist.'
       : isLv
       ? 'Rooted palīdz tev katru dienu palikt saiknē ar to, kas tev patiešām ir svarīgs.'
       : 'Rooted helps you stay connected every day to what truly matters to you.',
-    step3Title: isDe
+    step4Title: isDe
       ? 'Wähle deinen Einstieg'
       : isLv
       ? 'Izvēlies savu sākuma režīmu'
       : 'Choose Your Starting Experience',
-    step3Subtitle: isDe
+    step4Subtitle: isDe
       ? 'Du kannst jederzeit zwischen beiden Ansichten wechseln.'
       : isLv
       ? 'Tu vari jebkurā brīdī pārslēgties starp abiem skatiem.'
@@ -70,6 +107,75 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
     skip: isDe ? 'Überspringen' : isLv ? 'Izlaist' : 'Skip',
+    guestBtn: isDe
+      ? 'Als Gast fortfahren (ohne Account)'
+      : isLv
+      ? 'Turpināt kā viesis (bez konta)'
+      : 'Continue as guest (no account)',
+  };
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setAuthError(isDe ? 'Bitte gib eine gültige E-Mail-Adresse ein.' : 'Please enter a valid email.');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setAuthError(isDe ? 'Das Passwort muss mindestens 6 Zeichen lang sein.' : 'Password must be at least 6 characters.');
+      return;
+    }
+
+    setAuthLoading(true);
+
+    try {
+      if (authTab === 'signup') {
+        const res = await signUpWithEmail(cleanEmail, password, supabaseSettings);
+        if (!res.success) {
+          setAuthError(res.message || 'Registrierung fehlgeschlagen.');
+          setAuthLoading(false);
+          return;
+        }
+
+        const userId = res.user?.id || `user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        setLoggedInUser(cleanEmail);
+        if (onAuthSuccess) {
+          onAuthSuccess({ email: cleanEmail, id: userId }, null);
+        }
+        setStep(3);
+      } else {
+        const res = await signInWithEmail(cleanEmail, password, supabaseSettings);
+        if (!res.success) {
+          setAuthError(res.message || 'Anmeldung fehlgeschlagen.');
+          setAuthLoading(false);
+          return;
+        }
+
+        const userId = res.user?.id || `user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        setLoggedInUser(cleanEmail);
+
+        // Vorhandene Cloud-Daten laden
+        const syncKey = `user_${userId}`;
+        let dlState: RootedState | null = null;
+        try {
+          const dlRes = await downloadStateFromSupabase(syncKey, supabaseSettings);
+          if (dlRes.success && dlRes.state) {
+            dlState = dlRes.state;
+          }
+        } catch {}
+
+        if (onAuthSuccess) {
+          onAuthSuccess({ email: cleanEmail, id: userId }, dlState);
+        }
+        setStep(3);
+      }
+    } catch (err: any) {
+      setAuthError(err.message || 'Ein unerwarteter Fehler ist aufgetreten.');
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   const handleFinish = () => {
@@ -94,7 +200,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {[1, 2, 3].map((s) => (
+            {[1, 2, 3, 4].map((s) => (
               <div
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -185,18 +291,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   );
                 })}
               </div>
-
-              <p className="text-[11px] text-center text-stone-600 pt-1">
-                {isDe
-                  ? 'Du kannst die Sprache jederzeit in den Einstellungen ändern.'
-                  : isLv
-                  ? 'Tu vari jebkurā laikā mainīt valodu iestatījumos.'
-                  : 'You can change your language anytime in Settings.'}
-              </p>
             </div>
           )}
 
-          {/* STEP 2: Philosophie & Die 4 Fragen */}
+          {/* STEP 2: Account & Multi-User Isolation */}
           {step === 2 && (
             <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="text-center space-y-1.5">
@@ -205,6 +303,134 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {t.step2Subtitle}
+                </p>
+              </div>
+
+              {loggedInUser ? (
+                <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-3 text-center">
+                  <div className="w-10 h-10 rounded-full bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center mx-auto">
+                    <UserCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-[#1C261F]">
+                      {isDe ? 'Bereits angemeldet' : 'Already signed in'}
+                    </h4>
+                    <p className="text-xs text-emerald-800 font-medium mt-0.5">
+                      {loggedInUser}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-stone-500">
+                    {isDe
+                      ? 'Deine Daten werden automatisch isoliert in deinem Account synchronisiert.'
+                      : 'Your data is automatically synced to your isolated account.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Switch Signup / Login */}
+                  <div className="p-1 bg-[#EDE8DE] rounded-2xl flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthTab('signup');
+                        setAuthError(null);
+                      }}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                        authTab === 'signup'
+                          ? 'bg-white text-[#1C261F] shadow-xs'
+                          : 'text-stone-600'
+                      }`}
+                    >
+                      {isDe ? 'Account erstellen' : 'Sign Up'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthTab('login');
+                        setAuthError(null);
+                      }}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                        authTab === 'login'
+                          ? 'bg-white text-[#1C261F] shadow-xs'
+                          : 'text-stone-600'
+                      }`}
+                    >
+                      {isDe ? 'Einloggen' : 'Log In'}
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleAuthSubmit} className="space-y-3">
+                    {authError && (
+                      <div className="p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                        <span>{authError}</span>
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="deine.email@beispiel.de"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="password"
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Passwort (min. 6 Zeichen)"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={authLoading}
+                      className="w-full py-2.5 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {authLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <span>{authTab === 'signup' ? (isDe ? 'Account erstellen & weiter' : 'Create & Continue') : (isDe ? 'Anmelden & weiter' : 'Log In & Continue')}</span>
+                      )}
+                    </button>
+                  </form>
+
+                  <div className="text-center pt-2 border-t border-[#DDD6C8]/60">
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer"
+                    >
+                      {t.guestBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* STEP 3: Philosophie & Die 4 Fragen */}
+          {step === 3 && (
+            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
+              <div className="text-center space-y-1.5">
+                <h2 className="text-xl font-bold font-serif text-[#1C261F]">
+                  {t.step3Title}
+                </h2>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  {t.step3Subtitle}
                 </p>
               </div>
 
@@ -276,15 +502,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             </div>
           )}
 
-          {/* STEP 3: Modus wählen */}
-          {step === 3 && (
+          {/* STEP 4: Modus wählen */}
+          {step === 4 && (
             <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="text-center space-y-1.5">
                 <h2 className="text-xl font-bold font-serif text-[#1C261F]">
-                  {t.step3Title}
+                  {t.step4Title}
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  {t.step3Subtitle}
+                  {t.step4Subtitle}
                 </p>
               </div>
 
@@ -392,7 +618,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3)}
+              onClick={() => setStep((s) => (s - 1) as 1 | 2 | 3 | 4)}
               className="px-4 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -402,10 +628,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             <div />
           )}
 
-          {step < 3 ? (
+          {step < 4 ? (
             <button
               type="button"
-              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3)}
+              onClick={() => setStep((s) => (s + 1) as 1 | 2 | 3 | 4)}
               className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer ml-auto"
             >
               <span>{t.btnNext}</span>

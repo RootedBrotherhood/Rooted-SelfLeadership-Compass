@@ -45,6 +45,8 @@ import {
   FileText,
   BookOpen,
   Shield,
+  ShieldCheck,
+  UserCheck,
   Cloud,
   Database,
   Copy,
@@ -62,6 +64,8 @@ interface SettingsBackupViewProps {
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
   onOpenOnboarding?: () => void;
+  onOpenAuthModal?: () => void;
+  onSignOut?: () => void;
 }
 
 export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
@@ -73,6 +77,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateSupabaseSettings,
   onImportItems,
   onOpenOnboarding,
+  onOpenAuthModal,
+  onSignOut,
 }) => {
   const t = getT(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -779,6 +785,48 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
         <p className="text-xs text-[#556358] leading-relaxed">
           Sichere deine Daten in deiner eigenen <strong>kostenlosen Supabase-Cloud</strong>. So synchronisiert sich Rooted automatisch zwischen deinem Mac und deinem iPhone (PWA/Browser), ohne dass Daten durch Cache-Löschungen verloren gehen können.
         </p>
+
+        {/* Account & Multi-User Status */}
+        <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-[#1C261F]">
+                {state.supabaseSettings?.userEmail
+                  ? `Angemeldet als ${state.supabaseSettings.userEmail}`
+                  : 'Lokaler Modus (Kein Account)'}
+              </div>
+              <div className="text-[11px] text-[#556358]">
+                {state.supabaseSettings?.userEmail
+                  ? 'Deine Daten sind an deinen Account gekoppelt und synchronisieren automatisch.'
+                  : 'Erstelle einen Account oder melde dich an, um deinen Stand isoliert auf allen Geräten zu synchronisieren.'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {state.supabaseSettings?.userEmail ? (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-[#EDE8DE] hover:bg-[#DDD6C8] rounded-xl transition-colors cursor-pointer"
+              >
+                Abmelden
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="px-4 py-2 text-xs font-bold text-white bg-[#2E4736] hover:bg-[#203626] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>Anmelden / Account erstellen</span>
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Input Form */}
         <form onSubmit={handleSaveSupabase} className="space-y-3">
