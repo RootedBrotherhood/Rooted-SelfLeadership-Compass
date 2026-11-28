@@ -8,11 +8,9 @@ import {
   DailyReview,
   Language,
   IdentityProfile,
-  AiSettings,
   GoogleCalendarSettings,
   Commitment,
   VisionItem,
-  ChatMessage,
   AppMode,
   SupabaseSettings,
 } from './types';
@@ -35,7 +33,6 @@ import { HabitChecklistCard } from './components/HabitChecklistCard';
 import { CommitmentsView } from './components/CommitmentsView';
 import { VisionBoardView } from './components/VisionBoardView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
-import { AiChatDrawer } from './components/AiChatDrawer';
 import { SettingsBackupView } from './components/SettingsBackupView';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
@@ -49,12 +46,12 @@ import {
   CheckCircle2,
   Timer,
   Copy,
-  Bot,
   Minimize2,
   Maximize2,
   Image as ImageIcon,
   Flame,
   Cloud,
+  Calendar,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -64,7 +61,6 @@ export const App: React.FC = () => {
     'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings'
   >('today');
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
-  const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
 
@@ -121,10 +117,6 @@ export const App: React.FC = () => {
     setState((prev) => ({ ...prev, supabaseSettings }));
   };
 
-  const handleUpdateAiSettings = (aiSettings: AiSettings) => {
-    setState((prev) => ({ ...prev, aiSettings }));
-  };
-
   const handleSaveIdentity = (identity: IdentityProfile) => {
     setState((prev) => ({ ...prev, identity }));
   };
@@ -134,10 +126,6 @@ export const App: React.FC = () => {
       const nextMode = targetMode || (prev.appMode === 'minimal' ? 'dashboard' : 'minimal');
       return { ...prev, appMode: nextMode };
     });
-  };
-
-  const handleUpdateChatMessages = (messages: ChatMessage[]) => {
-    setState((prev) => ({ ...prev, chatMessages: messages }));
   };
 
   // --- Aktionen für Commitments (YouTube & Co.) ---
@@ -636,19 +624,6 @@ export const App: React.FC = () => {
           onCopyNotion={handleCopyNotion}
         />
 
-        {/* Globaler KI-Chat Drawer */}
-        <AiChatDrawer
-          isOpen={isAiChatOpen}
-          onClose={() => setIsAiChatOpen(false)}
-          state={state}
-          onUpdateChatMessages={handleUpdateChatMessages}
-          onOpenSettings={() => {
-            setIsAiChatOpen(false);
-            handleToggleAppMode('dashboard');
-            setActiveTab('settings');
-          }}
-        />
-
         {/* Pomodoro Fokus-Timer */}
         <FocusTimerModal
           isOpen={isFocusModalOpen}
@@ -698,17 +673,6 @@ export const App: React.FC = () => {
               <span className="hidden sm:inline">Minimaler Modus</span>
             </button>
 
-            {/* KI-Begleiter Drawer öffnen */}
-            <button
-              type="button"
-              onClick={() => setIsAiChatOpen(true)}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="KI Self-Leadership Begleiter öffnen"
-            >
-              <Bot className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">KI Coach</span>
-            </button>
-
             {/* Focus Timer Button */}
             <button
               type="button"
@@ -743,87 +707,45 @@ export const App: React.FC = () => {
               />
             </button>
 
-            {/* Desktop Tabs */}
-            <nav className="hidden lg:flex items-center gap-1 ml-3 pl-3 border-l border-[#DDD6C8]">
-              <button
-                onClick={() => setActiveTab('today')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                  activeTab === 'today'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                {t.tabToday}
-              </button>
-              <button
-                onClick={() => setActiveTab('commitments')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'commitments'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5" />
-                <span>Commitments</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('vision')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'vision'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                <span>Vision Board</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('habits')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                  activeTab === 'habits'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                {t.tabHabits}
-              </button>
-              <button
-                onClick={() => setActiveTab('goals')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                  activeTab === 'goals'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                {t.tabGoals}
-              </button>
-              <button
-                onClick={() => setActiveTab('tree')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                  activeTab === 'tree'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                {t.tabTree}
-              </button>
-              <button
-                onClick={() => setActiveTab('settings')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                  activeTab === 'settings'
-                    ? 'bg-[#2E4736] text-white shadow-sm'
-                    : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                }`}
-              >
-                {t.tabSettings}
-              </button>
-            </nav>
           </div>
         </div>
       </header>
 
-      {/* Hauptbereich */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+      {/* Desktop-Seitenleiste + Hauptbereich */}
+      <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
+        <aside className="hidden lg:block">
+          <div className="sticky top-20 rooted-card p-2 space-y-1">
+            {[
+              { id: 'today' as const, label: t.tabToday, icon: CalendarDays },
+              { id: 'commitments' as const, label: 'Commitments', icon: Flame },
+              { id: 'vision' as const, label: 'Vision Board', icon: ImageIcon },
+              { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
+              { id: 'goals' as const, label: t.tabGoals, icon: Target },
+              { id: 'tree' as const, label: t.tabTree, icon: ShieldCheck },
+              { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#2E4736] text-white shadow-sm'
+                      : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        <main className="min-w-0">
         {/* Tab 1: Tag & Ablauf (Timeline + Check-in + Review) */}
         {activeTab === 'today' && (
           <div className="space-y-6 animate-fade-in">
@@ -860,8 +782,6 @@ export const App: React.FC = () => {
                     onSaveCheckIn={handleSaveCheckIn}
                     onTransferKeyStep={handleTransferKeyStep}
                     language={state.language}
-                    aiSettings={state.aiSettings}
-                    identity={state.identity}
                   />
                 </div>
               )}
@@ -1010,14 +930,14 @@ export const App: React.FC = () => {
               state={state}
               onRestoreState={handleRestoreState}
               onUpdateLanguage={handleUpdateLanguage}
-              onUpdateAiSettings={handleUpdateAiSettings}
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
             />
           </div>
         )}
-      </main>
+        </main>
+      </div>
 
       {/* Mobiler Footer / Tab Bar */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FAF7F2]/95 border-t border-[#DDD6C8] px-2 py-1.5 flex justify-around items-center backdrop-blur-md">
@@ -1088,18 +1008,6 @@ export const App: React.FC = () => {
         initialItem={editingItem}
         defaultDate={selectedDate}
         goals={state.goals}
-      />
-
-      {/* Globaler KI-Begleiter Drawer */}
-      <AiChatDrawer
-        isOpen={isAiChatOpen}
-        onClose={() => setIsAiChatOpen(false)}
-        state={state}
-        onUpdateChatMessages={handleUpdateChatMessages}
-        onOpenSettings={() => {
-          setIsAiChatOpen(false);
-          setActiveTab('settings');
-        }}
       />
 
       {/* Mindful Focus Companion (Pomodoro & Erdungs-Impulse) */}

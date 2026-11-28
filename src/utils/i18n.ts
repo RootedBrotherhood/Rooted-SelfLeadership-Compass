@@ -8,7 +8,7 @@ export const translations = {
     tabHabits: 'Gewohnheiten',
     tabGoals: 'Ziele & Richtung',
     tabTree: 'Baum & Identität',
-    tabSettings: 'Einstellungen & AI',
+    tabSettings: 'Einstellungen',
     
     // Check-in
     checkInTitle: 'Morgen-Check-in',

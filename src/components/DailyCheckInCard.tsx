@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { DailyCheckIn, EnergyLevel, Language, IdentityProfile, AiSettings } from '../types';
+import { DailyCheckIn, EnergyLevel, Language } from '../types';
 import { getT } from '../utils/i18n';
-import { fetchPersonalizedAiAdvice } from '../utils/ai';
-import { Sparkles, ArrowRight, Check, Battery, BatteryMedium, BatteryCharging, Bot, Loader2 } from 'lucide-react';
+import { ArrowRight, Check, Battery, BatteryMedium, BatteryCharging } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 
 interface DailyCheckInCardProps {
   date: string;
   checkIn?: DailyCheckIn;
   language: Language;
-  identity: IdentityProfile;
-  aiSettings: AiSettings;
   onSaveCheckIn: (checkIn: DailyCheckIn) => void;
   onTransferKeyStep: (stepTitle: string) => void;
 }
@@ -19,8 +16,6 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   date,
   checkIn,
   language,
-  identity,
-  aiSettings,
   onSaveCheckIn,
   onTransferKeyStep,
 }) => {
@@ -29,8 +24,6 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   const [presentAndNeeded, setPresentAndNeeded] = useState(checkIn?.presentAndNeeded || '');
   const [keyStep, setKeyStep] = useState(checkIn?.keyStep || '');
   const [transferred, setTransferred] = useState(Boolean(checkIn?.keyStepTransferred));
-  const [aiAdvice, setAiAdvice] = useState<string | undefined>(checkIn?.aiAdvice);
-  const [isAiLoading, setIsAiLoading] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
@@ -38,15 +31,13 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
     setPresentAndNeeded(checkIn?.presentAndNeeded || '');
     setKeyStep(checkIn?.keyStep || '');
     setTransferred(Boolean(checkIn?.keyStepTransferred));
-    setAiAdvice(checkIn?.aiAdvice);
   }, [date, checkIn]);
 
   const handleUpdate = (
     newEnergy: EnergyLevel | undefined,
     newPresent: string,
     newStep: string,
-    isTransferred = transferred,
-    newAdvice = aiAdvice
+    isTransferred = transferred
   ) => {
     const updated: DailyCheckIn = {
       date,
@@ -54,7 +45,6 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
       presentAndNeeded: newPresent,
       keyStep: newStep,
       keyStepTransferred: isTransferred,
-      aiAdvice: newAdvice,
       updatedAt: new Date().toISOString(),
     };
     onSaveCheckIn(updated);
@@ -73,26 +63,6 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
     onTransferKeyStep(keyStep.trim());
     setTransferred(true);
     handleUpdate(energy, presentAndNeeded, keyStep, true);
-  };
-
-  const handleRequestAiAdvice = async () => {
-    setIsAiLoading(true);
-    try {
-      const advice = await fetchPersonalizedAiAdvice({
-        aiSettings,
-        identity,
-        energyLevel: energy,
-        presentAndNeeded,
-        keyStep,
-        language,
-      });
-      setAiAdvice(advice);
-      handleUpdate(energy, presentAndNeeded, keyStep, transferred, advice);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsAiLoading(false);
-    }
   };
 
   return (
@@ -235,51 +205,6 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
           </div>
         </div>
 
-        {/* 4. AI Assistent Button & Ratschlag-Box */}
-        <div className="pt-2 border-t border-[#DDD6C8]/60">
-          {!aiAdvice && (
-            <button
-              type="button"
-              disabled={isAiLoading}
-              onClick={handleRequestAiAdvice}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#E2DBD0] text-[#1C261F] border border-[#D8D0C0] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              {isAiLoading ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{t.aiAdviceLoading}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-3.5 h-3.5 text-[#2E4736]" />
-                  <span>{t.aiAdviceBtn}</span>
-                </>
-              )}
-            </button>
-          )}
-
-          {aiAdvice && (
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] text-xs space-y-1.5 animate-fade-in">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold uppercase tracking-wider text-[#556358] flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5 text-[#2E4736]" />
-                  {t.aiAdviceTitle}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleRequestAiAdvice}
-                  disabled={isAiLoading}
-                  className="text-[11px] text-[#556358] hover:text-[#1C261F] underline cursor-pointer"
-                >
-                  Neu generieren
-                </button>
-              </div>
-              <p className="leading-relaxed font-serif text-[13px] text-[#1C261F] italic">
-                „{aiAdvice}“
-              </p>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

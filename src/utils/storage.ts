@@ -7,7 +7,6 @@ import {
   VisionItem,
   IdentityProfile,
   AiSettings,
-  SupabaseSettings,
 } from '../types';
 import { getLocalDateString } from './date';
 
@@ -103,6 +102,36 @@ export const SAMPLE_VISION_ITEMS: VisionItem[] = [
     category: 'vision',
     isDailyAnchor: false,
     order: 1,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'vision-3',
+    title: 'Buch & klare Gedanken',
+    description: 'Die vergessene Beziehung in ruhiger, ehrlicher Sprache zu Ende bringen.',
+    imageUrl: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80',
+    category: 'goal',
+    isDailyAnchor: false,
+    order: 2,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'vision-4',
+    title: 'Bewegung & Selbstfürsorge',
+    description: 'Erdung durch frische Luft, Körperlichkeit und bewusste Pausen.',
+    imageUrl: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80',
+    category: 'value',
+    isDailyAnchor: false,
+    order: 3,
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'vision-5',
+    title: 'Rooted Brotherhood',
+    description: 'Männer begleiten, echte Gespräche führen und Gemeinschaft ohne Vergleich leben.',
+    imageUrl: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80',
+    category: 'identity',
+    isDailyAnchor: false,
+    order: 4,
     createdAt: new Date().toISOString(),
   },
 ];

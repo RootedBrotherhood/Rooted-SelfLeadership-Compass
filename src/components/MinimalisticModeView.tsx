@@ -286,33 +286,43 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rooted-card p-5 space-y-3 bg-white border border-[#DDD6C8]">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
-              <Compass className="w-4 h-4" />
-              <span>Dein Identitäts-Anker</span>
+          <div className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]">
+            <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-stone-900">
+              <img
+                src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80"
+                alt="Ruhiger Wald als Symbol für Verwurzelung"
+                className="w-full h-full object-cover opacity-90"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
             </div>
-            <p className="font-serif italic text-sm text-stone-800">
-              „{identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“
-            </p>
-            {identity.values && identity.values.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {identity.values.map((val, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626]"
-                  >
-                    {val}
-                  </span>
-                ))}
+            <div className="p-5 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                <Compass className="w-4 h-4" />
+                <span>Dein Identitäts-Anker</span>
               </div>
-            )}
-            <button
-              type="button"
-              onClick={onSwitchToDashboard}
-              className="text-xs text-emerald-800 font-semibold underline block pt-1 cursor-pointer"
-            >
-              Eigenes Bild im Vision Board anlegen &rarr;
-            </button>
+              <p className="font-serif italic text-sm text-stone-800">
+                „{identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“
+              </p>
+              {identity.values && identity.values.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {identity.values.map((val, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626]"
+                    >
+                      {val}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={onSwitchToDashboard}
+                className="text-xs text-emerald-800 font-semibold underline block pt-1 cursor-pointer"
+              >
+                Eigenes Bild im Vision Board anlegen &rarr;
+              </button>
+            </div>
           </div>
         )}
 

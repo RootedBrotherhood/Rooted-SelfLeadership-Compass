@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import {
   RootedState,
   Language,
-  AiSettings,
   GoogleCalendarSettings,
   TimelineItem,
   SupabaseSettings,
@@ -31,7 +30,6 @@ import {
   Upload,
   RotateCcw,
   Sparkles,
-  Bot,
   Globe,
   Key,
   Check,
@@ -43,13 +41,11 @@ import {
   Unlink,
   RefreshCw,
   FileText,
-  Mic,
   BookOpen,
   Shield,
   Cloud,
   Database,
   Copy,
-  ExternalLink,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -57,7 +53,6 @@ interface SettingsBackupViewProps {
   state: RootedState;
   onRestoreState: (newState: RootedState) => void;
   onUpdateLanguage: (language: Language) => void;
-  onUpdateAiSettings: (aiSettings: AiSettings) => void;
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
@@ -67,7 +62,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   state,
   onRestoreState,
   onUpdateLanguage,
-  onUpdateAiSettings,
   onUpdateGoogleCalendar,
   onUpdateSupabaseSettings,
   onImportItems,
@@ -86,19 +80,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [gcalLoading, setGcalLoading] = useState(false);
   const [gcalAccessToken, setGcalAccessToken] = useState<string | null>(null);
 
-  // Lokaler State für AI-Einstellungen
-  const [aiApiKey, setAiApiKey] = useState(state.aiSettings?.apiKey || '');
-  const [aiProvider, setAiProvider] = useState<'openrouter' | 'openai'>(
-    state.aiSettings?.provider || 'openrouter'
-  );
-  const [aiModel, setAiModel] = useState(
-    state.aiSettings?.model || (state.aiSettings?.provider === 'openai' ? 'gpt-4o-mini' : 'google/gemini-2.0-flash-001')
-  );
-  const [whisperApiKey, setWhisperApiKey] = useState(state.aiSettings?.whisperApiKey || '');
-  const [whisperProvider, setWhisperProvider] = useState<'groq' | 'openai'>(
-    state.aiSettings?.whisperProvider || 'groq'
-  );
-  const [aiSavedNotice, setAiSavedNotice] = useState(false);
   const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(true);
 
   // Supabase State
@@ -250,20 +231,6 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
 
     setConfirmDialog(null);
     setTimeout(() => setStatusMsg(null), 3000);
-  };
-
-  const handleSaveAi = (e: React.FormEvent) => {
-    e.preventDefault();
-    const updated: AiSettings = {
-      apiKey: aiApiKey.trim() || undefined,
-      provider: aiProvider,
-      model: aiModel.trim() || undefined,
-      whisperApiKey: whisperApiKey.trim() || undefined,
-      whisperProvider: whisperProvider,
-    };
-    onUpdateAiSettings(updated);
-    setAiSavedNotice(true);
-    setTimeout(() => setAiSavedNotice(false), 2500);
   };
 
   // Google Calendar Handlers
@@ -595,143 +562,6 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
             </p>
           </div>
         </div>
-      </div>
-
-      {/* 2. KI-Begleiter (Optional) */}
-      <div className="rooted-card p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-[#2E4736]" />
-            <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-              {t.aiConfigTitle}
-            </h3>
-          </div>
-          {aiApiKey ? (
-            <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <Check className="w-3 h-3 text-[#2E4736]" /> API aktiv
-            </span>
-          ) : (
-            <span className="text-[11px] text-[#7C8B80] bg-[#F5F2EB] px-2.5 py-0.5 rounded-full">
-              Lokale Weisheit aktiv (kein Key nötig)
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-[#556358] leading-relaxed">
-          Rooted funktioniert vollständig lokal und privat. Wenn du deinen eigenen Key (z. B. von OpenRouter oder OpenAI) hinterlegst, formt die KI persönliche Tages-Impulse anhand deiner Werte und deines Identitätsprofils.
-        </p>
-
-        <form onSubmit={handleSaveAi} className="space-y-4 pt-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Anbieter
-              </label>
-              <select
-                value={aiProvider}
-                onChange={(e) => {
-                  const p = e.target.value as 'openrouter' | 'openai';
-                  setAiProvider(p);
-                  if (p === 'openrouter' && !aiModel) setAiModel('google/gemini-2.0-flash-001');
-                  if (p === 'openai' && !aiModel) setAiModel('gpt-4o-mini');
-                }}
-                className="rooted-input w-full text-xs px-3 py-2"
-              >
-                <option value="openrouter">OpenRouter (Empfohlen)</option>
-                <option value="openai">OpenAI</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Modell
-              </label>
-              <input
-                type="text"
-                value={aiModel}
-                onChange={(e) => setAiModel(e.target.value)}
-                placeholder="google/gemini-2.0-flash-001"
-                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#556358] mb-1 flex items-center gap-1">
-              <Key className="w-3.5 h-3.5 text-[#556358]" /> API-Key
-            </label>
-            <input
-              type="password"
-              value={aiApiKey}
-              onChange={(e) => setAiApiKey(e.target.value)}
-              placeholder="sk-or-v1-... oder sk-proj-..."
-              className="rooted-input w-full text-xs px-3 py-2 font-mono"
-            />
-            <p className="text-[11px] text-[#7C8B80] mt-1">
-              Dein Key bleibt nur lokal im Speicher deines Browsers und wird niemals auf fremde Server geladen.
-            </p>
-          </div>
-
-          {/* Whisper Spracherkennung (Präzises Diktat) */}
-          <div className="pt-4 border-t border-[#DDD6C8]/60 space-y-3">
-            <div className="flex items-center gap-2">
-              <Mic className="w-4 h-4 text-[#2E4736]" />
-              <h4 className="text-xs font-bold text-[#1C261F]">
-                Sprachaufnahme & Whisper-Transkription
-              </h4>
-            </div>
-            <p className="text-[11px] text-[#556358] leading-relaxed">
-              Standard-Browser-Diktat bricht oft ab oder macht Fehler. Mit <strong>Whisper</strong> werden Audionotizen per Mikrofon aufgenommen und fehlerfrei transkribiert.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  Whisper Anbieter
-                </label>
-                <select
-                  value={whisperProvider}
-                  onChange={(e) => setWhisperProvider(e.target.value as 'groq' | 'openai')}
-                  className="rooted-input w-full text-xs px-3 py-2"
-                >
-                  <option value="groq">Groq Whisper (Empfohlen, ultraschnell, ~$0.0007/min)</option>
-                  <option value="openai">OpenAI Whisper (whisper-1, ~$0.006/min)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  Whisper API-Key (Groq oder OpenAI)
-                </label>
-                <input
-                  type="password"
-                  value={whisperApiKey}
-                  onChange={(e) => setWhisperApiKey(e.target.value)}
-                  placeholder="gsk_... oder sk-..."
-                  className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-                />
-              </div>
-            </div>
-            <p className="text-[10px] text-[#7C8B80]">
-              Tipp: Ein kostenloser API-Key bei <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> liefert sofortige Transkriptionen in Echtzeit.
-            </p>
-          </div>
-
-          <div className="flex justify-end pt-1">
-            <button
-              type="submit"
-              className="rooted-btn-primary px-4 py-2 text-xs cursor-pointer shadow-sm"
-            >
-              {aiSavedNotice ? (
-                <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> Gespeichert
-                </span>
-              ) : (
-                'KI- & Spracheinstellungen speichern'
-              )}
-            </button>
-          </div>
-        </form>
       </div>
 
       {/* 3. Supabase Cloud-Synchronisation (Multi-Device: Mac + iPhone) */}
