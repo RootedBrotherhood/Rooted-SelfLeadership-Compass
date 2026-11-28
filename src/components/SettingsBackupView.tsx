@@ -61,6 +61,7 @@ interface SettingsBackupViewProps {
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
+  onOpenOnboarding?: () => void;
 }
 
 export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
@@ -71,6 +72,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateGoogleCalendar,
   onUpdateSupabaseSettings,
   onImportItems,
+  onOpenOnboarding,
 }) => {
   const t = getT(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -414,25 +416,44 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
           </h3>
         </div>
 
-        <div className="flex gap-2">
-          {[
-            { id: 'de', label: 'Deutsch' },
-            { id: 'en', label: 'English' },
-            { id: 'lv', label: 'Latviešu' },
-          ].map((lang) => (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex gap-2">
+            {[
+              { id: 'de', label: 'Deutsch' },
+              { id: 'en', label: 'English' },
+              { id: 'lv', label: 'Latviešu' },
+            ].map((lang) => (
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => onUpdateLanguage(lang.id as Language)}
+                className={`px-4 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                  state.language === lang.id
+                    ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                    : 'bg-white text-[#556358] border-[#DDD6C8] hover:border-[#BDB3A1] hover:text-[#1C261F]'
+                }`}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+
+          {onOpenOnboarding && (
             <button
-              key={lang.id}
               type="button"
-              onClick={() => onUpdateLanguage(lang.id as Language)}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                state.language === lang.id
-                  ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
-                  : 'bg-white text-[#556358] border-[#DDD6C8] hover:border-[#BDB3A1] hover:text-[#1C261F]'
-              }`}
+              onClick={onOpenOnboarding}
+              className="px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              {lang.label}
+              <Sprout className="w-3.5 h-3.5" />
+              <span>
+                {state.language === 'en'
+                  ? 'View Onboarding Tour'
+                  : state.language === 'lv'
+                  ? 'Atvērt ievadkursu'
+                  : 'Onboarding-Tour ansehen'}
+              </span>
             </button>
-          ))}
+          )}
         </div>
       </div>
 

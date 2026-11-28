@@ -41,6 +41,7 @@ import { FocusTimerModal } from './components/FocusTimerModal';
 import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import { RootedMobileNav } from './components/RootedMobileNav';
+import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import {
   CalendarDays,
   Target,
@@ -71,6 +72,9 @@ export const App: React.FC = () => {
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(
+    state.hasCompletedOnboarding === false
+  );
 
   const t = getT(state.language);
 
@@ -119,6 +123,16 @@ export const App: React.FC = () => {
 
   const handleUpdateLanguage = (newLang: Language) => {
     setState((prev) => ({ ...prev, language: newLang }));
+  };
+
+  const handleCompleteOnboarding = (selectedLanguage: Language, selectedMode: AppMode) => {
+    setState((prev) => ({
+      ...prev,
+      hasCompletedOnboarding: true,
+      language: selectedLanguage,
+      appMode: selectedMode,
+    }));
+    setIsOnboardingOpen(false);
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -683,6 +697,15 @@ export const App: React.FC = () => {
           syncStatus={syncStatus}
           syncKey={state.supabaseSettings?.syncKey}
         />
+
+        {/* Onboarding Wizard mit Sprachauswahl */}
+        <RootedOnboardingModal
+          isOpen={isOnboardingOpen}
+          initialLanguage={state.language}
+          initialMode={state.appMode || 'minimal'}
+          onComplete={handleCompleteOnboarding}
+          onClose={() => setIsOnboardingOpen(false)}
+        />
       </div>
     );
   }
@@ -999,6 +1022,7 @@ export const App: React.FC = () => {
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
+              onOpenOnboarding={() => setIsOnboardingOpen(true)}
             />
           </div>
         )}
@@ -1130,6 +1154,15 @@ export const App: React.FC = () => {
         onCopyNotion={handleCopyNotion}
         syncStatus={syncStatus}
         syncKey={state.supabaseSettings?.syncKey}
+      />
+
+      {/* Onboarding Wizard mit Sprachauswahl */}
+      <RootedOnboardingModal
+        isOpen={isOnboardingOpen}
+        initialLanguage={state.language}
+        initialMode={state.appMode || 'minimal'}
+        onComplete={handleCompleteOnboarding}
+        onClose={() => setIsOnboardingOpen(false)}
       />
     </div>
   );

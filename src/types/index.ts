@@ -162,5 +162,6 @@ export interface RootedState {
   checkIns: Record<string, DailyCheckIn>;
   reviews: Record<string, DailyReview>;
   activeDays: string[]; // Liste besuchter Tage (YYYY-MM-DD) für das Baumwachstum
+  hasCompletedOnboarding?: boolean;
 }
 

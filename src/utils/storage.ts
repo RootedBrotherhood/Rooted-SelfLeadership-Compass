@@ -236,6 +236,7 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   checkIns: {},
   reviews: {},
   activeDays: [getLocalDateString()],
+  hasCompletedOnboarding: false,
 };
 
 export const SAMPLE_GOALS: Goal[] = [
@@ -351,6 +352,10 @@ export function loadRootedState(): RootedState {
       checkIns: parsed.checkIns || {},
       reviews: parsed.reviews || {},
       activeDays,
+      hasCompletedOnboarding:
+        parsed.hasCompletedOnboarding !== undefined
+          ? Boolean(parsed.hasCompletedOnboarding)
+          : false,
     };
 
     saveRootedState(state);

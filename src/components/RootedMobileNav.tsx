@@ -27,7 +27,7 @@ interface RootedMobileNavProps {
   appMode: AppMode;
   onToggleAppMode: (mode?: AppMode) => void;
   language: Language;
-  onUpdateLanguage: (lang: Language) => void;
+  onUpdateLanguage?: (lang: Language) => void;
   activeDaysCount: number;
   onOpenFocusTimer: () => void;
   onCopyNotion: () => void;
@@ -145,33 +145,6 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
             </div>
           </div>
 
-          {/* 2. Sprachauswahl DE / EN / LV */}
-          <div className="bg-white p-3 rounded-2xl border border-[#DDD6C8]/80 shadow-xs space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-stone-500">
-              <span>{isEn ? 'Language' : isLv ? 'Valoda' : 'Sprache'}</span>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {[
-                { code: 'de' as const, label: 'Deutsch', flag: '🇩🇪' },
-                { code: 'en' as const, label: 'English', flag: '🇬🇧' },
-                { code: 'lv' as const, label: 'Latviešu', flag: '🇱🇻' },
-              ].map((lang) => (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => onUpdateLanguage(lang.code)}
-                  className={`py-1.5 px-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                    language === lang.code
-                      ? 'bg-[#2E4736] text-white font-semibold shadow-xs'
-                      : 'bg-[#EDE8DE]/60 hover:bg-[#DDD6C8] text-stone-700'
-                  }`}
-                >
-                  <span>{lang.flag}</span>
-                  <span>{lang.code.toUpperCase()}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           {/* 3. Navigation zu Bereichen */}
           <div className="space-y-1">
