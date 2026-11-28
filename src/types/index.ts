@@ -135,6 +135,15 @@ export interface GoogleCalendarSettings {
   autoSync?: boolean;
 }
 
+export interface SupabaseSettings {
+  url?: string;
+  anonKey?: string;
+  syncKey?: string; // z. B. persönlicher Sync-Schlüssel (z. B. "lasse-rooted")
+  connected: boolean;
+  lastSyncedAt?: string;
+  autoSync?: boolean;
+}
+
 export interface RootedState {
   version: number;
   theme: AppTheme;
@@ -149,6 +158,7 @@ export interface RootedState {
   aiSettings: AiSettings;
   chatMessages?: ChatMessage[];
   googleCalendar?: GoogleCalendarSettings;
+  supabaseSettings?: SupabaseSettings;
   checkIns: Record<string, DailyCheckIn>;
   reviews: Record<string, DailyReview>;
   activeDays: string[]; // Liste besuchter Tage (YYYY-MM-DD) für das Baumwachstum

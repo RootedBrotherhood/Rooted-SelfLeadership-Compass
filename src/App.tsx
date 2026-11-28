@@ -14,12 +14,14 @@ import {
   VisionItem,
   ChatMessage,
   AppMode,
+  SupabaseSettings,
 } from './types';
 import {
   loadRootedState,
   saveRootedState,
   SAMPLE_GOALS,
 } from './utils/storage';
+import { uploadStateToSupabase } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
 import { getT } from './utils/i18n';
 import { TreeMetaphor } from './components/TreeMetaphor';
@@ -52,6 +54,7 @@ import {
   Maximize2,
   Image as ImageIcon,
   Flame,
+  Cloud,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -63,6 +66,7 @@ export const App: React.FC = () => {
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
 
   const t = getT(state.language);
 
@@ -79,6 +83,25 @@ export const App: React.FC = () => {
     saveRootedState(state);
   }, [state]);
 
+  // Auto-Sync zu Supabase Cloud mit Debounce (2.5 Sekunden nach Änderungen)
+  useEffect(() => {
+    if (!state.supabaseSettings?.connected || state.supabaseSettings?.autoSync === false) {
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setSyncStatus('syncing');
+      const res = await uploadStateToSupabase(state);
+      if (res.success) {
+        setSyncStatus('synced');
+      } else {
+        setSyncStatus('error');
+      }
+    }, 2500);
+
+    return () => clearTimeout(timer);
+  }, [state]);
+
   // Tagesbesuch registrieren (für Baum-Wachstum)
   useEffect(() => {
     const today = getLocalDateString();
@@ -92,6 +115,10 @@ export const App: React.FC = () => {
 
   const handleUpdateLanguage = (newLang: Language) => {
     setState((prev) => ({ ...prev, language: newLang }));
+  };
+
+  const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
+    setState((prev) => ({ ...prev, supabaseSettings }));
   };
 
   const handleUpdateAiSettings = (aiSettings: AiSettings) => {
@@ -546,6 +573,20 @@ export const App: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              {state.supabaseSettings?.connected && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleToggleAppMode('dashboard');
+                    setActiveTab('settings');
+                  }}
+                  className="p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  title={`Supabase Cloud: ${syncStatus === 'syncing' ? 'Synchronisiert...' : syncStatus === 'error' ? 'Sync-Fehler' : 'Verbunden & Gesichert'}`}
+                >
+                  <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
+                </button>
+              )}
               {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
               <button
                 type="button"
@@ -634,6 +675,18 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            {state.supabaseSettings?.connected && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                className="p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                title={`Supabase Cloud: ${syncStatus === 'syncing' ? 'Synchronisiert...' : syncStatus === 'error' ? 'Sync-Fehler' : 'Verbunden & Gesichert'}`}
+              >
+                <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
+              </button>
+            )}
+
             {/* Minimalistic Mode Umschalter */}
             <button
               type="button"
@@ -959,6 +1012,7 @@ export const App: React.FC = () => {
               onUpdateLanguage={handleUpdateLanguage}
               onUpdateAiSettings={handleUpdateAiSettings}
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
+              onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
             />
           </div>

@@ -1,0 +1,212 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { RootedState, SupabaseSettings } from '../types';
+
+let cachedClient: SupabaseClient | null = null;
+let cachedKey = '';
+
+/**
+ * Ermittelt die effektiven Supabase-Zugangsdaten (priorisiert Benutzereinstellungen, Fallback auf VITE_*-Umgebungsvariablen)
+ */
+export function getEffectiveSupabaseConfig(settings?: SupabaseSettings): {
+  url: string;
+  anonKey: string;
+  syncKey: string;
+} {
+  const envUrl = (import.meta.env.VITE_SUPABASE_URL as string) || '';
+  const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || '';
+  const envSyncKey = (import.meta.env.VITE_SUPABASE_SYNC_KEY as string) || 'lasse-rooted';
+
+  const url = (settings?.url || envUrl || '').trim();
+  const anonKey = (settings?.anonKey || envAnonKey || '').trim();
+  const syncKey = (settings?.syncKey || envSyncKey || 'lasse-rooted').trim();
+
+  return { url, anonKey, syncKey };
+}
+
+/**
+ * Gibt einen initialisierten Supabase-Client zurück oder null, falls Konfiguration fehlt.
+ */
+export function getSupabaseClient(settings?: SupabaseSettings): SupabaseClient | null {
+  const { url, anonKey } = getEffectiveSupabaseConfig(settings);
+
+  if (!url || !anonKey) {
+    return null;
+  }
+
+  const clientIdentifier = `${url}:::${anonKey}`;
+  if (cachedClient && cachedKey === clientIdentifier) {
+    return cachedClient;
+  }
+
+  try {
+    cachedClient = createClient(url, anonKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+    cachedKey = clientIdentifier;
+    return cachedClient;
+  } catch (err) {
+    console.error('Fehler beim Initialisieren des Supabase-Clients:', err);
+    return null;
+  }
+}
+
+/**
+ * Testet die Verbindung zur Supabase-Tabelle `rooted_sync`
+ */
+export async function testSupabaseConnection(
+  url: string,
+  anonKey: string,
+  syncKey: string = 'lasse-rooted'
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const cleanUrl = url.trim();
+    const cleanKey = anonKey.trim();
+
+    if (!cleanUrl.startsWith('https://')) {
+      return { success: false, message: 'Die Supabase URL muss mit https:// beginnen.' };
+    }
+    if (!cleanKey) {
+      return { success: false, message: 'Der Supabase Anon Key darf nicht leer sein.' };
+    }
+
+    const testClient = createClient(cleanUrl, cleanKey, {
+      auth: { persistSession: false },
+    });
+
+    // Testabfrage auf die Tabelle rooted_sync
+    const { data, error } = await testClient
+      .from('rooted_sync')
+      .select('id, updated_at')
+      .eq('id', syncKey.trim())
+      .limit(1);
+
+    if (error) {
+      if (error.code === '42P01') {
+        return {
+          success: false,
+          message:
+            'Tabelle "rooted_sync" wurde noch nicht erstellt. Bitte führe das SQL-Skript im Supabase SQL Editor aus.',
+        };
+      }
+      return {
+        success: false,
+        message: `Supabase meldet: ${error.message} (Code: ${error.code})`,
+      };
+    }
+
+    const foundText = data && data.length > 0 ? ' (Bestehender Spielstand gefunden)' : ' (Bereit für ersten Sync)';
+    return {
+      success: true,
+      message: `Verbindung erfolgreich hergestellt!${foundText}`,
+    };
+  } catch (err: unknown) {
+    const error = err as Error;
+    return {
+      success: false,
+      message: `Verbindungsfehler: ${error.message || 'Unbekannter Fehler'}`,
+    };
+  }
+}
+
+/**
+ * Lädt den aktuellen Rooted-Zustand in Supabase hoch (Upsert in `rooted_sync`)
+ */
+export async function uploadStateToSupabase(
+  state: RootedState
+): Promise<{ success: boolean; message: string; timestamp?: string }> {
+  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(state.supabaseSettings);
+
+  if (!url || !anonKey) {
+    return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
+  }
+
+  const client = getSupabaseClient(state.supabaseSettings);
+  if (!client) {
+    return { success: false, message: 'Supabase Client konnte nicht erstellt werden.' };
+  }
+
+  try {
+    const nowIso = new Date().toISOString();
+
+    // Bereinigter State für die Cloud (ohne redundante Riesen-Caches)
+    const payload = {
+      id: syncKey,
+      state_data: state,
+      updated_at: nowIso,
+    };
+
+    const { error } = await client
+      .from('rooted_sync')
+      .upsert(payload, { onConflict: 'id' });
+
+    if (error) {
+      return { success: false, message: `Upload fehlgeschlagen: ${error.message}` };
+    }
+
+    return {
+      success: true,
+      message: 'Erfolgreich in Supabase Cloud gesichert.',
+      timestamp: nowIso,
+    };
+  } catch (err: unknown) {
+    const error = err as Error;
+    return {
+      success: false,
+      message: `Upload-Fehler: ${error.message || 'Netzwerkfehler'}`,
+    };
+  }
+}
+
+/**
+ * Lädt den gespeicherten Rooted-Zustand aus Supabase herunter
+ */
+export async function fetchStateFromSupabase(
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; state?: RootedState; message: string; updatedAt?: string }> {
+  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(settings);
+
+  if (!url || !anonKey) {
+    return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
+  }
+
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { success: false, message: 'Supabase Client nicht verfügbar.' };
+  }
+
+  try {
+    const { data, error } = await client
+      .from('rooted_sync')
+      .select('state_data, updated_at')
+      .eq('id', syncKey)
+      .maybeSingle();
+
+    if (error) {
+      return { success: false, message: `Download fehlgeschlagen: ${error.message}` };
+    }
+
+    if (!data || !data.state_data) {
+      return {
+        success: false,
+        message: `In Supabase wurde noch kein Datensatz mit dem Schlüssel "${syncKey}" gefunden.`,
+      };
+    }
+
+    const fetchedState = data.state_data as RootedState;
+    return {
+      success: true,
+      state: fetchedState,
+      updatedAt: data.updated_at,
+      message: 'Daten erfolgreich aus Supabase Cloud geladen.',
+    };
+  } catch (err: unknown) {
+    const error = err as Error;
+    return {
+      success: false,
+      message: `Download-Fehler: ${error.message || 'Netzwerkfehler'}`,
+    };
+  }
+}
