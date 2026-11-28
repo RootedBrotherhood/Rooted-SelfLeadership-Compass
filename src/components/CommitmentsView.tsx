@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Commitment, CommitmentLog } from '../types';
 import {
-  Video,
+  Compass,
   CheckCircle2,
   Clock,
   Sparkles,
@@ -13,7 +13,6 @@ import {
   Check,
   Edit2,
   Trash2,
-  Upload,
 } from 'lucide-react';
 
 interface CommitmentsViewProps {
@@ -46,7 +45,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
   const [returnPlan, setReturnPlan] = useState('');
   const [nextConcreteAction, setNextConcreteAction] = useState('');
   const [frequency, setFrequency] = useState<'daily' | 'weekdays' | 'custom'>('daily');
-  const [isYouTube, setIsYouTube] = useState(false);
 
   const openCreateModal = () => {
     setEditingCommitment(null);
@@ -57,7 +55,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
     setReturnPlan('');
     setNextConcreteAction('');
     setFrequency('daily');
-    setIsYouTube(false);
     setIsModalOpen(true);
   };
 
@@ -70,7 +67,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
     setReturnPlan(c.returnPlan);
     setNextConcreteAction(c.nextConcreteAction || '');
     setFrequency(c.frequency);
-    setIsYouTube(Boolean(c.isYouTubeCommitment));
     setIsModalOpen(true);
   };
 
@@ -93,7 +89,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
       nextConcreteAction: nextConcreteAction.trim() || undefined,
       frequency,
       status: editingCommitment ? editingCommitment.status : 'active',
-      isYouTubeCommitment: isYouTube,
+      isYouTubeCommitment: false,
       logs: editingCommitment ? editingCommitment.logs : {},
     });
 
@@ -121,14 +117,14 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD6C8] pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <Video className="w-5 h-5 text-emerald-800" />
+            <Compass className="w-5 h-5 text-emerald-800" />
             <h2 className="text-xl font-serif font-bold text-[#1C261F]">
               Commitments & Tägliche Handlungen
             </h2>
           </div>
           <p className="text-xs text-[#556358] mt-1 max-w-xl">
             Verbinde deine Vision mit verbindlichen, echten Schritten in der Wirklichkeit. 
-            Mit separatem Tracking für <strong>Aufnehmen & Veröffentlichen</strong>, geschützten Mini-Versionen für schwere Tage und schamfreien Wiedereinstiegs-Plänen.
+            Mit verlässlicher täglicher Umsetzung, geschützten Mini-Versionen für schwere Tage und schamfreien Wiedereinstiegs-Plänen.
           </p>
         </div>
 
@@ -147,7 +143,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
         {commitments.map((c) => {
           const todayLog: CommitmentLog = c.logs[selectedDate] || {};
           const isTodayRecorded = Boolean(todayLog.recorded);
-          const isTodayPublished = Boolean(todayLog.published);
           const isSmallVersionUsed = Boolean(todayLog.completedSmallVersion);
 
           return (
@@ -162,7 +157,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      {c.isYouTubeCommitment ? '🎬 YouTube Commitment' : '🌱 Verbindliches Commitment'}
+                      🌱 Verbindliches Commitment
                     </span>
                     <span className="text-[11px] text-[#556358] font-medium">
                       Frequenz: {c.frequency === 'daily' ? 'Täglich' : 'Werktage'}
@@ -242,106 +237,37 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   </span>
                 </div>
 
-                {c.isYouTubeCommitment ? (
-                  /* YouTube Spezifisch: Aufnehmen vs. Veröffentlichen */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* 1. Aufgenommen */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onToggleCommitmentAction(c.id, selectedDate, 'recorded')
-                      }
-                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                        isTodayRecorded
-                          ? 'bg-emerald-50 border-emerald-400 shadow-sm'
-                          : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                          <Video className="w-4 h-4 text-emerald-700" />
-                          <span>1. Video aufgenommen</span>
-                        </div>
-                        <p className="text-[11px] text-[#556358]">
-                          Gedanken & Prozess dokumentiert
-                        </p>
-                      </div>
-                      <div
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                          isTodayRecorded
-                            ? 'bg-emerald-600 text-white'
-                            : 'border border-stone-300'
-                        }`}
-                      >
-                        {isTodayRecorded && <Check className="w-4 h-4 stroke-[3]" />}
-                      </div>
-                    </button>
-
-                    {/* 2. Veröffentlicht */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onToggleCommitmentAction(c.id, selectedDate, 'published')
-                      }
-                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                        isTodayPublished
-                          ? 'bg-sky-50 border-sky-400 shadow-sm'
-                          : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-sky-300'
-                      }`}
-                    >
-                      <div className="space-y-0.5">
-                        <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                          <Upload className="w-4 h-4 text-sky-700" />
-                          <span>2. Video veröffentlicht</span>
-                        </div>
-                        <p className="text-[11px] text-[#556358]">
-                          Auf YouTube / Community hochgeladen
-                        </p>
-                      </div>
-                      <div
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                          isTodayPublished
-                            ? 'bg-sky-600 text-white'
-                            : 'border border-stone-300'
-                        }`}
-                      >
-                        {isTodayPublished && <Check className="w-4 h-4 stroke-[3]" />}
-                      </div>
-                    </button>
+                {/* Standard Commitment Checkbox */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onToggleCommitmentAction(c.id, selectedDate, 'recorded')
+                  }
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
+                    isTodayRecorded
+                      ? 'bg-emerald-50 border-emerald-400 shadow-sm'
+                      : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
+                  }`}
+                >
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                      <span>Heute umgesetzt</span>
+                    </div>
+                    <p className="text-[11px] text-[#556358]">
+                      {c.nextConcreteAction || 'Schritt in die Realität gebracht'}
+                    </p>
                   </div>
-                ) : (
-                  /* Standard Commitment Checkbox */
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onToggleCommitmentAction(c.id, selectedDate, 'recorded')
-                    }
-                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
+                  <div
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
                       isTodayRecorded
-                        ? 'bg-emerald-50 border-emerald-400 shadow-sm'
-                        : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
+                        ? 'bg-emerald-600 text-white'
+                        : 'border border-stone-300'
                     }`}
                   >
-                    <div className="space-y-0.5">
-                      <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                        <span>Heute umgesetzt</span>
-                      </div>
-                      <p className="text-[11px] text-[#556358]">
-                        {c.nextConcreteAction || 'Schritt in die Realität gebracht'}
-                      </p>
-                    </div>
-                    <div
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                        isTodayRecorded
-                          ? 'bg-emerald-600 text-white'
-                          : 'border border-stone-300'
-                      }`}
-                    >
-                      {isTodayRecorded && <Check className="w-4 h-4 stroke-[3]" />}
-                    </div>
-                  </button>
-                )}
+                    {isTodayRecorded && <Check className="w-4 h-4 stroke-[3]" />}
+                  </div>
+                </button>
 
                 {/* Optionale Mini-Version für schwere Tage */}
                 <div className="pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs">
@@ -418,7 +344,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   {last7Days.map((d) => {
                     const log = c.logs[d];
                     const rec = Boolean(log?.recorded);
-                    const pub = Boolean(log?.published);
                     const isSelected = d === selectedDate;
 
                     return (
@@ -426,22 +351,18 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                         key={d}
                         title={`${d}: ${
                           rec
-                            ? pub
-                              ? 'Aufgenommen & Veröffentlicht'
-                              : 'Aufgenommen'
+                            ? 'Umgesetzt'
                             : 'Pause / Nicht erfasst'
                         }`}
                         className={`w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-mono transition-transform ${
                           isSelected ? 'ring-2 ring-emerald-700 scale-110' : ''
                         } ${
                           rec
-                            ? pub
-                              ? 'bg-sky-600 text-white font-bold'
-                              : 'bg-emerald-600 text-white font-bold'
+                            ? 'bg-emerald-600 text-white font-bold'
                             : 'bg-stone-200 text-stone-400'
                         }`}
                       >
-                        {rec ? (pub ? '✓✓' : '✓') : '·'}
+                        {rec ? '✓' : '·'}
                       </div>
                     );
                   })}
@@ -451,14 +372,14 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
           );
         })}
 
-        {/* Platzhalter-Karten für die 2 weiteren Plätze (wie vom User gewünscht, nicht vorbefüllt!) */}
+        {/* Platzhalter-Karten für freie Plätze */}
         {commitments.length < 3 && (
           <div className="p-6 border-2 border-dashed border-[#DDD6C8] rounded-2xl text-center space-y-3 bg-[#FAF7F2]/40">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
               Freier Platz für dein nächstes Commitment ({commitments.length} von 3)
             </h4>
             <p className="text-xs text-[#556358] max-w-sm mx-auto">
-              Du hast 3 zentrale Lebens-Commitments erwähnt. Nur YouTube ist aktiv vorbefüllt – die anderen beiden Plätze bleiben frei, bis du sie selbst definierst.
+              Definiere bis zu 3 zentrale Lebens-Commitments. Wähle Handlungen, die deine Identität und Ausrichtung verkörpern (z. B. Meditation, Sport, Deep Work, Lesen).
             </p>
             <button
               type="button"
@@ -503,7 +424,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="z. B. Tägliches YouTube-Video aufnehmen"
+                  placeholder="z. B. Tägliche Meditation & Stille (20 Min)"
                   className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl font-medium"
                 />
               </div>
@@ -522,24 +443,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 />
               </div>
 
-              {/* YouTube Schalter */}
-              <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-[#1C261F] block">
-                    YouTube-Tracking aktivieren?
-                  </span>
-                  <span className="text-[11px] text-[#556358]">
-                    Trennt „Aufgenommen“ und „Veröffentlicht“ in separate Checkboxen
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isYouTube}
-                  onChange={(e) => setIsYouTube(e.target.checked)}
-                  className="w-4 h-4 accent-emerald-700 cursor-pointer"
-                />
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#1C261F] mb-1">
@@ -550,7 +453,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                     required
                     value={smallVersion}
                     onChange={(e) => setSmallVersion(e.target.value)}
-                    placeholder="z. B. 60-Sekunden Short oder 1 Stichpunkt"
+                    placeholder="z. B. 5 Min bewusstes Atmen im Sitzen"
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   />
                 </div>
@@ -563,7 +466,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                     type="text"
                     value={nextConcreteAction}
                     onChange={(e) => setNextConcreteAction(e.target.value)}
-                    placeholder="z. B. Kamera aufstellen & Mikrofon anstecken"
+                    placeholder="z. B. Kissen bereitlegen & Wecker stellen"
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   />
                 </div>
@@ -578,7 +481,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   required
                   value={returnPlan}
                   onChange={(e) => setReturnPlan(e.target.value)}
-                  placeholder="Wie finde ich ohne Schuldgefühle zurück in den Rhythmus?"
+                  placeholder="z. B. Am nächsten Tag ohne Vorwurf mit der 5-Min-Version wieder starten."
                   className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                 />
               </div>

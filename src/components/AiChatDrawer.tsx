@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Flame,
   Lightbulb,
-  Video,
   Compass,
   ArrowRight,
 } from 'lucide-react';
@@ -76,7 +75,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
 Your purpose is to help the user:
 - Connect the chain: Vision -> Identity -> Goal -> Commitment -> Action -> Reflection -> Return.
 - Turn ideas and overwhelm into realistic, bite-sized next actions (especially 15-minute doable steps).
-- Support their daily commitments (notably their YouTube daily video: recording vs. publishing, authentic creation, overcoming resistance).
+- Support their daily commitments (e.g. overcoming resistance, building consistency, taking small grounded actions).
 - Guide them back with kindness when interrupted, honoring the principle that missing a day is just a pause, never a failure.
 - Never use toxic positivity or shallow motivational fluff. Be honest, calm, grounded, and concise (prefer 2-4 well-crafted paragraphs or short bullet points).
 
@@ -104,9 +103,6 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
         .filter((c) => c.status === 'active')
         .map((c) => {
           let s = `- ${c.title} (Reason: ${c.reasonWhy || 'Internal calling'})`;
-          if (c.isYouTubeCommitment) {
-            s += ` [YouTube: Track Aufnehmen vs. Veröffentlichen getrennt]`;
-          }
           if (c.smallVersion) {
             s += ` [Mini-Version für schwierige Tage: ${c.smallVersion}]`;
           }
@@ -220,9 +216,9 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
 
   const promptSuggestions = [
     {
-      icon: <Video className="w-3.5 h-3.5 text-red-500" />,
-      label: 'YouTube-Thema strukturieren',
-      text: 'Ich möchte heute ein YouTube-Video aufnehmen. Hilf mir, ein klares, authentisches Thema in 3 einfache Kernpunkte zu gliedern.',
+      icon: <Sparkles className="w-3.5 h-3.5 text-emerald-600" />,
+      label: 'Nächsten machbaren Schritt finden',
+      text: 'Ich möchte bei meinem wichtigsten Vorhaben vorankommen. Hilf mir, die nächsten 15 Minuten in eine klare, konkrete Handlung zu übersetzen.',
     },
     {
       icon: <Flame className="w-3.5 h-3.5 text-amber-500" />,
@@ -335,7 +331,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                   onChange={(e) => setIncludeCommitments(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>YouTube & Commitments</span>
+                <span>Commitments & Handlungen</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -384,7 +380,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                 Womit möchtest du starten?
               </h4>
               <p className="text-xs max-w-sm mt-1 mb-6 text-stone-500">
-                Dein Coach hilft dir, Gedanken zu sortieren, Widerstand bei deinem YouTube-Video zu lösen und realistische nächste Schritte zu wählen.
+                Dein Coach hilft dir, Gedanken zu sortieren, Widerstand bei deinen Commitments zu lösen und realistische nächste Schritte zu wählen.
               </p>
 
               {/* Quick Prompt Cards */}

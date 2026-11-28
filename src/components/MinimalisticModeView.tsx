@@ -5,6 +5,7 @@ import {
   CommitmentLog,
   DailyReview,
   TimelineItem,
+  ResetSettings,
 } from '../types';
 import {
   formatHumanDate,
@@ -15,8 +16,7 @@ import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
 import {
   Anchor,
   Sparkles,
-  Video,
-  Upload,
+  CheckCircle2,
   BookOpen,
   Users,
   Heart,
@@ -37,8 +37,10 @@ import {
   Trash2,
   RotateCcw,
   ListTodo,
+  Flame,
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
+import { ResetDayCard } from './ResetDayCard';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -59,6 +61,9 @@ interface MinimalisticModeViewProps {
   onSwitchToDashboard: () => void;
   onOpenTodayTimeline: () => void;
   onCopyNotion: () => void;
+  onOpenOnboarding?: () => void;
+  onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
+  onOpenSettings?: () => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -76,6 +81,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onSwitchToDashboard,
   onOpenTodayTimeline,
   onCopyNotion,
+  onOpenOnboarding,
+  onUpdateResetSettings,
+  onOpenSettings,
 }) => {
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
   const [keyStepInput, setKeyStepInput] = useState('');
@@ -103,7 +111,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     (it) => it.date === selectedDate && it.isKeyFocus
   );
   const checkIn = state.checkIns[selectedDate];
-  const displayStepText = keyStepItem?.title || checkIn?.keyStep || '';
+  const displayStepText =
+    keyStepItem?.title ||
+    checkIn?.keyStep ||
+    (selectedDate === todayStr ? state.todayFocusStep : '') ||
+    '';
 
   // 4. Heutige Timeline-Aufgaben & Termine
   const todayItems = (state.items || []).filter((it) => it.date === selectedDate);
@@ -150,7 +162,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     setIsAddingTask(false);
   };
 
-  const handleReviewChange = (field: keyof DailyReview, val: string) => {
+  const handleReviewChange = (field: keyof DailyReview, val: any) => {
     onSaveReview({
       ...currentReview,
       date: selectedDate,
@@ -159,13 +171,20 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     });
   };
 
+  const handleChoiceToggle = (choice: 'beibehalten' | 'aendern' | 'pausieren') => {
+    const nextChoice = currentReview.nextChoice === choice ? undefined : choice;
+    handleReviewChange('nextChoice', nextChoice);
+  };
+
   // Helper für Commitment Icon
   const getCommitmentIcon = (c: Commitment) => {
-    if (c.isYouTubeCommitment) return <Video className="w-4 h-4 text-emerald-800" />;
-    if (c.id.includes('book') || c.title.toLowerCase().includes('buch')) {
+    if (c.title.toLowerCase().includes('meditation') || c.title.toLowerCase().includes('stille')) {
+      return <Sparkles className="w-4 h-4 text-emerald-800" />;
+    }
+    if (c.id.includes('book') || c.title.toLowerCase().includes('buch') || c.title.toLowerCase().includes('lesen')) {
       return <BookOpen className="w-4 h-4 text-amber-800" />;
     }
-    if (c.id.includes('men') || c.title.toLowerCase().includes('männer')) {
+    if (c.id.includes('men') || c.title.toLowerCase().includes('männer') || c.title.toLowerCase().includes('brotherhood')) {
       return <Users className="w-4 h-4 text-blue-800" />;
     }
     if (c.id.includes('self') || c.title.toLowerCase().includes('zeit für mich')) {
@@ -222,6 +241,27 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           )}
         </div>
 
+        <div className="flex items-center gap-2">
+          {onOpenOnboarding && (
+            <button
+              type="button"
+              onClick={onOpenOnboarding}
+              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              title="Spiegel & Kompass Einführung öffnen"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span className="hidden sm:inline">Spiegel & Kompass</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onSwitchToDashboard}
+            className="text-xs font-medium text-[#556358] hover:text-[#1C261F] bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+          >
+            <span>Dashboard</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       {/* 2. WARUM & WER BIN ICH? (Visions- & Identitäts-Anker) */}
@@ -338,6 +378,56 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
+      {/* 10-TAGE-RESET & BROTHERHOOD COMPANION */}
+      {state.resetSettings?.enabled ? (
+        <section className="space-y-2">
+          <ResetDayCard
+            resetSettings={state.resetSettings}
+            language={state.language}
+            onUpdateResetSettings={onUpdateResetSettings || (() => {})}
+            onSetKeyStep={onSaveCheckInKeyStep}
+            onOpenSettings={onOpenSettings}
+            onSwitchToFreeMode={() =>
+              onUpdateResetSettings?.({ enabled: false })
+            }
+          />
+        </section>
+      ) : (
+        <div className="rooted-card p-4 bg-gradient-to-r from-[#FAF7F2] to-[#EAF0EB] border border-[#BFD4C3]/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#2E4736] text-amber-200 flex items-center justify-center shrink-0 shadow-xs">
+              <Flame className="w-5 h-5 text-amber-300" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-[#1C261F] font-serif">
+                  10-Tage-Reset & Brotherhood
+                </span>
+                <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
+                  Pilot
+                </span>
+              </div>
+              <p className="text-[11px] text-[#556358] line-clamp-1">
+                Begleiteter 10-Tage-Prozess: Reizreduktion, Shadow-Arbeit, Archetypen & Vitalatmung.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateResetSettings?.({
+                enabled: true,
+                startDate: state.resetSettings?.startDate || getLocalDateString(),
+              })
+            }
+            className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 shadow-xs transition-all cursor-pointer"
+          >
+            <span>Reset starten</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* 3. WAS HEUTE? — DEINE PRIORITÄTEN & COMMITMENTS */}
       <section className="space-y-3">
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
@@ -365,7 +455,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             {activeCommitments.map((c) => {
               const log: CommitmentLog = c.logs[selectedDate] || {};
               const isRecorded = Boolean(log.recorded);
-              const isPublished = Boolean(log.published);
               const isSmallUsed = Boolean(log.completedSmallVersion);
 
               return (
@@ -395,110 +484,37 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Aktionen je nach Typ */}
-                  {c.isYouTubeCommitment ? (
-                    <div className="space-y-2 pt-1">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {/* 1. Aufgenommen (5-10 Min) */}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onToggleCommitmentAction(c.id, 'recorded', selectedDate)
-                          }
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                            isRecorded
-                              ? 'bg-emerald-50 border-emerald-400 shadow-xs'
-                              : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
-                          }`}
-                        >
-                          <div>
-                            <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                              <Video className="w-3.5 h-3.5 text-emerald-800" />
-                              <span>1. Video aufgenommen</span>
-                            </div>
-                            <span className="text-[11px] text-[#556358]">
-                              5–10 Min Gedanken geteilt
-                            </span>
-                          </div>
-                          <div
-                            className={`w-5 h-5 rounded-lg flex items-center justify-center transition-colors ${
-                              isRecorded
-                                ? 'bg-emerald-600 text-white'
-                                : 'border border-stone-300 bg-white'
-                            }`}
-                          >
-                            {isRecorded && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                          </div>
-                        </button>
-
-                        {/* 2. Veröffentlicht (Separater Schritt) */}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onToggleCommitmentAction(c.id, 'published', selectedDate)
-                          }
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
-                            isPublished
-                              ? 'bg-sky-50 border-sky-400 shadow-xs'
-                              : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-sky-300'
-                          }`}
-                        >
-                          <div>
-                            <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                              <Upload className="w-3.5 h-3.5 text-sky-800" />
-                              <span>2. Video veröffentlicht</span>
-                            </div>
-                            <span className="text-[11px] text-[#556358]">
-                              Hochgeladen & live (optional)
-                            </span>
-                          </div>
-                          <div
-                            className={`w-5 h-5 rounded-lg flex items-center justify-center transition-colors ${
-                              isPublished
-                                ? 'bg-sky-600 text-white'
-                                : 'border border-stone-300 bg-white'
-                            }`}
-                          >
-                            {isPublished && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                          </div>
-                        </button>
+                  {/* Standard-Commitment Toggle */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleCommitmentAction(c.id, 'recorded', selectedDate)
+                    }
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
+                      isRecorded
+                        ? 'bg-emerald-50 border-emerald-400 shadow-xs'
+                        : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
+                    }`}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" />
+                        <span>Heute umgesetzt</span>
                       </div>
-                      <p className="text-[10px] text-stone-500 italic">
-                        Hinweis: Aufnehmen und Veröffentlichen sind getrennt. Kein Druck, täglich zu veröffentlichen.
+                      <p className="text-[11px] text-[#556358]">
+                        {c.nextConcreteAction || 'Echter Schritt getan'}
                       </p>
                     </div>
-                  ) : (
-                    /* Standard-Commitment Toggle */
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onToggleCommitmentAction(c.id, 'recorded', selectedDate)
-                      }
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
+                    <div
+                      className={`w-5 h-5 rounded-lg flex items-center justify-center transition-colors ${
                         isRecorded
-                          ? 'bg-emerald-50 border-emerald-400 shadow-xs'
-                          : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-stone-300 bg-white'
                       }`}
                     >
-                      <div className="space-y-0.5">
-                        <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                          <span>Heute umgesetzt</span>
-                        </div>
-                        <p className="text-[11px] text-[#556358]">
-                          {c.nextConcreteAction || 'Echter Schritt getan'}
-                        </p>
-                      </div>
-                      <div
-                        className={`w-5 h-5 rounded-lg flex items-center justify-center transition-colors ${
-                          isRecorded
-                            ? 'bg-emerald-600 text-white'
-                            : 'border border-stone-300 bg-white'
-                        }`}
-                      >
-                        {isRecorded && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                      </div>
-                    </button>
-                  )}
+                      {isRecorded && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </div>
+                  </button>
 
                   {/* Mini-Version für schwierige Tage */}
                   {c.smallVersion && (
@@ -989,6 +1005,54 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   placeholder="z.B. Handy morgens erst nach der Zeit für mich selbst anschalten..."
                   className="rooted-input w-full text-xs px-3 py-2 bg-white"
                 />
+              </div>
+
+              {/* Spiegel & Kompass Impuls für morgen */}
+              <div className="pt-2 border-t border-[#DDD6C8]/60">
+                <label className="block font-semibold text-[#1C261F] mb-1">
+                  Spiegel & Kompass: Impuls für morgen
+                </label>
+                <p className="text-[11px] text-[#718076] mb-2">
+                  Wie möchtest du morgen vorgehen?
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleChoiceToggle('beibehalten')}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                      currentReview.nextChoice === 'beibehalten'
+                        ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-xs'
+                        : 'bg-white text-[#2E4736] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                    }`}
+                  >
+                    <span className="block font-bold">🌱 Beibehalten</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">Kurs halten</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleChoiceToggle('aendern')}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                      currentReview.nextChoice === 'aendern'
+                        ? 'bg-[#8E644D] text-white border-[#8E644D] shadow-xs'
+                        : 'bg-white text-[#8E644D] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                    }`}
+                  >
+                    <span className="block font-bold">🔄 Ändern</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">Schritt anpassen</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleChoiceToggle('pausieren')}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                      currentReview.nextChoice === 'pausieren'
+                        ? 'bg-[#556358] text-white border-[#556358] shadow-xs'
+                        : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                    }`}
+                  >
+                    <span className="block font-bold">☕ Pausieren</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">Bewusst ruhen</span>
+                  </button>
+                </div>
               </div>
             </div>
 

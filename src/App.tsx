@@ -16,11 +16,13 @@ import {
   AiSettings,
   ChatMessage,
   SkillNode,
+  ResetSettings,
 } from './types';
 import {
   loadRootedState,
   saveRootedState,
   SAMPLE_GOALS,
+  DEFAULT_RESET_SETTINGS,
 } from './utils/storage';
 import { uploadStateToSupabase, signOutSupabase, getSupabaseUser } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
@@ -37,6 +39,7 @@ import { CommitmentsView } from './components/CommitmentsView';
 import { VisionBoardView } from './components/VisionBoardView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
 import { SettingsBackupView } from './components/SettingsBackupView';
+import { ResetDayCard } from './components/ResetDayCard';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
 import { AiChatDrawer } from './components/AiChatDrawer';
@@ -207,19 +210,83 @@ export const App: React.FC = () => {
   const handleCompleteOnboarding = (
     selectedLanguage: Language,
     selectedMode: AppMode,
-    initialTodayStep?: string
+    initialTodayStep?: string,
+    startReset?: boolean
   ) => {
+    const todayStr = getLocalDateString();
+    const cleanStep = initialTodayStep?.trim();
+
+    setState((prev) => {
+      let updatedItems = prev.items;
+      let updatedCheckIns = prev.checkIns;
+
+      if (cleanStep) {
+        // 1. In Timeline-Items eintragen oder bestehenden Key-Focus aktualisieren
+        const existingKeyFocusIdx = prev.items.findIndex(
+          (it) => it.date === todayStr && it.isKeyFocus
+        );
+        if (existingKeyFocusIdx >= 0) {
+          updatedItems = prev.items.map((it, idx) =>
+            idx === existingKeyFocusIdx ? { ...it, title: cleanStep } : it
+          );
+        } else {
+          const newFocusItem: TimelineItem = {
+            id: `keystep-${todayStr}-${Date.now()}`,
+            title: cleanStep,
+            type: 'task',
+            date: todayStr,
+            isKeyFocus: true,
+            isCompleted: false,
+            createdAt: new Date().toISOString(),
+          };
+          updatedItems = [newFocusItem, ...prev.items];
+        }
+
+        // 2. Im heutigen Morgen-Check-in eintragen
+        const existingCheckIn = prev.checkIns[todayStr] || {
+          date: todayStr,
+          energyLevel: 3,
+          readiness: 3,
+          updatedAt: new Date().toISOString(),
+        };
+        updatedCheckIns = {
+          ...prev.checkIns,
+          [todayStr]: {
+            ...existingCheckIn,
+            keyStep: cleanStep,
+            updatedAt: new Date().toISOString(),
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        hasCompletedOnboarding: true,
+        language: selectedLanguage,
+        appMode: selectedMode,
+        todayFocusStep: cleanStep || prev.todayFocusStep,
+        items: updatedItems,
+        checkIns: updatedCheckIns,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          enabled: Boolean(startReset),
+          startDate: Boolean(startReset)
+            ? prev.resetSettings?.startDate || todayStr
+            : prev.resetSettings?.startDate,
+        },
+      };
+    });
+    setIsOnboardingOpen(false);
+  };
+
+  const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
     setState((prev) => ({
       ...prev,
-      hasCompletedOnboarding: true,
-      language: selectedLanguage,
-      appMode: selectedMode,
-      todayFocusStep:
-        initialTodayStep && initialTodayStep.trim()
-          ? initialTodayStep.trim()
-          : prev.todayFocusStep,
+      resetSettings: {
+        ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+        ...updated,
+      },
     }));
-    setIsOnboardingOpen(false);
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -267,7 +334,7 @@ export const App: React.FC = () => {
     });
   };
 
-  // --- Aktionen für Commitments (YouTube & Co.) ---
+  // --- Aktionen für Commitments & Handlungen ---
   const handleToggleCommitmentAction = (
     commitmentId: string,
     actionOrDate: 'recorded' | 'published' | 'smallVersion' | 'completedSmallVersion' | string,
@@ -290,8 +357,8 @@ export const App: React.FC = () => {
           [actKey]: !currentLog[actKey],
         };
 
-        // Falls wir smallVersion aktivieren, gilt es auch als Aufgenommen/Erledigt für den Tag
-        if (actKey === 'completedSmallVersion' && updatedLog.completedSmallVersion && c.isYouTubeCommitment) {
+        // Falls wir smallVersion aktivieren, gilt es auch als umgesetzt/erledigt für den Tag
+        if (actKey === 'completedSmallVersion' && updatedLog.completedSmallVersion) {
           updatedLog.recorded = true;
         }
 
@@ -335,13 +402,13 @@ export const App: React.FC = () => {
       },
       {
         id: `curated-${Date.now()}-3`,
-        title: 'YouTube-Video aufnehmen (5–10 Min frei sprechen)',
+        title: 'Tägliche Ausrichtung & Stille (15–20 Min)',
         type: 'appointment',
         date: targetDate,
         startTime: '11:00',
         endTime: '11:30',
         isCompleted: false,
-        notes: 'Gedanken teilen, Prozess dokumentieren. Kein Schnitt-Perfektionismus nötig.',
+        notes: 'Innere Klarheit und Zentrierung vor den Aufgaben des Tages.',
         createdAt: new Date().toISOString(),
       },
       {
@@ -516,27 +583,54 @@ export const App: React.FC = () => {
   };
 
   const handleTransferKeyStep = (stepTitle: string) => {
-    const existingIndex = state.items.findIndex(
-      (it) => it.date === selectedDate && it.isKeyFocus
-    );
+    const cleanTitle = stepTitle.trim();
+    if (!cleanTitle) return;
 
-    if (existingIndex >= 0) {
-      // Bestehenden Fokus aktualisieren
-      const existing = state.items[existingIndex];
-      handleSaveItem({
-        id: existing.id,
-        title: stepTitle,
-        isKeyFocus: true,
-      });
-    } else {
-      // Neuen Fokus anlegen
-      handleSaveItem({
-        title: stepTitle,
-        type: 'task',
+    setState((prev) => {
+      const todayStr = getLocalDateString();
+      const existingIndex = prev.items.findIndex(
+        (it) => it.date === selectedDate && it.isKeyFocus
+      );
+
+      let updatedItems: TimelineItem[];
+      if (existingIndex >= 0) {
+        updatedItems = prev.items.map((it, idx) =>
+          idx === existingIndex ? { ...it, title: cleanTitle } : it
+        );
+      } else {
+        const newItem: TimelineItem = {
+          id: `keystep-${selectedDate}-${Date.now()}`,
+          title: cleanTitle,
+          type: 'task',
+          date: selectedDate,
+          isKeyFocus: true,
+          isCompleted: false,
+          createdAt: new Date().toISOString(),
+        };
+        updatedItems = [newItem, ...prev.items];
+      }
+
+      const existingCheckIn = prev.checkIns[selectedDate] || {
         date: selectedDate,
-        isKeyFocus: true,
-      });
-    }
+        energyLevel: 3,
+        readiness: 3,
+        updatedAt: new Date().toISOString(),
+      };
+
+      return {
+        ...prev,
+        items: updatedItems,
+        checkIns: {
+          ...prev.checkIns,
+          [selectedDate]: {
+            ...existingCheckIn,
+            keyStep: cleanTitle,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+        todayFocusStep: selectedDate === todayStr ? cleanTitle : prev.todayFocusStep,
+      };
+    });
   };
 
   const handleSaveReview = (review: DailyReview) => {
@@ -772,6 +866,12 @@ export const App: React.FC = () => {
             setActiveTab('today');
           }}
           onCopyNotion={handleCopyNotion}
+          onOpenOnboarding={() => setIsOnboardingOpen(true)}
+          onUpdateResetSettings={handleUpdateResetSettings}
+          onOpenSettings={() => {
+            handleToggleAppMode('dashboard');
+            setActiveTab('settings');
+          }}
         />
 
         {/* Globaler KI-Begleiter Drawer */}
@@ -992,6 +1092,20 @@ export const App: React.FC = () => {
         {/* Tab 1: Tag & Ablauf (Timeline + Check-in + Review) */}
         {activeTab === 'today' && (
           <div className="space-y-6 animate-fade-in">
+            {/* 10-Tage-Reset & Brotherhood Begleiter in Dashboard */}
+            {state.resetSettings?.enabled && (
+              <ResetDayCard
+                resetSettings={state.resetSettings}
+                language={state.language}
+                onUpdateResetSettings={handleUpdateResetSettings}
+                onSetKeyStep={handleTransferKeyStep}
+                onOpenSettings={() => setActiveTab('settings')}
+                onSwitchToFreeMode={() =>
+                  handleUpdateResetSettings({ enabled: false })
+                }
+              />
+            )}
+
             {/* Morgen-Check-in (einklappbar) */}
             <div className="rooted-card overflow-hidden">
               <button
@@ -1098,7 +1212,7 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Commitments & YouTube */}
+        {/* Tab 2: Commitments & Handlungen */}
         {activeTab === 'commitments' && (
           <div className="animate-fade-in">
             <CommitmentsView
@@ -1183,6 +1297,7 @@ export const App: React.FC = () => {
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
+              onUpdateResetSettings={handleUpdateResetSettings}
             />
           </div>
         )}

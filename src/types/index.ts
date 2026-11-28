@@ -40,6 +40,7 @@ export interface DailyReview {
   whatHelped: string; // "Was hat heute geholfen?"
   whatObserved: string; // "Was habe ich beobachtet?"
   whatCouldBeEasier: string; // "Was darf morgen einfacher sein?"
+  nextChoice?: 'beibehalten' | 'aendern' | 'pausieren'; // Spiegel & Kompass Impuls für morgen
   updatedAt: string;
 }
 
@@ -164,6 +165,18 @@ export interface SkillNode {
   custom?: boolean;
 }
 
+export interface ResetSettings {
+  enabled: boolean; // true = 10-Tage-Reset aktiv, false = Compass frei nutzen
+  currentDay: number; // 0 bis 10
+  startDate?: string; // YYYY-MM-DD
+  level: 1 | 2; // Level 1 (Kern) oder Level 2 (Vertieft)
+  skoolCommunityUrl?: string; // Manuell hinterlegter Skool Classroom Link
+  completedDays: number[]; // Tage, die der Nutzer abgehakt hat [0, 1, ...]
+  lastActiveDate?: string; // Für sanfte Pause-Erkennung ("Schön, dass du wieder da bist...")
+  closingLetterSnippet?: string; // Freiwilliger Satz für den Abschlusskreis (Tag 10)
+  hasDismissedPauseBanner?: boolean; // Für diesen Besuch ausgeblendet
+}
+
 export interface RootedState {
   version: number;
   theme: AppTheme;
@@ -185,6 +198,8 @@ export interface RootedState {
   hasCompletedOnboarding?: boolean;
   todayFocusStep?: string;
   customSkills?: SkillNode[];
+  resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
 }
+
 
 

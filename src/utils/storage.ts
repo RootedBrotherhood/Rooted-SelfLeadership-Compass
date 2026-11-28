@@ -8,6 +8,7 @@ import {
   IdentityProfile,
   AiSettings,
   SupabaseSettings,
+  ResetSettings,
 } from '../types';
 import { getLocalDateString } from './date';
 
@@ -20,21 +21,21 @@ export const DEFAULT_IDENTITY: IdentityProfile = {
   currentIdentity: 'Viele Ideen und bedeutungsvolle Projekte, zeitweise Überforderung durch den Wechsel zwischen Themen.',
   empoweringBeliefs: 'Ich gehe einen echten, machbaren Schritt nach dem anderen. Qualität und Präsenz schlagen blinde Hektik.',
   limitingBeliefs: 'Dass ich alles heute erledigen muss, um gut genug zu sein.',
-  longTermVision: 'Rooted Brotherhood aufbauen, das Buch vollenden, authentisch auf YouTube teilen und tiefe Verbindungen leben.',
+  longTermVision: 'Rooted Brotherhood aufbauen, das Buch vollenden, authentische Werte teilen und tiefe Verbindungen leben.',
 };
 
 export const DEFAULT_COMMITMENTS: Commitment[] = [
   {
-    id: 'commitment-youtube',
-    title: 'YouTube-Video aufnehmen (5–10 Min)',
-    description: 'Gedanken teilen, Prozess dokumentieren und meine Community wieder zum Leben erwecken.',
-    reasonWhy: 'Authentischer Ausdruck, Sichtbarkeit und lebendige Verbindung mit meiner Community.',
+    id: 'commitment-stillness',
+    title: 'Tägliche Ausrichtung & Stille (15–20 Min)',
+    description: 'Innere Klarheit, Zentrierung und bewusste Verbindung mit meinem Kern vor dem Trubel des Tages.',
+    reasonWhy: 'Innere Klarheit, emotionale Stabilität und Erdung als Fundament all meines Handelns.',
     frequency: 'daily',
     status: 'active',
-    isYouTubeCommitment: true,
-    smallVersion: 'Ein kurzes 2-Minuten-Video oder Audio-Gedanken aufnehmen',
+    isYouTubeCommitment: false,
+    smallVersion: '5 Minuten bewusstes Atmen im Sitzen',
     returnPlan: 'Ohne Vorwurf oder schlechtes Gewissen am nächsten Tag einfach mit der Mini-Version wieder starten.',
-    nextConcreteAction: 'Kamera aufstellen und 5 Minuten frei über die heutige Erkenntnis sprechen',
+    nextConcreteAction: 'Kissen bereitlegen, Wecker stellen und 15 Minuten in die Stille gehen',
     logs: {},
     createdAt: new Date().toISOString(),
   },
@@ -218,6 +219,16 @@ export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
   connected: true,
 };
 
+export const DEFAULT_RESET_SETTINGS: ResetSettings = {
+  enabled: false,
+  currentDay: 0,
+  level: 1,
+  completedDays: [],
+  skoolCommunityUrl: '',
+  lastActiveDate: getLocalDateString(),
+  hasDismissedPauseBanner: false,
+};
+
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
@@ -237,6 +248,7 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   reviews: {},
   activeDays: [getLocalDateString()],
   hasCompletedOnboarding: false,
+  resetSettings: DEFAULT_RESET_SETTINGS,
 };
 
 export const SAMPLE_GOALS: Goal[] = [
@@ -356,6 +368,12 @@ export function loadRootedState(): RootedState {
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
           : false,
+      resetSettings: parsed.resetSettings
+        ? {
+            ...DEFAULT_RESET_SETTINGS,
+            ...parsed.resetSettings,
+          }
+        : DEFAULT_RESET_SETTINGS,
     };
 
     saveRootedState(state);

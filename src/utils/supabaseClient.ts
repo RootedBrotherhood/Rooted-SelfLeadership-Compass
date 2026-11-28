@@ -95,6 +95,13 @@ export async function testSupabaseConnection(
             'Tabelle "rooted_sync" wurde noch nicht erstellt. Bitte führe das SQL-Skript im Supabase SQL Editor aus.',
         };
       }
+      if (error.code === '42501') {
+        return {
+          success: false,
+          message:
+            'Berechtigungsfehler (42501): Bitte führe im Supabase SQL Editor den Befehl aus: GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;',
+        };
+      }
       return {
         success: false,
         message: `Supabase meldet: ${error.message} (Code: ${error.code})`,
@@ -147,6 +154,20 @@ export async function uploadStateToSupabase(
       .upsert(payload, { onConflict: 'id' });
 
     if (error) {
+      if (error.code === '42501') {
+        return {
+          success: false,
+          message:
+            'Berechtigung fehlt (42501). Führe im Supabase SQL-Editor aus: GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;',
+        };
+      }
+      if (error.code === '42P01') {
+        return {
+          success: false,
+          message:
+            'Tabelle "rooted_sync" fehlt in Supabase. Bitte SQL-Skript im Supabase SQL-Editor ausführen.',
+        };
+      }
       return { success: false, message: `Upload fehlgeschlagen: ${error.message}` };
     }
 

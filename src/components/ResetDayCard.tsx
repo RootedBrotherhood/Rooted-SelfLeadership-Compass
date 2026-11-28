@@ -1,0 +1,589 @@
+import React, { useState } from 'react';
+import {
+  ResetSettings,
+  Language,
+} from '../types';
+import {
+  RESET_CURRICULUM,
+  ResetDayCurriculum,
+} from '../data/resetCurriculum';
+import {
+  Shield,
+  Sparkles,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Lock,
+  AlertTriangle,
+  RotateCcw,
+  Compass,
+  Flame,
+  Layers,
+  FileText,
+} from 'lucide-react';
+import { getLocalDateString } from '../utils/date';
+
+interface ResetDayCardProps {
+  resetSettings: ResetSettings;
+  language?: Language;
+  onUpdateResetSettings: (updated: Partial<ResetSettings>) => void;
+  onSetKeyStep?: (stepText: string) => void;
+  onOpenSettings?: () => void;
+  onSwitchToFreeMode?: () => void;
+}
+
+export const ResetDayCard: React.FC<ResetDayCardProps> = ({
+  resetSettings,
+  language: _language,
+  onUpdateResetSettings,
+  onSetKeyStep,
+  onOpenSettings,
+  onSwitchToFreeMode,
+}) => {
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [showSkoolModal, setShowSkoolModal] = useState(false);
+  const [snippetInput, setSnippetInput] = useState(
+    resetSettings.closingLetterSnippet || ''
+  );
+  const [isSettingSkoolUrl, setIsSettingSkoolUrl] = useState(false);
+  const [tempSkoolUrl, setTempSkoolUrl] = useState(resetSettings.skoolCommunityUrl || '');
+
+  const todayStr = getLocalDateString();
+  const currentDayNum = Math.min(Math.max(resetSettings.currentDay ?? 0, 0), 10);
+  const currentDayData: ResetDayCurriculum =
+    RESET_CURRICULUM.find((d) => d.dayNumber === currentDayNum) ||
+    RESET_CURRICULUM[0];
+
+  const isCompleted = resetSettings.completedDays?.includes(currentDayNum);
+  const level = resetSettings.level ?? 1;
+
+  // Pause-Erkennung: Wenn lastActiveDate älter als 1 Tag ist und Banner noch nicht dismissed
+  const isAfterPause =
+    Boolean(resetSettings.lastActiveDate) &&
+    resetSettings.lastActiveDate !== todayStr &&
+    !resetSettings.hasDismissedPauseBanner;
+
+  const handleDaySelect = (dayNum: number) => {
+    onUpdateResetSettings({
+      currentDay: dayNum,
+      lastActiveDate: todayStr,
+    });
+  };
+
+  const handleToggleCompleted = () => {
+    const list = resetSettings.completedDays ? [...resetSettings.completedDays] : [];
+    const index = list.indexOf(currentDayNum);
+    if (index >= 0) {
+      list.splice(index, 1);
+    } else {
+      list.push(currentDayNum);
+    }
+    onUpdateResetSettings({
+      completedDays: list,
+      lastActiveDate: todayStr,
+    });
+  };
+
+  const handleLevelChange = (newLevel: 1 | 2) => {
+    onUpdateResetSettings({ level: newLevel });
+  };
+
+  const handleSaveSkoolUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateResetSettings({ skoolCommunityUrl: tempSkoolUrl.trim() || undefined });
+    setIsSettingSkoolUrl(false);
+  };
+
+  const handleDismissPause = () => {
+    onUpdateResetSettings({
+      hasDismissedPauseBanner: true,
+      lastActiveDate: todayStr,
+    });
+  };
+
+  const handleSaveSnippet = () => {
+    onUpdateResetSettings({
+      closingLetterSnippet: snippetInput.trim() || undefined,
+    });
+  };
+
+  return (
+    <div className="rooted-card overflow-hidden bg-white border border-[#DDD6C8] shadow-xs transition-all">
+      {/* 1. SANFTER WIEDEREINSTIEGS-BANNER NACH PAUSE */}
+      {isAfterPause && (
+        <div className="bg-[#FAF7F2] border-b border-[#BFD4C3] p-4 text-xs text-[#2E4736] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
+          <div className="flex items-start gap-2.5">
+            <span className="p-1 rounded-lg bg-[#EAF0EB] text-[#2E4736] shrink-0 mt-0.5">
+              <RotateCcw className="w-4 h-4" />
+            </span>
+            <div className="space-y-0.5">
+              <p className="font-bold text-[#1C261F]">
+                Schön, dass du wieder da bist.
+              </p>
+              <p className="text-[#556358] text-[11px] leading-relaxed">
+                Der Reset geht genau da weiter, wo du bist — kein Zähler auf Null, keine Scham.
+                Du bist bei Tag {currentDayNum}. Möchtest du heute hier anknüpfen?
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <button
+              type="button"
+              onClick={handleDismissPause}
+              className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              Hier weitermachen
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissPause}
+              className="px-2.5 py-1.5 text-stone-500 hover:text-stone-700 text-[11px] cursor-pointer"
+            >
+              Ausblenden
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. CARD HEADER */}
+      <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF7F2] to-white border-b border-[#DDD6C8]/70">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF0EB] text-[#2E4736]">
+                <Flame className="w-3 h-3 text-[#2E4736]" />
+                10-Tage-Reset · Brotherhood
+              </span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">
+                {currentDayData.stageTitle}
+              </span>
+              {isCompleted && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  <Check className="w-3 h-3" /> Vollendet
+                </span>
+              )}
+            </div>
+
+            <h2 className="text-base sm:text-lg font-serif font-bold text-[#1C261F] leading-tight">
+              {currentDayData.title}
+            </h2>
+            <p className="text-xs text-[#556358] font-medium">
+              {currentDayData.subtitle} — {currentDayData.coreFocus}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                title="Einstellungen anpassen"
+              >
+                Optionen
+              </button>
+            )}
+
+            {onSwitchToFreeMode && (
+              <button
+                type="button"
+                onClick={onSwitchToFreeMode}
+                className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                title="Zurück zur freien Tagesansicht"
+              >
+                Frei nutzen
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold"
+              title={isExpanded ? 'Einklappen' : 'Details öffnen'}
+            >
+              <span>{isExpanded ? 'Einklappen' : 'Details'}</span>
+              {isExpanded ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
+        <div className="pt-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {RESET_CURRICULUM.map((day) => {
+            const isSelected = day.dayNumber === currentDayNum;
+            const isDayDone = resetSettings.completedDays?.includes(day.dayNumber);
+
+            return (
+              <button
+                key={day.dayNumber}
+                type="button"
+                onClick={() => handleDaySelect(day.dayNumber)}
+                className={`flex-shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isSelected
+                    ? 'bg-[#2E4736] text-white shadow-xs'
+                    : isDayDone
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-white text-stone-600 border border-[#DDD6C8] hover:border-[#BFD4C3]'
+                }`}
+                title={`${day.title} (${isDayDone ? 'Abgeschlossen' : 'Offen'})`}
+              >
+                <span>Tag {day.dayNumber}</span>
+                {isDayDone && (
+                  <Check
+                    className={`w-3 h-3 ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. EXPANDABLE CONTENT BODY */}
+      {isExpanded && (
+        <div className="p-4 sm:p-5 space-y-5">
+          {/* TRACK A: ORIGINAL-RESET STANDARDS */}
+          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDD6C8]/60 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4 text-[#2E4736]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                  Original-Reset Standards ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
+                </h3>
+              </div>
+
+              {/* Level Umschalter */}
+              <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#DDD6C8]">
+                <button
+                  type="button"
+                  onClick={() => handleLevelChange(1)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                    level === 1
+                      ? 'bg-[#2E4736] text-white'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Level 1 (Kern)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLevelChange(2)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                    level === 2
+                      ? 'bg-[#8E644D] text-white'
+                      : 'text-stone-500 hover:text-stone-800'
+                  }`}
+                >
+                  Level 2 (Vertieft)
+                </button>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-[#556358] leading-relaxed">
+              Die unverfälschten Disziplinen des Original-Reset-Programms. Sie werden bewusst nicht aufgeweicht:
+            </p>
+
+            <ul className="space-y-1.5 text-xs text-[#1C261F]">
+              {currentDayData.originalStandards.level1.map((item, idx) => (
+                <li key={`l1-${idx}`} className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-1.5 shrink-0" />
+                  <span className="leading-snug">{item}</span>
+                </li>
+              ))}
+              {level === 2 &&
+                currentDayData.originalStandards.level2.map((item, idx) => (
+                  <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#8E644D] mt-1.5 shrink-0" />
+                    <span className="leading-snug">
+                      <strong>[Level 2]</strong> {item}
+                    </span>
+                  </li>
+                ))}
+            </ul>
+
+            {currentDayData.originalStandards.note && (
+              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 leading-snug">
+                <strong>Hinweis:</strong> {currentDayData.originalStandards.note}
+              </div>
+            )}
+          </div>
+
+          {/* TRACK B: DER BEGLEITENDE KOMPASS-IMPULS */}
+          <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] space-y-3">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-emerald-800" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                Kompass-Begleiter: Dein Impuls & Mikro-Schritt
+              </h3>
+            </div>
+
+            {/* Impuls */}
+            <blockquote className="p-3 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-xs font-serif italic text-stone-800 leading-relaxed">
+              „{currentDayData.compassCompanion.impulse}“
+            </blockquote>
+
+            {/* Reflexionsfrage */}
+            <div className="space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#556358]">
+                Reflexions-Frage
+              </div>
+              <p className="text-xs text-[#1C261F] leading-relaxed">
+                {currentDayData.compassCompanion.reflectionPrompt}
+              </p>
+            </div>
+
+            {/* Mikro-Handlung mit Button zur Übernahme */}
+            <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200/70 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 flex items-center justify-between">
+                <span>Konkreter Mikro-Schritt für heute</span>
+                <span className="text-[10px] font-normal text-emerald-700">1 machbare Tat</span>
+              </div>
+              <p className="text-xs text-emerald-950 font-medium leading-snug">
+                {currentDayData.compassCompanion.microAction}
+              </p>
+
+              {onSetKeyStep && (
+                <button
+                  type="button"
+                  onClick={() => onSetKeyStep(currentDayData.compassCompanion.microAction)}
+                  className="px-3 py-1.5 rounded-lg bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Als heutigen Kernfokus übernehmen</span>
+                </button>
+              )}
+            </div>
+
+            {/* Sichere Alternative (bei Tag 5 Schattenarbeit und Tag 8 Vital Breathing) */}
+            {currentDayData.compassCompanion.safeAlternative && (
+              <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed flex items-start gap-2.5">
+                <Shield className="w-4 h-4 text-sky-700 mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <span className="font-bold block text-[11px] uppercase tracking-wider text-sky-800">
+                    Sicherer Ausweichpfad & Schutzgrenze
+                  </span>
+                  <p className="text-[11px]">
+                    {currentDayData.compassCompanion.safeAlternative}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* TAG 10 SPEZIAL: PRIVATER COMMITMENT-BRIEF */}
+          {currentDayData.isPrivateLetterDay && (
+            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#2E4736]" />
+                  <h3 className="text-xs font-bold text-[#1C261F]">
+                    Dein privater Brief & das Snippet für die Brüder
+                  </h3>
+                </div>
+                <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> 100% Privat
+                </span>
+              </div>
+
+              <p className="text-xs text-[#556358] leading-relaxed">
+                Der Brief an dein zukünftiges Ich bleibt vollständig dein Geheimnis. Für den Abschlusskreis wählst du nur einen einzigen prägnanten Satz (Snippet).
+              </p>
+
+              <div className="space-y-2">
+                <label className="text-[11px] font-bold text-[#1C261F] block">
+                  Dein geteilter Satz für den Kreis (Snippet):
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={snippetInput}
+                    onChange={(e) => setSnippetInput(e.target.value)}
+                    placeholder="z. B. Ich vertraue meiner inneren Stille und handle aus Klarheit..."
+                    className="flex-1 px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveSnippet}
+                    className="px-3.5 py-2 bg-[#2E4736] text-white text-xs font-semibold rounded-xl cursor-pointer"
+                  >
+                    Speichern
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 5. SKOOL COMMUNITY & RESSOURCEN */}
+          <div className="p-4 rounded-2xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="space-y-1">
+              <div className="font-bold text-[#1C261F] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>Skool-Classroom & Brotherhood</span>
+              </div>
+              <p className="text-[#556358] text-[11px]">
+                {currentDayData.communityTopic}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {resetSettings.skoolCommunityUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setShowSkoolModal(true)}
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:border-[#2E4736] text-[#2E4736] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Classroom öffnen</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-xl bg-white/80 border border-[#DDD6C8] text-stone-500 text-[11px] font-medium inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3 text-stone-400" />
+                    <span>Material folgt</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsSettingSkoolUrl(true)}
+                    className="text-[11px] text-[#2E4736] font-semibold underline hover:text-[#203626] cursor-pointer"
+                  >
+                    Link eintragen
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Inline Formular für Skool Link */}
+          {isSettingSkoolUrl && (
+            <form onSubmit={handleSaveSkoolUrl} className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs">
+              <label className="font-bold text-[#1C261F] block text-[11px]">
+                Skool Community / Classroom URL hinterlegen:
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={tempSkoolUrl}
+                  onChange={(e) => setTempSkoolUrl(e.target.value)}
+                  placeholder="https://www.skool.com/..."
+                  className="flex-1 px-3 py-1.5 bg-[#FAF7F2] border border-[#DDD6C8] rounded-lg text-xs"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-[#2E4736] text-white font-semibold rounded-lg text-xs cursor-pointer"
+                >
+                  Speichern
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSettingSkoolUrl(false)}
+                  className="px-2 py-1.5 text-stone-500 hover:text-stone-700 text-xs cursor-pointer"
+                >
+                  Abbrechen
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* 6. DAY COMPLETION ACTION */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#DDD6C8]/60">
+            <div className="text-[11px] text-[#556358]">
+              {isCompleted
+                ? `Du hast Tag ${currentDayNum} abgeschlossen.`
+                : `Hake Tag ${currentDayNum} ab, wenn du deine Praxis getan hast.`}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleCompleted}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 shadow-xs ${
+                isCompleted
+                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
+                  : 'bg-[#2E4736] text-white hover:bg-[#203626]'
+              }`}
+            >
+              <Check className="w-4 h-4 stroke-[2.5]" />
+              <span>
+                {isCompleted
+                  ? `Tag ${currentDayNum} vollendet (klicken zum Zurücknehmen)`
+                  : `Tag ${currentDayNum} als abgeschlossen markieren`}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 7. SKOOL PRIVACY MODAL */}
+      {showSkoolModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200"
+        >
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-amber-800">
+              <span className="p-2 rounded-2xl bg-amber-100 text-amber-900">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="text-sm font-serif font-bold text-[#1C261F]">
+                  Community-Vertraulichkeit
+                </h3>
+                <span className="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">
+                  Geschützter Raum der Brotherhood
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-stone-700 leading-relaxed">
+              Alles, was im Skool-Klassenzimmer, im Forum und in Live-Calls geteilt wird, bleibt vertraulich unter den Brüdern.
+            </p>
+
+            <ul className="space-y-1.5 text-[11px] text-stone-600 bg-white p-3 rounded-2xl border border-[#DDD6C8]">
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>Keine Screenshots von Beiträgen oder persönlichen Namen.</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>Respektvoller, urteilsfreier Umgang im geschützten Kreis.</span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>Deine Rooted App übermittelt keine Daten automatisch an Skool.</span>
+              </li>
+            </ul>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowSkoolModal(false)}
+                className="px-3.5 py-1.5 text-xs text-stone-500 hover:text-stone-800 cursor-pointer"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSkoolModal(false);
+                  if (resetSettings.skoolCommunityUrl) {
+                    window.open(resetSettings.skoolCommunityUrl, '_blank', 'noopener,noreferrer');
+                  }
+                }}
+                className="px-4 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <span>Verstanden, zu Skool</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+export default ResetDayCard;

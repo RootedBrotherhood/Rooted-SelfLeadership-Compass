@@ -23,6 +23,9 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   const [whatHelped, setWhatHelped] = useState(review?.whatHelped || '');
   const [whatObserved, setWhatObserved] = useState(review?.whatObserved || '');
   const [whatCouldBeEasier, setWhatCouldBeEasier] = useState(review?.whatCouldBeEasier || '');
+  const [nextChoice, setNextChoice] = useState<'beibehalten' | 'aendern' | 'pausieren' | undefined>(
+    review?.nextChoice
+  );
   const [justSaved, setJustSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -30,19 +33,32 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
     setWhatHelped(review?.whatHelped || '');
     setWhatObserved(review?.whatObserved || '');
     setWhatCouldBeEasier(review?.whatCouldBeEasier || '');
+    setNextChoice(review?.nextChoice);
   }, [date, review]);
 
-  const handleUpdate = (helped: string, observed: string, easier: string) => {
+  const handleUpdate = (
+    helped: string,
+    observed: string,
+    easier: string,
+    choice: 'beibehalten' | 'aendern' | 'pausieren' | undefined = nextChoice
+  ) => {
     const updated: DailyReview = {
       date,
       whatHelped: helped,
       whatObserved: observed,
       whatCouldBeEasier: easier,
+      nextChoice: choice,
       updatedAt: new Date().toISOString(),
     };
     onSaveReview(updated);
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 2000);
+  };
+
+  const handleChoiceClick = (choice: 'beibehalten' | 'aendern' | 'pausieren') => {
+    const newChoice = nextChoice === choice ? undefined : choice;
+    setNextChoice(newChoice);
+    handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, newChoice);
   };
 
   const handleNotionCopyClick = () => {
@@ -182,6 +198,54 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             placeholder="Früher stoppen, eine Sache weglassen, mehr Luft zwischen Terminen..."
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
+        </div>
+
+        {/* 4. Spiegel & Kompass: Impuls für morgen */}
+        <div className="pt-2 border-t border-[#DDD6C8]/60">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
+            Spiegel & Kompass: Impuls für morgen
+          </label>
+          <p className="text-xs text-[#718076] mb-2.5">
+            Möchtest du deinen Fokus und deine Routinen morgen beibehalten, bewusst anpassen oder pausieren?
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => handleChoiceClick('beibehalten')}
+              className={`p-2.5 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                nextChoice === 'beibehalten'
+                  ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                  : 'bg-[#FAF7F2] text-[#2E4736] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+              }`}
+            >
+              <span className="block font-bold">🌱 Beibehalten</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">Kurs halten</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChoiceClick('aendern')}
+              className={`p-2.5 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                nextChoice === 'aendern'
+                  ? 'bg-[#8E644D] text-white border-[#8E644D] shadow-sm'
+                  : 'bg-[#FAF7F2] text-[#8E644D] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+              }`}
+            >
+              <span className="block font-bold">🔄 Ändern</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">Schritt anpassen</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChoiceClick('pausieren')}
+              className={`p-2.5 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                nextChoice === 'pausieren'
+                  ? 'bg-[#556358] text-white border-[#556358] shadow-sm'
+                  : 'bg-[#FAF7F2] text-[#556358] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+              }`}
+            >
+              <span className="block font-bold">☕ Pausieren</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">Bewusst ruhen</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

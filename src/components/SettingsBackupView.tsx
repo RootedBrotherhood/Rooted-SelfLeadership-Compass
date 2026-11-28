@@ -6,6 +6,7 @@ import {
   TimelineItem,
   SupabaseSettings,
   AiSettings,
+  ResetSettings,
 } from '../types';
 import {
   downloadJsonBackup,
@@ -13,8 +14,10 @@ import {
   getSampleState,
   INITIAL_EMPTY_STATE,
   generateRandomSyncKey,
+  DEFAULT_RESET_SETTINGS,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
+import { RESET_CURRICULUM } from '../data/resetCurriculum';
 import {
   requestGoogleCalendarToken,
   fetchGoogleCalendarEvents,
@@ -25,6 +28,7 @@ import {
   uploadStateToSupabase,
   fetchStateFromSupabase,
   getEffectiveSupabaseConfig,
+  DEFAULT_SUPABASE_URL,
 } from '../utils/supabaseClient';
 import { getLocalDateString } from '../utils/date';
 import {
@@ -46,13 +50,14 @@ import {
   BookOpen,
   Shield,
   ShieldCheck,
-  Sprout,
   Cloud,
   Database,
   Copy,
   CheckCircle2,
   Bot,
   Mic,
+  Flame,
+  Compass,
 } from 'lucide-react';
 
 interface SettingsBackupViewProps {
@@ -66,6 +71,7 @@ interface SettingsBackupViewProps {
   onOpenOnboarding?: () => void;
   onOpenAuthModal?: () => void;
   onSignOut?: () => void;
+  onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
 }
 
 export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
@@ -79,6 +85,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onOpenOnboarding,
   onOpenAuthModal,
   onSignOut,
+  onUpdateResetSettings,
 }) => {
   const t = getT(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -88,6 +95,24 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     payload?: RootedState;
   } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  // 10-Tage-Reset & Brotherhood State
+  const resetConfig = state.resetSettings || DEFAULT_RESET_SETTINGS;
+  const [skoolUrlInput, setSkoolUrlInput] = useState(resetConfig.skoolCommunityUrl || '');
+  const [snippetInput, setSnippetInput] = useState(resetConfig.closingLetterSnippet || '');
+  const [resetSavedNotice, setResetSavedNotice] = useState(false);
+
+  const handleSaveResetSettings = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (onUpdateResetSettings) {
+      onUpdateResetSettings({
+        skoolCommunityUrl: skoolUrlInput.trim(),
+        closingLetterSnippet: snippetInput.trim(),
+      });
+      setResetSavedNotice(true);
+      setTimeout(() => setResetSavedNotice(false), 2500);
+    }
+  };
 
   // KI & Whisper State
   const [aiApiKey, setAiApiKey] = useState(state.aiSettings?.apiKey || '');
@@ -121,6 +146,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [supabaseTestMsg, setSupabaseTestMsg] = useState<{ success: boolean; message: string } | null>(null);
   const [sqlCopied, setSqlCopied] = useState(false);
   const [showSqlGuide, setShowSqlGuide] = useState(false);
+  const [showAdvancedDb, setShowAdvancedDb] = useState(false);
 
   const SQL_SNIPPET = `-- Rooted — Game of Life: Supabase Sync-Tabelle
 CREATE TABLE IF NOT EXISTS public.rooted_sync (
@@ -128,9 +154,17 @@ CREATE TABLE IF NOT EXISTS public.rooted_sync (
     state_data JSONB NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Berechtigungen vergeben (wichtig bei Fehler 42501)
+GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;
+
+-- Row Level Security aktivieren und universelle Zugriffsregel
 ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
-CREATE POLICY "Allow anon sync operations" ON public.rooted_sync FOR ALL TO anon USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow sync operations" ON public.rooted_sync;
+CREATE POLICY "Allow sync operations" ON public.rooted_sync FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+-- Index für Performance
 CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);`;
 
   const handleCopySql = () => {
@@ -448,18 +482,234 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
             <button
               type="button"
               onClick={onOpenOnboarding}
-              className="px-3.5 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
-              <Sprout className="w-3.5 h-3.5" />
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
               <span>
                 {state.language === 'en'
-                  ? 'View Onboarding Tour'
+                  ? 'Open Spiegel & Kompass Guide'
                   : state.language === 'lv'
-                  ? 'Atvērt ievadkursu'
-                  : 'Onboarding-Tour ansehen'}
+                  ? 'Atvērt „Spogulis un Kompass“ ceļvedi'
+                  : 'Spiegel & Kompass Einführung öffnen'}
               </span>
             </button>
           )}
+        </div>
+      </div>
+
+      {/* 10-Tage-Reset & Brotherhood Begleiter */}
+      <div className="rooted-card p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#2E4736] text-amber-300 flex items-center justify-center">
+              <Flame className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-[#1C261F] font-serif">
+                10-Tage-Reset & Brotherhood Begleiter
+              </h3>
+              <p className="text-[11px] text-[#556358]">
+                Intensivphase für Erdung, Reizreduktion, Schattenarbeit & Archetypen
+              </p>
+            </div>
+          </div>
+          {resetConfig.enabled ? (
+            <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-[#BFD4C3]">
+              <Check className="w-3 h-3 text-[#2E4736]" /> Aktiv (Tag {resetConfig.currentDay ?? 0})
+            </span>
+          ) : (
+            <span className="text-[11px] text-[#7C8B80] bg-[#F5F2EB] px-2.5 py-0.5 rounded-full border border-[#DDD6C8]">
+              Inaktiv / Freier Modus
+            </span>
+          )}
+        </div>
+
+        {/* Toggle Reset Modus */}
+        <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-bold text-[#1C261F]">
+              {resetConfig.enabled ? '10-Tage-Reset ist aktiv' : 'Freier Kompass-Modus'}
+            </div>
+            <p className="text-[11px] text-[#556358] leading-relaxed">
+              {resetConfig.enabled
+                ? 'Die Reset-Tageskarte wird in deiner Tagesansicht angezeigt. Du kannst jederzeit pausieren, ohne dass dein Fortschritt verloren geht.'
+                : 'Möchtest du die begleitete 10-Tage-Struktur mit Original-Standards und täglichen Impulsen aktivieren?'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onUpdateResetSettings) {
+                onUpdateResetSettings({
+                  enabled: !resetConfig.enabled,
+                  startDate: !resetConfig.enabled
+                    ? resetConfig.startDate || getLocalDateString()
+                    : resetConfig.startDate,
+                });
+              }
+            }}
+            className={`px-4 py-2 text-xs font-bold rounded-xl shrink-0 cursor-pointer transition-all ${
+              resetConfig.enabled
+                ? 'bg-stone-200 text-stone-700 hover:bg-stone-300'
+                : 'bg-[#2E4736] text-white hover:bg-[#203626] shadow-xs'
+            }`}
+          >
+            {resetConfig.enabled ? 'Reset pausieren' : 'Reset jetzt aktivieren'}
+          </button>
+        </div>
+
+        {/* Konfiguration wenn aktiviert oder zur Vorbereitung */}
+        <div className="space-y-4 pt-1">
+          {/* Level Auswahl & Tag Selector */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Intensitäts-Level
+              </label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => onUpdateResetSettings?.({ level: 1 })}
+                  className={`flex-1 py-2 px-3 text-xs rounded-xl border text-left cursor-pointer transition-all ${
+                    resetConfig.level === 1
+                      ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-xs'
+                      : 'bg-white text-stone-700 border-[#DDD6C8] hover:border-[#BDB3A1]'
+                  }`}
+                >
+                  <div className="font-bold">Level 1</div>
+                  <div className={`text-[10px] ${resetConfig.level === 1 ? 'text-emerald-100' : 'text-stone-500'}`}>
+                    Fokus & Reduktion
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateResetSettings?.({ level: 2 })}
+                  className={`flex-1 py-2 px-3 text-xs rounded-xl border text-left cursor-pointer transition-all ${
+                    resetConfig.level === 2
+                      ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-xs'
+                      : 'bg-white text-stone-700 border-[#DDD6C8] hover:border-[#BDB3A1]'
+                  }`}
+                >
+                  <div className="font-bold">Level 2</div>
+                  <div className={`text-[10px] ${resetConfig.level === 2 ? 'text-emerald-100' : 'text-stone-500'}`}>
+                    Vollständige Askese
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Aktueller Reset-Tag
+              </label>
+              <select
+                value={resetConfig.currentDay ?? 0}
+                onChange={(e) =>
+                  onUpdateResetSettings?.({ currentDay: Number(e.target.value) })
+                }
+                className="rooted-input w-full text-xs px-3 py-2"
+              >
+                {RESET_CURRICULUM.map((day) => (
+                  <option key={day.dayNumber} value={day.dayNumber}>
+                    Tag {day.dayNumber}: {day.subtitle}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Skool Community URL Configuration */}
+          <div className="space-y-2 pt-2 border-t border-[#DDD6C8]/60">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-[#556358]">
+                Rooted Brotherhood Skool Community URL
+              </label>
+              {!skoolUrlInput.trim() ? (
+                <span className="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
+                  Material folgt
+                </span>
+              ) : (
+                <span className="text-[10px] font-semibold bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3] px-2 py-0.5 rounded-full">
+                  Konfiguriert
+                </span>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={skoolUrlInput}
+                onChange={(e) => setSkoolUrlInput(e.target.value)}
+                placeholder="https://www.skool.com/rooted-brotherhood/..."
+                className="rooted-input flex-1 text-xs px-3 py-2 font-mono text-[11px]"
+              />
+              <button
+                type="button"
+                onClick={handleSaveResetSettings}
+                className="rooted-btn-primary px-3.5 py-2 text-xs cursor-pointer shadow-xs"
+              >
+                {resetSavedNotice ? (
+                  <span className="flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5" /> Gespeichert
+                  </span>
+                ) : (
+                  'Speichern'
+                )}
+              </button>
+            </div>
+            <p className="text-[11px] text-[#7C8B80]">
+              Falls kein Link hinterlegt ist, bleibt die App zu 100% autark nutzbar. Bei Klick auf einen Community-Link werden keinerlei private Daten oder Reflexionen übertragen.
+            </p>
+          </div>
+
+          {/* Tag 10 Commitment Snippet für den Kreis */}
+          <div className="space-y-2 pt-2 border-t border-[#DDD6C8]/60">
+            <label className="block text-xs font-semibold text-[#556358]">
+              Tag 10 — Geteiltes Commitment für den Brotherhood-Kreis (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={snippetInput}
+              onChange={(e) => setSnippetInput(e.target.value)}
+              placeholder="1–2 Sätze, die du in deinem Brotherhood-Kreis oder Call laut aussprechen möchtest..."
+              className="rooted-input w-full text-xs px-3 py-2 resize-none"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-[#7C8B80]">
+                Dein persönlicher Brief an dich selbst bleibt zu 100% vertraulich auf diesem Gerät.
+              </span>
+              <button
+                type="button"
+                onClick={handleSaveResetSettings}
+                className="px-3 py-1 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#E2DBD0] text-[#1C261F] transition-colors cursor-pointer"
+              >
+                Snippet sichern
+              </button>
+            </div>
+          </div>
+
+          {/* Sanfter Neustart */}
+          <div className="pt-2 border-t border-[#DDD6C8]/60 flex items-center justify-between">
+            <span className="text-xs text-[#556358]">
+              Nach einer Pause neu ausrichten?
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm('Möchtest du den Reset ohne Vorwurf auf Tag 0 neu starten?')) {
+                  onUpdateResetSettings?.({
+                    currentDay: 0,
+                    completedDays: [],
+                    startDate: getLocalDateString(),
+                    hasDismissedPauseBanner: false,
+                  });
+                }
+              }}
+              className="px-3 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-[#DDD6C8] hover:bg-[#FAF7F2] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-stone-500" />
+              <span>Sanfter Neustart (Tag 0)</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -610,7 +860,7 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
               <Download className="w-3.5 h-3.5 text-[#2E4736]" /> 1-Klick Markdown-Export
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Kopiere deinen Tag mit Check-in, erledigten YouTube-Aktionen und Reflexion sofort als sauberes Markdown in dein persönliches Notion-Tagebuch.
+              Kopiere deinen Tag mit Check-in, erledigten Commitments und Reflexion sofort als sauberes Markdown in dein persönliches Notion-Tagebuch.
             </p>
           </div>
 
@@ -768,155 +1018,117 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
           <div className="flex items-center gap-2">
             <Cloud className="w-4 h-4 text-[#2E4736]" />
             <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-              Supabase Cloud-Synchronisation (Mac & iPhone)
+              Rooted Cloud (Multi-Device Synchronisation)
             </h3>
           </div>
           {state.supabaseSettings?.connected ? (
-            <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1">
+            <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-[#BFD4C3]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" /> Cloud Aktiv
             </span>
           ) : (
             <span className="text-[11px] font-medium bg-[#EDE8DE] text-[#556358] px-2.5 py-0.5 rounded-full">
-              Lokal (Nicht verbunden)
+              Lokal (Nicht synchronisiert)
             </span>
           )}
         </div>
 
         <p className="text-xs text-[#556358] leading-relaxed">
-          Sichere deine Daten in deiner eigenen <strong>kostenlosen Supabase-Cloud</strong>. So synchronisiert sich Rooted automatisch zwischen deinem Mac und deinem iPhone (PWA/Browser), ohne dass Daten durch Cache-Löschungen verloren gehen können.
+          Sichere deinen Stand zentral in der Rooted Cloud, um deine Aufgaben, Gewohnheiten, Check-Ins und Life-Map automatisch zwischen <strong>Mac, iPhone (PWA) und weiteren Geräten</strong> synchron zu halten.
         </p>
 
-        {/* Account & Multi-User Status */}
-        <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[#1C261F]">
-                {state.supabaseSettings?.userEmail
-                  ? `Angemeldet als ${state.supabaseSettings.userEmail}`
-                  : 'Lokaler Modus (Kein Account)'}
+        {/* Account Status / Login Card */}
+        <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] shadow-xs space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
               </div>
-              <div className="text-[11px] text-[#556358]">
-                {state.supabaseSettings?.userEmail
-                  ? 'Deine Daten sind an deinen Account gekoppelt und synchronisieren automatisch.'
-                  : 'Erstelle einen Account oder melde dich an, um deinen Stand isoliert auf allen Geräten zu synchronisieren.'}
+              <div>
+                <div className="text-xs font-bold text-[#1C261F]">
+                  {state.supabaseSettings?.userEmail
+                    ? `Angemeldet als ${state.supabaseSettings.userEmail}`
+                    : 'Zentrales Benutzerkonto (Empfohlen)'}
+                </div>
+                <div className="text-[11px] text-[#556358]">
+                  {state.supabaseSettings?.userEmail
+                    ? 'Dein persönlicher Fortschritt wird isoliert auf deinen Account gespeichert.'
+                    : 'Erstelle in 10 Sekunden einen kostenlosen Account (E-Mail & Passwort), um deinen Fortschritt auf allen Geräten zu synchronisieren.'}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {state.supabaseSettings?.userEmail ? (
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="px-3.5 py-1.5 text-xs font-medium text-stone-700 bg-[#EDE8DE] hover:bg-[#DDD6C8] rounded-xl transition-colors cursor-pointer"
-              >
-                Abmelden
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenAuthModal}
-                className="px-4 py-2 text-xs font-bold text-white bg-[#2E4736] hover:bg-[#203626] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Key className="w-3.5 h-3.5" />
-                <span>Anmelden / Account erstellen</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Input Form */}
-        <form onSubmit={handleSaveSupabase} className="space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Supabase Projekt-URL
-              </label>
-              <input
-                type="text"
-                value={supabaseUrl}
-                onChange={(e) => setSupabaseUrl(e.target.value)}
-                placeholder="https://xyzproject.supabase.co"
-                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Supabase Anon / Public Key
-              </label>
-              <input
-                type="password"
-                value={supabaseAnonKey}
-                onChange={(e) => setSupabaseAnonKey(e.target.value)}
-                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
-                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-[#556358]">
-                  Persönlicher Sync-Schlüssel (Spielstand-ID)
-                </label>
+            <div className="flex items-center gap-2 shrink-0">
+              {state.supabaseSettings?.userEmail ? (
                 <button
                   type="button"
-                  onClick={() => setSupabaseSyncKey(generateRandomSyncKey())}
-                  className="text-[10px] text-[#2E4736] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                  title="Neue zufällige Spieler-ID für isolierten Cloud-Speicherstand erstellen"
+                  onClick={onSignOut}
+                  className="px-3.5 py-1.5 text-xs font-semibold text-stone-700 bg-[#EDE8DE] hover:bg-[#DDD6C8] rounded-xl transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3 text-[#2E4736]" />
-                  <span>Neue ID würfeln</span>
+                  Abmelden
                 </button>
-              </div>
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  value={supabaseSyncKey}
-                  onChange={(e) => setSupabaseSyncKey(e.target.value)}
-                  placeholder="lasse-rooted"
-                  className="rooted-input flex-1 text-xs px-3 py-2 font-mono text-[11px]"
-                />
-                {supabaseSyncKey !== 'lasse-rooted' && (
-                  <button
-                    type="button"
-                    onClick={() => setSupabaseSyncKey('lasse-rooted')}
-                    className="px-2.5 py-1 text-[11px] font-medium text-[#556358] bg-[#EDE8DE] hover:bg-[#DDD6C8] rounded-xl transition-colors cursor-pointer shrink-0"
-                    title="Auf Standard 'lasse-rooted' zurücksetzen"
-                  >
-                    Lasse
-                  </button>
-                )}
-              </div>
-              <p className="text-[10px] text-[#7C8B80] mt-1 leading-normal">
-                💡 <strong>Multi-Device:</strong> Nutze auf Mac und iPhone dieselbe ID (z.B. <code className="bg-[#EDE8DE] px-1 rounded">lasse-rooted</code>), um deinen Stand zu teilen. 
-                Für andere Nutzer eine neue ID würfeln, damit deren Daten getrennt bleiben.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={supabaseAutoSync}
-                  onChange={(e) => setSupabaseAutoSync(e.target.checked)}
-                  className="rounded border-[#BDB3A1] text-[#2E4736] focus:ring-[#2E4736] w-4 h-4 cursor-pointer"
-                />
-                <span className="text-xs text-[#1C261F] font-medium">
-                  Auto-Sync: Änderungen im Hintergrund sichern
-                </span>
-              </label>
-              {state.supabaseSettings?.lastSyncedAt && (
-                <p className="text-[10px] text-[#7C8B80] mt-1">
-                  Letzter Cloud-Sync: {new Date(state.supabaseSettings.lastSyncedAt).toLocaleString('de-DE')}
-                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenAuthModal}
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#2E4736] hover:bg-[#203626] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <Key className="w-3.5 h-3.5" />
+                  <span>Account erstellen / Anmelden</span>
+                </button>
               )}
             </div>
           </div>
+
+          {/* Quick Actions & Auto-Sync toggle for users */}
+          <div className="pt-2 border-t border-[#DDD6C8]/60 flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={supabaseAutoSync}
+                onChange={(e) => {
+                  setSupabaseAutoSync(e.target.checked);
+                  if (onUpdateSupabaseSettings) {
+                    onUpdateSupabaseSettings({
+                      ...(state.supabaseSettings || { syncKey: 'lasse-rooted', connected: false }),
+                      autoSync: e.target.checked,
+                    });
+                  }
+                }}
+                className="rounded border-[#BDB3A1] text-[#2E4736] focus:ring-[#2E4736] w-4 h-4 cursor-pointer"
+              />
+              <span className="text-xs text-[#1C261F] font-medium">
+                Auto-Sync bei Änderungen
+              </span>
+            </label>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={supabaseSyncing}
+                onClick={handleManualPush}
+                className="rooted-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>{supabaseSyncing ? 'Sichere...' : 'Jetzt in Cloud sichern'}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={supabaseSyncing}
+                onClick={handleManualPull}
+                className="rooted-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer text-amber-900 border-amber-300 hover:bg-amber-50 disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5 text-amber-800" />
+                <span>Aus Cloud laden</span>
+              </button>
+            </div>
+          </div>
+
+          {state.supabaseSettings?.lastSyncedAt && (
+            <p className="text-[10px] text-[#7C8B80]">
+              Letzter Cloud-Sync: {new Date(state.supabaseSettings.lastSyncedAt).toLocaleString('de-DE')}
+            </p>
+          )}
 
           {/* Test Feedback Message */}
           {supabaseTestMsg && (
@@ -935,86 +1147,137 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
               <span className="flex-1">{supabaseTestMsg.message}</span>
             </div>
           )}
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              disabled={supabaseTesting}
-              onClick={handleTestSupabaseConnection}
-              className="rooted-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${supabaseTesting ? 'animate-spin' : ''}`} />
-              <span>{supabaseTesting ? 'Teste Verbindung...' : 'Verbindung testen & aktivieren'}</span>
-            </button>
-
-            {state.supabaseSettings?.connected && (
-              <>
-                <button
-                  type="button"
-                  disabled={supabaseSyncing}
-                  onClick={handleManualPush}
-                  className="rooted-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <Upload className="w-3.5 h-3.5 text-[#2E4736]" />
-                  <span>{supabaseSyncing ? 'Synchronisiere...' : 'Jetzt hochladen (Cloud-Save)'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={supabaseSyncing}
-                  onClick={handleManualPull}
-                  className="rooted-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer text-amber-900 border-amber-300 hover:bg-amber-50 disabled:opacity-50"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Aus Cloud wiederherstellen</span>
-                </button>
-              </>
-            )}
-
-            <button
-              type="submit"
-              className="px-3.5 py-1.5 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl cursor-pointer transition-colors ml-auto"
-            >
-              Nur Einstellungen speichern
-            </button>
-          </div>
-        </form>
-
-        {/* 1-Klick SQL Setup Helper */}
-        <div className="mt-4 pt-3 border-t border-[#DDD6C8]/60">
+        {/* Entwickler- & Eigene-Datenbank-Akkordeon (für normale Endnutzer verborgen) */}
+        <div className="pt-2 border-t border-[#DDD6C8]/60">
           <button
             type="button"
-            onClick={() => setShowSqlGuide((prev) => !prev)}
-            className="flex items-center justify-between w-full text-left text-xs font-semibold text-[#2E4736] hover:text-[#1C261F] transition-colors cursor-pointer"
+            onClick={() => setShowAdvancedDb((prev) => !prev)}
+            className="flex items-center justify-between w-full text-left text-xs font-semibold text-[#556358] hover:text-[#1C261F] transition-colors cursor-pointer py-1"
           >
             <span className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5" />
-              <span>🛠️ 1-Klick SQL-Setup für Supabase (Einmalig erforderlich)</span>
+              <Database className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>⚙️ Entwickler / Eigene Supabase-Datenbank & SQL-Setup (Optional)</span>
             </span>
-            {showSqlGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {showAdvancedDb ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
-          {showSqlGuide && (
-            <div className="mt-3 p-3 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-2.5 text-xs text-[#556358] animate-fade-in">
-              <ol className="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
-                <li>Öffne dein Supabase Dashboard auf <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
-                <li>Wähle dein Projekt und klicke links in der Leiste auf <strong>SQL Editor</strong>.</li>
-                <li>Klicke auf <strong>New query</strong>, füge das untenstehende Skript ein und klicke auf <strong>Run</strong>.</li>
-              </ol>
+          {showAdvancedDb && (
+            <div className="mt-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] space-y-4 animate-fade-in">
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#203626] leading-relaxed">
+                💡 <strong>Vorkonfigurierte Zentral-Datenbank:</strong> Deine Rooted-Installation verbindet sich standardmäßig mit deiner gehosteten Supabase-Instanz. Deine Nutzer müssen sich <strong>nicht</strong> bei Supabase registrieren, sondern erstellen einfach ihr Benutzerkonto in der App.
+              </div>
 
-              <div className="relative mt-2">
-                <pre className="p-2.5 bg-[#1C261F] text-[#EDE8DE] rounded-lg text-[10px] font-mono overflow-x-auto leading-relaxed max-h-36">
-                  {SQL_SNIPPET}
-                </pre>
+              <form onSubmit={handleSaveSupabase} className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#556358] mb-1">
+                      Supabase Projekt-URL
+                    </label>
+                    <input
+                      type="text"
+                      value={supabaseUrl}
+                      onChange={(e) => setSupabaseUrl(e.target.value)}
+                      placeholder={DEFAULT_SUPABASE_URL}
+                      className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#556358] mb-1">
+                      Supabase Anon / Public Key
+                    </label>
+                    <input
+                      type="password"
+                      value={supabaseAnonKey}
+                      onChange={(e) => setSupabaseAnonKey(e.target.value)}
+                      placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                      className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-[#556358]">
+                      Manueller Gast-Sync-Schlüssel (Alternative ohne Account)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setSupabaseSyncKey(generateRandomSyncKey())}
+                      className="text-[10px] text-[#2E4736] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                      title="Neue zufällige Gast-ID erstellen"
+                    >
+                      <Sparkles className="w-3 h-3 text-[#2E4736]" />
+                      <span>Neue Gast-ID würfeln</span>
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={supabaseSyncKey}
+                    onChange={(e) => setSupabaseSyncKey(e.target.value)}
+                    placeholder="lasse-rooted"
+                    className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={supabaseTesting}
+                    onClick={handleTestSupabaseConnection}
+                    className="rooted-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${supabaseTesting ? 'animate-spin' : ''}`} />
+                    <span>{supabaseTesting ? 'Teste Verbindung...' : 'Verbindung testen'}</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl cursor-pointer transition-colors ml-auto"
+                  >
+                    Einstellungen speichern
+                  </button>
+                </div>
+              </form>
+
+              {/* 1-Klick SQL Setup Helper */}
+              <div className="pt-3 border-t border-[#DDD6C8]/60 space-y-2">
                 <button
                   type="button"
-                  onClick={handleCopySql}
-                  className="absolute top-2 right-2 px-2 py-1 bg-white/20 hover:bg-white/30 text-white rounded text-[10px] font-semibold flex items-center gap-1 backdrop-blur-sm cursor-pointer transition-colors"
+                  onClick={() => setShowSqlGuide((prev) => !prev)}
+                  className="flex items-center justify-between w-full text-left text-xs font-semibold text-[#2E4736] hover:text-[#1C261F] transition-colors cursor-pointer"
                 >
-                  {sqlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                  <span>{sqlCopied ? 'Kopiert!' : 'SQL kopieren'}</span>
+                  <span className="flex items-center gap-1.5">
+                    <Database className="w-3.5 h-3.5" />
+                    <span>🛠️ SQL-Setup für Supabase (Behebt Fehler 42501 Permission Denied)</span>
+                  </span>
+                  {showSqlGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
+
+                {showSqlGuide && (
+                  <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs text-[#556358]">
+                    <ol className="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
+                      <li>Öffne dein Supabase Dashboard auf <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
+                      <li>Wähle dein Projekt und klicke links auf <strong>SQL Editor</strong>.</li>
+                      <li>Klicke auf <strong>New query</strong>, füge das Skript ein und drücke <strong>Run</strong>:</li>
+                    </ol>
+
+                    <div className="relative mt-2">
+                      <pre className="p-2.5 bg-[#1C261F] text-[#EDE8DE] rounded-lg text-[10px] font-mono overflow-x-auto leading-relaxed max-h-36">
+                        {SQL_SNIPPET}
+                      </pre>
+                      <button
+                        type="button"
+                        onClick={handleCopySql}
+                        className="absolute top-2 right-2 px-2 py-1 bg-white/20 hover:bg-white/30 text-white rounded text-[10px] font-semibold flex items-center gap-1 backdrop-blur-sm cursor-pointer transition-colors"
+                      >
+                        {sqlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{sqlCopied ? 'Kopiert!' : 'SQL kopieren'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

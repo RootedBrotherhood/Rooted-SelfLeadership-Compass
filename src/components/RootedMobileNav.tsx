@@ -215,14 +215,47 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
                 <span>Supabase Sync</span>
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EAF0EB] text-[#203626] font-medium">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onSelectTab('settings');
+                }}
+                className={`text-[10px] px-2 py-0.5 rounded-full font-medium transition-colors cursor-pointer ${
+                  syncStatus === 'syncing'
+                    ? 'bg-amber-100 text-amber-800'
+                    : syncStatus === 'error'
+                    ? 'bg-amber-200 text-amber-900 hover:bg-amber-300'
+                    : 'bg-[#EAF0EB] text-[#203626]'
+                }`}
+                title="Klicken für Cloud-Einstellungen & SQL-Setup"
+              >
                 {syncStatus === 'syncing'
                   ? 'Syncing...'
                   : syncStatus === 'error'
-                  ? 'Error'
+                  ? 'Setup nötig ⚠️'
                   : 'Aktiv'}
-              </span>
+              </button>
             </div>
+
+            {syncStatus === 'error' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onSelectTab('settings');
+                }}
+                className="w-full text-left p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
+              >
+                <div className="font-semibold flex items-center justify-between">
+                  <span>Supabase-Berechtigung fehlt (42501)</span>
+                  <span className="text-[10px] underline">Fix anzeigen &rarr;</span>
+                </div>
+                <div className="text-[10px] text-amber-800 mt-0.5">
+                  Führe das 1-Klick SQL-Skript im Supabase Editor aus, um Lese- & Schreibzugriff zu erlauben.
+                </div>
+              </button>
+            )}
 
             {userEmail ? (
               <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/60 text-[11px] text-[#203626]">

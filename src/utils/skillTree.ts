@@ -179,14 +179,14 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
     {
       id: 'skill-youtube',
       zone: 'crown',
-      title: 'Authentische Stimme',
+      title: 'Authentische Stimme & Ausdruck',
       category: 'Ausdruck & Mut',
-      description: 'Kurze, geerdete Videos aufnehmen – ohne Perfektionismus, im Dienst an den Zuhörern.',
+      description: 'Wahrhaftig deine Gedanken, Erkenntnisse oder Inhalte teilen – ohne Perfektionismus, im Dienst an anderen.',
       level: youtubeStats.level,
       progress: youtubeStats.progress,
       unlocked: true,
-      iconName: 'Video',
-      reflectionPrompt: 'Habe ich heute den Mut, unvollkommen, aber echt vor die Kamera zu treten?',
+      iconName: 'Compass',
+      reflectionPrompt: 'Habe ich heute den Mut, mich unvollkommen, aber echt mitzuteilen?',
       linkedPillar: 'youtube',
     },
     {
