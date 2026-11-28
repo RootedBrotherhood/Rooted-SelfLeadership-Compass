@@ -7,18 +7,22 @@ let cachedKey = '';
 /**
  * Ermittelt die effektiven Supabase-Zugangsdaten (priorisiert Benutzereinstellungen, Fallback auf VITE_*-Umgebungsvariablen)
  */
+export const DEFAULT_SUPABASE_URL = 'https://axkpfryqauxuxxtdzrxa.supabase.co';
+export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg';
+export const DEFAULT_SUPABASE_SYNC_KEY = 'lasse-rooted';
+
 export function getEffectiveSupabaseConfig(settings?: SupabaseSettings): {
   url: string;
   anonKey: string;
   syncKey: string;
 } {
-  const envUrl = (import.meta.env.VITE_SUPABASE_URL as string) || '';
-  const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || '';
-  const envSyncKey = (import.meta.env.VITE_SUPABASE_SYNC_KEY as string) || 'lasse-rooted';
+  const envUrl = (import.meta.env.VITE_SUPABASE_URL as string) || DEFAULT_SUPABASE_URL;
+  const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || DEFAULT_SUPABASE_ANON_KEY;
+  const envSyncKey = (import.meta.env.VITE_SUPABASE_SYNC_KEY as string) || DEFAULT_SUPABASE_SYNC_KEY;
 
-  const url = (settings?.url || envUrl || '').trim();
-  const anonKey = (settings?.anonKey || envAnonKey || '').trim();
-  const syncKey = (settings?.syncKey || envSyncKey || 'lasse-rooted').trim();
+  const url = (settings?.url || envUrl || DEFAULT_SUPABASE_URL).trim();
+  const anonKey = (settings?.anonKey || envAnonKey || DEFAULT_SUPABASE_ANON_KEY).trim();
+  const syncKey = (settings?.syncKey || envSyncKey || DEFAULT_SUPABASE_SYNC_KEY).trim();
 
   return { url, anonKey, syncKey };
 }

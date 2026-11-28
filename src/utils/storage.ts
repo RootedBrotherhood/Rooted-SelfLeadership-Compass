@@ -200,6 +200,14 @@ export const SAMPLE_HABITS: Habit[] = [
   },
 ];
 
+export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
+  url: 'https://axkpfryqauxuxxtdzrxa.supabase.co',
+  anonKey: 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg',
+  syncKey: 'lasse-rooted',
+  autoSync: true,
+  connected: true,
+};
+
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
@@ -214,7 +222,7 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   aiSettings: DEFAULT_AI_SETTINGS,
   chatMessages: [],
   googleCalendar: { connected: false },
-  supabaseSettings: { connected: false, autoSync: true, syncKey: 'lasse-rooted' },
+  supabaseSettings: DEFAULT_SUPABASE_SETTINGS,
   checkIns: {},
   reviews: {},
   activeDays: [getLocalDateString()],
@@ -324,7 +332,12 @@ export function loadRootedState(): RootedState {
       aiSettings: parsed.aiSettings || DEFAULT_AI_SETTINGS,
       chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
       googleCalendar: parsed.googleCalendar || { connected: false },
-      supabaseSettings: parsed.supabaseSettings || { connected: false, autoSync: true, syncKey: 'lasse-rooted' },
+      supabaseSettings: {
+        ...DEFAULT_SUPABASE_SETTINGS,
+        ...(parsed.supabaseSettings || {}),
+        url: parsed.supabaseSettings?.url || DEFAULT_SUPABASE_SETTINGS.url,
+        anonKey: parsed.supabaseSettings?.anonKey || DEFAULT_SUPABASE_SETTINGS.anonKey,
+      },
       checkIns: parsed.checkIns || {},
       reviews: parsed.reviews || {},
       activeDays,
@@ -436,7 +449,12 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         aiSettings: data.aiSettings || DEFAULT_AI_SETTINGS,
         chatMessages: Array.isArray(data.chatMessages) ? data.chatMessages : [],
         googleCalendar: data.googleCalendar || { connected: false },
-        supabaseSettings: data.supabaseSettings || { connected: false, autoSync: true, syncKey: 'lasse-rooted' },
+        supabaseSettings: {
+          ...DEFAULT_SUPABASE_SETTINGS,
+          ...(data.supabaseSettings || {}),
+          url: data.supabaseSettings?.url || DEFAULT_SUPABASE_SETTINGS.url,
+          anonKey: data.supabaseSettings?.anonKey || DEFAULT_SUPABASE_SETTINGS.anonKey,
+        },
         checkIns: data.checkIns,
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
