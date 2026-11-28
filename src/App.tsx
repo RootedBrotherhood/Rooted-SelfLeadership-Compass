@@ -40,6 +40,7 @@ import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
 import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
+import { RootedMobileNav } from './components/RootedMobileNav';
 import {
   CalendarDays,
   Target,
@@ -56,6 +57,7 @@ import {
   Cloud,
   Calendar,
   Bot,
+  Menu,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -68,6 +70,7 @@ export const App: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   const t = getT(state.language);
 
@@ -565,11 +568,8 @@ export const App: React.FC = () => {
         <header className="border-b border-[#DDD6C8]/70 bg-[#FAF7F2]/90 backdrop-blur-md px-4 py-3 sticky top-0 z-20">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-serif font-bold text-base tracking-tight text-[#1C261F]">
+              <span className="font-serif font-bold text-lg tracking-tight text-[#1C261F]">
                 Rooted
-              </span>
-              <span className="text-[10px] font-medium tracking-wide uppercase px-2 py-0.5 rounded-full bg-[#EAF0EB] text-[#203626]">
-                Minimalistischer Fokus
               </span>
             </div>
 
@@ -588,30 +588,6 @@ export const App: React.FC = () => {
                   <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
                 </button>
               )}
-              {/* KI Coach Begleiter */}
-              <button
-                type="button"
-                onClick={() => setIsAiChatOpen(true)}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#2E4736] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="KI Self-Leadership Begleiter öffnen"
-              >
-                <Bot className="w-3.5 h-3.5 text-[#2E4736]" />
-                <span className="hidden sm:inline">KI Coach</span>
-              </button>
-
-              {/* Direkt zum Tagesplan (Timeline & To-Dos) */}
-              <button
-                type="button"
-                onClick={() => {
-                  handleToggleAppMode('dashboard');
-                  setActiveTab('today');
-                }}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 text-[#1C261F] border border-[#DDD6C8] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Direkt zum Tagesplan & Aufgaben"
-              >
-                <CalendarDays className="w-3.5 h-3.5 text-[#2E4736]" />
-                <span className="hidden sm:inline">Tagesplan</span>
-              </button>
 
               {/* Umschalten zum Full Dashboard */}
               <button
@@ -621,7 +597,18 @@ export const App: React.FC = () => {
                 title="Zum vollen Dashboard mit Vision Board, Timeline & Statistiken"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
-                <span>Dashboard</span>
+                <span className="hidden xs:inline">Dashboard</span>
+              </button>
+
+              {/* Menü Drawer öffnen */}
+              <button
+                type="button"
+                onClick={() => setIsMobileNavOpen(true)}
+                className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer"
+                title="Menü öffnen"
+                aria-label="Menü öffnen"
+              >
+                <Menu className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -667,6 +654,35 @@ export const App: React.FC = () => {
           onClose={() => setIsFocusModalOpen(false)}
           defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || 'Tagesfokus'}
         />
+
+        {/* Floating Action Button (FAB) für KI Coach */}
+        <button
+          type="button"
+          onClick={() => setIsAiChatOpen(true)}
+          className="fixed bottom-5 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          title="KI Self-Leadership Begleiter öffnen"
+          aria-label="KI Coach öffnen"
+        >
+          <Bot className="w-5 h-5 text-emerald-200" />
+          <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
+        </button>
+
+        {/* Mobile Navigation Drawer */}
+        <RootedMobileNav
+          isOpen={isMobileNavOpen}
+          onClose={() => setIsMobileNavOpen(false)}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          appMode={state.appMode}
+          onToggleAppMode={handleToggleAppMode}
+          language={state.language}
+          onUpdateLanguage={handleUpdateLanguage}
+          activeDaysCount={state.activeDays.length}
+          onOpenFocusTimer={() => setIsFocusModalOpen(true)}
+          onCopyNotion={handleCopyNotion}
+          syncStatus={syncStatus}
+          syncKey={state.supabaseSettings?.syncKey}
+        />
       </div>
     );
   }
@@ -699,17 +715,6 @@ export const App: React.FC = () => {
               </button>
             )}
 
-            {/* KI Coach Begleiter */}
-            <button
-              type="button"
-              onClick={() => setIsAiChatOpen(true)}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="KI Self-Leadership Begleiter öffnen"
-            >
-              <Bot className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span className="hidden sm:inline">KI Coach</span>
-            </button>
-
             {/* Minimalistic Mode Umschalter */}
             <button
               type="button"
@@ -721,26 +726,26 @@ export const App: React.FC = () => {
               <span className="hidden sm:inline">Minimaler Modus</span>
             </button>
 
-            {/* Focus Timer Button */}
+            {/* Focus Timer Button (Desktop) */}
             <button
               type="button"
               onClick={() => setIsFocusModalOpen(true)}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] items-center gap-1.5 transition-colors cursor-pointer"
               title="Mindful Focus Companion"
             >
               <Timer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Fokus</span>
+              <span>Fokus</span>
             </button>
 
-            {/* Quick Action: Für Notion kopieren */}
+            {/* Quick Action: Für Notion kopieren (Desktop) */}
             <button
               type="button"
               onClick={handleCopyNotion}
-              className="px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] items-center gap-1 transition-colors cursor-pointer"
               title="Heutigen Tag für Notion formatieren & kopieren"
             >
               <Copy className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Notion</span>
+              <span>Notion</span>
             </button>
 
             {/* Baum-Badge */}
@@ -751,8 +756,20 @@ export const App: React.FC = () => {
             >
               <TreeMetaphor
                 activeDaysCount={state.activeDays.length}
+                language={state.language}
                 compact
               />
+            </button>
+
+            {/* Hamburger Menü (Mobile) */}
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(true)}
+              className="md:hidden p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer ml-1"
+              title="Menü öffnen"
+              aria-label="Menü öffnen"
+            >
+              <Menu className="w-4 h-4" />
             </button>
 
           </div>
@@ -1080,11 +1097,40 @@ export const App: React.FC = () => {
 
       {/* Notion Kopiert Toast Banner */}
       {copiedToast && (
-        <div className="fixed bottom-20 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2E4736] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-fade-in border border-[#A8C4B0]">
+        <div className="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2E4736] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-fade-in border border-[#A8C4B0]">
           <span>✨</span>
           <span>Tagesausrichtung für Notion in die Zwischenablage kopiert!</span>
         </div>
       )}
+
+      {/* Floating Action Button (FAB) für KI Coach */}
+      <button
+        type="button"
+        onClick={() => setIsAiChatOpen(true)}
+        className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+        title="KI Self-Leadership Begleiter öffnen"
+        aria-label="KI Coach öffnen"
+      >
+        <Bot className="w-5 h-5 text-emerald-200" />
+        <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
+      </button>
+
+      {/* Mobile Navigation Drawer */}
+      <RootedMobileNav
+        isOpen={isMobileNavOpen}
+        onClose={() => setIsMobileNavOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        appMode={state.appMode}
+        onToggleAppMode={handleToggleAppMode}
+        language={state.language}
+        onUpdateLanguage={handleUpdateLanguage}
+        activeDaysCount={state.activeDays.length}
+        onOpenFocusTimer={() => setIsFocusModalOpen(true)}
+        onCopyNotion={handleCopyNotion}
+        syncStatus={syncStatus}
+        syncKey={state.supabaseSettings?.syncKey}
+      />
     </div>
   );
 };

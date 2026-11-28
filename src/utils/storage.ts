@@ -201,6 +201,15 @@ export const SAMPLE_HABITS: Habit[] = [
   },
 ];
 
+export function generateRandomSyncKey(): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let id = '';
+  for (let i = 0; i < 7; i++) {
+    id += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `user-${id}`;
+}
+
 export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
   url: 'https://axkpfryqauxuxxtdzrxa.supabase.co',
   anonKey: 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg',

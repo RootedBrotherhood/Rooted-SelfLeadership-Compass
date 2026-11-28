@@ -343,9 +343,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-emerald-800" />
-            <span>2. Was heute? — Deine Prioritäten</span>
+            <span>2. Was heute? — Prioritäten</span>
           </span>
-          <span className="text-[10px] font-normal lowercase tracking-normal text-stone-500">
+          <span className="text-[10px] font-normal lowercase tracking-normal text-stone-500 hidden sm:inline">
             Nicht erfasst = Pause, kein Versagen
           </span>
         </div>
@@ -538,7 +538,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#8E644D]" />
-            <span>3. Konkrete machbare Handlung (Kernfokus)</span>
+            <span>3. Kernfokus für heute</span>
           </span>
           {keyStepItem && (
             <span className="text-[10px] text-stone-500 font-normal">
@@ -667,7 +667,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           >
             <ListTodo className="w-4 h-4 text-[#2E4736]" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F] group-hover:text-[#2E4736] transition-colors">
-              4. Heutige Aufgaben & Tagesplan
+              4. Aufgaben & Tagesplan
             </span>
             <span className="text-[11px] font-semibold text-[#556358] bg-[#EDE8DE] px-2 py-0.5 rounded-full ml-1">
               {completedItemsCount}/{todayItems.length}
@@ -932,7 +932,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           <div className="flex items-center gap-2">
             <Smile className="w-4 h-4 text-emerald-800" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-              5. Kurzer Tagesrückblick (Optional)
+              5. Tagesrückblick (Optional)
             </span>
             {currentReview.whatHelped && (
               <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">

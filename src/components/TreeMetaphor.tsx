@@ -1,45 +1,68 @@
 import React from 'react';
 import { Sprout } from 'lucide-react';
+import { Language } from '../types';
 
 interface TreeMetaphorProps {
   activeDaysCount: number;
   className?: string;
   compact?: boolean;
+  language?: Language;
 }
 
 export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   activeDaysCount,
   className = '',
   compact = false,
+  language = 'de',
 }) => {
-  // Stufen: 
-  // 1: 1 Tag (Erster Keimling)
-  // 2: 2-4 Tage (Zarter Setzling mit zwei Blättern)
-  // 3: 5-9 Tage (Kräftiger kleiner Baum mit Ästen)
-  // 4: 10+ Tage (Verwurzelter, beständiger Baum)
-  let stage = 1;
-  let stageTitle = 'Zarter Keimling';
-  let stageDescription = 'Der Beginn deiner Reise. Jeder Tag, an dem du kurz innehältst, schenkt Halt.';
+  // Stufen-Texte für DE, EN, LV
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
+
+  let stageTitle = isEn ? 'Tender Sprout' : isLv ? 'Maigs asns' : 'Zarter Keimling';
+  let stageDescription = isEn
+    ? 'The beginning of your journey. Every day you pause brings grounded strength.'
+    : isLv
+    ? 'Tava ceļojuma sākums. Katra diena, kurā apstājies, sniedz mieru.'
+    : 'Der Beginn deiner Reise. Jeder Tag, an dem du kurz innehältst, schenkt Halt.';
 
   if (activeDaysCount >= 10) {
-    stage = 4;
-    stageTitle = 'Verwurzelter Baum';
-    stageDescription = 'Tiefe Wurzeln geben dir Stabilität – auch an stürmischen Tagen.';
+    stageTitle = isEn ? 'Rooted Tree' : isLv ? 'Iesakņojies koks' : 'Verwurzelter Baum';
+    stageDescription = isEn
+      ? 'Deep roots offer resilience — even on stormy days.'
+      : isLv
+      ? 'Dziļas saknes dod stabilitāti pat vētrainās dienās.'
+      : 'Tiefe Wurzeln geben dir Stabilität – auch an stürmischen Tagen.';
   } else if (activeDaysCount >= 5) {
-    stage = 3;
-    stageTitle = 'Junger Baum';
-    stageDescription = 'Erste Verzweigungen wachsen. Dein Rhythmus wird spürbar.';
+    stageTitle = isEn ? 'Growing Tree' : isLv ? 'Augošs koks' : 'Junger Baum';
+    stageDescription = isEn
+      ? 'New branches are expanding. Your steady rhythm is taking hold.'
+      : isLv
+      ? 'Pirmie zari aug. Tavs ritms kļūst jūtams.'
+      : 'Erste Verzweigungen wachsen. Dein Rhythmus wird spürbar.';
   } else if (activeDaysCount >= 2) {
-    stage = 2;
-    stageTitle = 'Kleiner Setzling';
-    stageDescription = 'Deine Wurzeln greifen langsam in die Erde. Kein Druck, nur behutsames Wachsen.';
+    stageTitle = isEn ? 'Young Sapling' : isLv ? 'Jauns stāds' : 'Kleiner Setzling';
+    stageDescription = isEn
+      ? 'Your roots are softly finding the soil. No rush, only gentle presence.'
+      : isLv
+      ? 'Tavas saknes lēnām ieaug zemē. Bez steigas un spiediena.'
+      : 'Deine Wurzeln greifen langsam in die Erde. Kein Druck, nur behutsames Wachsen.';
   }
+
+  const daysLabel = isEn
+    ? `${activeDaysCount} ${activeDaysCount === 1 ? 'day' : 'days'}`
+    : isLv
+    ? `${activeDaysCount} ${activeDaysCount === 1 ? 'diena' : 'dienas'}`
+    : `${activeDaysCount} ${activeDaysCount === 1 ? 'Tag' : 'Tage'}`;
 
   if (compact) {
     return (
-      <div className={`flex items-center gap-2.5 px-3 py-1.5 bg-sand-100 border border-sand-200 rounded-full text-sage-800 text-xs font-medium ${className}`}>
-        <Sprout className="w-4 h-4 text-sage-600 flex-shrink-0" />
-        <span>{stageTitle} · {activeDaysCount} {activeDaysCount === 1 ? 'Tag' : 'Tage'} verwurzelt</span>
+      <div
+        className={`flex items-center gap-1.5 px-2 py-1 bg-[#EAF0EB] border border-[#BFD4C3]/70 rounded-full text-[#203626] text-xs font-medium transition-all ${className}`}
+      >
+        <Sprout className="w-3.5 h-3.5 text-[#2E4736] flex-shrink-0" />
+        <span className="hidden sm:inline">{stageTitle} · </span>
+        <span className="font-semibold">{daysLabel}</span>
       </div>
     );
   }
