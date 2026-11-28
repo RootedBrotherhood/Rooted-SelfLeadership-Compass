@@ -198,11 +198,11 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Rooted Spiegel & Kompass Einführung"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#1C261F]/65 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1C261F]/70 backdrop-blur-xs animate-in fade-in duration-200 pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))]"
     >
-      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-full sm:max-h-[88vh]">
         {/* Progress & Header */}
-        <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-[#DDD6C8]/60 flex items-center justify-between shrink-0 bg-white/50">
+        <div className="px-4 sm:px-6 py-3 border-b border-[#DDD6C8]/60 flex items-center justify-between shrink-0 bg-white/80 backdrop-blur-xs">
           <div className="flex items-center gap-2.5">
             <span className="p-1.5 rounded-xl bg-[#EAF0EB] text-[#2E4736]">
               <Compass className="w-5 h-5 text-[#2E4736]" />
@@ -255,7 +255,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 text-[#1C261F]">
+        <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-5 flex-1 min-h-0 text-[#1C261F]">
           {/* STATION 1: WAHRNEHMEN */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
@@ -916,12 +916,12 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Footer Navigation */}
-        <div className="p-4 bg-[#EDE8DE]/50 border-t border-[#DDD6C8] flex items-center justify-between shrink-0">
+        <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-white/95 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-10">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep((s) => (s - 1) as Station)}
-              className="px-3.5 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3.5 py-2.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t.btnBack}</span>
@@ -935,7 +935,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setStep((s) => (s + 1) as Station)}
-                className="px-4 py-2 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
               >
                 <span>{t.btnNext}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -944,7 +944,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer active:scale-95"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t.btnStart}</span>
