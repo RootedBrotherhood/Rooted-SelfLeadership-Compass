@@ -15,6 +15,7 @@ import {
   SupabaseSettings,
   AiSettings,
   ChatMessage,
+  SkillNode,
 } from './types';
 import {
   loadRootedState,
@@ -188,11 +189,14 @@ export const App: React.FC = () => {
     await signOutSupabase(state.supabaseSettings);
     setState((prev) => ({
       ...prev,
-      supabaseSettings: {
-        ...prev.supabaseSettings,
-        userEmail: undefined,
-        userId: undefined,
-      },
+      supabaseSettings: prev.supabaseSettings
+        ? {
+            ...prev.supabaseSettings,
+            connected: false,
+            userEmail: undefined,
+            userId: undefined,
+          }
+        : undefined,
     }));
   };
 
@@ -232,6 +236,28 @@ export const App: React.FC = () => {
 
   const handleSaveIdentity = (identity: IdentityProfile) => {
     setState((prev) => ({ ...prev, identity }));
+  };
+
+  const handleSaveCustomSkill = (skill: SkillNode) => {
+    setState((prev) => {
+      const existing = prev.customSkills || [];
+      const index = existing.findIndex((s) => s.id === skill.id);
+      let updated: SkillNode[];
+      if (index >= 0) {
+        updated = [...existing];
+        updated[index] = skill;
+      } else {
+        updated = [...existing, skill];
+      }
+      return { ...prev, customSkills: updated };
+    });
+  };
+
+  const handleDeleteCustomSkill = (skillId: string) => {
+    setState((prev) => ({
+      ...prev,
+      customSkills: (prev.customSkills || []).filter((s) => s.id !== skillId),
+    }));
   };
 
   const handleToggleAppMode = (targetMode?: AppMode) => {
@@ -1132,11 +1158,14 @@ export const App: React.FC = () => {
         {/* Tab 6: Baum & Identität */}
         {activeTab === 'tree' && (
           <TreeIdentityView
+            state={state}
             activeDaysCount={state.activeDays.length}
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
             onSaveIdentity={handleSaveIdentity}
+            onSaveCustomSkill={handleSaveCustomSkill}
+            onDeleteCustomSkill={handleDeleteCustomSkill}
           />
         )}
 
@@ -1276,7 +1305,7 @@ export const App: React.FC = () => {
         onClose={() => setIsMobileNavOpen(false)}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        appMode={state.appMode}
+        appMode={state.appMode || 'dashboard'}
         onToggleAppMode={handleToggleAppMode}
         language={state.language}
         onUpdateLanguage={handleUpdateLanguage}

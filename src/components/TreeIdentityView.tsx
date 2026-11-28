@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { IdentityProfile, Language } from '../types';
+import { IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
+import { calculateSkillTree, getSkillLevelLabel } from '../utils/skillTree';
 import { getT } from '../utils/i18n';
 import {
   User,
@@ -11,27 +12,66 @@ import {
   Eye,
   Check,
   Compass,
+  Plus,
+  Repeat,
+  Sun,
+  Moon,
+  BookOpen,
+  HeartHandshake,
+  Video,
+  Heart,
+  Sprout,
+  X,
+  Trash2,
+  Layers,
 } from 'lucide-react';
 
 interface TreeIdentityViewProps {
+  state: RootedState;
   activeDaysCount: number;
   activeDays: string[];
   identity: IdentityProfile;
   language?: Language;
   onSaveIdentity: (identity: IdentityProfile) => void;
+  onSaveCustomSkill?: (skill: SkillNode) => void;
+  onDeleteCustomSkill?: (skillId: string) => void;
 }
 
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
+  state,
   activeDaysCount,
-  activeDays,
+  activeDays: _activeDays,
   identity,
   language = 'de',
   onSaveIdentity,
+  onSaveCustomSkill,
+  onDeleteCustomSkill,
 }) => {
   const t = getT(language);
+  const [activeTab, setActiveTab] = useState<'tree' | 'identity'>('tree');
+  const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
+  const [selectedSkill, setSelectedSkill] = useState<SkillNode | null>(null);
+
+  // Identity Form State
   const [profile, setProfile] = useState<IdentityProfile>(identity);
   const [justSaved, setJustSaved] = useState(false);
   const [newValInput, setNewValInput] = useState('');
+
+  // Add Custom Skill Modal State
+  const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
+  const [newSkillTitle, setNewSkillTitle] = useState('');
+  const [newSkillCategory, setNewSkillCategory] = useState('');
+  const [newSkillDesc, setNewSkillDesc] = useState('');
+  const [newSkillZone, setNewSkillZone] = useState<TreeZone>('crown');
+  const [newSkillPrompt, setNewSkillPrompt] = useState('');
+
+  // Dynamischer Skill-Tree
+  const allSkills = calculateSkillTree(state);
+  const filteredSkills = selectedZone === 'all'
+    ? allSkills
+    : allSkills.filter((s) => s.zone === selectedZone);
+
+  const isDe = language === 'de';
 
   const handleFieldChange = (field: keyof IdentityProfile, value: any) => {
     setProfile((prev) => ({
@@ -56,231 +96,248 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     );
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSaveIdentitySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSaveIdentity(profile);
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 2500);
   };
 
-  return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Baum Metapher Visualisierung */}
-      <TreeMetaphor activeDaysCount={activeDaysCount} />
+  const handleCreateCustomSkill = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSkillTitle.trim() || !onSaveCustomSkill) return;
 
-      {/* Über deine Wurzeln Info-Box */}
-      <div className="rooted-card p-5 space-y-2">
-        <div className="flex items-center gap-2">
-          <Compass className="w-4 h-4 text-sage-600 dark:text-stone-300" />
-          <h3 className="text-sm font-serif font-bold text-sage-900">
-            Über deine Wurzeln & Kontinuität
-          </h3>
-        </div>
-        <p className="text-xs text-sage-700 leading-relaxed">
-          Der Baum wächst mit jedem Tag, an dem du bewusst innehältst und dich ausrichtest. Es gibt keinen Druck und keinen Punkteverlust beim Pausieren: Die Wurzeln warten ruhig im Boden auf dich.
-        </p>
-        <div className="pt-2 text-[11px] text-sage-500 font-mono">
-          Präsenztage ({activeDays.length}): {activeDays.slice(-7).join(', ') || 'Heute begonnen'}
-        </div>
+    const newSkill: SkillNode = {
+      id: `custom-skill-${Date.now()}`,
+      zone: newSkillZone,
+      title: newSkillTitle.trim(),
+      category: newSkillCategory.trim() || (newSkillZone === 'roots' ? 'Wurzel-Kompetenz' : newSkillZone === 'trunk' ? 'Rhythmus-Skill' : 'Schöpfer-Kraft'),
+      description: newSkillDesc.trim(),
+      level: 1,
+      progress: 25,
+      unlocked: true,
+      iconName: 'Sparkles',
+      reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
+      custom: true,
+    };
+
+    onSaveCustomSkill(newSkill);
+    setIsAddSkillOpen(false);
+    setNewSkillTitle('');
+    setNewSkillCategory('');
+    setNewSkillDesc('');
+    setNewSkillPrompt('');
+  };
+
+  const renderSkillIcon = (iconName?: string) => {
+    switch (iconName) {
+      case 'Shield':
+        return <Shield className="w-4 h-4 text-amber-700" />;
+      case 'Sprout':
+        return <Sprout className="w-4 h-4 text-emerald-700" />;
+      case 'Compass':
+        return <Compass className="w-4 h-4 text-teal-700" />;
+      case 'Sun':
+        return <Sun className="w-4 h-4 text-amber-600" />;
+      case 'Repeat':
+        return <Repeat className="w-4 h-4 text-emerald-800" />;
+      case 'Moon':
+        return <Moon className="w-4 h-4 text-indigo-700" />;
+      case 'BookOpen':
+        return <BookOpen className="w-4 h-4 text-blue-700" />;
+      case 'HeartHandshake':
+        return <HeartHandshake className="w-4 h-4 text-rose-700" />;
+      case 'Video':
+        return <Video className="w-4 h-4 text-red-700" />;
+      case 'Heart':
+        return <Heart className="w-4 h-4 text-pink-700" />;
+      default:
+        return <Sparkles className="w-4 h-4 text-[#2E4736]" />;
+    }
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
+      {/* View Switcher: Skill-Tree vs Identitätsprofil */}
+      <div className="flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
+        <button
+          type="button"
+          onClick={() => setActiveTab('tree')}
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'tree'
+              ? 'bg-white text-[#1C261F] shadow-xs'
+              : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          <Sprout className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Self-Leadership Skill Tree' : 'Skill Tree'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('identity')}
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'identity'
+              ? 'bg-white text-[#1C261F] shadow-xs'
+              : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          <User className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Identität & Werte (Wer bin ich?)' : 'Identity & Values'}</span>
+        </button>
       </div>
 
-      {/* Identität & Wer bin ich (Identity Shift) */}
-      <div className="rooted-card p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-200 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-sage-100 dark:bg-stone-800 flex items-center justify-center text-sage-700 dark:text-stone-300">
-                <User className="w-4 h-4" />
+      {/* ================= TAB 1: SKILL TREE ================= */}
+      {activeTab === 'tree' && (
+        <div className="space-y-6">
+          {/* Interaktiver Lebensbaum */}
+          <TreeMetaphor
+            activeDaysCount={activeDaysCount}
+            selectedZone={selectedZone}
+            onSelectZone={setSelectedZone}
+            language={language}
+          />
+
+          {/* Sektion Skill-Karten */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+              <div>
+                <h3 className="text-base font-bold font-serif text-[#1C261F] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#2E4736]" />
+                  <span>
+                    {selectedZone === 'all'
+                      ? (isDe ? 'Alle Entwicklungs-Knoten' : 'All Skill Nodes')
+                      : selectedZone === 'roots'
+                      ? (isDe ? 'Wurzel-Kompetenzen (Identität & Halt)' : 'Root Competencies')
+                      : selectedZone === 'trunk'
+                      ? (isDe ? 'Stamm-Kompetenzen (Rhythmus & Gewohnheiten)' : 'Trunk Competencies')
+                      : (isDe ? 'Kronen-Kompetenzen (Schöpferkraft & Wirkung)' : 'Crown Competencies')}
+                  </span>
+                </h3>
+                <p className="text-xs text-stone-600">
+                  {isDe
+                    ? 'Diese Skills spiegeln deine persönliche Geschichte und wachsen mit deinen echten Handlungen in der App mit.'
+                    : 'These skills grow dynamically with your actual actions and habits.'}
+                </p>
               </div>
-              <h2 className="text-lg font-serif font-bold text-sage-900">
-                {t.identitySection}
-              </h2>
-            </div>
-            <p className="text-xs text-sage-600 mt-1">
-              Verankere dein Selbstbild, deine Werte und die Person, zu der du dich entfaltest (Identity Shift). Die KI nutzt diese Ausrichtung als Fundament für deine täglichen Impulse.
-            </p>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-          >
-            {justSaved ? (
-              <>
-                <Check className="w-4 h-4" />
-                <span>{t.saved}</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                <span>{t.saveIdentityBtn}</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        <form onSubmit={handleSave} className="space-y-6">
-          {/* Name & Kernwerte */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-sage-700 mb-1">
-                {t.nameLabel}
-              </label>
-              <input
-                type="text"
-                value={profile.name}
-                onChange={(e) => handleFieldChange('name', e.target.value)}
-                placeholder="Dein Vorname oder wie du dich nennst"
-                className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl font-medium"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-sage-700 mb-1">
-                {t.valuesLabel}
-              </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={newValInput}
-                  onChange={(e) => setNewValInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleAddValue();
-                    }
-                  }}
-                  placeholder="Wert hinzufügen (z.B. Klarheit, Ruhe, Mut)"
-                  className="rooted-input flex-1 text-xs px-3 py-1.5 rounded-xl"
-                />
+              {onSaveCustomSkill && (
                 <button
                   type="button"
-                  onClick={handleAddValue}
-                  className="px-3 py-1.5 text-xs font-semibold bg-sand-200 hover:bg-sand-300 text-sage-800 rounded-xl cursor-pointer transition-colors"
+                  onClick={() => setIsAddSkillOpen(true)}
+                  className="px-3.5 py-2 bg-white hover:bg-[#FAF7F2] border border-[#DDD6C8] hover:border-[#BFD4C3] text-xs font-bold text-[#1C261F] rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
                 >
-                  +
+                  <Plus className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>{isDe ? 'Skill hinzufügen' : 'Add Skill'}</span>
                 </button>
-              </div>
-              <div className="flex flex-wrap gap-1.5 min-h-[28px]">
-                {profile.values.map((v) => (
-                  <span
-                    key={v}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold bg-sand-200/90 text-sage-800 px-2.5 py-0.5 rounded-full"
+              )}
+            </div>
+
+            {/* Grid der Skill-Karten */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {filteredSkills.map((skill) => {
+                const zoneBadge =
+                  skill.zone === 'roots'
+                    ? { label: 'Wurzel', bg: 'bg-amber-100/80 text-amber-900 border-amber-200' }
+                    : skill.zone === 'trunk'
+                    ? { label: 'Stamm', bg: 'bg-stone-200/80 text-stone-800 border-stone-300' }
+                    : { label: 'Krone', bg: 'bg-emerald-100/80 text-emerald-900 border-emerald-200' };
+
+                return (
+                  <div
+                    key={skill.id}
+                    onClick={() => setSelectedSkill(skill)}
+                    className="p-4 bg-white rounded-2xl border border-[#DDD6C8] hover:border-[#2E4736]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
                   >
-                    {v}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveValue(v)}
-                      className="text-sage-500 hover:text-red-600 font-bold ml-1"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] group-hover:scale-105 transition-transform">
+                            {renderSkillIcon(skill.iconName)}
+                          </span>
+                          <div>
+                            <h4 className="text-xs font-bold text-[#1C261F]">
+                              {skill.title}
+                            </h4>
+                            <span className="text-[10px] text-stone-500 block">
+                              {skill.category}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${zoneBadge.bg}`}
+                          >
+                            {zoneBadge.label}
+                          </span>
+                          {skill.custom && onDeleteCustomSkill && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDeleteCustomSkill(skill.id);
+                              }}
+                              className="text-stone-400 hover:text-red-600 p-1 rounded-lg"
+                              title="Skill löschen"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-stone-600 leading-relaxed mb-3 line-clamp-2">
+                        {skill.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 pt-2 border-t border-[#DDD6C8]/50">
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-[#2E4736]">
+                          Stufe {skill.level} · {getSkillLevelLabel(skill.level, language)}
+                        </span>
+                        <span className="text-stone-500 font-medium">
+                          {skill.progress}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#2E4736] rounded-full transition-all duration-500"
+                          style={{ width: `${skill.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Identity Shift: Aktueller Zustand vs Ziel-Identität */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-            {/* Aktueller Zustand */}
-            <div className="rooted-card p-4 space-y-2 border-sand-300">
+      {/* ================= TAB 2: IDENTITÄT & WERTE ================= */}
+      {activeTab === 'identity' && (
+        <div className="rooted-card p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD6C8] pb-4">
+            <div>
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-sage-500" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-sage-800">
-                  {t.currentIdentityLabel}
-                </h4>
+                <div className="w-8 h-8 rounded-full bg-[#EAF0EB] flex items-center justify-center text-[#2E4736]">
+                  <User className="w-4 h-4" />
+                </div>
+                <h2 className="text-lg font-serif font-bold text-[#1C261F]">
+                  {t.identitySection}
+                </h2>
               </div>
-              <p className="text-[11px] text-sage-600">
-                Wo stehst du aktuell ehrlich? Welche Muster oder Reaktionen tauchen oft auf?
+              <p className="text-xs text-stone-600 mt-1">
+                Verankere dein Selbstbild, deine Kernwerte und die Person, zu der du dich entfaltest (Identity Shift).
               </p>
-              <textarea
-                rows={3}
-                value={profile.currentIdentity}
-                onChange={(e) => handleFieldChange('currentIdentity', e.target.value)}
-                placeholder="Z. B. Ich lasse mich noch zu oft von Terminfluten treiben und vergesse meine Erholung..."
-                className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
-              />
             </div>
 
-            {/* Ziel-Identität / Identity Shift */}
-            <div className="rooted-card p-4 space-y-2 border-sage-400 bg-sand-100/50">
-              <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4 text-earth-600" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-sage-900">
-                  {t.targetIdentityLabel}
-                </h4>
-              </div>
-              <p className="text-[11px] text-sage-600">
-                Wer bist du in deiner höchsten Klarheit, Souveränität und Gelassenheit?
-              </p>
-              <textarea
-                rows={3}
-                value={profile.targetIdentity}
-                onChange={(e) => handleFieldChange('targetIdentity', e.target.value)}
-                placeholder={t.targetIdentityPlaceholder}
-                className="rooted-input w-full text-xs px-3 py-2 rounded-xl font-medium"
-              />
-            </div>
-          </div>
-
-          {/* Glaubenssätze: Stärkend vs Loslassen */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Empowering Beliefs */}
-            <div className="rooted-card p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sage-800">
-                <Sparkles className="w-4 h-4 text-sage-600" />
-                <h4 className="text-xs font-bold uppercase tracking-wider">
-                  {t.empoweringBeliefsLabel}
-                </h4>
-              </div>
-              <textarea
-                rows={3}
-                value={profile.empoweringBeliefs}
-                onChange={(e) => handleFieldChange('empoweringBeliefs', e.target.value)}
-                placeholder="Z. B. Ich handle aus Ruhe. Ein einziger klarer Schritt am Tag genügt, um Großes zu bewegen."
-                className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
-              />
-            </div>
-
-            {/* Limiting Beliefs being shed */}
-            <div className="rooted-card p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sage-800">
-                <Shield className="w-4 h-4 text-earth-500" />
-                <h4 className="text-xs font-bold uppercase tracking-wider">
-                  {t.limitingBeliefsLabel}
-                </h4>
-              </div>
-              <textarea
-                rows={3}
-                value={profile.limitingBeliefs}
-                onChange={(e) => handleFieldChange('limitingBeliefs', e.target.value)}
-                placeholder="Z. B. Ich muss alles auf einmal schaffen, um wertvoll zu sein (wird losgelassen)."
-                className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
-              />
-            </div>
-          </div>
-
-          {/* Langfristige Vision */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-sage-700 mb-1 flex items-center gap-1.5">
-              <ArrowRight className="w-3.5 h-3.5 text-sage-600" />
-              {t.visionLabel}
-            </label>
-            <textarea
-              rows={3}
-              value={profile.longTermVision}
-              onChange={(e) => handleFieldChange('longTermVision', e.target.value)}
-              placeholder="Welches Leben baust du auf? Wie fühlt sich dein Alltag in 3-5 Jahren an?"
-              className="rooted-input w-full text-xs px-3.5 py-2 rounded-xl"
-            />
-          </div>
-
-          <div className="flex justify-end pt-2">
             <button
-              type="submit"
-              className="rooted-btn-primary px-6 py-2.5 text-xs font-semibold rounded-xl inline-flex items-center gap-2 cursor-pointer shadow-sm"
+              type="button"
+              onClick={handleSaveIdentitySubmit}
+              className="px-4 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shadow-xs transition-all"
             >
               {justSaved ? (
                 <>
@@ -295,8 +352,365 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               )}
             </button>
           </div>
-        </form>
-      </div>
+
+          <form onSubmit={handleSaveIdentitySubmit} className="space-y-6">
+            {/* Name & Kernwerte */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+                  {t.nameLabel}
+                </label>
+                <input
+                  type="text"
+                  value={profile.name}
+                  onChange={(e) => handleFieldChange('name', e.target.value)}
+                  placeholder="Dein Vorname"
+                  className="w-full text-xs px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] font-medium focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+                  {t.valuesLabel}
+                </label>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={newValInput}
+                    onChange={(e) => setNewValInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddValue();
+                      }
+                    }}
+                    placeholder="Wert hinzufügen (z.B. Präsenz, Wahrhaftigkeit)"
+                    className="flex-1 text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddValue}
+                    className="px-3.5 py-2 text-xs font-bold bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#1C261F] rounded-xl cursor-pointer transition-colors"
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5 min-h-[28px]">
+                  {profile.values.map((v) => (
+                    <span
+                      key={v}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#EAF0EB] text-[#2E4736] px-2.5 py-0.5 rounded-full border border-[#BFD4C3]"
+                    >
+                      {v}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveValue(v)}
+                        className="text-stone-400 hover:text-red-600 font-bold ml-1 cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Identity Shift: Aktueller Zustand vs Ziel-Identität */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-stone-500" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                    {t.currentIdentityLabel}
+                  </h4>
+                </div>
+                <p className="text-[11px] text-stone-600">
+                  Wo stehst du aktuell ehrlich? Welche Muster oder Ablenkungen tauchen auf?
+                </p>
+                <textarea
+                  rows={3}
+                  value={profile.currentIdentity}
+                  onChange={(e) => handleFieldChange('currentIdentity', e.target.value)}
+                  placeholder="Z. B. Ich wechsle oft zwischen Projekten und vergesse meine eigene Ruhe..."
+                  className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div className="p-4 bg-[#EAF0EB]/60 rounded-2xl border border-[#BFD4C3] space-y-2">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-700" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                    {t.targetIdentityLabel}
+                  </h4>
+                </div>
+                <p className="text-[11px] text-stone-600">
+                  Wer bist du in deiner höchsten Klarheit, Souveränität und Gelassenheit?
+                </p>
+                <textarea
+                  rows={3}
+                  value={profile.targetIdentity}
+                  onChange={(e) => handleFieldChange('targetIdentity', e.target.value)}
+                  placeholder={t.targetIdentityPlaceholder}
+                  className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] font-medium focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+            </div>
+
+            {/* Glaubenssätze: Stärkend vs Loslassen */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <div className="flex items-center gap-2 text-[#1C261F]">
+                  <Sparkles className="w-4 h-4 text-emerald-700" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider">
+                    {t.empoweringBeliefsLabel}
+                  </h4>
+                </div>
+                <textarea
+                  rows={3}
+                  value={profile.empoweringBeliefs}
+                  onChange={(e) => handleFieldChange('empoweringBeliefs', e.target.value)}
+                  placeholder="Z. B. Ein einziger klarer Schritt am Tag reicht aus, um mein Buch und die Brotherhood voranzubringen."
+                  className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <div className="flex items-center gap-2 text-[#1C261F]">
+                  <Shield className="w-4 h-4 text-amber-700" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider">
+                    {t.limitingBeliefsLabel}
+                  </h4>
+                </div>
+                <textarea
+                  rows={3}
+                  value={profile.limitingBeliefs}
+                  onChange={(e) => handleFieldChange('limitingBeliefs', e.target.value)}
+                  placeholder="Z. B. Ich muss alles gleichzeitig tun, um genug zu sein (wird friedlich losgelassen)."
+                  className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+            </div>
+
+            {/* Langfristige Vision */}
+            <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
+                <ArrowRight className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>{t.visionLabel}</span>
+              </label>
+              <textarea
+                rows={3}
+                value={profile.longTermVision}
+                onChange={(e) => handleFieldChange('longTermVision', e.target.value)}
+                placeholder="Welches Leben baust du auf? Wie fühlt sich dein Tag in 3-5 Jahren an?"
+                className="w-full text-xs px-3.5 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+              />
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                className="px-6 py-2.5 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl inline-flex items-center gap-2 cursor-pointer shadow-xs transition-all"
+              >
+                {justSaved ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>{t.saved}</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    <span>{t.saveIdentityBtn}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ================= MODAL: SKILL DETAILS & REFLEXIONS-IMPULS ================= */}
+      {selectedSkill && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="p-2.5 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs">
+                  {renderSkillIcon(selectedSkill.iconName)}
+                </span>
+                <div>
+                  <h3 className="text-base font-bold font-serif text-[#1C261F]">
+                    {selectedSkill.title}
+                  </h3>
+                  <span className="text-xs text-stone-500">
+                    {selectedSkill.category}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSkill(null)}
+                className="p-1.5 rounded-xl hover:bg-[#EDE8DE] text-stone-500 hover:text-stone-800 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-[#2E4736]">
+                <span>Stufe {selectedSkill.level} von 5 · {getSkillLevelLabel(selectedSkill.level, language)}</span>
+                <span>{selectedSkill.progress}%</span>
+              </div>
+              <div className="h-2 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#2E4736] rounded-full transition-all duration-500"
+                  style={{ width: `${selectedSkill.progress}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-stone-600 leading-relaxed pt-1">
+                {selectedSkill.description}
+              </p>
+            </div>
+
+            {selectedSkill.reflectionPrompt && (
+              <div className="p-4 bg-[#EAF0EB] rounded-2xl border border-[#BFD4C3] space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
+                  🌱 Tägliche Reflexionsfrage
+                </span>
+                <p className="text-xs font-serif font-semibold text-[#1C261F] leading-snug">
+                  „{selectedSkill.reflectionPrompt}“
+                </p>
+              </div>
+            )}
+
+            <div className="text-center pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedSkill(null)}
+                className="w-full py-2.5 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+              >
+                Schließen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: EIGENEN SKILL HINZUFÜGEN ================= */}
+      {isAddSkillOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold font-serif text-[#1C261F]">
+                Neuen Skill-Knoten anlegen
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsAddSkillOpen(false)}
+                className="p-1 rounded-lg hover:bg-[#EDE8DE] text-stone-500 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCustomSkill} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-bold text-stone-700 block mb-1">
+                  Lebensbaum-Zone
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'roots' as const, label: '🌱 Wurzeln' },
+                    { id: 'trunk' as const, label: '🪵 Stamm' },
+                    { id: 'crown' as const, label: '🍃 Krone' },
+                  ].map((z) => (
+                    <button
+                      key={z.id}
+                      type="button"
+                      onClick={() => setNewSkillZone(z.id)}
+                      className={`py-2 px-2 text-xs font-bold rounded-xl border text-center transition-all cursor-pointer ${
+                        newSkillZone === z.id
+                          ? 'bg-[#2E4736] border-[#2E4736] text-white shadow-xs'
+                          : 'bg-white border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+                      }`}
+                    >
+                      {z.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-stone-700 block mb-1">
+                  Titel der Fähigkeit
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newSkillTitle}
+                  onChange={(e) => setNewSkillTitle(e.target.value)}
+                  placeholder="z. B. Mutige Konversationen"
+                  className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-stone-700 block mb-1">
+                  Kategorie / Kontext
+                </label>
+                <input
+                  type="text"
+                  value={newSkillCategory}
+                  onChange={(e) => setNewSkillCategory(e.target.value)}
+                  placeholder="z. B. Brotherhood & Kommunikation"
+                  className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-stone-700 block mb-1">
+                  Bedeutung & Beschreibung
+                </label>
+                <textarea
+                  rows={2}
+                  value={newSkillDesc}
+                  onChange={(e) => setNewSkillDesc(e.target.value)}
+                  placeholder="Was bedeutet dieser Skill für deine Geschichte und dein Wachstum?"
+                  className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-stone-700 block mb-1">
+                  Reflexionsfrage (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={newSkillPrompt}
+                  onChange={(e) => setNewSkillPrompt(e.target.value)}
+                  placeholder="z. B. Wann habe ich mich heute getraut, ganz ehrlich zu sein?"
+                  className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddSkillOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-stone-600 hover:text-stone-900 rounded-xl"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
+                >
+                  Skill verankern
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

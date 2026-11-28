@@ -1,12 +1,14 @@
 import React from 'react';
-import { Sprout } from 'lucide-react';
-import { Language } from '../types';
+import { Sprout, Shield, Repeat, Target } from 'lucide-react';
+import { Language, TreeZone } from '../types';
 
 interface TreeMetaphorProps {
   activeDaysCount: number;
   className?: string;
   compact?: boolean;
   language?: Language;
+  selectedZone?: TreeZone | 'all';
+  onSelectZone?: (zone: TreeZone | 'all') => void;
 }
 
 export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
@@ -14,11 +16,14 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   className = '',
   compact = false,
   language = 'de',
+  selectedZone = 'all',
+  onSelectZone,
 }) => {
   // Stufen-Texte für DE, EN, LV
   const isEn = language === 'en';
   const isLv = language === 'lv';
 
+  let stage = 1;
   let stageTitle = isEn ? 'Tender Sprout' : isLv ? 'Maigs asns' : 'Zarter Keimling';
   let stageDescription = isEn
     ? 'The beginning of your journey. Every day you pause brings grounded strength.'
@@ -27,6 +32,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
     : 'Der Beginn deiner Reise. Jeder Tag, an dem du kurz innehältst, schenkt Halt.';
 
   if (activeDaysCount >= 10) {
+    stage = 4;
     stageTitle = isEn ? 'Rooted Tree' : isLv ? 'Iesakņojies koks' : 'Verwurzelter Baum';
     stageDescription = isEn
       ? 'Deep roots offer resilience — even on stormy days.'
@@ -34,6 +40,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
       ? 'Dziļas saknes dod stabilitāti pat vētrainās dienās.'
       : 'Tiefe Wurzeln geben dir Stabilität – auch an stürmischen Tagen.';
   } else if (activeDaysCount >= 5) {
+    stage = 3;
     stageTitle = isEn ? 'Growing Tree' : isLv ? 'Augošs koks' : 'Junger Baum';
     stageDescription = isEn
       ? 'New branches are expanding. Your steady rhythm is taking hold.'
@@ -41,6 +48,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
       ? 'Pirmie zari aug. Tavs ritms kļūst jūtams.'
       : 'Erste Verzweigungen wachsen. Dein Rhythmus wird spürbar.';
   } else if (activeDaysCount >= 2) {
+    stage = 2;
     stageTitle = isEn ? 'Young Sapling' : isLv ? 'Jauns stāds' : 'Kleiner Setzling';
     stageDescription = isEn
       ? 'Your roots are softly finding the soil. No rush, only gentle presence.'
@@ -58,7 +66,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   if (compact) {
     return (
       <div
-        className={`flex items-center gap-1.5 px-2 py-1 bg-[#EAF0EB] border border-[#BFD4C3]/70 rounded-full text-[#203626] text-xs font-medium transition-all ${className}`}
+        className={`flex items-center gap-1.5 px-2.5 py-1 bg-[#EAF0EB] border border-[#BFD4C3]/70 rounded-full text-[#203626] text-xs font-medium transition-all ${className}`}
       >
         <Sprout className="w-3.5 h-3.5 text-[#2E4736] flex-shrink-0" />
         <span className="hidden sm:inline">{stageTitle} · </span>
@@ -67,10 +75,12 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
     );
   }
 
+  const isZoneActive = (zone: TreeZone) => selectedZone === 'all' || selectedZone === zone;
+
   return (
-    <div className={`bg-gradient-to-b from-sand-100 to-sand-200/70 border border-sand-200 rounded-2xl p-6 text-center ${className}`}>
+    <div className={`bg-gradient-to-b from-[#FAF7F2] to-[#F2EDE4] border border-[#DDD6C8] rounded-3xl p-6 text-center shadow-xs transition-all ${className}`}>
       {/* SVG Baum-Illustration */}
-      <div className="relative w-44 h-44 mx-auto mb-3 flex items-center justify-center">
+      <div className="relative w-48 h-48 mx-auto mb-3 flex items-center justify-center">
         <svg
           viewBox="0 0 200 200"
           className="w-full h-full drop-shadow-sm select-none transition-all duration-700 ease-out"
@@ -78,15 +88,15 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* Himmel / Sanfter Hintergrundkreis */}
-          <circle cx="100" cy="95" r="70" fill="#EBF1EC" opacity="0.6" />
+          <circle cx="100" cy="95" r="72" fill="#EAF0EB" opacity="0.6" />
           
           {/* Sanfte Sonne im Hintergrund */}
-          <circle cx="140" cy="55" r="16" fill="#F8E3B6" opacity="0.75" />
+          <circle cx="145" cy="52" r="16" fill="#F8E3B6" opacity="0.75" />
 
           {/* Erdboden-Horizont */}
           <path
             d="M 20 130 Q 100 126 180 130 L 180 190 L 20 190 Z"
-            fill="#D4C4AC"
+            fill="#DDD3C1"
             opacity="0.85"
           />
           <path
@@ -96,203 +106,273 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             strokeLinecap="round"
           />
 
-          {/* Wurzeln (wachsen mit den Stufen) */}
-          {/* Stufe 1: Feine zentrale Wurzel */}
-          <path
-            d="M 100 130 Q 98 145 102 160"
-            stroke="#6E4C38"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeDasharray="2 2"
-          />
+          {/* ================= KRONE (Crown) - Interaktive Gruppe ================= */}
+          <g
+            className={`transition-opacity duration-300 ${isZoneActive('crown') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
+            onClick={() => onSelectZone && onSelectZone(selectedZone === 'crown' ? 'all' : 'crown')}
+          >
+            {/* Stufe 1 Krone */}
+            {stage === 1 && (
+              <g>
+                <path
+                  d="M 100 104 C 88 100 82 88 94 92 C 99 94 100 100 100 104 Z"
+                  fill="#7E9F88"
+                />
+                <path
+                  d="M 100 100 C 112 96 118 84 106 88 C 101 90 100 96 100 100 Z"
+                  fill="#5A7D65"
+                />
+              </g>
+            )}
 
-          {/* Stufe 2+: Seitliche Wurzeln */}
-          {stage >= 2 && (
-            <>
-              <path
-                d="M 99 135 Q 85 145 76 162"
-                stroke="#6E4C38"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 101 135 Q 115 148 124 164"
-                stroke="#6E4C38"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            </>
-          )}
+            {/* Stufe 2 Krone */}
+            {stage === 2 && (
+              <g>
+                <path
+                  d="M 99 105 C 80 100 75 82 92 88 C 98 90 99 100 99 105 Z"
+                  fill="#7E9F88"
+                />
+                <path
+                  d="M 101 98 C 120 92 125 76 108 82 C 102 84 101 94 101 98 Z"
+                  fill="#5A7D65"
+                />
+                <ellipse cx="100" cy="80" rx="14" ry="12" fill="#5A7D65" />
+                <ellipse cx="94" cy="76" rx="10" ry="9" fill="#7E9F88" />
+              </g>
+            )}
 
-          {/* Stufe 3+: Tiefere Wurzeln */}
-          {stage >= 3 && (
-            <>
-              <path
-                d="M 100 145 Q 92 165 94 182"
-                stroke="#543B2B"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 100 145 Q 108 165 106 182"
-                stroke="#543B2B"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 80 155 Q 68 165 60 178"
-                stroke="#6E4C38"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 120 155 Q 132 165 140 178"
-                stroke="#6E4C38"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </>
-          )}
+            {/* Stufe 3 Krone */}
+            {stage === 3 && (
+              <g>
+                <circle cx="76" cy="72" r="18" fill="#5A7D65" opacity="0.9" />
+                <circle cx="124" cy="68" r="18" fill="#5A7D65" opacity="0.9" />
+                <circle cx="100" cy="60" r="24" fill="#3D5A45" />
+                <circle cx="100" cy="56" r="18" fill="#7E9F88" opacity="0.75" />
+              </g>
+            )}
 
-          {/* Stufe 4: Kräftiges verzweigtes Wurzelnetzwerk */}
-          {stage >= 4 && (
-            <>
-              <path
-                d="M 98 132 Q 60 145 42 165"
-                stroke="#543B2B"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 102 132 Q 140 145 158 165"
-                stroke="#543B2B"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </>
-          )}
+            {/* Stufe 4 Krone */}
+            {stage === 4 && (
+              <g>
+                <circle cx="68" cy="58" r="22" fill="#3D5A45" />
+                <circle cx="132" cy="54" r="22" fill="#3D5A45" />
+                <circle cx="100" cy="46" r="32" fill="#2E4736" />
+                <circle cx="86" cy="42" r="22" fill="#4B6E54" />
+                <circle cx="114" cy="40" r="22" fill="#7E9F88" opacity="0.85" />
+                {/* Frucht- / Sternchen-Details */}
+                <circle cx="84" cy="48" r="3" fill="#D97706" />
+                <circle cx="116" cy="52" r="3" fill="#D97706" />
+                <circle cx="100" cy="34" r="3" fill="#D97706" />
+              </g>
+            )}
+          </g>
 
-          {/* Oberirdischer Wuchs */}
-          {/* Stufe 1: Kleiner Keimling */}
-          {stage === 1 && (
-            <g>
-              {/* Stängel */}
+          {/* ================= STAMM (Trunk) - Interaktive Gruppe ================= */}
+          <g
+            className={`transition-opacity duration-300 ${isZoneActive('trunk') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
+            onClick={() => onSelectZone && onSelectZone(selectedZone === 'trunk' ? 'all' : 'trunk')}
+          >
+            {stage === 1 && (
               <path
                 d="M 100 130 Q 98 110 100 100"
                 stroke="#5A7D65"
                 strokeWidth="3.5"
                 strokeLinecap="round"
               />
-              {/* Zartes linkes Blatt */}
-              <path
-                d="M 100 104 C 88 100 82 88 94 92 C 99 94 100 100 100 104 Z"
-                fill="#7E9F88"
-              />
-              {/* Zartes rechtes Blatt */}
-              <path
-                d="M 100 100 C 112 96 118 84 106 88 C 101 90 100 96 100 100 Z"
-                fill="#5A7D65"
-              />
-            </g>
-          )}
-
-          {/* Stufe 2: Setzling mit kräftigerem Stamm und mehreren Blättern */}
-          {stage === 2 && (
-            <g>
+            )}
+            {stage === 2 && (
               <path
                 d="M 100 130 Q 97 105 100 85"
                 stroke="#6E4C38"
                 strokeWidth="4"
                 strokeLinecap="round"
               />
-              {/* Blätter links */}
-              <path
-                d="M 99 105 C 80 100 75 82 92 88 C 98 90 99 100 99 105 Z"
-                fill="#7E9F88"
-              />
-              {/* Blätter rechts */}
-              <path
-                d="M 101 98 C 120 92 125 76 108 82 C 102 84 101 94 101 98 Z"
-                fill="#5A7D65"
-              />
-              {/* Krone oben */}
-              <ellipse cx="100" cy="80" rx="14" ry="12" fill="#5A7D65" />
-              <ellipse cx="94" cy="76" rx="10" ry="9" fill="#7E9F88" />
-            </g>
-          )}
+            )}
+            {stage === 3 && (
+              <g>
+                <path
+                  d="M 100 130 L 100 88"
+                  stroke="#543B2B"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 100 100 Q 82 86 78 78"
+                  stroke="#543B2B"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 100 94 Q 118 82 122 74"
+                  stroke="#543B2B"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+            {stage === 4 && (
+              <g>
+                <path
+                  d="M 96 130 Q 98 90 95 75 L 105 75 Q 102 90 104 130 Z"
+                  fill="#543B2B"
+                />
+                <path
+                  d="M 96 85 Q 74 72 68 64"
+                  stroke="#543B2B"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 104 80 Q 126 68 132 58"
+                  stroke="#543B2B"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+          </g>
 
-          {/* Stufe 3: Junger Baum mit Baumkrone */}
-          {stage === 3 && (
-            <g>
-              {/* Stamm */}
-              <path
-                d="M 100 130 L 100 88"
-                stroke="#543B2B"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 100 100 Q 82 86 78 78"
-                stroke="#543B2B"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 100 94 Q 118 82 122 74"
-                stroke="#543B2B"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-              {/* Blätter-Wolken */}
-              <circle cx="76" cy="72" r="18" fill="#5A7D65" opacity="0.9" />
-              <circle cx="124" cy="68" r="18" fill="#5A7D65" opacity="0.9" />
-              <circle cx="100" cy="60" r="24" fill="#43614C" />
-              <circle cx="100" cy="56" r="18" fill="#7E9F88" opacity="0.7" />
-            </g>
-          )}
-
-          {/* Stufe 4: Verwurzelter, vollwertiger Baum */}
-          {stage === 4 && (
-            <g>
-              {/* Kräftiger Stamm */}
-              <path
-                d="M 96 130 Q 98 90 95 75 L 105 75 Q 102 90 104 130 Z"
-                fill="#543B2B"
-              />
-              <path
-                d="M 96 85 Q 74 72 68 64"
-                stroke="#543B2B"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 104 80 Q 126 68 132 58"
-                stroke="#543B2B"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              {/* Sanfte, volle Krone */}
-              <circle cx="68" cy="58" r="22" fill="#43614C" />
-              <circle cx="132" cy="54" r="22" fill="#43614C" />
-              <circle cx="100" cy="46" r="32" fill="#344B3B" />
-              <circle cx="86" cy="42" r="22" fill="#5A7D65" />
-              <circle cx="114" cy="40" r="22" fill="#7E9F88" opacity="0.85" />
-            </g>
-          )}
+          {/* ================= WURZELN (Roots) - Interaktive Gruppe ================= */}
+          <g
+            className={`transition-opacity duration-300 ${isZoneActive('roots') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
+            onClick={() => onSelectZone && onSelectZone(selectedZone === 'roots' ? 'all' : 'roots')}
+          >
+            {/* Feine zentrale Wurzel */}
+            <path
+              d="M 100 130 Q 98 145 102 160"
+              stroke="#6E4C38"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            {stage >= 2 && (
+              <>
+                <path
+                  d="M 99 135 Q 85 145 76 162"
+                  stroke="#6E4C38"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 101 135 Q 115 148 124 164"
+                  stroke="#6E4C38"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </>
+            )}
+            {stage >= 3 && (
+              <>
+                <path
+                  d="M 100 145 Q 92 165 94 182"
+                  stroke="#543B2B"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 100 145 Q 108 165 106 182"
+                  stroke="#543B2B"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 80 155 Q 68 165 60 178"
+                  stroke="#6E4C38"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 120 155 Q 132 165 140 178"
+                  stroke="#6E4C38"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </>
+            )}
+            {stage >= 4 && (
+              <>
+                <path
+                  d="M 98 132 Q 60 145 42 165"
+                  stroke="#543B2B"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 102 132 Q 140 145 158 165"
+                  stroke="#543B2B"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </>
+            )}
+          </g>
         </svg>
       </div>
 
-      <div className="max-w-md mx-auto">
-        <span className="inline-block px-3 py-1 bg-sage-100 text-sage-800 text-xs font-semibold rounded-full uppercase tracking-wider mb-1.5">
+      {/* Text Info */}
+      <div className="max-w-md mx-auto space-y-1.5">
+        <span className="inline-block px-3 py-1 bg-[#EAF0EB] text-[#2E4736] text-xs font-bold rounded-full uppercase tracking-wider">
           {stageTitle} · {activeDaysCount} {activeDaysCount === 1 ? 'Tag' : 'Tage'} präsent
         </span>
-        <p className="text-sage-800 text-sm font-medium mb-1">
+        <p className="text-[#1C261F] text-sm font-medium">
           {stageDescription}
         </p>
-        <p className="text-sage-600 text-xs italic">
-          Kein Verlust von Fortschritt, wenn du eine Pause machst. Deine Wurzeln bleiben fest im Boden.
+        <p className="text-stone-500 text-xs italic">
+          Kein Verlust von Fortschritt bei Pausen. Deine Wurzeln bleiben fest im Boden.
         </p>
       </div>
+
+      {/* Zone Navigator Pills */}
+      {onSelectZone && (
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-4 mt-4 border-t border-[#DDD6C8]/60">
+          <button
+            type="button"
+            onClick={() => onSelectZone('all')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              selectedZone === 'all'
+                ? 'bg-[#2E4736] text-white shadow-xs'
+                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+            }`}
+          >
+            Alle Bereiche
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectZone('roots')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              selectedZone === 'roots'
+                ? 'bg-[#8E644D] text-white shadow-xs'
+                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+            }`}
+          >
+            <Shield className="w-3.5 h-3.5" />
+            <span>Wurzeln (Wer bin ich?)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectZone('trunk')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              selectedZone === 'trunk'
+                ? 'bg-[#543B2B] text-white shadow-xs'
+                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+            }`}
+          >
+            <Repeat className="w-3.5 h-3.5" />
+            <span>Stamm (Was tue ich?)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectZone('crown')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              selectedZone === 'crown'
+                ? 'bg-[#2E4736] text-white shadow-xs'
+                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+            }`}
+          >
+            <Target className="w-3.5 h-3.5" />
+            <span>Krone (Wohin wirke ich?)</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

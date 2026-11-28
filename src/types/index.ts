@@ -73,6 +73,7 @@ export interface Commitment {
   reasonWhy: string; // Warum mir dieses Commitment am Herzen liegt
   frequency: 'daily' | 'weekdays' | 'custom';
   status: 'active' | 'paused' | 'completed';
+  category?: string;
   
   // Getrenntes Tracking für YouTube
   isYouTubeCommitment?: boolean; // Trennt Aufnehmen vs. Veröffentlichen
@@ -146,6 +147,23 @@ export interface SupabaseSettings {
   userId?: string;
 }
 
+export type TreeZone = 'roots' | 'trunk' | 'crown';
+
+export interface SkillNode {
+  id: string;
+  zone: TreeZone;
+  title: string;
+  category: string;
+  description: string;
+  level: number; // 1 - 5
+  progress: number; // 0 - 100
+  unlocked: boolean;
+  iconName?: string;
+  reflectionPrompt?: string;
+  linkedPillar?: 'book' | 'brotherhood' | 'youtube' | 'selfcare' | 'identity' | 'habits';
+  custom?: boolean;
+}
+
 export interface RootedState {
   version: number;
   theme: AppTheme;
@@ -165,5 +183,8 @@ export interface RootedState {
   reviews: Record<string, DailyReview>;
   activeDays: string[]; // Liste besuchter Tage (YYYY-MM-DD) für das Baumwachstum
   hasCompletedOnboarding?: boolean;
+  todayFocusStep?: string;
+  customSkills?: SkillNode[];
 }
+
 

@@ -3,13 +3,10 @@ import {
   X,
   Mail,
   Lock,
-  User,
-  ArrowRight,
   CheckCircle2,
   AlertCircle,
   Loader2,
   ShieldCheck,
-  UserCheck,
   Sparkles,
 } from 'lucide-react';
 import { Language, RootedState, SupabaseSettings } from '../types';

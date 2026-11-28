@@ -168,8 +168,18 @@ export async function uploadStateToSupabase(
  * Lädt den gespeicherten Rooted-Zustand aus Supabase herunter
  */
 export async function fetchStateFromSupabase(
-  settings?: SupabaseSettings
+  syncKeyOrSettings?: string | SupabaseSettings,
+  optionalSettings?: SupabaseSettings
 ): Promise<{ success: boolean; state?: RootedState; message: string; updatedAt?: string }> {
+  let settings: SupabaseSettings | undefined;
+  if (typeof syncKeyOrSettings === 'string') {
+    settings = optionalSettings
+      ? { ...optionalSettings, syncKey: syncKeyOrSettings }
+      : { connected: true, syncKey: syncKeyOrSettings };
+  } else {
+    settings = syncKeyOrSettings;
+  }
+
   const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(settings);
 
   if (!url || !anonKey) {
@@ -295,4 +305,10 @@ export async function getSupabaseUser(settings?: SupabaseSettings): Promise<any 
     return null;
   }
 }
+
+/**
+  * Alias für fetchStateFromSupabase
+  */
+export const downloadStateFromSupabase = fetchStateFromSupabase;
+
 

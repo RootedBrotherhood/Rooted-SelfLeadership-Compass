@@ -14,7 +14,6 @@ import {
   Maximize2,
   Minimize2,
   Sprout,
-  Sparkles,
 } from 'lucide-react';
 import { Language, AppMode } from '../types';
 import { getT } from '../utils/i18n';
@@ -266,6 +265,25 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
               </button>
             </div>
           </div>
+
+          {onUpdateLanguage && (
+            <div className="flex items-center justify-center gap-1.5 pt-2">
+              {(['de', 'en', 'lv'] as Language[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => onUpdateLanguage(lang)}
+                  className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                    language === lang
+                      ? 'bg-[#2E4736] text-white shadow-xs'
+                      : 'bg-stone-200/80 text-stone-600 hover:bg-stone-300'
+                  }`}
+                >
+                  {lang.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

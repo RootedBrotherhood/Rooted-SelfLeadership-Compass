@@ -46,7 +46,7 @@ import {
   BookOpen,
   Shield,
   ShieldCheck,
-  UserCheck,
+  Sprout,
   Cloud,
   Database,
   Copy,

@@ -16,9 +16,7 @@ import {
   Shield,
   Target,
   Repeat,
-  Heart,
   CalendarCheck,
-  HelpCircle,
 } from 'lucide-react';
 import { Language, AppMode, RootedState, SupabaseSettings } from '../types';
 import {
