@@ -113,8 +113,8 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
 export const SAMPLE_HABITS: Habit[] = [
   {
     id: 'habit-1',
-    title: 'Morgen-Ruhe & 3 bewusste Atemzüge',
-    description: 'Bevor das Smartphone berührt wird: 2 Minuten im Körper ankommen.',
+    title: 'Morning Stillness & 3 Conscious Breaths',
+    description: 'Before touching the phone: arrive in your body for 2 minutes.',
     routineType: 'personal',
     frequency: 'daily',
     category: 'grounding',
@@ -124,8 +124,8 @@ export const SAMPLE_HABITS: Habit[] = [
   },
   {
     id: 'habit-2',
-    title: '20 Min Bewegung / Spaziergang',
-    description: 'Frische Luft, sanftes Gehen ohne Hektik.',
+    title: '20 Min Walk & Physical Movement',
+    description: 'Fresh air, gentle walking without rushing.',
     routineType: 'personal',
     frequency: 'daily',
     category: 'body',
@@ -135,8 +135,8 @@ export const SAMPLE_HABITS: Habit[] = [
   },
   {
     id: 'habit-3',
-    title: 'Täglicher Outreach / 3 echte Kontakte knüpfen',
-    description: 'Proaktiv auf Kunden, Partner oder Community-Mitglieder zugehen.',
+    title: 'Daily Outreach / 3 Genuine Connections',
+    description: 'Proactively connect with clients, partners, or brothers.',
     routineType: 'business',
     frequency: 'weekdays',
     category: 'focus',
@@ -145,8 +145,8 @@ export const SAMPLE_HABITS: Habit[] = [
   },
   {
     id: 'habit-4',
-    title: '1 Content-Impuls oder Dokumentation erstellen',
-    description: 'Erkenntnisse festhalten oder Wert für die Community stiften.',
+    title: '1 Content Reflection or Key Insight',
+    description: 'Capture learnings or deliver value for the community.',
     routineType: 'business',
     frequency: 'weekdays',
     category: 'focus',
@@ -155,14 +155,14 @@ export const SAMPLE_HABITS: Habit[] = [
   },
   {
     id: 'habit-5',
-    title: 'Digitale Klarheit & Social Media Fasten',
-    description: 'Kein gedankenloses Scrollen – bewusste Nutzung nur für aktive Verbindung.',
+    title: 'Digital Clarity & Mindful Media',
+    description: 'No mindless scrolling — intentional connection only.',
     routineType: 'abstinence',
     frequency: 'daily',
     category: 'mind',
-    abstinenceStartDate: new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0], // 7 Tage her
+    abstinenceStartDate: new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0], // 7 days ago
     cleanDaysTarget: 30,
-    reasonWhy: 'Freier Kopf, ruhiges Nervensystem und volle kreative Schaffenskraft.',
+    reasonWhy: 'Clear mind, calm nervous system, and full creative power.',
     completedDates: [getLocalDateString()],
     createdAt: new Date().toISOString(),
   },
@@ -198,7 +198,7 @@ export const DEFAULT_RESET_SETTINGS: ResetSettings = {
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
-  language: 'de',
+  language: 'en',
   appMode: 'minimal',
   items: [],
   goals: [],
@@ -220,17 +220,17 @@ export const INITIAL_EMPTY_STATE: RootedState = {
 export const SAMPLE_GOALS: Goal[] = [
   {
     id: 'sample-goal-1',
-    title: 'Mehr innere Ruhe & Klarheit im Alltag',
-    whyItMatters: 'Ich möchte den Tag nicht gehetzt beginnen, sondern achtsam und bei mir bleiben, um gute Entscheidungen zu treffen.',
-    color: '#5A7D65', // Sanftes Salbei
+    title: 'Inner Calm & Clarity in Daily Life',
+    whyItMatters: 'I want to start the day grounded rather than rushed, staying anchored in presence to make clear decisions.',
+    color: '#5A7D65', // Soft sage
     imageUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-goal-2',
-    title: 'Körperliche Vitalität & Bewegung',
-    whyItMatters: 'Ein gesunder, bewegter Körper schenkt mir Energie für meine kreativen Projekte und Ausgeglichenheit.',
-    color: '#8E644D', // Warmes Erdbraun
+    title: 'Physical Vitality & Movement',
+    whyItMatters: 'A healthy, active body grants me stamina, balance, and creative energy.',
+    color: '#8E644D', // Warm earth
     imageUrl: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80',
     createdAt: new Date().toISOString(),
   },
@@ -239,19 +239,19 @@ export const SAMPLE_GOALS: Goal[] = [
 export const SAMPLE_ITEMS: TimelineItem[] = [
   {
     id: 'sample-item-1',
-    title: 'Morgen-Spaziergang an der frischen Luft',
+    title: 'Morning Walk in Fresh Air',
     type: 'appointment',
     date: getLocalDateString(),
     startTime: '08:00',
     endTime: '08:30',
     isCompleted: true,
     goalId: 'sample-goal-2',
-    notes: 'Ruhiges Gehen ohne Kopfhörer, um den Kopf frei zu bekommen.',
+    notes: 'Peaceful walking without headphones to clear the mind.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-2',
-    title: 'Fokus-Block: Die wichtigste Aufgabe des Tages angehen',
+    title: 'Focus Block: Core Priority of the Day',
     type: 'appointment',
     date: getLocalDateString(),
     startTime: '10:00',
@@ -259,26 +259,26 @@ export const SAMPLE_ITEMS: TimelineItem[] = [
     isCompleted: false,
     goalId: 'sample-goal-1',
     isKeyFocus: true,
-    notes: 'Kein Multitasking, Handy in den Flugmodus.',
+    notes: 'No multitasking, phone on airplane mode.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-3',
-    title: '15 Minuten Atemübung oder stilles Sitzen',
+    title: '15 Minutes Stillness & Breathwork',
     type: 'task',
     date: getLocalDateString(),
     isCompleted: false,
     goalId: 'sample-goal-1',
-    notes: 'Einfach durchatmen und wahrnehmen.',
+    notes: 'Simply breathe, notice, and anchor in presence.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-4',
-    title: 'Notizen für die Woche sortieren',
+    title: 'Organize Weekly Priorities',
     type: 'task',
     date: getLocalDateString(),
     isCompleted: false,
-    notes: 'Kleine Entlastung für den Kopf.',
+    notes: 'Clear mental clutter and set calm direction.',
     createdAt: new Date().toISOString(),
   },
 ];
@@ -305,7 +305,7 @@ export function loadRootedState(): RootedState {
     const state: RootedState = {
       version: 1,
       theme: parsed.theme || 'natural',
-      language: parsed.language || 'de',
+      language: parsed.language || 'en',
       appMode: parsed.appMode || 'minimal',
       items: Array.isArray(parsed.items) ? parsed.items : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],

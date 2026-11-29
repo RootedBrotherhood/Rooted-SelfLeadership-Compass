@@ -1,3 +1,5 @@
+import { Language } from '../types';
+
 export interface ResetOriginalStandards {
   level1: string[];
   level2: string[];
@@ -26,7 +28,339 @@ export interface ResetDayCurriculum {
   isPrivateLetterDay?: boolean;
 }
 
-export const RESET_CURRICULUM: ResetDayCurriculum[] = [
+export const RESET_CURRICULUM_EN: ResetDayCurriculum[] = [
+  {
+    dayNumber: 0,
+    stage: 'roots',
+    stageTitle: 'Phase 1: Roots & State (Days 0–3)',
+    title: 'Day 0: Arrival, Alignment & Commitment',
+    subtitle: 'Preparing for the 10-Day Reset',
+    coreFocus: 'Clarify intention, connect with your buddy, and step into the container.',
+    originalStandards: {
+      level1: [
+        'Commit to 10 days of radical honesty & chosen abstinence',
+        'Reserve dedicated morning & evening practice slots (2x 15 min stillness/meditation)',
+        'Prepare notebook for Morning Pages',
+        'Reach out to your Reset Buddy & agree on daily check-in times',
+      ],
+      level2: [
+        'Prepare Digital Detox: turn off notifications, remove social apps from phone',
+        'Clear kitchen: remove refined sugar, alcohol, and ultra-processed food',
+        'Prepare cold water / cold shower practice for the coming days',
+      ],
+      note: 'The Original Standards provide the battle-tested framework of the 10-Day Reset. Consciously choose Level 1 or Level 2.',
+    },
+    compassCompanion: {
+      impulse: 'A reset doesn’t start with rushing; it begins with a quiet, decisive commitment.',
+      reflectionPrompt: 'What is my deepest intention for these 10 days? Which area of my life calls most urgently for clarity?',
+      microAction: 'Write down a single honest sentence as your guiding star for the next 10 days.',
+    },
+    communityTopic: 'Introductions in Skool Classroom: Share your Why & greet your buddy.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Kick-off call recording will be posted after the live session',
+  },
+  {
+    dayNumber: 1,
+    stage: 'roots',
+    stageTitle: 'Phase 1: Roots & State (Days 0–3)',
+    title: 'Day 1: Baseline & Radical Honesty',
+    subtitle: 'Where do I truly stand?',
+    coreFocus: 'Observe without sugarcoating and without judgment.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes meditation / silent sitting',
+        'Morning Pages (3 handwritten pages of unfiltered thoughts)',
+        'Evening check-in with yourself',
+        'Quick message to buddy: "Day 1 completed"',
+        'Full adherence to your chosen abstinence',
+      ],
+      level2: [
+        'Cold water in the morning (at least 60s cold shower)',
+        'Clean eating: no refined sugar, whole foods',
+        'Digital detox: no social media, screens strictly for focused work',
+      ],
+    },
+    compassCompanion: {
+      impulse: 'You have nothing to prove or fix today. Simply look at the forest of your life exactly as it is.',
+      reflectionPrompt: 'Where do I stand across my three levels — Roots (energy & values), Trunk (rhythm & habits), and Crown (projects & creative output)?',
+      microAction: 'Record your honest baseline in today’s check-in without judging yourself.',
+    },
+    communityTopic: 'Daily impulse in Skool Classroom: Radical honesty with oneself.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Daily audio will be made available in the classroom',
+  },
+  {
+    dayNumber: 2,
+    stage: 'roots',
+    stageTitle: 'Phase 1: Roots & State (Days 0–3)',
+    title: 'Day 2: Sensory Reduction & Stillness',
+    subtitle: 'Dopamine Reset & Sensory Deprivation',
+    coreFocus: 'Recognize sensory overload and learn to sit with stillness.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes stillness / meditation',
+        'Morning Pages upon waking',
+        'Mindful media fast during meals and transitions',
+        'Buddy check-in in the evening',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Strict digital detox: phone exclusively for essential calls, grayscale mode active',
+        'No audio input during walks or driving (no podcasts, no music)',
+        'Cold water in the morning',
+      ],
+    },
+    compassCompanion: {
+      impulse: 'Silence is loud at first. When external distraction drops away, the nervous system speaks.',
+      reflectionPrompt: 'How does my body react to the lack of quick dopamine hits and constant stimulation?',
+      microAction: 'Treat yourself to 10 minutes of conscious sitting by the window or walking without headphones.',
+    },
+    communityTopic: 'Forum Discussion: First withdrawal symptoms, FOMO, and how we meet them with presence.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Meditation track will be provided in the course area',
+  },
+  {
+    dayNumber: 3,
+    stage: 'roots',
+    stageTitle: 'Phase 1: Roots & State (Days 0–3)',
+    title: 'Day 3: Body Appreciation & Tangible Care',
+    subtitle: 'The body as foundation, not an instrument',
+    coreFocus: 'Tangible physical care over purely sensory routines.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes meditation',
+        'Morning Pages',
+        'At least 20 minutes of conscious movement in fresh air',
+        'Buddy check-in & evening reflection',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Intensify cold water practice (e.g. 2 min cold plunge or cold shower)',
+        'Sleep hygiene: zero screens 60 min before bed, cool dark room',
+        'Nutritious whole foods, ample hydration (min. 2.5L water)',
+      ],
+    },
+    compassCompanion: {
+      impulse: 'Your body carries you through every storm. It is not an object that must simply perform, but your oldest and truest ally.',
+      reflectionPrompt: 'What tangible physical care does my body genuinely need today (e.g. warm nourishing food, deep stretching, 30 min earlier to sleep, gentle walking)?',
+      microAction: 'Offer your body one undivided act of care today — not a duty, but a genuine gift.',
+    },
+    communityTopic: 'Body impulse in Skool Classroom: Physical presence and grounding.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Practice video will be shared in classroom',
+  },
+  {
+    dayNumber: 4,
+    stage: 'trunk',
+    stageTitle: 'Phase 2: Trunk & Patterns (Days 4–7)',
+    title: 'Day 4: Craving, Resistance & Somatic Awareness',
+    subtitle: 'Body Scan as Core Practice',
+    coreFocus: 'Understanding cravings and escape impulses as signals from the nervous system.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes meditation (Focus: Guided Body Scan)',
+        'Morning Pages: observing cravings and inner resistance',
+        'Evening check-in & buddy confirmation',
+        'Maintain abstinence — observe escape impulses somatically rather than acting on them',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Deepened mindfulness pauses: take 3 conscious breaths into the body whenever resistance arises',
+        'Continue digital detox & clean eating',
+      ],
+    },
+    compassCompanion: {
+      impulse: 'Cravings are not enemies; they are calls for soothing. Resistance shows you precisely where growth begins.',
+      reflectionPrompt: 'Where in my body do I feel the impulse to run away or distract myself? Can I breathe with it for 3 minutes without acting?',
+      microAction: 'Complete a 5-minute body scan today from the soles of your feet to the crown of your head.',
+    },
+    communityTopic: 'Live Q&A / Somatic Check-in in Zoom/Skool: Sitting with resistance.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Guided audio body scan coming soon',
+  },
+  {
+    dayNumber: 5,
+    stage: 'trunk',
+    stageTitle: 'Phase 2: Trunk & Patterns (Days 4–7)',
+    title: 'Day 5: Shadow Work Preparation & Projections',
+    subtitle: 'Preparation for the Protected Circle',
+    coreFocus: 'Reflection prior to the guided session — no forced solo trauma work, no pressure to disclose.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes stillness / contemplation',
+        'Morning Pages: preparation notes for the guided brotherhood call',
+        'Evening check-in & exchange with buddy',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Deepened written reflection on projections in your journal',
+      ],
+      note: 'Shadow work takes place in the moderated, protected group call. Do not attempt unguided trauma inventory on your own.',
+    },
+    compassCompanion: {
+      impulse: 'What triggers us most intensely in others often carries a disowned part of ourselves.',
+      reflectionPrompt: 'What behavior in other men triggers immediate irritation or judgment in me? What part of that do I know or fear in myself?',
+      microAction: 'Privately note down one projection without shame. This page belongs solely to you.',
+      safeAlternative: 'Safe Alternative: If you cannot attend the live session or feel emotionally overwhelmed: Take a peaceful walk in nature instead and reflect on your healthy boundaries. No one is ever pressured to disclose personal trauma.',
+    },
+    communityTopic: 'Guided Brotherhood Live Call (Protected container without recording of private shares).',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Zoom link available in Skool calendar',
+  },
+  {
+    dayNumber: 6,
+    stage: 'trunk',
+    stageTitle: 'Phase 2: Trunk & Patterns (Days 4–7)',
+    title: 'Day 6: Inner Leadership — The 4 Archetypes',
+    subtitle: 'Symbolic perspectives: King, Warrior, Magician & Lover',
+    coreFocus: 'Inner leadership and resolve as a symbolic map — no psychological diagnosis, no additional mandatory tasks.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes meditation / silent sitting',
+        'Morning Pages',
+        'Maintain core baseline standards (no extra mandatory tasks)',
+        'Evening check-in & brief message to buddy',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Continue nutrition & detox standards',
+      ],
+      note: 'The four archetypes serve as symbolic orientation, not psychological diagnosis or performance test.',
+    },
+    compassCompanion: {
+      impulse: 'The archetypes are powers of inner leadership: The King brings order and vision. The Warrior sets boundaries and takes action. The Magician perceives deeper patterns. The Lover connects and feels life.',
+      reflectionPrompt: 'Where in my life today do I need the calm dignity of the King, the clear boundary of the Warrior, the insight of the Magician, or the warmth of the Lover?',
+      microAction: 'Choose one archetype quality today as a conscious guiding focus for a concrete situation.',
+    },
+    communityTopic: 'Classroom / Forum: Which archetypal perspective brings you the greatest clarity today?',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Theory module will be provided in course area',
+  },
+  {
+    dayNumber: 7,
+    stage: 'trunk',
+    stageTitle: 'Phase 2: Trunk & Patterns (Days 4–7)',
+    title: 'Day 7: The Architecture of the Self',
+    subtitle: 'Body, Emotion, Thought & Witnessing Awareness',
+    coreFocus: 'The four layers of experience as a reflection map — a gentle bridge to Day 8.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes stillness',
+        'Morning Pages',
+        'Evening check-in & buddy confirmation',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Continue detox & clean eating',
+      ],
+      note: 'Your baseline standards continue without added pressure. Use the four layers as a map of pausing.',
+    },
+    compassCompanion: {
+      impulse: 'You are not your fleeting thoughts, not your momentary emotions, and not your body sensations. You are the conscious awareness that witnesses them all.',
+      reflectionPrompt: 'Take two minutes: What does the body feel? What emotion is present? What thought drifts by? And who is the calm observer behind them?',
+      microAction: 'Pause three times today for 60 seconds and simply observe the four layers (body, emotion, thought, observer).',
+    },
+    communityTopic: 'Classroom discussion: The witness space — preparing for Day 8 (Mortality & Realignment).',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Audio impulse on the Architecture of the Self coming in classroom',
+  },
+  {
+    dayNumber: 8,
+    stage: 'direction',
+    stageTitle: 'Phase 3: Direction & Integration (Days 8–10)',
+    title: 'Day 8: Mortality, Realignment & Vital Breathing',
+    subtitle: 'Memento Mori & Breath of Renewal',
+    coreFocus: 'Realignment to what truly matters through the lens of life’s finitude.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes meditation',
+        'Morning Pages: writing on mortality and priorities',
+        'Breathwork practice (Vital Breathing only if medically suitable)',
+        'Buddy call & evening check-in',
+        'Maintain abstinence',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Intensive breath session or conscious fasting window',
+      ],
+      note: 'Important safety notice: Vital Breathing is a self-exploration practice, not a medical intervention.',
+    },
+    compassCompanion: {
+      impulse: 'Your time is finite. What seems urgent today fades in the face of mortality. What remains?',
+      reflectionPrompt: 'If I had exactly one year left to live: What would I stop doing immediately? What would I begin today without delay?',
+      microAction: 'Breathe deeply and gently into your chest and belly for 5 minutes. Feel the gift of living breath.',
+      safeAlternative: 'Gentle Safe Alternative: In case of dizziness, discomfort, pregnancy, or cardiovascular conditions, stop Vital Breathing immediately. Use gentle 4-4 box breathing instead (inhale 4s, hold 4s, exhale 4s, hold 4s) or rest comfortably with one hand on your heart.',
+    },
+    communityTopic: 'Live Breathwork Session / Video guidance in Skool Classroom.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Breathwork audio track will be available in Skool classroom',
+  },
+  {
+    dayNumber: 9,
+    stage: 'direction',
+    stageTitle: 'Phase 3: Direction & Integration (Days 8–10)',
+    title: 'Day 9: Self-Remembrance & The 30-Day Step',
+    subtitle: 'Building the Bridge into Everyday Reality',
+    coreFocus: 'The ONE concrete next step for the next 30 days — no unrealistic overload plan.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes stillness / meditation',
+        'Morning Pages: defining your 30-day step',
+        'Buddy exchange: mirror your 30-day anchor to each other',
+        'Evening check-in',
+        'Maintain abstinence until the closing circle',
+      ],
+      level2: [
+        'Cold water in the morning',
+        'Planning post-reset routines (clean eating & digital boundaries in daily life)',
+      ],
+    },
+    compassCompanion: {
+      impulse: 'A reset is useless if it evaporates on Day 11. True mastery lies in anchoring a single habit unshakably into everyday life.',
+      reflectionPrompt: 'Which SINGLE practice from these 10 days will I carry forward as a non-negotiable anchor into my next 30 days?',
+      microAction: 'Formulate your 30-day step in one clear sentence and enter it into your Compass.',
+    },
+    communityTopic: 'Announcement and preparation for tomorrow’s closing ceremony.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Integration guide PDF coming in course area',
+  },
+  {
+    dayNumber: 10,
+    stage: 'direction',
+    stageTitle: 'Phase 3: Direction & Integration (Days 8–10)',
+    title: 'Day 10: Completion, Private Letter & Brotherhood',
+    subtitle: 'Ceremonial Circle & Commitment to Yourself',
+    coreFocus: 'Private letter to your future self — protecting intimacy within the circle.',
+    originalStandards: {
+      level1: [
+        '2x 15 minutes stillness / gratitude',
+        'Write your private commitment letter to your future self (seal or store privately)',
+        'Attend the closing circle (Live Call)',
+        'Closing conversation & honest feedback with your buddy',
+        'Consciously and ceremoniously complete the 10-day abstinence',
+      ],
+      level2: [
+        'Ceremonial cold plunge or cold water jump as a rite of passage',
+        'Conscious break of fast with whole, nourishing foods',
+      ],
+      note: 'Your letter to yourself remains 100% private. In the circle, you share only one single voluntary sentence.',
+    },
+    compassCompanion: {
+      impulse: 'You stayed the course for 10 days, looked honestly, and created space for clarity. Honor this path.',
+      reflectionPrompt: 'What have I learned about my true strength in these 10 days? Who am I when I remain faithful to myself?',
+      microAction: 'Finish your private letter. Then choose one resonant sentence (your snippet) to share with your brothers.',
+    },
+    communityTopic: 'Live Closing Ceremony in Zoom/Skool: Shared brotherhood circle.',
+    hasVideoAudioMaterial: false,
+    materialStatusText: 'Live call link in Skool calendar',
+    isPrivateLetterDay: true,
+  },
+];
+
+export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
   {
     dayNumber: 0,
     stage: 'roots',
@@ -357,3 +691,12 @@ export const RESET_CURRICULUM: ResetDayCurriculum[] = [
     isPrivateLetterDay: true,
   },
 ];
+
+export function getResetCurriculum(lang: Language = 'en'): ResetDayCurriculum[] {
+  if (lang === 'de') {
+    return RESET_CURRICULUM_DE;
+  }
+  return RESET_CURRICULUM_EN;
+}
+
+export const RESET_CURRICULUM: ResetDayCurriculum[] = RESET_CURRICULUM_EN;
