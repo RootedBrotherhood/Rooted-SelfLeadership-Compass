@@ -60,8 +60,9 @@ export interface VisionItem {
 
 export interface CommitmentLog {
   date: string; // YYYY-MM-DD
-  recorded?: boolean; // Für YouTube: Video aufgenommen
-  published?: boolean; // Für YouTube: Video veröffentlicht
+  completed?: boolean; // Allgemeine Umsetzung für den Tag
+  recorded?: boolean; // Optionaler Alias für historische Einträge
+  published?: boolean; // Optionaler Alias für historische Einträge
   completedSmallVersion?: boolean; // Mini-Version für schwere Tage genutzt
   smallVersion?: boolean; // Rückwärtskompatibilität für ältere lokale Daten
   notes?: string;
@@ -71,16 +72,16 @@ export interface Commitment {
   id: string;
   title: string;
   description?: string;
-  reasonWhy: string; // Warum mir dieses Commitment am Herzen liegt
+  reasonWhy: string; // Warum mir dieses Commitment am Herzen liegt (Intention)
   frequency: 'daily' | 'weekdays' | 'custom';
   status: 'active' | 'paused' | 'completed';
-  category?: string;
+  category?: string; // z.B. 'wellbeing', 'work', 'home', 'connection'
   
-  // Getrenntes Tracking für YouTube
-  isYouTubeCommitment?: boolean; // Trennt Aufnehmen vs. Veröffentlichen
+  // Optional / Legacy
+  isYouTubeCommitment?: boolean;
   
   // Schutzmechanismen gegen Überforderung & Schuldgefühle
-  smallVersion: string; // "Mini-Version für schwierige Tage (z.B. 1 Short oder 2 Min Aufnahme)"
+  smallVersion: string; // "Mini-Version für schwierige Tage (z.B. 2 Minuten ruhige Präsenz)"
   returnPlan: string; // "Sanfter Wiedereinstieg nach Unterbrechung"
   nextConcreteAction?: string; // Nächster machbarer Schritt
   
@@ -113,13 +114,21 @@ export interface AiSettings {
   whisperProvider?: 'groq' | 'openai';
 }
 
-export type RoutineType = 'personal' | 'business' | 'abstinence';
+export type RoutineType =
+  | 'personal'
+  | 'business'
+  | 'abstinence'
+  | 'wellbeing'
+  | 'work'
+  | 'grounding'
+  | 'connection'
+  | 'clarity';
 
 export interface Habit {
   id: string;
   title: string;
   description?: string;
-  routineType?: RoutineType; // 'personal' | 'business' | 'abstinence'
+  routineType?: RoutineType; // Lebensbereiche & Typen
   frequency: 'daily' | 'weekdays' | 'weekends';
   category?: 'grounding' | 'body' | 'mind' | 'focus';
   goalId?: string; // Optional verknüpftes Ziel

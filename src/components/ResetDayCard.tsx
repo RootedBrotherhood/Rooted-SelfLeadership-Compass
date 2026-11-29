@@ -253,7 +253,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-[#2E4736]" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                  Original-Reset Standards ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
+                  Empfohlene Richtlinien & Praxis ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
                 </h3>
               </div>
 
@@ -285,7 +285,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Die unverfälschten Disziplinen des Original-Reset-Programms. Sie werden bewusst nicht aufgeweicht:
+              Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:
             </p>
 
             <ul className="space-y-1.5 text-xs text-[#1C261F]">

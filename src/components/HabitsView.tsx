@@ -33,14 +33,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onDeleteHabit,
   onToggleHabitDate,
 }) => {
-  const [activeTab, setActiveTab] = useState<'all' | 'personal' | 'business' | 'abstinence'>('all');
+  type HabitTab = 'all' | 'wellbeing' | 'work' | 'grounding' | 'connection' | 'clarity';
+  const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
 
   // Form State
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [routineType, setRoutineType] = useState<RoutineType>('personal');
+  const [routineType, setRoutineType] = useState<RoutineType>('wellbeing');
   const [frequency, setFrequency] = useState<'daily' | 'weekdays' | 'weekends'>('daily');
   const [category, setCategory] = useState<'grounding' | 'body' | 'mind' | 'focus'>('grounding');
   const [goalId, setGoalId] = useState<string>('');
@@ -64,13 +66,25 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     return { dateStr, weekdayName, isToday: dateStr === today };
   });
 
-  const handleOpenAddModal = (initialType: RoutineType = 'personal') => {
+  // Die letzten 28 Tage (4 Wochen) für die sanfte Monatsübersicht
+  const past28Days = Array.from({ length: 28 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (27 - i));
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const dateStr = `${year}-${month}-${day}`;
+    const dayNum = d.getDate();
+    return { dateStr, dayNum, isToday: dateStr === today };
+  });
+
+  const handleOpenAddModal = (initialType: RoutineType = 'wellbeing') => {
     setEditingHabit(null);
     setTitle('');
     setDescription('');
     setRoutineType(initialType);
     setFrequency('daily');
-    setCategory(initialType === 'business' ? 'focus' : 'grounding');
+    setCategory(initialType === 'work' ? 'focus' : 'grounding');
     setGoalId('');
     setAbstinenceStartDate(today);
     setCleanDaysTarget('30');
@@ -82,7 +96,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setEditingHabit(h);
     setTitle(h.title);
     setDescription(h.description || '');
-    setRoutineType(h.routineType || 'personal');
+    setRoutineType(h.routineType || 'wellbeing');
     setFrequency(h.frequency);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
@@ -132,17 +146,26 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     string,
     { label: string; icon: React.ReactNode; color: string }
   > = {
-    grounding: { label: 'Erdung', icon: <Compass className="w-3.5 h-3.5" />, color: '#2E4736' },
-    body: { label: 'Körper', icon: <Heart className="w-3.5 h-3.5" />, color: '#8E644D' },
+    grounding: { label: 'Erdung & Zuhause', icon: <Compass className="w-3.5 h-3.5" />, color: '#2E4736' },
+    body: { label: 'Körper & Vitalität', icon: <Heart className="w-3.5 h-3.5" />, color: '#8E644D' },
     mind: { label: 'Geist & Seele', icon: <Brain className="w-3.5 h-3.5" />, color: '#4A6B82' },
     focus: { label: 'Fokus & Tun', icon: <Flame className="w-3.5 h-3.5" />, color: '#C27D38' },
+    wellbeing: { label: 'Wellbeing & Body', icon: <Heart className="w-3.5 h-3.5" />, color: '#2E4736' },
+    work: { label: 'Work & Focus', icon: <Briefcase className="w-3.5 h-3.5" />, color: '#8E644D' },
+    connection: { label: 'Connection & Brotherhood', icon: <Compass className="w-3.5 h-3.5" />, color: '#4A6B82' },
+    clarity: { label: 'Clarity & Freedom', icon: <ShieldCheck className="w-3.5 h-3.5" />, color: '#2E4736' },
   };
 
-  // Gefilterte Gewohnheiten
+  // Gefilterte Gewohnheiten unter Berücksichtigung von Rückwärtskompatibilität
   const filteredHabits = habits.filter((h) => {
-    const type = h.routineType || 'personal';
     if (activeTab === 'all') return true;
-    return type === activeTab;
+    const type = h.routineType || 'personal';
+    if (activeTab === 'wellbeing') return type === 'wellbeing' || type === 'personal';
+    if (activeTab === 'work') return type === 'work' || type === 'business';
+    if (activeTab === 'grounding') return type === 'grounding' || h.category === 'grounding';
+    if (activeTab === 'connection') return type === 'connection';
+    if (activeTab === 'clarity') return type === 'clarity' || type === 'abstinence';
+    return true;
   });
 
   return (
@@ -153,19 +176,19 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
           <div className="flex items-center gap-2">
             <span className="text-xl">🌱</span>
             <h2 className="text-xl font-serif font-bold text-[#1C261F]">
-              Rituale, Routinen & Klarheit
+              Rituale, Routinen & Lebensbereiche
             </h2>
           </div>
           <p className="text-xs text-[#556358] mt-1.5 max-w-xl leading-relaxed">
-            Deine Gewohnheiten geben dir Halt. Getrennt in innere <strong>Self-Care-Anker</strong>,
-            zielgerichtete <strong>Business-Routinen</strong> und achtsame <strong>Tage in Klarheit</strong> (Abstinenz) –
-            stets ohne Versagensdruck.
+            Deine Gewohnheiten geben dir Halt. Aufgeteilt in <strong>Wellbeing</strong>, 
+            <strong>Work & Fokus</strong>, <strong>Erdung</strong>, <strong>Connection</strong> und 
+            achtsame <strong>Tage in Klarheit</strong> – stets ohne Versagensdruck oder Schuldgefühle.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => handleOpenAddModal(activeTab === 'all' ? 'personal' : activeTab)}
+          onClick={() => handleOpenAddModal(activeTab === 'all' ? 'wellbeing' : (activeTab as RoutineType))}
           className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-xl inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer shadow-sm flex-shrink-0"
         >
           <Plus className="w-4 h-4" />
@@ -174,7 +197,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
@@ -188,39 +211,63 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('personal')}
+          onClick={() => setActiveTab('wellbeing')}
           className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'personal'
+            activeTab === 'wellbeing'
               ? 'bg-[#2E4736] text-white shadow-sm'
               : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
-          <span>🌱</span>
-          <span>Innere Rituale & Self-Care</span>
+          <Heart className="w-3.5 h-3.5" />
+          <span>Wellbeing & Body</span>
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('business')}
+          onClick={() => setActiveTab('work')}
           className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'business'
+            activeTab === 'work'
               ? 'bg-[#2E4736] text-white shadow-sm'
               : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
           <Briefcase className="w-3.5 h-3.5" />
-          <span>Business & Outreach</span>
+          <span>Work & Focus</span>
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('abstinence')}
+          onClick={() => setActiveTab('grounding')}
           className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'abstinence'
+            activeTab === 'grounding'
+              ? 'bg-[#2E4736] text-white shadow-sm'
+              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          <Compass className="w-3.5 h-3.5" />
+          <span>Home & Grounding</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('connection')}
+          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+            activeTab === 'connection'
+              ? 'bg-[#2E4736] text-white shadow-sm'
+              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
+          }`}
+        >
+          <span>🤝</span>
+          <span>Connection & Brotherhood</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('clarity')}
+          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+            activeTab === 'clarity'
               ? 'bg-[#2E4736] text-white shadow-sm'
               : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Tage in Klarheit (Abstinenz)</span>
+          <span>Clarity & Freedom</span>
         </button>
       </div>
 
@@ -411,36 +458,86 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Untere Leiste: 7-Tage-Historie */}
+                {/* Untere Leiste: Historie (7 Tage oder 4 Wochen) */}
                 <div className="pt-3 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-[#556358] mr-1">
-                      Letzte 7 Tage:
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {past7Days.map(({ dateStr, weekdayName, isToday }) => {
-                        const done = habit.completedDates.includes(dateStr);
-                        return (
-                          <button
-                            key={dateStr}
-                            type="button"
-                            onClick={() => onToggleHabitDate(habit.id, dateStr)}
-                            className={`w-6 h-6 rounded-md flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer ${
-                              done
-                                ? 'bg-[#2E4736] text-white shadow-xs'
-                                : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-                            } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                            title={`${dateStr} - ${done ? 'Erledigt' : 'Nicht markiert'}`}
-                          >
-                            <span>{weekdayName}</span>
-                          </button>
-                        );
-                      })}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1.5 mr-1">
+                      <span className="text-[11px] font-semibold text-[#556358]">
+                        Übersicht:
+                      </span>
+                      <div className="inline-flex rounded-lg bg-[#EDE8DE] p-0.5 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => setHistoryMode('7days')}
+                          className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                            historyMode === '7days'
+                              ? 'bg-[#2E4736] text-white shadow-xs'
+                              : 'text-[#556358] hover:text-[#1C261F]'
+                          }`}
+                        >
+                          7 Tage
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHistoryMode('4weeks')}
+                          className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                            historyMode === '4weeks'
+                              ? 'bg-[#2E4736] text-white shadow-xs'
+                              : 'text-[#556358] hover:text-[#1C261F]'
+                          }`}
+                        >
+                          4 Wochen
+                        </button>
+                      </div>
                     </div>
+
+                    {historyMode === '7days' ? (
+                      <div className="flex items-center gap-1.5">
+                        {past7Days.map(({ dateStr, weekdayName, isToday }) => {
+                          const done = habit.completedDates.includes(dateStr);
+                          return (
+                            <button
+                              key={dateStr}
+                              type="button"
+                              onClick={() => onToggleHabitDate(habit.id, dateStr)}
+                              className={`w-6 h-6 rounded-md flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer ${
+                                done
+                                  ? 'bg-[#2E4736] text-white shadow-xs'
+                                  : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
+                              } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
+                              title={`${dateStr} - ${done ? 'Erledigt' : 'Ruhiger Tag'}`}
+                            >
+                              <span>{weekdayName}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1 flex-wrap max-w-sm">
+                        {past28Days.map(({ dateStr, dayNum, isToday }) => {
+                          const done = habit.completedDates.includes(dateStr);
+                          return (
+                            <button
+                              key={dateStr}
+                              type="button"
+                              onClick={() => onToggleHabitDate(habit.id, dateStr)}
+                              className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] transition-all cursor-pointer ${
+                                done
+                                  ? 'bg-[#2E4736] text-white font-bold shadow-2xs'
+                                  : 'bg-stone-100 border border-stone-200/50 text-stone-400 hover:border-stone-300'
+                              } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
+                              title={`${dateStr} - ${done ? 'Praxis getan' : 'Ruhiger Tag (schamfrei)'}`}
+                            >
+                              {done ? '✓' : dayNum}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div className="text-[11px] text-[#556358]">
-                    <span>Insgesamt erfüllt: </span>
+                    <span>Insgesamt getan: </span>
                     <strong className="text-[#1C261F]">{totalDaysCompleted} Tage</strong>
                   </div>
                 </div>
@@ -471,37 +568,59 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               {/* Bereich / Typ-Auswahl */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
-                  Art des Eintrags
+                  Lebensbereich
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => setRoutineType('personal')}
+                    onClick={() => setRoutineType('wellbeing')}
                     className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
-                      routineType === 'personal'
+                      routineType === 'wellbeing' || routineType === 'personal'
                         ? 'bg-[#2E4736] text-white border-[#2E4736]'
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    🌱 Self-Care
+                    🌱 Wellbeing
                   </button>
                   <button
                     type="button"
-                    onClick={() => setRoutineType('business')}
+                    onClick={() => setRoutineType('work')}
                     className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
-                      routineType === 'business'
+                      routineType === 'work' || routineType === 'business'
                         ? 'bg-[#8E644D] text-white border-[#8E644D]'
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    💼 Business
+                    💼 Work & Focus
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRoutineType('grounding')}
+                    className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
+                      routineType === 'grounding'
+                        ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                        : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    🏡 Erdung
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRoutineType('connection')}
+                    className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
+                      routineType === 'connection'
+                        ? 'bg-[#4A6B82] text-white border-[#4A6B82]'
+                        : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
+                    }`}
+                  >
+                    🤝 Connection
                   </button>
                   <button
                     type="button"
                     onClick={() => setRoutineType('abstinence')}
                     className={`py-2 px-2 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border ${
-                      routineType === 'abstinence'
-                        ? 'bg-[#4A6B82] text-white border-[#4A6B82]'
+                      routineType === 'abstinence' || routineType === 'clarity'
+                        ? 'bg-[#2E4736] text-white border-[#2E4736]'
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
                   >

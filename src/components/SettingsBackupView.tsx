@@ -139,8 +139,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const effectiveSupabase = getEffectiveSupabaseConfig(state.supabaseSettings);
   const [supabaseUrl, setSupabaseUrl] = useState(state.supabaseSettings?.url || '');
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(state.supabaseSettings?.anonKey || '');
-  const [supabaseSyncKey, setSupabaseSyncKey] = useState(state.supabaseSettings?.syncKey || 'lasse-rooted');
-  const [supabaseAutoSync, setSupabaseAutoSync] = useState(state.supabaseSettings?.autoSync ?? true);
+  const [supabaseSyncKey, setSupabaseSyncKey] = useState(state.supabaseSettings?.syncKey || '');
+  const [supabaseAutoSync, setSupabaseAutoSync] = useState(state.supabaseSettings?.autoSync ?? false);
   const [supabaseTesting, setSupabaseTesting] = useState(false);
   const [supabaseSyncing, setSupabaseSyncing] = useState(false);
   const [supabaseTestMsg, setSupabaseTestMsg] = useState<{ success: boolean; message: string } | null>(null);
@@ -148,24 +148,29 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [showSqlGuide, setShowSqlGuide] = useState(false);
   const [showAdvancedDb, setShowAdvancedDb] = useState(false);
 
-  const SQL_SNIPPET = `-- Rooted — Game of Life: Supabase Sync-Tabelle
+  const SQL_SNIPPET = `-- Rooted — Game of Life: Supabase Sync-Tabelle mit Nutzer-Isolation (RLS)
 CREATE TABLE IF NOT EXISTS public.rooted_sync (
     id TEXT PRIMARY KEY,
     state_data JSONB NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Berechtigungen vergeben (wichtig bei Fehler 42501)
-GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;
+-- Index für Performance
+CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);
 
--- Row Level Security aktivieren und universelle Zugriffsregel
+-- Row Level Security (RLS) aktivieren
 ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
 DROP POLICY IF EXISTS "Allow sync operations" ON public.rooted_sync;
-CREATE POLICY "Allow sync operations" ON public.rooted_sync FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow individual user sync" ON public.rooted_sync;
 
--- Index für Performance
-CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);`;
+-- Regel: Jeder authentifizierte Nutzer hat ausschließlich Zugriff auf seine eigene ID
+CREATE POLICY "Allow individual user sync"
+ON public.rooted_sync
+FOR ALL
+TO authenticated
+USING (id = auth.uid()::text OR id = ('user_' || auth.uid()::text))
+WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
   const handleCopySql = () => {
     navigator.clipboard.writeText(SQL_SNIPPET);
@@ -202,7 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
       onUpdateSupabaseSettings({
         url: supabaseUrl.trim() || undefined,
         anonKey: supabaseAnonKey.trim() || undefined,
-        syncKey: supabaseSyncKey.trim() || 'lasse-rooted',
+        syncKey: supabaseSyncKey.trim() || undefined,
         connected: state.supabaseSettings?.connected || false,
         autoSync: supabaseAutoSync,
         lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
@@ -219,7 +224,7 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
     if (res.success) {
       if (onUpdateSupabaseSettings) {
         onUpdateSupabaseSettings({
-          ...(state.supabaseSettings || { syncKey: 'lasse-rooted', autoSync: true }),
+          ...(state.supabaseSettings || { syncKey: '', autoSync: false }),
           connected: true,
           lastSyncedAt: res.timestamp,
         });
@@ -1089,7 +1094,7 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
                   setSupabaseAutoSync(e.target.checked);
                   if (onUpdateSupabaseSettings) {
                     onUpdateSupabaseSettings({
-                      ...(state.supabaseSettings || { syncKey: 'lasse-rooted', connected: false }),
+                      ...(state.supabaseSettings || { syncKey: '', connected: false }),
                       autoSync: e.target.checked,
                     });
                   }
@@ -1216,7 +1221,7 @@ CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (upd
                     type="text"
                     value={supabaseSyncKey}
                     onChange={(e) => setSupabaseSyncKey(e.target.value)}
-                    placeholder="lasse-rooted"
+                    placeholder="z. B. user_abc123"
                     className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
                   />
                 </div>

@@ -200,7 +200,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
       aria-label="Rooted Spiegel & Kompass Einführung"
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1C261F]/70 backdrop-blur-xs animate-in fade-in duration-200 pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))]"
     >
-      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-full sm:max-h-[88vh]">
+      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]">
         {/* Progress & Header */}
         <div className="px-4 sm:px-6 py-3 border-b border-[#DDD6C8]/60 flex items-center justify-between shrink-0 bg-white/80 backdrop-blur-xs">
           <div className="flex items-center gap-2.5">
@@ -336,6 +336,45 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Die drei Säulen von Rooted */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-left">
+                <div className="p-2.5 rounded-xl bg-white border border-[#DDD6C8] space-y-1">
+                  <div className="flex items-center gap-1.5 text-[#2E4736] font-bold text-xs">
+                    <Flame className="w-3.5 h-3.5 text-[#8E644D]" />
+                    <span>1. 10-Tage-Reset</span>
+                  </div>
+                  <p className="text-[10px] text-stone-600 leading-tight">
+                    {isDe
+                      ? 'Evergreen & im eigenen Tempo. Dein persönlicher Neustart ohne festes Datum.'
+                      : 'Evergreen & self-paced. Your personal reset without a rigid group start.'}
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white border border-[#DDD6C8] space-y-1">
+                  <div className="flex items-center gap-1.5 text-[#2E4736] font-bold text-xs">
+                    <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+                    <span>2. Compass-App</span>
+                  </div>
+                  <p className="text-[10px] text-stone-600 leading-tight">
+                    {isDe
+                      ? 'Täglicher Halt, Fokus, Gewohnheiten & schamfreie Reflexion – auch nach Tag 10.'
+                      : 'Daily focus, grounding, habits & calm reflection – beyond Day 10.'}
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white border border-[#DDD6C8] space-y-1">
+                  <div className="flex items-center gap-1.5 text-[#2E4736] font-bold text-xs">
+                    <span>🛡️</span>
+                    <span>3. Skool Community</span>
+                  </div>
+                  <p className="text-[10px] text-stone-600 leading-tight">
+                    {isDe
+                      ? 'Optionaler Ort für Videos & Austausch. Deine privaten App-Daten bleiben strikt privat.'
+                      : 'Optional space for videos & community. App data stays strictly private.'}
+                  </p>
+                </div>
               </div>
 
               <div className="p-3 bg-[#EDE8DE]/70 rounded-2xl border border-[#DDD6C8]/80 text-[11px] text-stone-600 leading-relaxed text-center">
@@ -916,7 +955,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Footer Navigation */}
-        <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-white/95 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-10">
+        <div className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5 bg-white/95 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-10">
           {step > 1 ? (
             <button
               type="button"

@@ -49,7 +49,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
   onOpenFocusTimer,
   onCopyNotion,
   syncStatus,
-  syncKey = 'lasse-rooted',
+  syncKey = '',
   userEmail,
   onOpenAuthModal,
 }) => {

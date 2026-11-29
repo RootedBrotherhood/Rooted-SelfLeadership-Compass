@@ -9,7 +9,7 @@ let cachedKey = '';
  */
 export const DEFAULT_SUPABASE_URL = 'https://axkpfryqauxuxxtdzrxa.supabase.co';
 export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg';
-export const DEFAULT_SUPABASE_SYNC_KEY = 'lasse-rooted';
+export const DEFAULT_SUPABASE_SYNC_KEY = '';
 
 export function getEffectiveSupabaseConfig(settings?: SupabaseSettings): {
   url: string;
@@ -63,7 +63,7 @@ export function getSupabaseClient(settings?: SupabaseSettings): SupabaseClient |
 export async function testSupabaseConnection(
   url: string,
   anonKey: string,
-  syncKey: string = 'lasse-rooted'
+  syncKey: string = ''
 ): Promise<{ success: boolean; message: string }> {
   try {
     const cleanUrl = url.trim();
@@ -81,11 +81,10 @@ export async function testSupabaseConnection(
     });
 
     // Testabfrage auf die Tabelle rooted_sync
-    const { data, error } = await testClient
-      .from('rooted_sync')
-      .select('id, updated_at')
-      .eq('id', syncKey.trim())
-      .limit(1);
+    const query = testClient.from('rooted_sync').select('id, updated_at');
+    const { data, error } = syncKey.trim()
+      ? await query.eq('id', syncKey.trim()).limit(1)
+      : await query.limit(1);
 
     if (error) {
       if (error.code === '42P01') {
@@ -132,6 +131,10 @@ export async function uploadStateToSupabase(
 
   if (!url || !anonKey) {
     return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
+  }
+
+  if (!syncKey || !syncKey.trim()) {
+    return { success: false, message: 'Kein Sync-Schlüssel vorhanden. Bitte anmelden oder Schlüssel festlegen.' };
   }
 
   const client = getSupabaseClient(state.supabaseSettings);
@@ -205,6 +208,10 @@ export async function fetchStateFromSupabase(
 
   if (!url || !anonKey) {
     return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
+  }
+
+  if (!syncKey || !syncKey.trim()) {
+    return { success: false, message: 'Kein Sync-Schlüssel angegeben.' };
   }
 
   const client = getSupabaseClient(settings);
@@ -328,8 +335,58 @@ export async function getSupabaseUser(settings?: SupabaseSettings): Promise<any 
 }
 
 /**
-  * Alias für fetchStateFromSupabase
-  */
+ * Startet den Google SSO Login via Supabase OAuth
+ */
+export async function signInWithGoogle(
+  settings?: SupabaseSettings,
+  redirectTo?: string
+): Promise<{ success: boolean; url?: string | null; message?: string }> {
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { success: false, message: 'Supabase ist nicht konfiguriert.' };
+  }
+  try {
+    const targetRedirect =
+      redirectTo ||
+      (typeof window !== 'undefined' ? window.location.origin : undefined);
+
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: targetRedirect,
+      },
+    });
+
+    if (error) {
+      return { success: false, message: error.message };
+    }
+    return { success: true, url: data.url };
+  } catch (err: any) {
+    return { success: false, message: err?.message || 'Google SSO fehlgeschlagen.' };
+  }
+}
+
+/**
+ * Registriert einen Listener für Authentifizierungs-Änderungen (z. B. nach OAuth-Redirect)
+ */
+export function onSupabaseAuthStateChange(
+  callback: (event: string, session: any) => void,
+  settings?: SupabaseSettings
+) {
+  const client = getSupabaseClient(settings);
+  if (!client) return { unsubscribe: () => {} };
+  const {
+    data: { subscription },
+  } = client.auth.onAuthStateChange((event, session) => {
+    callback(event, session);
+  });
+  return subscription;
+}
+
+/**
+ * Alias für fetchStateFromSupabase
+ */
 export const downloadStateFromSupabase = fetchStateFromSupabase;
+
 
 

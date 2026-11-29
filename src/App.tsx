@@ -24,7 +24,13 @@ import {
   SAMPLE_GOALS,
   DEFAULT_RESET_SETTINGS,
 } from './utils/storage';
-import { uploadStateToSupabase, signOutSupabase, getSupabaseUser } from './utils/supabaseClient';
+import {
+  uploadStateToSupabase,
+  signOutSupabase,
+  getSupabaseUser,
+  downloadStateFromSupabase,
+  onSupabaseAuthStateChange,
+} from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
 import { getT } from './utils/i18n';
 import { TreeMetaphor } from './components/TreeMetaphor';
@@ -129,8 +135,9 @@ export const App: React.FC = () => {
     }
   }, [state.activeDays]);
 
-  // Supabase Nutzer-Session beim Start abfragen
+  // Supabase Nutzer-Session beim Start abfragen & auf OAuth-Redirect (z. B. Google SSO) reagieren
   useEffect(() => {
+    // 1. Initialer Check
     getSupabaseUser(state.supabaseSettings).then((user) => {
       if (user && user.email) {
         setState((prev) => {
@@ -148,6 +155,55 @@ export const App: React.FC = () => {
         });
       }
     });
+
+    // 2. Listener für OAuth Redirects (z. B. Google SSO Rückkehr)
+    const subscription = onSupabaseAuthStateChange(async (event, session) => {
+      if (session?.user && session.user.email) {
+        const user = session.user;
+        const userSyncKey = `user_${user.id}`;
+
+        if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+          try {
+            const dlRes = await downloadStateFromSupabase(userSyncKey, state.supabaseSettings);
+            if (dlRes.success && dlRes.state) {
+              setState({
+                ...dlRes.state,
+                hasCompletedOnboarding: true,
+                supabaseSettings: {
+                  ...dlRes.state.supabaseSettings,
+                  connected: true,
+                  userEmail: user.email,
+                  userId: user.id,
+                  syncKey: userSyncKey,
+                },
+              });
+              setSyncStatus('synced');
+            } else {
+              setState((prev) => ({
+                ...prev,
+                supabaseSettings: {
+                  ...prev.supabaseSettings,
+                  connected: true,
+                  userEmail: user.email,
+                  userId: user.id,
+                  syncKey: userSyncKey,
+                },
+              }));
+            }
+          } catch {
+            // Ignorieren
+          }
+
+          if (window.location.hash && window.location.hash.includes('access_token')) {
+            window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          }
+        }
+      }
+    }, state.supabaseSettings);
+
+    return () => {
+      subscription?.unsubscribe();
+    };
   }, []);
 
   const handleAuthSuccess = async (
