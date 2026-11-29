@@ -190,7 +190,7 @@ export const DEFAULT_RESET_SETTINGS: ResetSettings = {
   currentDay: 0,
   level: 1,
   completedDays: [],
-  skoolCommunityUrl: '',
+  skoolCommunityUrl: 'https://www.skool.com/rooted-brotherhood-9664/about',
   lastActiveDate: getLocalDateString(),
   hasDismissedPauseBanner: false,
 };
@@ -338,6 +338,9 @@ export function loadRootedState(): RootedState {
         ? {
             ...DEFAULT_RESET_SETTINGS,
             ...parsed.resetSettings,
+            skoolCommunityUrl:
+              parsed.resetSettings.skoolCommunityUrl ||
+              DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
           }
         : DEFAULT_RESET_SETTINGS,
     };

@@ -2,10 +2,8 @@ import React from 'react';
 import {
   CalendarDays,
   Flame,
-  Image as ImageIcon,
   CheckCircle2,
   Target,
-  ShieldCheck,
   Calendar,
   Compass,
   X,

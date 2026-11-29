@@ -98,7 +98,7 @@ export async function testSupabaseConnection(
         return {
           success: false,
           message:
-            'Berechtigungsfehler (42501): Bitte führe im Supabase SQL Editor den Befehl aus: GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;',
+            'Berechtigungsfehler (42501): Zugriff durch Row-Level Security (RLS) verweigert. Bitte melde dich mit deinem Konto an oder prüfe die RLS-Richtlinien in Supabase.',
         };
       }
       return {
@@ -161,7 +161,7 @@ export async function uploadStateToSupabase(
         return {
           success: false,
           message:
-            'Berechtigung fehlt (42501). Führe im Supabase SQL-Editor aus: GRANT ALL ON TABLE public.rooted_sync TO anon, authenticated, service_role;',
+            'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an, um deinen persönlichen Speicherbereich zu synchronisieren.',
         };
       }
       if (error.code === '42P01') {

@@ -46,8 +46,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   const [snippetInput, setSnippetInput] = useState(
     resetSettings.closingLetterSnippet || ''
   );
+  const officialSkoolUrl =
+    resetSettings.skoolCommunityUrl || 'https://www.skool.com/rooted-brotherhood-9664/about';
   const [isSettingSkoolUrl, setIsSettingSkoolUrl] = useState(false);
-  const [tempSkoolUrl, setTempSkoolUrl] = useState(resetSettings.skoolCommunityUrl || '');
+  const [tempSkoolUrl, setTempSkoolUrl] = useState(officialSkoolUrl);
 
   const todayStr = getLocalDateString();
   const currentDayNum = Math.min(Math.max(resetSettings.currentDay ?? 0, 0), 10);
@@ -431,7 +433,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {resetSettings.skoolCommunityUrl ? (
+              {officialSkoolUrl ? (
                 <button
                   type="button"
                   onClick={() => setShowSkoolModal(true)}
@@ -570,8 +572,8 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 type="button"
                 onClick={() => {
                   setShowSkoolModal(false);
-                  if (resetSettings.skoolCommunityUrl) {
-                    window.open(resetSettings.skoolCommunityUrl, '_blank', 'noopener,noreferrer');
+                  if (officialSkoolUrl) {
+                    window.open(officialSkoolUrl, '_blank', 'noopener,noreferrer');
                   }
                 }}
                 className="px-4 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-xs cursor-pointer"

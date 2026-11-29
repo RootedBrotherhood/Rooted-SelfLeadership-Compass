@@ -38,7 +38,6 @@ import { TreeIdentityView } from './components/TreeIdentityView';
 import { TimelineView } from './components/TimelineView';
 import { DailyCheckInCard } from './components/DailyCheckInCard';
 import { DailyReviewCard } from './components/DailyReviewCard';
-import { GoalsView } from './components/GoalsView';
 import { HabitsView } from './components/HabitsView';
 import { HabitChecklistCard } from './components/HabitChecklistCard';
 import { CommitmentsView } from './components/CommitmentsView';
@@ -57,7 +56,6 @@ import { RootedAuthModal } from './components/RootedAuthModal';
 import {
   CalendarDays,
   Target,
-  ShieldCheck,
   Compass,
   ChevronDown,
   ChevronUp,
@@ -66,7 +64,6 @@ import {
   Copy,
   Minimize2,
   Maximize2,
-  Image as ImageIcon,
   Flame,
   Cloud,
   Calendar,

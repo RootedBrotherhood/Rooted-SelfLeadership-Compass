@@ -1,33 +1,48 @@
 -- ==============================================================================
--- ROOTED — GAME OF LIFE: SUPABASE SCHEMA FÜR CLOUD-SYNCHRONISATION
+-- ROOTED — SUPABASE SCHEMA & SECURE ROW-LEVEL SECURITY (RLS)
 -- ==============================================================================
--- Anleitung für Lasse:
--- 1. Öffne dein Projekt auf https://app.supabase.com
--- 2. Klicke links im Menü auf das Symbol "SQL Editor"
--- 3. Klicke auf "New query", füge diesen gesamten Code ein und klicke auf "Run".
+-- Anleitung für Lasse / Pilot-Launch:
+-- 1. Öffne dein Supabase Dashboard: https://app.supabase.com
+-- 2. Klicke links im Menü auf "SQL Editor"
+-- 3. Klicke auf "New query", füge dieses Skript ein und klicke auf "Run".
 -- ==============================================================================
 
+-- 1. Tabelle für den App-Zustand (Multi-Device Sync)
 CREATE TABLE IF NOT EXISTS public.rooted_sync (
     id TEXT PRIMARY KEY,
     state_data JSONB NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Row Level Security (RLS) aktivieren
+-- 2. Row Level Security (RLS) sicherstellen
 ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
 
--- Zugriffsrichtlinie für anon (Client-seitige Synchronisation)
+-- 3. Vorherige Richtlinien entfernen
 DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
+DROP POLICY IF EXISTS "Users can only access own sync data" ON public.rooted_sync;
+DROP POLICY IF EXISTS "Anon sync for guest tokens" ON public.rooted_sync;
 
-CREATE POLICY "Allow anon sync operations" 
-ON public.rooted_sync 
-FOR ALL 
-TO anon 
-USING (true) 
-WITH CHECK (true);
+-- 4. Strikte Nutzer-Isolation für authentifizierte Konten (Google SSO & E-Mail)
+-- Verhindert, dass User A den Zustand von User B lesen oder überschreiben kann.
+CREATE POLICY "Users can only access own sync data"
+ON public.rooted_sync
+FOR ALL
+TO authenticated
+USING (id = ('user_' || auth.uid()::text))
+WITH CHECK (id = ('user_' || auth.uid()::text));
 
--- Index für Zeitstempel
+-- 5. Eingeschränkte Richtlinie für unauthentifizierte Gäste mit manuellem Token:
+-- Anonyme Zugriffe dürfen NIEMALS auf Nutzerkonten ('user_%') zugreifen!
+CREATE POLICY "Anon sync for guest tokens"
+ON public.rooted_sync
+FOR ALL
+TO anon
+USING (id NOT LIKE 'user_%')
+WITH CHECK (id NOT LIKE 'user_%');
+
+-- 6. Index für Performance
 CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);
 
--- Bestätigungsabfrage
-SELECT 'Rooted Sync Tabelle erfolgreich eingerichtet!' AS status;
+-- 7. Bestätigungsabfrage
+SELECT 'Rooted Sync Tabelle & sichere RLS-Richtlinien erfolgreich eingerichtet!' AS status;
+

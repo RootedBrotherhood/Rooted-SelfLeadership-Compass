@@ -98,7 +98,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
   // 10-Tage-Reset & Brotherhood State
   const resetConfig = state.resetSettings || DEFAULT_RESET_SETTINGS;
-  const [skoolUrlInput, setSkoolUrlInput] = useState(resetConfig.skoolCommunityUrl || '');
+  const [skoolUrlInput, setSkoolUrlInput] = useState(
+    resetConfig.skoolCommunityUrl || DEFAULT_RESET_SETTINGS.skoolCommunityUrl || ''
+  );
   const [snippetInput, setSnippetInput] = useState(resetConfig.closingLetterSnippet || '');
   const [resetSavedNotice, setResetSavedNotice] = useState(false);
 

@@ -218,9 +218,9 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Rooted Onboarding & Einführung"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1C261F]/70 backdrop-blur-xs animate-in fade-in duration-200 pt-[max(0.625rem,env(safe-area-inset-top))] pb-[max(0.625rem,env(safe-area-inset-bottom))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))]"
+      className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/75 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] sm:max-h-[88vh]">
+      <div className="bg-[#FAF7F2] border-t sm:border border-[#DDD6C8] rounded-t-3xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[88vh] h-[92dvh] sm:h-auto">
         {/* Progress & Header */}
         <div className="px-4 sm:px-6 py-3 border-b border-[#DDD6C8]/60 flex items-center justify-between shrink-0 bg-white/80 backdrop-blur-xs">
           <div className="flex items-center gap-2.5">
@@ -1022,7 +1022,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
 
         {/* Footer Navigation */}
-        <div className="px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5 bg-white/95 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-10">
+        <div className="px-4 sm:px-6 pt-3 pb-[max(1.125rem,env(safe-area-inset-bottom))] sm:py-3.5 bg-white/98 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-20">
           {step > 1 ? (
             <button
               type="button"
