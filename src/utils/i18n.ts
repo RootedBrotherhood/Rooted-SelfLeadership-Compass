@@ -4,10 +4,10 @@ export const translations = {
   de: {
     appTitle: 'Rooted',
     appSubtitle: 'Klarheit & Ausrichtung im Alltag',
-    tabToday: 'Tag & Ablauf',
-    tabHabits: 'Gewohnheiten',
-    tabGoals: 'Ziele & Richtung',
-    tabTree: 'Baum & Identität',
+    tabToday: 'Heute',
+    tabHabits: 'Routinen',
+    tabGoals: 'Ziele & Vision',
+    tabTree: 'Kompass',
     tabSettings: 'Einstellungen',
     
     // Check-in
@@ -98,11 +98,11 @@ export const translations = {
   en: {
     appTitle: 'Rooted',
     appSubtitle: 'Clarity & grounding in daily life',
-    tabToday: 'Day & Timeline',
-    tabHabits: 'Habits & Rituals',
+    tabToday: 'Today',
+    tabHabits: 'Routines',
     tabGoals: 'Goals & Vision',
-    tabTree: 'Tree & Identity',
-    tabSettings: 'Settings & AI',
+    tabTree: 'Compass',
+    tabSettings: 'Settings',
     
     // Check-in
     checkInTitle: 'Morning Check-in',
@@ -192,11 +192,11 @@ export const translations = {
   lv: {
     appTitle: 'Rooted',
     appSubtitle: 'Skaidrība un iekšējs miers ikdienā',
-    tabToday: 'Diena un plāns',
-    tabHabits: 'Ieradumi un rituāli',
-    tabGoals: 'Mērķi un virziens',
-    tabTree: 'Koks un identitāte',
-    tabSettings: 'Iestatījumi un AI',
+    tabToday: 'Šodien',
+    tabHabits: 'Rutīnas',
+    tabGoals: 'Mērķi & Vīzija',
+    tabTree: 'Kompass',
+    tabSettings: 'Iestatījumi',
     
     // Check-in
     checkInTitle: 'Rīta pārbaude',

@@ -346,9 +346,8 @@ export async function signInWithGoogle(
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
   }
   try {
-    const targetRedirect =
-      redirectTo ||
-      (typeof window !== 'undefined' ? window.location.origin : undefined);
+    const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const targetRedirect = redirectTo || (origin ? `${origin}/` : undefined);
 
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',

@@ -162,7 +162,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
-      {/* View Switcher: Skill-Tree vs Identitätsprofil */}
+      {/* View Switcher: Fähigkeiten vs Identitätsprofil */}
       <div className="flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
         <button
           type="button"
@@ -173,8 +173,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               : 'text-stone-600 hover:text-stone-900'
           }`}
         >
-          <Sprout className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Self-Leadership Skill Tree' : 'Skill Tree'}</span>
+          <Compass className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Fähigkeiten & Meisterschaft' : 'Skills & Mastery'}</span>
         </button>
 
         <button
@@ -186,8 +186,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               : 'text-stone-600 hover:text-stone-900'
           }`}
         >
-          <User className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Identität & Werte (Wer bin ich?)' : 'Identity & Values'}</span>
+          <Shield className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Identität & Kernwerte' : 'Identity & Core Values'}</span>
         </button>
       </div>
 

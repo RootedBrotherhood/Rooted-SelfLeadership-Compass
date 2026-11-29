@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   CalendarDays,
-  ShieldCheck,
+  Compass,
   Repeat,
   Target,
   Menu,
@@ -35,25 +35,25 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
       onClick: () => onSelectTab('today'),
     },
     {
-      id: 'tree' as const,
-      label: isEn ? 'Tree' : isLv ? 'Koks' : 'Baum',
-      icon: ShieldCheck,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && tab === 'tree',
-      onClick: () => onSelectTab('tree'),
-    },
-    {
       id: 'habits' as const,
-      label: isEn ? 'Rhythms' : isLv ? 'Ritms' : 'Rhythmus',
+      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
       icon: Repeat,
       isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && (tab === 'habits' || tab === 'commitments'),
       onClick: () => onSelectTab('habits'),
     },
     {
-      id: 'vision' as const,
-      label: isEn ? 'Vision' : isLv ? 'Vīzija' : 'Krone',
+      id: 'goals' as const,
+      label: isEn ? 'Goals & Vision' : isLv ? 'Mērķi' : 'Ziele',
       icon: Target,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && (tab === 'vision' || tab === 'goals'),
-      onClick: () => onSelectTab('vision'),
+      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && (tab === 'goals' || tab === 'vision'),
+      onClick: () => onSelectTab('goals'),
+    },
+    {
+      id: 'tree' as const,
+      label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
+      icon: Compass,
+      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && tab === 'tree',
+      onClick: () => onSelectTab('tree'),
     },
     {
       id: 'menu' as const,

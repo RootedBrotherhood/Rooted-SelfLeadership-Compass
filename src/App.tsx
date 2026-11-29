@@ -42,7 +42,7 @@ import { GoalsView } from './components/GoalsView';
 import { HabitsView } from './components/HabitsView';
 import { HabitChecklistCard } from './components/HabitChecklistCard';
 import { CommitmentsView } from './components/CommitmentsView';
-import { VisionBoardView } from './components/VisionBoardView';
+import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
 import { SettingsBackupView } from './components/SettingsBackupView';
 import { ResetDayCard } from './components/ResetDayCard';
@@ -58,6 +58,7 @@ import {
   CalendarDays,
   Target,
   ShieldCheck,
+  Compass,
   ChevronDown,
   ChevronUp,
   CheckCircle2,
@@ -1139,11 +1140,10 @@ export const App: React.FC = () => {
           <div className="sticky top-20 rooted-card p-2 space-y-1">
             {[
               { id: 'today' as const, label: t.tabToday, icon: CalendarDays },
-              { id: 'commitments' as const, label: 'Commitments', icon: Flame },
-              { id: 'vision' as const, label: 'Vision Board', icon: ImageIcon },
               { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
               { id: 'goals' as const, label: t.tabGoals, icon: Target },
-              { id: 'tree' as const, label: t.tabTree, icon: ShieldCheck },
+              { id: 'tree' as const, label: t.tabTree, icon: Compass },
+              { id: 'commitments' as const, label: 'Commitments', icon: Flame },
               { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
             ].map((item) => {
               const Icon = item.icon;
@@ -1304,13 +1304,19 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 3: Vision & Identity Board */}
-        {activeTab === 'vision' && (
+        {/* Tab 3 & 5: Ziele & Vision Board (vereint) */}
+        {(activeTab === 'goals' || activeTab === 'vision') && (
           <div className="animate-fade-in">
-            <VisionBoardView
-              visionItems={state.visionItems}
+            <GoalsVisionView
               goals={state.goals}
+              items={state.items}
+              visionItems={state.visionItems}
               language={state.language}
+              initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
+              onSaveGoal={handleSaveGoal}
+              onDeleteGoal={handleDeleteGoal}
+              onCreateStepForGoal={handleCreateStepForGoal}
+              onToggleCompleteItem={handleToggleComplete}
               onSaveVisionItem={handleSaveVisionItem}
               onDeleteVisionItem={handleDeleteVisionItem}
               onSetDailyAnchor={handleSetDailyAnchor}
@@ -1333,20 +1339,7 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 5: Ziele & Richtung */}
-        {activeTab === 'goals' && (
-          <div className="animate-fade-in">
-            <GoalsView
-              goals={state.goals}
-              items={state.items}
-              language={state.language}
-              onSaveGoal={handleSaveGoal}
-              onDeleteGoal={handleDeleteGoal}
-              onCreateStepForGoal={handleCreateStepForGoal}
-              onToggleCompleteItem={handleToggleComplete}
-            />
-          </div>
-        )}
+
 
         {/* Tab 6: Baum & Identität */}
         {activeTab === 'tree' && (
@@ -1383,63 +1376,7 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobiler Footer / Tab Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FAF7F2]/95 border-t border-[#DDD6C8] px-2 py-1.5 flex justify-around items-center backdrop-blur-md">
-        <button
-          onClick={() => setActiveTab('today')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'today' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <CalendarDays className="w-4 h-4" />
-          <span>Heute</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('commitments')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'commitments' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <Flame className="w-4 h-4" />
-          <span>Commit</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('vision')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'vision' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <ImageIcon className="w-4 h-4" />
-          <span>Vision</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('habits')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'habits' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <CheckCircle2 className="w-4 h-4" />
-          <span>Routinen</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('goals')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'goals' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <Target className="w-4 h-4" />
-          <span>Ziele</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('settings')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl text-[10px] font-medium transition-colors ${
-            activeTab === 'settings' ? 'text-[#1C261F] font-bold' : 'text-[#7C8B80]'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>Mehr</span>
-        </button>
-      </nav>
+
 
       {/* Modal für Erstellen/Bearbeiten von Aufgaben/Terminen */}
       <ItemModal
