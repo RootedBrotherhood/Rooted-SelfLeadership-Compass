@@ -51,6 +51,7 @@ import { FocusTimerModal } from './components/FocusTimerModal';
 import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import { RootedMobileNav } from './components/RootedMobileNav';
+import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
 import {
@@ -388,6 +389,19 @@ export const App: React.FC = () => {
       const nextMode = targetMode || (prev.appMode === 'minimal' ? 'dashboard' : 'minimal');
       return { ...prev, appMode: nextMode };
     });
+  };
+
+  const handleSelectTabFromBottomBar = (
+    tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings'
+  ) => {
+    if (tab === 'today') {
+      setActiveTab('today');
+    } else {
+      if (state.appMode === 'minimal') {
+        handleToggleAppMode('dashboard');
+      }
+      setActiveTab(tab);
+    }
   };
 
   // --- Aktionen für Commitments & Handlungen ---
@@ -954,13 +968,22 @@ export const App: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsAiChatOpen(true)}
-          className="fixed bottom-5 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           title="KI Self-Leadership Begleiter öffnen"
           aria-label="KI Coach öffnen"
         >
           <Bot className="w-5 h-5 text-emerald-200" />
           <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
         </button>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <RootedBottomBar
+          activeTab={activeTab}
+          appMode={state.appMode || 'minimal'}
+          onSelectTab={handleSelectTabFromBottomBar}
+          onOpenMobileNav={() => setIsMobileNavOpen(true)}
+          language={state.language}
+        />
 
         {/* Mobile Navigation Drawer */}
         <RootedMobileNav
@@ -1469,6 +1492,15 @@ export const App: React.FC = () => {
         <Bot className="w-5 h-5 text-emerald-200" />
         <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
       </button>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <RootedBottomBar
+        activeTab={activeTab}
+        appMode={state.appMode || 'dashboard'}
+        onSelectTab={handleSelectTabFromBottomBar}
+        onOpenMobileNav={() => setIsMobileNavOpen(true)}
+        language={state.language}
+      />
 
       {/* Mobile Navigation Drawer */}
       <RootedMobileNav

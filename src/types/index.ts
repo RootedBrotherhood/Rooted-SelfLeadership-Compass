@@ -136,6 +136,8 @@ export interface Habit {
   abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
   cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)
   reasonWhy?: string; // Was schenkt mir dieses Freisein?
+  smallVersion?: string; // 2-Minuten-Version für schwere Tage
+  returnPlan?: string; // Sanfter Wiedereinstieg nach Unterbrechung
   createdAt: string;
 }
 
@@ -172,6 +174,7 @@ export interface SkillNode {
   reflectionPrompt?: string;
   linkedPillar?: 'book' | 'brotherhood' | 'youtube' | 'selfcare' | 'identity' | 'habits';
   custom?: boolean;
+  scope?: 'reset' | 'expansion' | 'personal';
 }
 
 export interface ResetSettings {

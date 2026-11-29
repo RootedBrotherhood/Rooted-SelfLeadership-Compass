@@ -50,6 +50,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const t = getT(language);
   const [activeTab, setActiveTab] = useState<'tree' | 'identity'>('tree');
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
+  const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<SkillNode | null>(null);
 
   // Identity Form State
@@ -65,11 +66,14 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [newSkillZone, setNewSkillZone] = useState<TreeZone>('crown');
   const [newSkillPrompt, setNewSkillPrompt] = useState('');
 
-  // Dynamischer Skill-Tree
+  // Dynamischer Skill-Tree mit getrennten Reset- und Meister-Ebenen
   const allSkills = calculateSkillTree(state);
-  const filteredSkills = selectedZone === 'all'
-    ? allSkills
-    : allSkills.filter((s) => s.zone === selectedZone);
+  const filteredSkills = allSkills.filter((s) => {
+    const matchesZone = selectedZone === 'all' || s.zone === selectedZone;
+    const itemScope = s.scope || (s.custom ? 'personal' : 'reset');
+    const matchesScope = selectedScope === 'all' || itemScope === selectedScope;
+    return matchesZone && matchesScope;
+  });
 
   const isDe = language === 'de';
 
@@ -233,6 +237,33 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               )}
             </div>
 
+            {/* Scope Filter Tabs: Alle, Reset-Basisskills, Erweiterte Meisterschaft, Eigene */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+              {[
+                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '🌐' },
+                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '🛡️' },
+                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '🌟' },
+                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '✨' },
+              ].map((pill) => {
+                const isActive = selectedScope === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setSelectedScope(pill.id)}
+                    className={`px-3 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 text-xs ${
+                      isActive
+                        ? 'bg-[#2E4736] text-white shadow-xs'
+                        : 'bg-white hover:bg-[#FAF7F2] text-stone-600 border border-[#DDD6C8]'
+                    }`}
+                  >
+                    <span>{pill.icon}</span>
+                    <span>{pill.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Grid der Skill-Karten */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {filteredSkills.map((skill) => {
@@ -266,6 +297,21 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         </div>
 
                         <div className="flex items-center gap-1.5">
+                          {skill.scope === 'reset' && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              Reset
+                            </span>
+                          )}
+                          {skill.scope === 'expansion' && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                              Meister
+                            </span>
+                          )}
+                          {(skill.scope === 'personal' || skill.custom) && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                              Eigen
+                            </span>
+                          )}
                           <span
                             className={`text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${zoneBadge.bg}`}
                           >

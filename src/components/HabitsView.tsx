@@ -278,15 +278,15 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             Keine Einträge in diesem Bereich.
           </p>
           <p className="text-xs text-[#556358] max-w-md mx-auto">
-            {activeTab === 'business'
-              ? 'Füge wiederkehrende Outreach-Schritte, Content-Erstellung oder Vertriebsroutinen hinzu.'
-              : activeTab === 'abstinence'
+            {activeTab === 'work'
+              ? 'Füge wiederkehrende Outreach-Schritte, Content-Erstellung oder Arbeitsroutinen hinzu.'
+              : activeTab === 'clarity'
               ? 'Tracke Tage in Klarheit (z.B. kein Social-Media Binge, kein Konsum, bewusstes Freisein) ohne Schuldgefühle.'
               : 'Wähle einfache Rituale, die dich erden und nähren.'}
           </p>
           <button
             type="button"
-            onClick={() => handleOpenAddModal(activeTab === 'all' ? 'personal' : activeTab)}
+            onClick={() => handleOpenAddModal(activeTab === 'all' ? 'wellbeing' : activeTab)}
             className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer mt-2"
           >
             <Plus className="w-4 h-4" />

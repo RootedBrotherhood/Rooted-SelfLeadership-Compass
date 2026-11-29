@@ -63,6 +63,10 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   // Krone 3: Authentische Stimme & YouTube
   const youtubeStats = calcLevelAndProgress(youtubeLogs * 2 + 1, 4);
 
+  // Krone 0 (Universal Reset): Fokus & Grenzen
+  const focusCount = Object.values(checkIns || {}).filter((c) => c.keyStep).length;
+  const focusStats = calcLevelAndProgress(focusCount * 2 + 1, 4);
+
   // Krone 4: Echte Selbstfürsorge
   const selfcareStats = calcLevelAndProgress(selfcareLogs * 2 + 1, 4);
 
@@ -80,6 +84,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Shield',
       reflectionPrompt: 'Verkörpere ich heute meine Kernwerte in meinen kleinsten Entscheidungen?',
       linkedPillar: 'identity',
+      scope: 'reset',
     },
     {
       id: 'skill-grounding',
@@ -93,6 +98,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Sprout',
       reflectionPrompt: 'Bin ich der Fels oder lasse ich mich von den Meinungen und Sorgen treiben?',
       linkedPillar: 'identity',
+      scope: 'reset',
     },
     {
       id: 'skill-return',
@@ -106,6 +112,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Compass',
       reflectionPrompt: 'Gestern verpasst? Heute ruhig, aufrecht und mit frischem Geist neu beginnen.',
       linkedPillar: 'identity',
+      scope: 'reset',
     },
 
     // --- STAMM (Trunk: Was tue ich täglich? Rhythmus & Disziplin) ---
@@ -121,6 +128,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Sun',
       reflectionPrompt: 'Habe ich heute bewusst geatmet, bevor ich den ersten Bildschirm berührt habe?',
       linkedPillar: 'habits',
+      scope: 'reset',
     },
     {
       id: 'skill-consistency',
@@ -134,6 +142,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Repeat',
       reflectionPrompt: 'Habe ich heute meinen Mini-Schritt getan, auch wenn die Motivation schwach war?',
       linkedPillar: 'habits',
+      scope: 'reset',
     },
     {
       id: 'skill-evening',
@@ -147,9 +156,24 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Moon',
       reflectionPrompt: 'Was darf morgen leichter sein? Was habe ich heute gut gemeistert?',
       linkedPillar: 'habits',
+      scope: 'reset',
     },
 
     // --- KRONE (Crown: Wohin wirke ich? Schöpferkraft & Hingabe) ---
+    {
+      id: 'skill-focus-action',
+      zone: 'crown',
+      title: 'Fokus & Grenzen',
+      category: 'Handlungsklarheit',
+      description: 'Konkrete Prioritäten setzen und liebevoll Nein sagen zu dem, was Energie raubt.',
+      level: focusStats.level,
+      progress: focusStats.progress,
+      unlocked: true,
+      iconName: 'Compass',
+      reflectionPrompt: 'Habe ich heute meinen wichtigsten Kernschritt getan und meine Grenzen gewahrt?',
+      linkedPillar: 'identity',
+      scope: 'reset',
+    },
     {
       id: 'skill-book',
       zone: 'crown',
@@ -162,6 +186,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'BookOpen',
       reflectionPrompt: 'Welche ehrliche Botschaft möchte heute durch mich Gestalt annehmen?',
       linkedPillar: 'book',
+      scope: 'expansion',
     },
     {
       id: 'skill-brotherhood',
@@ -175,6 +200,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'HeartHandshake',
       reflectionPrompt: 'Mit welchem Mann kann ich heute ein wahrhaftiges Wort austauschen?',
       linkedPillar: 'brotherhood',
+      scope: 'expansion',
     },
     {
       id: 'skill-youtube',
@@ -188,6 +214,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Compass',
       reflectionPrompt: 'Habe ich heute den Mut, mich unvollkommen, aber echt mitzuteilen?',
       linkedPillar: 'youtube',
+      scope: 'expansion',
     },
     {
       id: 'skill-selfcare',
@@ -201,6 +228,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       iconName: 'Heart',
       reflectionPrompt: 'Habe ich mir heute einen Raum geschenkt, in dem ich einfach nur sein darf?',
       linkedPillar: 'selfcare',
+      scope: 'expansion',
     },
   ];
 
@@ -208,10 +236,14 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   const merged = [...defaultSkills];
   for (const custom of customSkills) {
     const existingIdx = merged.findIndex((s) => s.id === custom.id);
+    const customWithScope: SkillNode = {
+      ...custom,
+      scope: custom.scope || 'personal',
+    };
     if (existingIdx >= 0) {
-      merged[existingIdx] = custom;
+      merged[existingIdx] = customWithScope;
     } else {
-      merged.push(custom);
+      merged.push(customWithScope);
     }
   }
 
