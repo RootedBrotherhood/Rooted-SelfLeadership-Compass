@@ -6,6 +6,7 @@ import {
   DailyReview,
   TimelineItem,
   ResetSettings,
+  Habit,
 } from '../types';
 import {
   formatHumanDate,
@@ -41,6 +42,8 @@ import {
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 import { ResetDayCard } from './ResetDayCard';
+import { ResetKickoffModal } from './ResetKickoffModal';
+import { RootedWorkflowGuide } from './RootedWorkflowGuide';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -64,6 +67,11 @@ interface MinimalisticModeViewProps {
   onOpenOnboarding?: () => void;
   onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
   onOpenSettings?: () => void;
+  onKickoffReset?: (
+    level: 1 | 2,
+    habits: Habit[],
+    commitments: Commitment[]
+  ) => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -84,11 +92,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenOnboarding,
   onUpdateResetSettings,
   onOpenSettings,
+  onKickoffReset,
 }) => {
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
   const [keyStepInput, setKeyStepInput] = useState('');
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isTasksOpen, setIsTasksOpen] = useState(true);
+  const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
+  const [isWorkflowGuideOpen, setIsWorkflowGuideOpen] = useState(false);
 
   // Schnelleingabe für neue Aufgabe / Termin
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -255,6 +266,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           )}
           <button
             type="button"
+            onClick={() => setIsWorkflowGuideOpen(true)}
+            className="text-xs font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            title={state.language === 'de' ? 'Tages-Workflow Leitfaden' : state.language === 'lv' ? 'Dienas plūsmas ceļvedis' : 'Daily Flow Guide'}
+          >
+            <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+            <span className="hidden sm:inline">
+              {state.language === 'de' ? 'Tages-Ablauf' : state.language === 'lv' ? 'Plūsma' : 'Flow Guide'}
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={onSwitchToDashboard}
             className="text-xs font-medium text-[#556358] hover:text-[#1C261F] bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
           >
@@ -387,6 +409,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             onUpdateResetSettings={onUpdateResetSettings || (() => {})}
             onSetKeyStep={onSaveCheckInKeyStep}
             onOpenSettings={onOpenSettings}
+            onOpenKickoff={() => setIsKickoffModalOpen(true)}
+            onOpenGuide={() => setIsWorkflowGuideOpen(true)}
             onSwitchToFreeMode={() =>
               onUpdateResetSettings?.({ enabled: false })
             }
@@ -404,22 +428,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   10-Tage-Reset & Brotherhood
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
-                  Pilot
+                  Evergreen Pilot
                 </span>
               </div>
               <p className="text-[11px] text-[#556358] line-clamp-1">
-                Begleiteter 10-Tage-Prozess: Reizreduktion, Shadow-Arbeit, Archetypen & Vitalatmung.
+                Begleiteter 10-Tage-Prozess: Reizreduktion, Stille, Clean Shield & Tagesimpulse im eigenen Tempo.
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() =>
-              onUpdateResetSettings?.({
-                enabled: true,
-                startDate: state.resetSettings?.startDate || getLocalDateString(),
-              })
-            }
+            onClick={() => setIsKickoffModalOpen(true)}
             className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 shadow-xs transition-all cursor-pointer"
           >
             <span>Reset starten</span>
@@ -1082,6 +1101,34 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </p>
         </div>
       </div>
+
+      {/* 8. RESET KICKOFF MODAL */}
+      <ResetKickoffModal
+        isOpen={isKickoffModalOpen}
+        onClose={() => setIsKickoffModalOpen(false)}
+        language={state.language}
+        currentLevel={state.resetSettings?.level || 1}
+        onConfirmKickoff={(level, habitsToApply, commitmentsToApply) => {
+          if (onKickoffReset) {
+            onKickoffReset(level, habitsToApply, commitmentsToApply);
+          } else {
+            onUpdateResetSettings?.({
+              enabled: true,
+              level,
+              startDate: state.resetSettings?.startDate || getLocalDateString(),
+            });
+          }
+        }}
+      />
+
+      {/* 9. ROOTED DAILY WORKFLOW GUIDE MODAL */}
+      {isWorkflowGuideOpen && (
+        <RootedWorkflowGuide
+          language={state.language}
+          isModal={true}
+          onClose={() => setIsWorkflowGuideOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import {
   Language,
 } from '../types';
 import {
-  RESET_CURRICULUM,
+  getResetCurriculum,
   ResetDayCurriculum,
 } from '../data/resetCurriculum';
 import {
@@ -31,16 +31,22 @@ interface ResetDayCardProps {
   onSetKeyStep?: (stepText: string) => void;
   onOpenSettings?: () => void;
   onSwitchToFreeMode?: () => void;
+  onOpenKickoff?: () => void;
+  onOpenGuide?: () => void;
 }
 
 export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   resetSettings,
-  language: _language,
+  language = 'en',
   onUpdateResetSettings,
   onSetKeyStep,
   onOpenSettings,
   onSwitchToFreeMode,
+  onOpenKickoff,
+  onOpenGuide,
 }) => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
   const [isExpanded, setIsExpanded] = useState(true);
   const [showSkoolModal, setShowSkoolModal] = useState(false);
   const [snippetInput, setSnippetInput] = useState(
@@ -53,9 +59,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
   const todayStr = getLocalDateString();
   const currentDayNum = Math.min(Math.max(resetSettings.currentDay ?? 0, 0), 10);
+  const curriculum = getResetCurriculum(language);
   const currentDayData: ResetDayCurriculum =
-    RESET_CURRICULUM.find((d) => d.dayNumber === currentDayNum) ||
-    RESET_CURRICULUM[0];
+    curriculum.find((d) => d.dayNumber === currentDayNum) ||
+    curriculum[0];
 
   const isCompleted = resetSettings.completedDays?.includes(currentDayNum);
   const level = resetSettings.level ?? 1;
@@ -176,6 +183,30 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            {onOpenGuide && (
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                title={isDe ? 'Tages-Workflow Leitfaden' : isLv ? 'Dienas plūsmas ceļvedis' : 'Daily Flow Guide'}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{isDe ? 'Workflow' : 'Flow'}</span>
+              </button>
+            )}
+
+            {onOpenKickoff && (
+              <button
+                type="button"
+                onClick={onOpenKickoff}
+                className="text-[11px] font-medium text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/70 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                title={isDe ? 'Routinen anpassen / Kickoff' : isLv ? 'Rutīnu iestatīšana' : 'Routines Setup'}
+              >
+                <Flame className="w-3.5 h-3.5 text-amber-700" />
+                <span className="hidden sm:inline">{isDe ? 'Routinen' : 'Routines'}</span>
+              </button>
+            )}
+
             {onOpenSettings && (
               <button
                 type="button"
@@ -183,7 +214,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
                 title="Einstellungen anpassen"
               >
-                Optionen
+                {isDe ? 'Optionen' : isLv ? 'Iestatījumi' : 'Options'}
               </button>
             )}
 
@@ -194,7 +225,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
                 title="Zurück zur freien Tagesansicht"
               >
-                Frei nutzen
+                {isDe ? 'Frei nutzen' : isLv ? 'Brīvs režīms' : 'Free Mode'}
               </button>
             )}
 
@@ -204,7 +235,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold"
               title={isExpanded ? 'Einklappen' : 'Details öffnen'}
             >
-              <span>{isExpanded ? 'Einklappen' : 'Details'}</span>
+              <span>{isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details' : isLv ? 'Detaļas' : 'Details')}</span>
               {isExpanded ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -216,7 +247,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
         <div className="pt-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          {RESET_CURRICULUM.map((day) => {
+          {curriculum.map((day) => {
             const isSelected = day.dayNumber === currentDayNum;
             const isDayDone = resetSettings.completedDays?.includes(day.dayNumber);
 
@@ -234,7 +265,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 }`}
                 title={`${day.title} (${isDayDone ? 'Abgeschlossen' : 'Offen'})`}
               >
-                <span>Tag {day.dayNumber}</span>
+                <span>{isDe ? 'Tag' : isLv ? 'Diena' : 'Day'} {day.dayNumber}</span>
                 {isDayDone && (
                   <Check
                     className={`w-3 h-3 ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}
@@ -249,6 +280,37 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
       {/* 4. EXPANDABLE CONTENT BODY */}
       {isExpanded && (
         <div className="p-4 sm:p-5 space-y-5">
+          {/* DAY 0 KICKOFF SETUP BANNER */}
+          {currentDayNum === 0 && onOpenKickoff && (
+            <div className="p-3.5 bg-gradient-to-r from-amber-50/90 to-[#FAF7F2] border border-amber-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 rounded-xl bg-amber-100 text-amber-900 shrink-0">
+                  <Flame className="w-4 h-4" />
+                </span>
+                <div className="space-y-0.5">
+                  <h4 className="text-xs font-bold text-[#1C261F]">
+                    {isDe ? 'Empfohlene Reset-Routinen ins Cockpit übernehmen' : isLv ? 'Iestatīt ieteiktās reseta rutīnas' : 'Pre-fill Recommended Reset Routines'}
+                  </h4>
+                  <p className="text-[11px] text-stone-600 leading-snug">
+                    {isDe
+                      ? 'Stille, Tagesimpuls, Clean Shield & Kaltwasser mit einem Klick einrichten.'
+                      : isLv
+                      ? 'Klusums, dienas impulss, tīrs vairogs un auksts ūdens vienā klikšķī.'
+                      : 'Set up stillness, daily impulse, clean shield & cold water in one click.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenKickoff}
+                className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <span>{isDe ? 'Routinen anlegen' : isLv ? 'Izveidot rutīnas' : 'Setup Routines'}</span>
+              </button>
+            </div>
+          )}
+
           {/* TRACK A: ORIGINAL-RESET STANDARDS */}
           <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDD6C8]/60 pb-2.5">

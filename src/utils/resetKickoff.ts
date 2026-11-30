@@ -1,0 +1,209 @@
+import { Habit, Commitment, Language } from '../types';
+import { getLocalDateString } from './date';
+
+export interface ResetRoutineTemplate {
+  id: string;
+  title: string;
+  description: string;
+  routineType: Habit['routineType'];
+  category: Habit['category'];
+  frequency: Habit['frequency'];
+  smallVersion: string;
+  returnPlan: string;
+  isAbstinenceTracker?: boolean;
+  minLevel: 1 | 2;
+}
+
+export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate[] => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+
+  return [
+    {
+      id: 'reset-habit-stillness',
+      title: isDe
+        ? 'Morgenstille & Meditation (15 Min)'
+        : isLv
+        ? 'Rīta klusums & meditācija (15 min)'
+        : 'Morning Stillness & Meditation (15 min)',
+      description: isDe
+        ? '2x täglich 15 Minuten Stille oder Meditation. Verwurzelt den Tag in innerer Ruhe.'
+        : isLv
+        ? 'Divas reizes dienā 15 minūtes klusuma vai meditācijas. Iekšējs miers un klātbūtne.'
+        : 'Twice daily 15 minutes of silence or stillness. Anchors your day in centered clarity.',
+      routineType: 'grounding',
+      category: 'grounding',
+      frequency: 'daily',
+      smallVersion: isDe ? '2 Minuten ruhiges, tiefes Atmen' : isLv ? '2 minūtes apzinātas elpošanas' : '2 minutes of conscious, deep breathing',
+      returnPlan: isDe ? 'Morgen früh sanft für 5 Minuten hinsetzen ohne Bewertung' : isLv ? 'Rīt no rīta apsēsties uz 5 minūtēm bez vērtējuma' : 'Sit tomorrow morning for 5 minutes without self-judgment',
+      minLevel: 1,
+    },
+    {
+      id: 'reset-habit-reflection',
+      title: isDe
+        ? 'Tagesimpuls & 90-Sekunden Reflexion'
+        : isLv
+        ? 'Dienas impulss & 90 sekunžu refleksija'
+        : 'Daily Reset Impulse & 90s Review',
+      description: isDe
+        ? 'Morgens den Reset-Impuls lesen und abends die 4 kurzen Fragen beantworten.'
+        : isLv
+        ? 'No rīta izlasi dienas impulsu, vakarā atbildi uz 4 īsiem jautājumiem.'
+        : 'Read the daily reset impulse in the morning and close the loop with the 4 evening prompts.',
+      routineType: 'clarity',
+      category: 'mind',
+      frequency: 'daily',
+      smallVersion: isDe ? '1 ehrlicher Satz im Abend-Check' : isLv ? '1 godīgs teikums vakara pārskatā' : '1 honest sentence in the evening check-in',
+      returnPlan: isDe ? 'Einfach heute Abend wieder den Haken setzen' : isLv ? 'Vienkārši šovakar atkal atzīmēt' : 'Simply re-engage tonight with one reflection note',
+      minLevel: 1,
+    },
+    {
+      id: 'reset-habit-abstinence',
+      title: isDe
+        ? 'Clean Shield (Bewusste Abstinenz)'
+        : isLv
+        ? 'Tīrs vairogs (Apzināta atturība)'
+        : 'Clean Shield (Conscious Abstinence)',
+      description: isDe
+        ? '10 Tage frei von gewählten Ablenkungen (z. B. Alkohol, Reizüberflutung, Pornografie).'
+        : isLv
+        ? '10 dienas brīvība no izvēlētām kairinājumu formām (alkohols, digitālais troksnis, utt.).'
+        : '10 days free from your chosen distractions (e.g. alcohol, compulsive stimulation, porn).',
+      routineType: 'abstinence',
+      category: 'focus',
+      frequency: 'daily',
+      isAbstinenceTracker: true,
+      smallVersion: isDe ? 'Bei Reiz 3 tiefe Atemzüge nehmen und kurz innehalten' : isLv ? 'Pie impulsa 3 dziļas elpas un apstāšanās' : 'Take 3 deep breaths and pause when an urge arises',
+      returnPlan: isDe ? 'Sofort wieder in den geschützten Kreis zurückkehren, kein Schamgefühl' : isLv ? 'Nekavējoties atgriezies savā ritmā bez vainas sajūtas' : 'Return immediately to your center, zero shame',
+      minLevel: 1,
+    },
+    {
+      id: 'reset-habit-coldwater',
+      title: isDe
+        ? 'Kaltes Wasser & Körper-Aktivierung'
+        : isLv
+        ? 'Auksts ūdens & ķermeņa aktivizācija'
+        : 'Cold Water & Body Grounding',
+      description: isDe
+        ? 'Mindestens 60 Sekunden kalt abduschen oder kühles Wasser über Gesicht und Nacken.'
+        : isLv
+        ? 'Vismaz 60 sekundes auksta duša vai auksts ūdens uz sejas un kakla.'
+        : 'At least 60 seconds cold shower or cold water over face and neck to reset nervous system tone.',
+      routineType: 'grounding',
+      category: 'body',
+      frequency: 'daily',
+      smallVersion: isDe ? 'Kaltes Wasser über Handgelenke und Gesicht' : isLv ? 'Auksts ūdens uz plaukstu locītavām un sejas' : 'Cold water splash on face and wrists',
+      returnPlan: isDe ? 'Morgen früh mit lauwarmem Wasser starten und kurz kühl abklingen' : isLv ? 'Rīt no rīta noslēgt dušu ar īsu vēsu strūklu' : 'Tomorrow morning finish shower with 15 seconds cool water',
+      minLevel: 2,
+    },
+    {
+      id: 'reset-habit-digitalsunset',
+      title: isDe
+        ? 'Digital Sunset (60 Min vor Schlaf)'
+        : isLv
+        ? 'Digitālais saulriets (60 min pirms miega)'
+        : 'Digital Sunset (60 min Before Sleep)',
+      description: isDe
+        ? '1 Stunde vor dem Schlafen keine Bildschirme und Benachrichtigungen stummschalten.'
+        : isLv
+        ? '1 stundu pirms miega nekādu ekrānu un izslēgti paziņojumi.'
+        : 'Zero screens 60 minutes before bed; notifications muted for restorative nervous system rest.',
+      routineType: 'wellbeing',
+      category: 'focus',
+      frequency: 'daily',
+      smallVersion: isDe ? '15 Minuten vor dem Lichtlöschen Smartphone weglegen' : isLv ? '15 minūtes pirms gaismas izslēgšanas nolikt telefonu' : 'Put phone away 15 minutes before sleep',
+      returnPlan: isDe ? 'Heute Abend das Ladekabel bewusst außerhalb des Bettes platzieren' : isLv ? 'Šovakar novietot lādētāju ārpus gultas zonas' : 'Place phone charger away from bed tonight',
+      minLevel: 2,
+    },
+  ];
+};
+
+export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[] => {
+  const templates = getResetHabitTemplates(language);
+  const todayStr = getLocalDateString();
+  const createdDate = new Date().toISOString();
+
+  return templates
+    .filter((t) => t.minLevel <= level)
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      description: t.description,
+      routineType: t.routineType,
+      category: t.category,
+      frequency: t.frequency,
+      completedDates: [],
+      abstinenceStartDate: t.isAbstinenceTracker ? todayStr : undefined,
+      cleanDaysTarget: t.isAbstinenceTracker ? 10 : undefined,
+      reasonWhy: t.description,
+      smallVersion: t.smallVersion,
+      returnPlan: t.returnPlan,
+      createdAt: createdDate,
+    }));
+};
+
+export const getResetCommitments = (language: Language): Commitment[] => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+  const createdDate = new Date().toISOString();
+
+  return [
+    {
+      id: 'reset-commitment-core',
+      title: isDe
+        ? '10-Tage Reset: Radikale Ehrlichkeit & Selbstführung'
+        : isLv
+        ? '10 dienu resets: Radikāls godīgums & pašvadība'
+        : '10-Day Reset: Radical Honesty & Self-Leadership',
+      description: isDe
+        ? 'Verpflichtung gegenüber mir selbst: 10 Tage Reizreduktion, bewusste Ausrichtung und tägliche Orientierung.'
+        : isLv
+        ? 'Apņemšanās pret sevi: 10 dienu kairinājumu samazināšana, apzināts fokuss un ikdienas orientācija.'
+        : 'A sacred commitment to myself: 10 days of sensory calming, intentional focus, and daily presence.',
+      reasonWhy: isDe
+        ? 'Um meinen inneren Kompass wieder klar wahrzunehmen und nicht länger reaktiv im Autopiloten zu leben.'
+        : isLv
+        ? 'Lai skaidri sajustu iekšējo kompasu un vairs nedzīvotu reaktīvi autopilotā.'
+        : 'To clearly reconnect with my inner compass and stop drifting on reactive autopilot.',
+      frequency: 'daily',
+      status: 'active',
+      category: 'wellbeing',
+      smallVersion: isDe
+        ? 'Mindestens 1 ehrlicher Moment der Stille und 1 Notiz im Tages-Cockpit'
+        : isLv
+        ? 'Vismaz 1 godīgs klusuma mirklis un 1 atzīme dienas kabīnē'
+        : 'At least 1 honest stillness moment and 1 check-in note in the daily cockpit',
+      returnPlan: isDe
+        ? 'Ohne Schuldgefühle sofort beim nächsten Tagesimpuls wieder anknüpfen'
+        : isLv
+        ? 'Bez vainas sajūtas nekavējoties turpināt ar nākamo dienas impulsu'
+        : 'Re-engage cleanly with the next daily impulse without self-condemnation',
+      nextConcreteAction: isDe
+        ? 'Tagesimpuls in der Rooted App lesen'
+        : isLv
+        ? 'Izlasīt šodienas impulsu Rooted lietotnē'
+        : 'Read today’s impulse in the Rooted App',
+      logs: {},
+      createdAt: createdDate,
+    },
+  ];
+};
+
+export const mergeResetHabitsAndCommitments = (
+  existingHabits: Habit[],
+  existingCommitments: Commitment[],
+  newHabits: Habit[],
+  newCommitments: Commitment[]
+): { habits: Habit[]; commitments: Commitment[] } => {
+  // Non-destructive: Preserve existing habits, append only missing reset habits
+  const existingHabitIds = new Set(existingHabits.map((h) => h.id));
+  const habitsToAdd = newHabits.filter((h) => !existingHabitIds.has(h.id));
+
+  const existingCommitmentIds = new Set(existingCommitments.map((c) => c.id));
+  const commitmentsToAdd = newCommitments.filter((c) => !existingCommitmentIds.has(c.id));
+
+  return {
+    habits: [...habitsToAdd, ...existingHabits],
+    commitments: [...commitmentsToAdd, ...existingCommitments],
+  };
+};

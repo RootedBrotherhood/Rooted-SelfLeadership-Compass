@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
 import { calculateSkillTree, getSkillLevelLabel } from '../utils/skillTree';
 import { getT } from '../utils/i18n';
 import {
-  User,
   Shield,
   Sparkles,
   Flame,
@@ -32,6 +31,7 @@ interface TreeIdentityViewProps {
   activeDays: string[];
   identity: IdentityProfile;
   language?: Language;
+  initialSubTab?: 'identity' | 'tree';
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
@@ -42,16 +42,23 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   activeDaysCount,
   activeDays: _activeDays,
   identity,
-  language = 'de',
+  language = 'en',
+  initialSubTab = 'identity',
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
 }) => {
   const t = getT(language);
-  const [activeTab, setActiveTab] = useState<'tree' | 'identity'>('tree');
+  const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<SkillNode | null>(null);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   // Identity Form State
   const [profile, setProfile] = useState<IdentityProfile>(identity);
@@ -76,6 +83,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   });
 
   const isDe = language === 'de';
+  const isLv = language === 'lv';
 
   const handleFieldChange = (field: keyof IdentityProfile, value: any) => {
     setProfile((prev) => ({
@@ -162,21 +170,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
-      {/* View Switcher: Fähigkeiten vs Identitätsprofil */}
+      {/* View Switcher: Kompass (Identität & Kernwerte) vs Skilltree */}
       <div className="flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
-        <button
-          type="button"
-          onClick={() => setActiveTab('tree')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-            activeTab === 'tree'
-              ? 'bg-white text-[#1C261F] shadow-xs'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <Compass className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Fähigkeiten & Meisterschaft' : 'Skills & Mastery'}</span>
-        </button>
-
         <button
           type="button"
           onClick={() => setActiveTab('identity')}
@@ -186,8 +181,21 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               : 'text-stone-600 hover:text-stone-900'
           }`}
         >
-          <Shield className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Identität & Kernwerte' : 'Identity & Core Values'}</span>
+          <Compass className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Identität & Kernwerte' : isLv ? 'Identitāte un pamatvērtības' : 'Identity & Core Values'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('tree')}
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            activeTab === 'tree'
+              ? 'bg-white text-[#1C261F] shadow-xs'
+              : 'text-stone-600 hover:text-stone-900'
+          }`}
+        >
+          <Sprout className="w-4 h-4 text-[#2E4736]" />
+          <span>{isDe ? 'Skilltree' : isLv ? 'Prasmju koks' : 'Skill Tree'}</span>
         </button>
       </div>
 
@@ -362,21 +370,25 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         </div>
       )}
 
-      {/* ================= TAB 2: IDENTITÄT & WERTE ================= */}
+      {/* ================= TAB 2: IDENTITÄT & WERTE (KOMPASS) ================= */}
       {activeTab === 'identity' && (
         <div className="rooted-card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD6C8] pb-4">
             <div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-[#EAF0EB] flex items-center justify-center text-[#2E4736]">
-                  <User className="w-4 h-4" />
+                  <Compass className="w-4 h-4" />
                 </div>
                 <h2 className="text-lg font-serif font-bold text-[#1C261F]">
                   {t.identitySection}
                 </h2>
               </div>
               <p className="text-xs text-stone-600 mt-1">
-                Verankere dein Selbstbild, deine Kernwerte und die Person, zu der du dich entfaltest (Identity Shift).
+                {isDe
+                  ? 'Verankere dein Selbstbild, deine Kernwerte und die Person, zu der du dich entfaltest (Identity Shift).'
+                  : isLv
+                  ? 'Nostiprini savu pašidentitāti, pamatvērtības un personību, par kuru tu veidojies (Identity Shift).'
+                  : 'Anchor your self-image, core values, and the man you are stepping into (Identity Shift).'}
               </p>
             </div>
 
@@ -410,7 +422,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   type="text"
                   value={profile.name}
                   onChange={(e) => handleFieldChange('name', e.target.value)}
-                  placeholder="Dein Vorname"
+                  placeholder={isDe ? 'Dein Vorname' : isLv ? 'Tavs vārds' : 'Your first name'}
                   className="w-full text-xs px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] font-medium focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -430,7 +442,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         handleAddValue();
                       }
                     }}
-                    placeholder="Wert hinzufügen (z.B. Präsenz, Wahrhaftigkeit)"
+                    placeholder={isDe ? 'Wert hinzufügen (z.B. Präsenz, Wahrhaftigkeit)' : isLv ? 'Pievienot vērtību' : 'Add value (e.g. Presence, Integrity)'}
                     className="flex-1 text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                   />
                   <button
@@ -471,13 +483,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   </h4>
                 </div>
                 <p className="text-[11px] text-stone-600">
-                  Wo stehst du aktuell ehrlich? Welche Muster oder Ablenkungen tauchen auf?
+                  {isDe
+                    ? 'Wo stehst du aktuell ehrlich? Welche Muster oder Ablenkungen tauchen auf?'
+                    : isLv
+                    ? 'Kur tu šobrīd godīgi atrodies? Kādi ieradumi vai uzmanības novēršana parādās?'
+                    : 'Where do you honestly stand today? What patterns or distractions emerge?'}
                 </p>
                 <textarea
                   rows={3}
                   value={profile.currentIdentity}
                   onChange={(e) => handleFieldChange('currentIdentity', e.target.value)}
-                  placeholder="Z. B. Ich wechsle oft zwischen Projekten und vergesse meine eigene Ruhe..."
+                  placeholder={isDe ? 'Z. B. Ich wechsle oft zwischen Projekten und vergesse meine eigene Ruhe...' : isLv ? 'Piemēram, es bieži mainu projektus un aizmirstu mieru...' : 'E.g., I often jump between projects and neglect my own stillness...'}
                   className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -490,7 +506,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   </h4>
                 </div>
                 <p className="text-[11px] text-stone-600">
-                  Wer bist du in deiner höchsten Klarheit, Souveränität und Gelassenheit?
+                  {isDe
+                    ? 'Wer bist du in deiner höchsten Klarheit, Souveränität und Gelassenheit?'
+                    : isLv
+                    ? 'Kas tu esi savā augstākajā skaidrībā, suverenitātē un mierā?'
+                    : 'Who are you in your highest clarity, sovereignty, and groundedness?'}
                 </p>
                 <textarea
                   rows={3}
@@ -515,7 +535,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   rows={3}
                   value={profile.empoweringBeliefs}
                   onChange={(e) => handleFieldChange('empoweringBeliefs', e.target.value)}
-                  placeholder="Z. B. Ein einziger klarer Schritt am Tag reicht aus, um mein Buch und die Brotherhood voranzubringen."
+                  placeholder={isDe ? 'Z. B. Ein einziger klarer Schritt am Tag reicht aus, um mein Buch und die Brotherhood voranzubringen.' : isLv ? 'Piemēram, viens skaidrs solis dienā ir pietiekams...' : 'E.g., A single grounded action a day is enough to move my life and mission forward.'}
                   className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -531,7 +551,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   rows={3}
                   value={profile.limitingBeliefs}
                   onChange={(e) => handleFieldChange('limitingBeliefs', e.target.value)}
-                  placeholder="Z. B. Ich muss alles gleichzeitig tun, um genug zu sein (wird friedlich losgelassen)."
+                  placeholder={isDe ? 'Z. B. Ich muss alles gleichzeitig tun, um genug zu sein (wird friedlich losgelassen).' : isLv ? 'Piemēram, man jādara viss uzreiz...' : 'E.g., I must do everything at once to be worthy (peacefully letting go).'}
                   className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -547,7 +567,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 rows={3}
                 value={profile.longTermVision}
                 onChange={(e) => handleFieldChange('longTermVision', e.target.value)}
-                placeholder="Welches Leben baust du auf? Wie fühlt sich dein Tag in 3-5 Jahren an?"
+                placeholder={isDe ? 'Welches Leben baust du auf? Wie fühlt sich dein Tag in 3-5 Jahren an?' : isLv ? 'Kādu dzīvi tu veido? Kā jūtas tava diena pēc 3-5 gadiem?' : 'What life are you building? How does your day feel in 3-5 years?'}
                 className="w-full text-xs px-3.5 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
               />
             </div>

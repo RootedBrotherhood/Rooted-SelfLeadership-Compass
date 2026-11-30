@@ -369,7 +369,7 @@ export function getSampleState(): RootedState {
   return {
     version: 1,
     theme: 'natural',
-    language: 'de',
+    language: 'en',
     appMode: 'dashboard',
     items: SAMPLE_ITEMS,
     goals: SAMPLE_GOALS,
@@ -384,8 +384,8 @@ export function getSampleState(): RootedState {
       [today]: {
         date: today,
         energyLevel: 'medium',
-        presentAndNeeded: 'Etwas müde vom Vorabend, aber voller Wunsch nach Fokus. Ich brauche einen klaren Plan und frische Luft.',
-        keyStep: 'Fokus-Block: Die wichtigste Aufgabe des Tages angehen',
+        presentAndNeeded: 'Grounded and ready for focused action. I need a clear plan and fresh air.',
+        keyStep: 'Focus Block: Tackle the core priority of the day',
         keyStepTransferred: true,
         updatedAt: new Date().toISOString(),
       },
@@ -393,9 +393,9 @@ export function getSampleState(): RootedState {
     reviews: {
       [today]: {
         date: today,
-        whatHelped: 'Der kurze Spaziergang am Morgen hat sofort Klarheit gebracht.',
-        whatObserved: 'Gegen 14 Uhr ist die Konzentration gesunken – hier ist eine Teepause besser als Weiterarbeiten.',
-        whatCouldBeEasier: 'Morgen noch weniger vornehmen und nur 1 Hauptziel setzen.',
+        whatHelped: 'The short morning walk brought immediate clarity.',
+        whatObserved: 'Focus dipped around 2 PM – taking a tea break works much better than pushing through.',
+        whatCouldBeEasier: 'Set only 1 primary objective tomorrow to maintain focus.',
         updatedAt: new Date().toISOString(),
       },
     },
@@ -436,7 +436,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
       return {
         version: 1,
         theme: data.theme || 'natural',
-        language: data.language || 'de',
+        language: data.language || 'en',
         appMode: data.appMode || 'dashboard',
         items: data.items,
         goals: data.goals,

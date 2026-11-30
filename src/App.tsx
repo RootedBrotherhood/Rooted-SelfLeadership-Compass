@@ -54,6 +54,11 @@ import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
 import {
+  mergeResetHabitsAndCommitments,
+  getResetHabitsForLevel,
+  getResetCommitments,
+} from './utils/resetKickoff';
+import {
   CalendarDays,
   Target,
   Compass,
@@ -314,6 +319,22 @@ export const App: React.FC = () => {
         };
       }
 
+      let updatedHabits = prev.habits || [];
+      let updatedCommitments = prev.commitments || [];
+
+      if (startReset) {
+        const defaultResetHabits = getResetHabitsForLevel(1, selectedLanguage);
+        const defaultResetCommitments = getResetCommitments(selectedLanguage);
+        const merged = mergeResetHabitsAndCommitments(
+          updatedHabits,
+          updatedCommitments,
+          defaultResetHabits,
+          defaultResetCommitments
+        );
+        updatedHabits = merged.habits;
+        updatedCommitments = merged.commitments;
+      }
+
       return {
         ...prev,
         hasCompletedOnboarding: true,
@@ -322,6 +343,8 @@ export const App: React.FC = () => {
         todayFocusStep: cleanStep || prev.todayFocusStep,
         items: updatedItems,
         checkIns: updatedCheckIns,
+        habits: updatedHabits,
+        commitments: updatedCommitments,
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: Boolean(startReset),
@@ -332,6 +355,35 @@ export const App: React.FC = () => {
       };
     });
     setIsOnboardingOpen(false);
+  };
+
+  const handleKickoffReset = (
+    level: 1 | 2,
+    habitsToApply: Habit[],
+    commitmentsToApply: Commitment[]
+  ) => {
+    const todayStr = getLocalDateString();
+    setState((prev) => {
+      const { habits, commitments } = mergeResetHabitsAndCommitments(
+        prev.habits || [],
+        prev.commitments || [],
+        habitsToApply,
+        commitmentsToApply
+      );
+      return {
+        ...prev,
+        habits,
+        commitments,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          enabled: true,
+          level,
+          startDate: prev.resetSettings?.startDate || todayStr,
+          currentDay: prev.resetSettings?.currentDay ?? 1,
+          lastActiveDate: todayStr,
+        },
+      };
+    });
   };
 
   const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
@@ -936,6 +988,7 @@ export const App: React.FC = () => {
           onCopyNotion={handleCopyNotion}
           onOpenOnboarding={() => setIsOnboardingOpen(true)}
           onUpdateResetSettings={handleUpdateResetSettings}
+          onKickoffReset={handleKickoffReset}
           onOpenSettings={() => {
             handleToggleAppMode('dashboard');
             setActiveTab('settings');
