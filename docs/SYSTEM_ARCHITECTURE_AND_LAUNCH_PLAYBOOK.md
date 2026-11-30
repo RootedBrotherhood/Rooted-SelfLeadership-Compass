@@ -1,0 +1,179 @@
+# ROOTED | System Architecture & Launch Playbook
+**Version:** 1.0.0 (Production Release `7d1f456`)  
+**Status:** Pre-Launch QA & Pilot Readiness  
+**Target Audience:** Lead Architect, Core Developers, Product Owner (Lasse)  
+
+---
+
+## 1. Executive Summary & Entwicklungsübersicht
+
+Die Rooted-Applikation wurde von einer anfänglich heterogenen Web-App zu einem fokussierten, maskulinen **Self-Leadership-Kompass** transformiert. Kern des Systems ist die Verbindung von mentaler Erdung (Spiegel & Kompass), disziplinierter Handlung (Routinen & 10-Tage-Reset) und Ausrichtung (Ziele & Brotherhood).
+
+Das System basiert auf einer **Offline-First-Architektur** mit optionaler Cloud-Synchronisation über Supabase (Row Level Security). Es priorisiert radikal Ruhe, psychologische Sicherheit und absolute Datenhoheit der Teilnehmer.
+
+```mermaid
+flowchart TD
+    User["Teilnehmer (Web / Mobile PWA)"] --> App["Rooted Core Engine (React + TypeScript)"]
+    
+    subgraph UI_UX ["UI & Experience Layer"]
+        Compass["Kompass (Wurzeln / Identität)"]
+        Heute["Heute & Minimalist View (Tagesfokus)"]
+        Reset["10-Day Reset Engine (Einklappbar)"]
+        Skilltree["Self-Leadership Tree (Visuelle Meisterschaft)"]
+        Guidelines["Reset Guidelines Modal (3-Reiter Schutzraum)"]
+    end
+
+    subgraph State_Sync ["State & Persistence Layer"]
+        LocalStore[("Local Storage (Offline-First Guest Mode)")]
+        SupabaseSync["Supabase Client (RLS Enforced)"]
+        CloudDB[("PostgreSQL (public.rooted_sync)")]
+    end
+
+    App --> UI_UX
+    UI_UX --> State_Sync
+    LocalStore <-->|Bi-direktionale Rehydrierung| SupabaseSync
+    SupabaseSync <-->|Encrypted TLS / JWT| CloudDB
+```
+
+---
+
+## 2. Vollständiges Feature- & System-Inventar
+
+### 2.1. Reset-Architektur (Evergreen & Kohorte)
+- **10-Tage-Struktur über 2 Wochen:** Mo–Fr aktive Curriculum-Tage. Samstag dient der bewussten Lockerung, Sonntag ist Tag der Wochenend-Reflexion und Vorbereitung.
+- **Videos & Kursmaterial:** Alle Videos der 10 Tage befinden sich aktuell im **Skool Classroom** (unter `https://www.skool.com/rooted-brotherhood-9664/about`). Keine YouTube-Abhängigkeit in der Tagespraxis.
+- **Einklappbarer Regelblock ([`ResetDayCard.tsx`](../src/components/ResetDayCard.tsx)):**
+  - Standardmäßig im geschlossenen Zustand (`isRulesExpanded: false`), um die kognitive Belastung am Morgen auf null zu reduzieren.
+  - Kompakte Statuszeile mit Shield-Icon, Level-Indikator (`Level 1: Kern` vs. `Level 2: Vertieft`), Regelanzahl und Schnellzugriff auf die Richtlinien.
+  - Mit einem Klick erweiterbar ohne Datenverlust.
+- **Richtlinien- & Schutzraum-Modal ([`ResetGuidelinesModal.tsx`](../src/components/ResetGuidelinesModal.tsx)):**
+  - Dreisprachig (`de`, `en`, `lv`).
+  - **Reiter 1 (Zeitmodell & Gruppe):** Mo–Fr Taktung, freiwillige Check-ins (Text, Audio, Video; keine Pflicht zu intimen Details), Sa/So Prinzip, Pilot-Hinweis (Kickoff Sonntag).
+  - **Reiter 2 (Standards & Plan):** Lasses Kernstandards (Meditation, 3 Morgenseiten, Fastenfenster, Clean Shield) vs. Erlaubnis für individuellen Plan.
+  - **Reiter 3 (Schutz & Gesundheit):** Striktes Verbot des eigenmächtigen Absetzens von Medikamenten, keine Heilsversprechen, 100%ige Datenhoheit ohne Social-Push-Zwang.
+- **Kickoff & Migration ([`ResetKickoffModal.tsx`](../src/components/ResetKickoffModal.tsx) & [`resetKickoff.ts`](../src/utils/resetKickoff.ts)):**
+  - Garantiert non-destruktiv: Bestehende persönliche Routinen werden gezählt und bleiben zu 100% erhalten.
+  - Expliziter Bestätigungsschritt mit Sicherheits-Checkbox vor der Reset-Aktivierung.
+
+### 2.2. Navigation, Game Design & Metaphern
+- **Self-Leadership-Baum ([`TreeMetaphor.tsx`](../src/components/TreeMetaphor.tsx)):**
+  - Visuelle Ausrichtung auf 4 organische Ebenen:
+    1. *Wurzeln:* Identität, Werte, Schattenarbeit.
+    2. *Stamm:* Täglicher Rhythmus, Habits, Standfestigkeit.
+    3. *Äste:* Fertigkeiten, Führung, Disziplin.
+    4. *Krone:* Vision, Ziele, Vermächtnis.
+- **Ruhige Navigation:** Bereinigung inkonsistenter Reiter zugunsten maskuliner, klarer Ankerpunkte: *Kompass*, *Heute/Routinen*, *Ziele*.
+- **Onboarding Flow ([`RootedOnboardingModal.tsx`](../src/components/RootedOnboardingModal.tsx)):**
+  - Native englische Textierung als Standard für internationale Skool-Member.
+  - Interaktive Präsentation der Baummetapher vor der Zieldefinition.
+
+### 2.3. Datenhaltung, Authentifizierung & Schnittstellen
+- **Gast-Modus & Local-First:** Vollständig funktional ohne Login.
+- **Supabase Cloud Sync:**
+  - Synchronisation über `public.rooted_sync` via Upsert auf `user_id`.
+  - Row Level Security (RLS) mit `auth.uid() = user_id`.
+  - Berechtigungen: `GRANT ALL ON TABLE public.rooted_sync TO authenticated, anon, service_role;` delegiert Autorisierung an RLS.
+- **Automatisierte Auth-Prüfung:** Eigenes Prüfskript [`scripts/test-auth-flow.js`](../scripts/test-auth-flow.js) zur schnellen Verifikation von SignUp, SignIn und RLS.
+- **Kalender-Integration:** Ausschließlich passive Google Intent-URLs (`calendar.google.com/calendar/render?action=TEMPLATE`). Keine Hintergrund-Schreibrechte, keine OAuth-Scope-Gefahr.
+- **Community:** Feste Verlinkung zur Brotherhood Skool-Community (`https://www.skool.com/rooted-brotherhood-9664/about`).
+
+---
+
+## 3. Datenfluss & Lifecycle
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Teilnehmer
+    participant App as Frontend (React)
+    participant Local as localStorage
+    participant Supa as Supabase Auth & DB
+
+    User->>App: Öffnet App (Gast-Modus)
+    App->>Local: Rehydriert State (Habits, ResetDay, Identity)
+    Local-->>App: Lokale Daten geladen
+
+    opt Optional: Login / Sign In
+        User->>App: Login via E-Mail / Magic Link / Google SSO
+        App->>Supa: Authenticate
+        Supa-->>App: Session JWT (auth.uid)
+        App->>Supa: Fetch Remote Backup (rooted_sync)
+        Supa-->>App: Remote State
+        App->>Local: Merge State (Non-destructive)
+    end
+
+    User->>App: Startet Reset (Kickoff Modal)
+    App->>App: Validiert bestehende Habits (Zähler)
+    User->>App: Bestätigt Eigenverantwortung & Plan
+    App->>Local: Speichert Reset-Habits (append-only)
+    opt Wenn eingeloggt
+        App->>Supa: Upsert to rooted_sync (Encrypted payload)
+    end
+```
+
+---
+
+## 4. Pre-Launch QA & Test-Protokoll
+
+Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen folgende 4 Test-Blöcke (Smoke- & Edge-Case-Tests) auf der Live-URL durchgeführt werden:
+
+### Test-Block 1: Gast-Modus & Datenhoheit (Local-First)
+- [ ] **Szenario 1.1: Frischer Gast-Besuch**
+  - App in Inkognito-Fenster aufrufen.
+  - Onboarding durchlaufen (Englisch prüfen).
+  - 2 Habits auf der Heute-Seite abhaken.
+  - Browser schließen und neu öffnen -> Prüfen, ob Haken erhalten bleiben.
+- [ ] **Szenario 1.2: JSON-Backup & Restore**
+  - In die Einstellungen navigieren -> *Export Data* klicken.
+  - Prüfen, ob die heruntergeladene JSON-Datei alle Werte, Habits und Check-ins enthält.
+  - Lokalen Speicher leeren (Cache leeren) -> Seite ist leer -> *Import Data* ausführen -> Prüfen, ob alle Daten 1:1 wiederhergestellt sind.
+
+### Test-Block 2: Reset Kickoff & Regelsicherheit
+- [ ] **Szenario 2.1: Kickoff mit bestehenden Routinen**
+  - Als Gast 3 eigene Habits anlegen (z.B. "Lesen", "Sport", "Kaffee").
+  - Auf der Heute-Seite auf *„Reset starten“* klicken.
+  - Prüfen: Zeigt Schritt 3 transparent an: *„Deine 3 bestehenden Gewohnheiten bleiben zu 100% erhalten“*?
+  - Kickoff abschließen -> Prüfen: Sind die 3 alten Habits + die neuen Reset-Habits vorhanden? (Kein Überschreiben).
+- [ ] **Szenario 2.2: Regelblock Einklappfunktion**
+  - Auf der Heute-Seite prüfen: Ist der Regelblock initial geschlossen?
+  - Auf *„Regeln anzeigen“* klicken -> Alle Bulletpoints, Level-Umschalter und Richtlinien-Link sichtbar?
+  - Auf *„Weniger anzeigen“* klicken -> Schließt sich sauber und behält State?
+- [ ] **Szenario 2.3: Richtlinien-Modal (Guidelines)**
+  - Auf *„Richtlinien“* klicken (sowohl aus dem Banner als auch aus der Reset-Karte).
+  - Alle 3 Reiter anklicken: Zeitmodell, Standards, Schutz & Gesundheit.
+  - Sprachwechsler (`DE` / `EN` / `LV`) im Header betätigen -> Übersetzungen prüfen.
+
+### Test-Block 3: Authentifizierung & Supabase Cloud-Sync (RLS)
+- [ ] **Szenario 3.1: Test-User Registrierung & E-Mail-Bestätigung**
+  - Im Header auf *„Anmelden / Sign In“* klicken.
+  - Registrierung mit Test-Account durchführen.
+  - **Architektur-Notiz:** Supabase Auth hat standardmäßig *Email Confirmations* aktiv. Neue Accounts erhalten eine Bestätigungs-E-Mail, bevor `session` aktiv wird. Die UI weist den Nutzer transparent darauf hin. Alternativ: In Supabase Auth Settings `Confirm email: OFF` schalten für sofortigen Passwort-Login ohne E-Mail-Wartezeit.
+- [ ] **Szenario 3.2: RLS Isolation**
+  - Mit Account A Daten anlegen.
+  - Abmelden und mit Account B anmelden.
+  - Sicherstellen, dass Account B **keine** Daten von Account A sieht.
+- [ ] **Szenario 3.3: Automatisierter Test-Lauf**
+  - Ausführen von `node scripts/test-auth-flow.js` zur schnellen Konsistenzprüfung.
+
+### Test-Block 4: Mobile & PWA Experience (iOS Safari / Android Chrome)
+- [ ] **Szenario 4.1: Viewport & Safe Areas**
+  - Auf einem iPhone (oder im Responsive Simulator mit iPhone-Preset) testen.
+  - Modals öffnen: Bleibt der Schließen-Button außerhalb der Notch erreichbar?
+  - Untere Navigation: Kollidiert die Bottom-Bar mit dem iOS Home Indicator?
+- [ ] **Szenario 4.2: Google Calendar Intent**
+  - Im Kickoff-Modal auf *„Google Calendar“* klicken.
+  - Prüfen: Öffnet sich ein neuer Tab mit dem vorbereiteten Event für die tägliche Stille? Kein Absturz, kein Authentifizierungsfehler.
+- [ ] **Szenario 4.3: Skool-Link & Classroom**
+  - Brotherhood-Link anklicken -> Führt zu `https://www.skool.com/rooted-brotherhood-9664/about` im neuen Tab.
+
+---
+
+## 5. Habit-Kategorien-Harmonisierung (Bereinigung)
+
+Aus dem Feedback wurde klargestellt: **"Kreis" gehört nicht in die persönlichen App-Gewohnheiten**, da die Brotherhood und der Kreis auf Skool stattfinden. Die App ist der persönliche Rückzugs- und Orientierungsraum.
+
+Empfohlenes 4-Säulen-Modell für den Launch:
+1. **Erdung & Stille** (Meditation, Morgenseiten, Atemübungen)
+2. **Körper & Energie** (Kälte, Fasten, Ernährung, Bewegung)
+3. **Fokus & Taten** (Deep Work, Clean Shield, Prioritäten)
+4. **Reflexion & Review** (Tagesrückblick, Selbstehrlichkeit, Journaling)
