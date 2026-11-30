@@ -40,10 +40,12 @@ import {
   RotateCcw,
   ListTodo,
   Flame,
+  Shield,
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
+import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
 
 interface MinimalisticModeViewProps {
@@ -106,6 +108,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const [isTasksOpen, setIsTasksOpen] = useState(true);
   const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
   const [isWorkflowGuideOpen, setIsWorkflowGuideOpen] = useState(false);
+  const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
 
   // Schnelleingabe für neue Aufgabe / Termin
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -421,6 +424,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             onOpenSettings={onOpenSettings}
             onOpenKickoff={() => setIsKickoffModalOpen(true)}
             onOpenGuide={() => setIsWorkflowGuideOpen(true)}
+            onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
             onSwitchToFreeMode={() =>
               onUpdateResetSettings?.({ enabled: false })
             }
@@ -450,14 +454,25 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsKickoffModalOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 shadow-xs transition-all cursor-pointer"
-          >
-            <span>{isEn ? 'Start Reset' : isLv ? 'Sākt Reset' : 'Reset starten'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <button
+              type="button"
+              onClick={() => setIsGuidelinesModalOpen(true)}
+              className="px-3 py-2 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              title={isEn ? 'View confirmed reset guidelines' : isLv ? 'Skatīt vadlīnijas' : 'Bestätigte Richtlinien einsehen'}
+            >
+              <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>{isEn ? 'Guidelines' : isLv ? 'Vadlīnijas' : 'Richtlinien'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsKickoffModalOpen(true)}
+              className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            >
+              <span>{isEn ? 'Start Reset' : isLv ? 'Sākt Reset' : 'Reset starten'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -1138,6 +1153,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         onClose={() => setIsKickoffModalOpen(false)}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
+        existingHabitsCount={state.habits?.length || 0}
+        onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
         onConfirmKickoff={(level, habitsToApply, commitmentsToApply) => {
           if (onKickoffReset) {
             onKickoffReset(level, habitsToApply, commitmentsToApply);
@@ -1148,6 +1165,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               startDate: state.resetSettings?.startDate || getLocalDateString(),
             });
           }
+        }}
+      />
+
+      {/* 8b. RESET GUIDELINES MODAL */}
+      <ResetGuidelinesModal
+        isOpen={isGuidelinesModalOpen}
+        onClose={() => setIsGuidelinesModalOpen(false)}
+        language={state.language}
+        onOpenKickoff={() => {
+          setIsGuidelinesModalOpen(false);
+          setIsKickoffModalOpen(true);
         }}
       />
 

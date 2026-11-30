@@ -178,6 +178,7 @@ export const App: React.FC = () => {
                 supabaseSettings: {
                   ...dlRes.state.supabaseSettings,
                   connected: true,
+                  autoSync: true,
                   userEmail: user.email,
                   userId: user.id,
                   syncKey: userSyncKey,
@@ -185,16 +186,24 @@ export const App: React.FC = () => {
               });
               setSyncStatus('synced');
             } else {
-              setState((prev) => ({
-                ...prev,
-                supabaseSettings: {
-                  ...prev.supabaseSettings,
-                  connected: true,
-                  userEmail: user.email,
-                  userId: user.id,
-                  syncKey: userSyncKey,
-                },
-              }));
+              setState((prev) => {
+                const updated: RootedState = {
+                  ...prev,
+                  hasCompletedOnboarding: true,
+                  supabaseSettings: {
+                    ...prev.supabaseSettings,
+                    connected: true,
+                    autoSync: true,
+                    userEmail: user.email,
+                    userId: user.id,
+                    syncKey: userSyncKey,
+                  },
+                };
+                uploadStateToSupabase(updated).then((res) => {
+                  if (res.success) setSyncStatus('synced');
+                });
+                return updated;
+              });
             }
           } catch {
             // Ignorieren
@@ -224,6 +233,7 @@ export const App: React.FC = () => {
         supabaseSettings: {
           ...downloadedState.supabaseSettings,
           connected: true,
+          autoSync: true,
           userEmail: user.email,
           userId: user.id,
           syncKey: `user_${user.id}`,
@@ -234,9 +244,11 @@ export const App: React.FC = () => {
       setState((prev) => {
         const updated: RootedState = {
           ...prev,
+          hasCompletedOnboarding: true,
           supabaseSettings: {
             ...prev.supabaseSettings,
             connected: true,
+            autoSync: true,
             userEmail: user.email,
             userId: user.id,
             syncKey: `user_${user.id}`,
@@ -250,6 +262,17 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleTriggerSync = async () => {
+    if (!state.supabaseSettings?.connected) return;
+    setSyncStatus('syncing');
+    const res = await uploadStateToSupabase(state);
+    if (res.success) {
+      setSyncStatus('synced');
+    } else {
+      setSyncStatus('error');
+    }
+  };
+
   const handleSignOut = async () => {
     await signOutSupabase(state.supabaseSettings);
     setState((prev) => ({
@@ -258,11 +281,13 @@ export const App: React.FC = () => {
         ? {
             ...prev.supabaseSettings,
             connected: false,
+            autoSync: false,
             userEmail: undefined,
             userId: undefined,
           }
         : undefined,
     }));
+    setSyncStatus('idle');
   };
 
   const handleUpdateLanguage = (newLang: Language) => {
@@ -1132,6 +1157,9 @@ export const App: React.FC = () => {
           onClose={() => setIsAuthModalOpen(false)}
           language={state.language}
           supabaseSettings={state.supabaseSettings}
+          syncStatus={syncStatus}
+          onSyncNow={handleTriggerSync}
+          onSignOut={handleSignOut}
           onSuccess={handleAuthSuccess}
           onContinueAsGuest={() => setIsAuthModalOpen(false)}
         />
@@ -1597,6 +1625,9 @@ export const App: React.FC = () => {
         onClose={() => setIsAuthModalOpen(false)}
         language={state.language}
         supabaseSettings={state.supabaseSettings}
+        syncStatus={syncStatus}
+        onSyncNow={handleTriggerSync}
+        onSignOut={handleSignOut}
         onSuccess={handleAuthSuccess}
         onContinueAsGuest={() => setIsAuthModalOpen(false)}
       />

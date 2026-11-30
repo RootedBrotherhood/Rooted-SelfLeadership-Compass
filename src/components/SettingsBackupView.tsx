@@ -667,7 +667,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               >
                 {RESET_CURRICULUM.map((day) => (
                   <option key={day.dayNumber} value={day.dayNumber}>
-                    {isEn ? `Day ${day.dayNumber}` : isLv ? `${day.dayNumber}. diena` : `Tag ${day.dayNumber}`}: {isEn ? (day.subtitleEn || day.subtitle) : day.subtitle}
+                    {isEn ? `Day ${day.dayNumber}` : isLv ? `${day.dayNumber}. diena` : `Tag ${day.dayNumber}`}: {day.subtitle}
                   </option>
                 ))}
               </select>

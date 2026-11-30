@@ -78,6 +78,25 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       minLevel: 1,
     },
     {
+      id: 'reset-habit-morningpages',
+      title: isDe
+        ? 'Morning Pages (Morgenseiten)'
+        : isLv
+        ? 'Rīta lappuses (Morning Pages)'
+        : 'Morning Pages (Uncensored Writing)',
+      description: isDe
+        ? 'Morgens 3 Seiten ungefilterte Gedanken niederschreiben, um den mentalen Raum zu klären.'
+        : isLv
+        ? 'No rīta uzraksti 3 nefiltrētu domu lappuses, lai atbrīvotu mentālo telpu.'
+        : 'Write 3 pages of stream-of-consciousness thoughts every morning to clear mental clutter.',
+      routineType: 'clarity',
+      category: 'mind',
+      frequency: 'daily',
+      smallVersion: isDe ? '1 kurze Seite oder 3 Minuten freies Schreiben' : isLv ? '1 īsa lappuse vai 3 minūtes brīvas rakstīšanas' : '1 page or 3 minutes of uncensored free-writing',
+      returnPlan: isDe ? 'Notizheft heute Abend direkt ans Bett legen' : isLv ? 'Šovakar novietot piezīmju bloku pie gultas' : 'Place journal by your bed tonight',
+      minLevel: 1,
+    },
+    {
       id: 'reset-habit-coldwater',
       title: isDe
         ? 'Kaltes Wasser & Körper-Aktivierung'

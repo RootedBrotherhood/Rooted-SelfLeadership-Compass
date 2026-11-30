@@ -9,7 +9,8 @@ import {
   X,
   Compass,
   Users,
-  Feather,
+  Calendar,
+  HeartHandshake,
 } from 'lucide-react';
 import { Language, Habit, Commitment } from '../types';
 import {
@@ -23,6 +24,8 @@ interface ResetKickoffModalProps {
   onClose: () => void;
   language: Language;
   currentLevel?: 1 | 2;
+  existingHabitsCount?: number;
+  onOpenGuidelines?: () => void;
   onConfirmKickoff: (
     level: 1 | 2,
     habitsToApply: Habit[],
@@ -35,16 +38,20 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   onClose,
   language,
   currentLevel = 1,
+  existingHabitsCount = 0,
+  onOpenGuidelines,
   onConfirmKickoff,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedLevel, setSelectedLevel] = useState<1 | 2>(currentLevel);
+  const [planType, setPlanType] = useState<'lasse' | 'custom'>('lasse');
   const [selectedHabitIds, setSelectedHabitIds] = useState<Set<string>>(() => {
     const templates = getResetHabitTemplates(language);
     // By default, select habits appropriate for selectedLevel
     return new Set(templates.filter((t) => t.minLevel <= currentLevel).map((t) => t.id));
   });
   const [includeCommitment, setIncludeCommitment] = useState<boolean>(true);
+  const [acknowledgedSafety, setAcknowledgedSafety] = useState<boolean>(true);
 
   if (!isOpen) return null;
 
@@ -54,9 +61,19 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const habitTemplates = getResetHabitTemplates(language);
   const resetCommitmentTemplates = getResetCommitments(language);
 
+  const applyHabitSelectionForPlan = (plan: 'lasse' | 'custom', lvl: 1 | 2) => {
+    setPlanType(plan);
+    const updated = new Set<string>();
+    habitTemplates.forEach((t) => {
+      if (t.minLevel <= lvl) {
+        updated.add(t.id);
+      }
+    });
+    setSelectedHabitIds(updated);
+  };
+
   const handleLevelChange = (newLevel: 1 | 2) => {
     setSelectedLevel(newLevel);
-    // Dynamically adjust default selected habits when level changes
     const updated = new Set<string>();
     habitTemplates.forEach((t) => {
       if (t.minLevel <= newLevel) {
@@ -74,6 +91,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       next.add(id);
     }
     setSelectedHabitIds(next);
+    // Switching to custom plan when manually deselecting/selecting
+    setPlanType('custom');
   };
 
   const handleFinish = () => {
@@ -114,45 +133,45 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       ? '10 dienu pašvadības resets'
       : '10-Day Self-Leadership Reset',
     kickoffSubtitle: isDe
-      ? 'Kickoff & automatische Routinen'
+      ? 'Kickoff & Bestätigtes Setup'
       : isLv
-      ? 'Starts & automātiskās rutīnas'
-      : 'Kickoff & Pre-filled Routines',
+      ? 'Starts & Apstiprinātā struktūra'
+      : 'Kickoff & Verified Setup',
     step1Title: isDe
-      ? '1. Die 3 Säulen von Rooted'
+      ? '1. Der gemeinsame Rahmen'
       : isLv
-      ? '1. Trīs Rooted pīlāri'
-      : '1. The 3 Pillars of Rooted',
+      ? '1. Kopīgais rāmis'
+      : '1. The Shared Framework',
     step1Desc: isDe
-      ? 'Ein erprobtes Evergreen-Format: Du bestimmst dein Tempo. Kein Gruppendruck, kein Reset auf Null bei Unterbrechung.'
+      ? 'Ein Programm für alle: 10 aktive Tage über 2 Wochen, Samstag Lockerungsoption, Sonntag Männerkreis.'
       : isLv
-      ? 'Pārbaudīts Evergreen formāts: Tu nosaki savu tempu. Nekāda spiediena, nekāda atgriešanās uz nulli.'
-      : 'A battle-tested evergreen framework: You set your pace. No group rush, zero shame or reset to zero if you pause.',
+      ? 'Viena programma visiem: 10 aktīvas dienas 2 nedēļās, sestdien atslodze, svētdien vīru aplis.'
+      : 'One united program: 10 active days over 2 weeks, Saturday loosening option, Sunday men’s circle.',
     step2Title: isDe
-      ? '2. Wähle deinen Standard'
+      ? '2. Standard & Plan wählen'
       : isLv
-      ? '2. Izvēlies savu standartu'
-      : '2. Choose Your Standard Level',
+      ? '2. Standarts & Plāna izvēle'
+      : '2. Choose Standard & Plan',
     step2Desc: isDe
-      ? 'Wähle den Rahmen, der zu deiner aktuellen Lebensphase passt. Du kannst den Level jederzeit anpassen.'
+      ? 'Übernimm Lasses erprobte Vorlage oder passe die Gewohnheiten frei an dein Leben an.'
       : isLv
-      ? 'Izvēlies rāmi, kas atbilst tavai dzīves situācijai. Jebkurā laikā vari to mainīt.'
-      : 'Select the framework that fits your current season. You can adjust this anytime.',
+      ? 'Pārņem Lasses pārbaudītos standartus vai pielāgo tos brīvi savam ritmam.'
+      : 'Adopt Lasse’s proven standards or adapt the routines to fit your life reality.',
     step3Title: isDe
-      ? '3. Deine vorausgewählten Routinen'
+      ? '3. Prüfen, Schützen & Starten'
       : isLv
-      ? '3. Tavs sagatavotais rutīnu komplekts'
-      : '3. Your Pre-filled Routines & Focus',
+      ? '3. Pārskats, Drošība & Starts'
+      : '3. Review, Safety & Activation',
     step3Desc: isDe
-      ? 'Wir richten dir die empfohlenen Gewohnheiten und Absichten direkt im Cockpit ein. Du behältst volle Freiheit.'
+      ? 'Keine stillen Überschreibungen: Deine bestehenden Gewohnheiten bleiben vollständig erhalten.'
       : isLv
-      ? 'Mēs sagatavojam ieteiktos ieradumus tavā ikdienas panelī. Tev ir pilnīga izvēles brīvība.'
-      : 'We will pre-populate recommended routines directly into your cockpit. You retain complete autonomy.',
+      ? 'Nekas netiek pārrakstīts: tavi esošie ieradumi paliek neskarti.'
+      : 'Zero silent overwrites: your existing routines and personal data are fully preserved.',
     btnStart: isDe
       ? 'Reset starten & Routinen anlegen'
       : isLv
       ? 'Sākt resetu & izveidot rutīnas'
-      : 'Start Reset & Pre-fill Routines',
+      : 'Activate Reset & Pre-fill Routines',
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
   };
@@ -215,7 +234,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0 text-[#1C261F]">
-          {/* STEP 1: DIE 3 SÄULEN & EVERGREEN VORTEIL */}
+          {/* STEP 1: GEMEINSAMER RAHMEN & ZEITMODELL */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="text-center space-y-1">
@@ -225,10 +244,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Dein Begleiter für echte Selbstführung'
+                    ? 'Das 2-Wochen-Zeitmodell'
                     : isLv
-                    ? 'Tavs pavadonis patiesai pašvadībai'
-                    : 'Your Compass for Grounded Self-Leadership'}
+                    ? '2 nedēļu laika modelis'
+                    : 'The 2-Week Time Model'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed max-w-md mx-auto">
                   {t.step1Desc}
@@ -236,86 +255,90 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 pt-1">
-                {/* Säule 1 */}
+                {/* 1. Montag bis Freitag */}
+                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-emerald-50 text-[#2E4736] shrink-0 mt-0.5">
+                    <Calendar className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-0.5 flex-1">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-[#1C261F]">
+                        {isDe ? 'Mo–Fr: 10 aktive Tage' : 'Mon–Fri: 10 Active Days'}
+                      </h4>
+                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#2E4736]">
+                        Fokus
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-600 leading-relaxed">
+                      {isDe
+                        ? '10 aktive Tage verteilt auf 2 Arbeitswochen. Täglicher Check-in in der Gruppe (Text, Audio oder Video frei wählbar; kein Zwang zu intimen Details).'
+                        : '10 active days across two work weeks. Daily brotherhood check-in (text, audio, or video at your choice; zero obligation for intimate details).'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 2. Samstag Lockerung */}
                 <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
                   <div className="p-2 rounded-xl bg-amber-50 text-amber-800 shrink-0 mt-0.5">
-                    <Flame className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4" />
                   </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-0.5 flex-1">
+                    <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? '1. Der 10-Tage Reset' : '1. The 10-Day Reset'}
+                        {isDe ? 'Samstag: Bewusste Lockerung' : 'Saturday: Conscious Loosening'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">
-                        Container
+                        Balance
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? '10 Tage bewusste Reizreduktion, Stille, Morgen- und Abendpraxis. Ein klarer Schnitt im eigenen Rhythmus.'
-                        : '10 days of sensory grounding, stillness, and honest baseline. A decisive container at your own rhythm.'}
+                        ? 'Morgens darf jeder eine persönliche Verzichtsregel wählen und für Samstag bewusst lockern. Die Wahl wird vertraulich in der Brotherhood geteilt.'
+                        : 'In the morning, choose one personal fasting rule to consciously loosen for Saturday. Shared confidentially within brotherhood.'}
                     </p>
                   </div>
                 </div>
 
-                {/* Säule 2 */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 shrink-0 mt-0.5">
-                    <Compass className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? '2. Die Compass App' : '2. The Compass App'}
-                      </h4>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800">
-                        Alltags-Anker
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
-                      {isDe
-                        ? 'Dein tägliches Cockpit: Morgen-Impuls, ein einziger Kernschritt und die 90-Sekunden-Abendreflexion – auch nach dem Reset.'
-                        : 'Your daily cockpit: morning impulse, one single key step, and the 90-second evening closure – during and beyond the reset.'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Säule 3 */}
+                {/* 3. Sonntag Männerkreis */}
                 <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
                   <div className="p-2 rounded-xl bg-blue-50 text-blue-800 shrink-0 mt-0.5">
                     <Users className="w-4 h-4" />
                   </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-0.5 flex-1">
+                    <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? '3. Rooted Brotherhood (Skool)' : '3. Rooted Brotherhood (Skool)'}
+                        {isDe ? 'Sonntag: Ruhe & Männerkreis' : 'Sunday: Stillness & Men’s Circle'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800">
-                        Community
+                        Kreis
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Freiwillige Begleitung: Kursmaterialien, Austausch mit Brüdern & Buddy-System. Deine privaten App-Notizen bleiben zu 100% geschützt.'
-                        : 'Optional community support: course materials, brotherly accountability & buddy check-ins. Your private app notes remain strictly private.'}
+                        ? 'Verzichtsregeln gelten wieder; Rituale sind freiwillig. Sonntagabend findet der Online-Männerkreis statt.'
+                        : 'Abstinence rules apply again; daily rituals voluntary. Sunday evening hosts the online men’s circle.'}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Sanfter Wiedereinstieg Hinweis */}
-              <div className="p-3 bg-[#EAF0EB] rounded-2xl border border-[#BFD4C3] text-xs text-[#2E4736] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 shrink-0 text-[#2E4736]" />
-                <span className="text-[11px] leading-snug">
-                  {isDe
-                    ? 'Kein Druck: Wenn das Leben dazwischenkommt, machst du einfach am nächsten Tag weiter. Du fängst nie bei Null an.'
-                    : 'Calm principle: If life happens, pause without shame and resume right where you left off. You never restart from zero.'}
-                </span>
-              </div>
+              {/* Link zu Richtlinien */}
+              {onOpenGuidelines && (
+                <div className="pt-1 text-center">
+                  <button
+                    type="button"
+                    onClick={onOpenGuidelines}
+                    className="text-xs font-semibold text-[#2E4736] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen ansehen' : 'View full reset guidelines & safety boundaries'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* STEP 2: LEVEL AUSWAHL */}
+          {/* STEP 2: LASSES STANDARDS VS PERSÖNLICHER PLAN & LEVEL */}
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="text-center space-y-1">
@@ -325,103 +348,124 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Level 1 (Kern) oder Level 2 (Vertieft)'
-                    : 'Level 1 (Core) or Level 2 (Deepened)'}
+                    ? 'Wie möchtest du starten?'
+                    : 'How do you want to start?'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {t.step2Desc}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 pt-1">
-                {/* Level 1 Option */}
+              {/* Plan-Wahl: Lasses Standards vs Persönlich */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button
                   type="button"
-                  onClick={() => handleLevelChange(1)}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    selectedLevel === 1
+                  onClick={() => applyHabitSelectionForPlan('lasse', selectedLevel)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    planType === 'lasse'
                       ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
                       : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="p-1 rounded-lg bg-emerald-100 text-emerald-800">
-                        <Feather className="w-4 h-4" />
-                      </span>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-1.5">
+                      <Flame className="w-4 h-4 text-amber-700" />
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Level 1: Fundament & Kernstandards' : 'Level 1: Core Foundation'}
+                        {isDe ? 'Lasses Standards' : 'Lasse’s Standards'}
                       </span>
                     </div>
-                    {selectedLevel === 1 && <Check className="w-4 h-4 text-[#2E4736]" />}
+                    {planType === 'lasse' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
                   </div>
-                  <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mb-2">
-                    {isDe ? 'Empfohlen für den Einstieg' : 'Recommended for first reset'}
+                  <span className="text-[9px] uppercase font-bold tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded inline-block mb-1">
+                    {isDe ? 'Bewährte Vorlage' : 'Proven Template'}
                   </span>
-                  <ul className="text-[11px] text-stone-600 space-y-1">
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? '2x 15 Min Stille / Meditation & Morgen-Seiten' : '2x 15 min stillness & morning pages'}</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Bewusste Abstinenz (Clean Shield) & Ehrlichkeit' : 'Conscious abstinence & radical honesty'}</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Tagesimpuls & 90-Sekunden Abend-Check' : 'Daily reset impulse & 90-second evening review'}</span>
-                    </li>
-                  </ul>
+                  <p className="text-[10px] text-stone-600 leading-tight">
+                    {isDe
+                      ? '2x15m Stille, Morning Pages, Clean Shield & Tagesimpuls direkt übernommen.'
+                      : '2x15m stillness, morning pages, Clean Shield & daily impulse pre-selected.'}
+                  </p>
                 </button>
 
-                {/* Level 2 Option */}
                 <button
                   type="button"
-                  onClick={() => handleLevelChange(2)}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
-                    selectedLevel === 2
+                  onClick={() => setPlanType('custom')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    planType === 'custom'
                       ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
                       : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="p-1 rounded-lg bg-amber-100 text-amber-900">
-                        <Flame className="w-4 h-4" />
-                      </span>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-1.5">
+                      <HeartHandshake className="w-4 h-4 text-[#2E4736]" />
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Level 2: Vertiefte Meisterschaft' : 'Level 2: Deepened Mastery'}
+                        {isDe ? 'Persönlicher Plan' : 'Personal Plan'}
                       </span>
                     </div>
-                    {selectedLevel === 2 && <Check className="w-4 h-4 text-[#2E4736]" />}
+                    {planType === 'custom' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
                   </div>
-                  <span className="text-[9px] uppercase font-bold tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full inline-block mb-2">
-                    {isDe ? 'Fokussierte Intensität' : 'Deepened Focus'}
+                  <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded inline-block mb-1">
+                    {isDe ? 'Volle Freiheit' : 'Full Autonomy'}
                   </span>
-                  <ul className="text-[11px] text-stone-600 space-y-1">
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Alle Standards aus Level 1' : 'All standards from Level 1'}</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Kaltes Wasser (60s kalte Dusche / Kalt-Impuls)' : 'Cold water (60s cold shower / nervous system reset)'}</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Digital Sunset (60 Min vor Schlaf bildschirmfrei)' : 'Digital Sunset (screen-free 60 min before sleep)'}</span>
-                    </li>
-                    <li className="flex items-center gap-1.5">
-                      <Check className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Klare Ernährung: Kein raffinierter Zucker & kein Alkohol' : 'Clean nutrition: Whole foods, zero alcohol or refined sugar'}</span>
-                    </li>
-                  </ul>
+                  <p className="text-[10px] text-stone-600 leading-tight">
+                    {isDe
+                      ? 'Wähle im nächsten Schritt deine eigenen Gewohnheiten passend zu deinem Alltag.'
+                      : 'Freely pick and customize habits in the next step to match your rhythm.'}
+                  </p>
                 </button>
+              </div>
+
+              {/* Level-Wahl (Level 1 vs Level 2) */}
+              <div className="space-y-2 pt-2">
+                <div className="text-xs font-bold text-stone-700">
+                  {isDe ? 'Intensitätsstufe:' : 'Intensity Level:'}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleLevelChange(1)}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      selectedLevel === 1
+                        ? 'border-[#2E4736] bg-[#FAF7F2] shadow-2xs'
+                        : 'border-[#DDD6C8] bg-white opacity-70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-xs font-bold text-[#1C261F]">
+                        Level 1 (Kern)
+                      </span>
+                      {selectedLevel === 1 && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
+                    </div>
+                    <p className="text-[10px] text-stone-600 leading-tight">
+                      {isDe ? 'Fundament: Stille, Morning Pages, Clean Shield.' : 'Foundation: stillness, morning pages, clean shield.'}
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleLevelChange(2)}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      selectedLevel === 2
+                        ? 'border-[#8E644D] bg-[#FAF7F2] shadow-2xs'
+                        : 'border-[#DDD6C8] bg-white opacity-70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-xs font-bold text-[#1C261F]">
+                        Level 2 (Vertieft)
+                      </span>
+                      {selectedLevel === 2 && <Check className="w-3.5 h-3.5 text-[#8E644D]" />}
+                    </div>
+                    <p className="text-[10px] text-stone-600 leading-tight">
+                      {isDe ? '+ Kaltes Wasser, Digital Sunset, Ernährung.' : '+ Cold water, digital sunset, clean fuel.'}
+                    </p>
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
-          {/* STEP 3: VORAUSGEWÄHLTE ROUTINEN & FREIHEIT */}
+          {/* STEP 3: ROUTINEN PRÜFEN, SCHUTZGRENZEN & BESTÄTIGUNG */}
           {step === 3 && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="text-center space-y-1">
@@ -431,8 +475,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Automatisches Setup für dein Cockpit'
-                    : 'Pre-filled for your Daily Cockpit'}
+                    ? 'Setup prüfen & bestätigen'
+                    : 'Review & Confirm Setup'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {t.step3Desc}
@@ -442,51 +486,48 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               {/* Routine Checklist */}
               <div className="space-y-2 pt-1">
                 <div className="text-xs font-bold text-stone-700 flex items-center justify-between">
-                  <span>{isDe ? 'Empfohlene Reset-Gewohnheiten:' : 'Recommended Reset Habits:'}</span>
+                  <span>{isDe ? 'Ausgewählte Reset-Gewohnheiten:' : 'Selected Reset Habits:'}</span>
                   <span className="text-[10px] text-stone-500 font-normal">
                     {selectedHabitIds.size} {isDe ? 'ausgewählt' : 'selected'}
                   </span>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {habitTemplates.map((template) => {
                     const isSelected = selectedHabitIds.has(template.id);
                     return (
                       <div
                         key={template.id}
                         onClick={() => toggleHabit(template.id)}
-                        className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                        className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2.5 ${
                           isSelected
-                            ? 'bg-white border-[#2E4736]/70 shadow-xs'
+                            ? 'bg-white border-[#2E4736]/70 shadow-2xs'
                             : 'bg-stone-50 border-[#DDD6C8]/60 opacity-60 hover:opacity-100'
                         }`}
                       >
-                        <div className="space-y-1 flex-1">
+                        <div className="space-y-0.5 flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span
-                              className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                              className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 transition-colors ${
                                 isSelected
                                   ? 'bg-[#2E4736] border-[#2E4736] text-white'
                                   : 'border-stone-400 bg-white'
                               }`}
                             >
-                              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                              {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                             </span>
-                            <h4 className="text-xs font-bold text-[#1C261F]">
+                            <h4 className="text-xs font-bold text-[#1C261F] truncate">
                               {template.title}
                             </h4>
                             {template.minLevel === 2 && (
-                              <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
+                              <span className="text-[8px] font-semibold px-1 py-0.2 rounded bg-amber-100 text-amber-800">
                                 L2
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-stone-600 leading-snug pl-6">
+                          <p className="text-[10px] text-stone-600 leading-tight pl-5.5 line-clamp-1">
                             {template.description}
                           </p>
-                          <div className="text-[10px] text-[#2E4736] pl-6 font-medium">
-                            {isDe ? 'Mini-Version:' : 'Mini version:'} {template.smallVersion}
-                          </div>
                         </div>
                       </div>
                     );
@@ -495,41 +536,84 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               </div>
 
               {/* Core Commitment Pre-fill */}
-              <div className="pt-2 border-t border-[#DDD6C8]">
+              <div className="pt-1">
                 <div
                   onClick={() => setIncludeCommitment(!includeCommitment)}
-                  className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                  className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center gap-2.5 ${
                     includeCommitment
-                      ? 'bg-white border-[#2E4736]/70 shadow-xs'
+                      ? 'bg-white border-[#2E4736]/70 shadow-2xs'
                       : 'bg-stone-50 border-[#DDD6C8]/60 opacity-60'
                   }`}
                 >
-                  <div className="space-y-1 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                          includeCommitment
-                            ? 'bg-[#2E4736] border-[#2E4736] text-white'
-                            : 'border-stone-400 bg-white'
-                        }`}
-                      >
-                        {includeCommitment && <Check className="w-3 h-3 stroke-[3]" />}
-                      </span>
-                      <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe
-                          ? 'Kern-Commitment: 10 Tage radikale Ehrlichkeit'
-                          : 'Core Commitment: 10 Days Radical Honesty'}
-                      </h4>
-                      <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">
-                        Intention
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-snug pl-6">
-                      {isDe
-                        ? 'Wird als übergeordnete Absicht in deine Commitments eingetragen.'
-                        : 'Added as an overarching anchor to your commitments.'}
-                    </p>
+                  <span
+                    className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                      includeCommitment
+                        ? 'bg-[#2E4736] border-[#2E4736] text-white'
+                        : 'border-stone-400 bg-white'
+                    }`}
+                  >
+                    {includeCommitment && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                  </span>
+                  <div className="text-xs font-bold text-[#1C261F] flex-1">
+                    {isDe
+                      ? 'Kern-Commitment: 10 Tage radikale Ehrlichkeit'
+                      : 'Core Commitment: 10 Days Radical Honesty'}
                   </div>
+                </div>
+              </div>
+
+              {/* DATENERHALT & SCHUTZGRENZEN REVIEW BOX */}
+              <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2 text-xs">
+                <div className="flex items-center gap-2 text-emerald-950 font-bold uppercase tracking-wider text-[10px]">
+                  <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>{isDe ? 'Garantierter Daten- & Routine-Schutz' : 'Guaranteed Data & Routine Protection'}</span>
+                </div>
+                <ul className="space-y-1 text-[11px] text-stone-700 leading-snug">
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      {isDe
+                        ? `Deine ${existingHabitsCount} bestehenden Gewohnheiten bleiben zu 100% erhalten. Keine Überschreibungen.`
+                        : `Your ${existingHabitsCount} existing routines remain 100% untouched. Zero overwrites.`}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      {isDe
+                        ? 'Medizinische Grenze: Verschriebene Medikamente nicht eigenmächtig absetzen; kein unbegleiteter Entzug.'
+                        : 'Medical boundary: Never alter medication independently; no unsupervised withdrawal.'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      {isDe
+                        ? 'Privatsphäre: Keine automatischen Posts; kein Videozwang in der Brotherhood.'
+                        : 'Privacy: Zero automatic external posting; no video pressure.'}
+                    </span>
+                  </li>
+                </ul>
+
+                {/* Bestätigungs-Checkbox */}
+                <div
+                  onClick={() => setAcknowledgedSafety(!acknowledgedSafety)}
+                  className="pt-1.5 flex items-center gap-2 cursor-pointer border-t border-emerald-200/60"
+                >
+                  <span
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                      acknowledgedSafety
+                        ? 'bg-[#2E4736] border-[#2E4736] text-white'
+                        : 'border-stone-400 bg-white'
+                    }`}
+                  >
+                    {acknowledgedSafety && <Check className="w-3 h-3 stroke-[3]" />}
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-950">
+                    {isDe
+                      ? 'Ich habe den Rahmen und die Schutzgrenzen verstanden.'
+                      : 'I understand the framework and safety boundaries.'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -565,7 +649,12 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                disabled={!acknowledgedSafety}
+                className={`px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all cursor-pointer ${
+                  acknowledgedSafety
+                    ? 'bg-[#2E4736] hover:bg-[#24382B]'
+                    : 'bg-stone-400 cursor-not-allowed opacity-60'
+                }`}
               >
                 <Flame className="w-4 h-4" />
                 <span>{t.btnStart}</span>
@@ -577,4 +666,5 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     </div>
   );
 };
+
 export default ResetKickoffModal;

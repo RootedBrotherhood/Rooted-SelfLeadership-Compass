@@ -73,6 +73,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   const [authLoading, setAuthLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authInfo, setAuthInfo] = useState<string | null>(null);
   const [loggedInUser, setLoggedInUser] = useState<string | null>(
     supabaseSettings?.userEmail || null
   );
@@ -117,7 +118,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   const stationsMeta = [
     { num: 1, name: isDe ? 'Willkommen' : isLv ? 'Sveiciens' : 'Welcome' },
     { num: 2, name: isDe ? 'Spiegel-Prinzip' : isLv ? 'Spoguļa princips' : 'Mirror Principle' },
-    { num: 3, name: isDe ? 'Der Lebensbaum' : isLv ? 'Dzīves koks' : 'Tree of Life' },
+    { num: 3, name: isDe ? 'Der Lebensbaum' : isLv ? 'Dzīves koks' : 'Self-Leadership Tree' },
     { num: 4, name: isDe ? 'Handeln & Pausieren' : isLv ? 'Rīkoties & Pauzēt' : 'Act & Pause' },
     { num: 5, name: isDe ? 'Reflexions-Kreislauf' : isLv ? 'Refleksijas cikls' : 'Reflection Loop' },
     { num: 6, name: isDe ? 'Start & Account' : isLv ? 'Sākums & Konts' : 'Start & Account' },
@@ -180,6 +181,8 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     }
 
     setAuthLoading(true);
+    setAuthError(null);
+    setAuthInfo(null);
 
     try {
       if (authTab === 'signup') {
@@ -193,6 +196,20 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 ? 'Reģistrācija neizdevās.'
                 : 'Sign up failed.')
           );
+          setAuthLoading(false);
+          return;
+        }
+
+        // Falls Supabase E-Mail-Bestätigung verlangt, ist keine Session vorhanden
+        if (!res.session && !res.user?.confirmed_at && !res.user?.email_confirmed_at) {
+          setAuthInfo(
+            isDe
+              ? 'Konto erstellt! Bitte prüfe deine E-Mails und bestätige deine Adresse vor dem Login.'
+              : isLv
+              ? 'Konts izveidots! Lūdzu, pārbaudiet savu e-pastu un apstipriniet adresi pirms pieteikšanās.'
+              : 'Account created! Please check your email to confirm your address before logging in.'
+          );
+          setAuthTab('login');
           setAuthLoading(false);
           return;
         }
@@ -218,11 +235,12 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         }
 
         const userId = res.user?.id || `user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        const userSyncKey = `user_${userId}`;
         setLoggedInUser(cleanEmail);
 
         let remoteState: RootedState | null = null;
         try {
-          const dlRes = await downloadStateFromSupabase(cleanEmail, supabaseSettings);
+          const dlRes = await downloadStateFromSupabase(userSyncKey, supabaseSettings);
           if (dlRes.success && dlRes.state) {
             remoteState = dlRes.state;
           }
@@ -450,6 +468,24 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   ? '„Mērķis nav pavadīt vairāk laika lietotnē, bet gan reālajā dzīvē saistīties ar to, kas patiešām svarīgs.“'
                   : '"The point is not to spend more time in the app – it is to remember what matters and act in real life."'}
               </div>
+
+              {/* Schneller Login-Link für bestehende Accounts */}
+              <div className="pt-0.5 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep(6);
+                    setAuthTab('login');
+                  }}
+                  className="text-xs text-[#2E4736] hover:text-[#1C261F] underline font-medium cursor-pointer transition-colors"
+                >
+                  {isDe
+                    ? 'Bereits einen Account? Hier direkt anmelden →'
+                    : isLv
+                    ? 'Jau ir konts? Pieslēgties šeit →'
+                    : 'Already have an account? Jump to Sign In →'}
+                </button>
+              </div>
             </div>
           )}
 
@@ -563,7 +599,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       ? 'Station 3 — Der Lebensbaum'
                       : isLv
                       ? '3. stacija — Dzīves koks'
-                      : 'Station 3 — Tree of Life'}
+                      : 'Station 3 — Self-Leadership Tree'}
                   </span>
                 </div>
                 <h2 className="text-xl font-bold font-serif text-[#1C261F] pt-1">
@@ -582,152 +618,275 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </p>
               </div>
 
-              {/* Visuelle Baum-Aufbereitung (Interactive Diagram) */}
-              <div className="bg-gradient-to-b from-[#FAF7F2] to-[#F1EBE0] rounded-2xl border border-[#DDD6C8] p-3 sm:p-4 text-center shadow-xs space-y-3">
-                <div className="relative w-full max-w-xs sm:max-w-sm mx-auto h-36 flex items-center justify-center">
+              {/* Visuelle Baum-Aufbereitung (Rich Interactive Vector Art) */}
+              <div className="bg-gradient-to-b from-[#FAF7F2] via-[#F4EFE6] to-[#ECE5D8] rounded-2xl border border-[#DDD6C8] p-3 sm:p-4 text-center shadow-xs space-y-3">
+                <div className="relative w-full max-w-md mx-auto h-52 sm:h-60 flex items-center justify-center">
                   <svg
-                    viewBox="0 0 320 150"
-                    className="w-full h-full select-none drop-shadow-xs"
+                    viewBox="0 0 420 230"
+                    className="w-full h-full select-none drop-shadow-xs overflow-visible"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                   >
-                    {/* Himmel & Sonnen-Licht */}
-                    <rect x="10" y="8" width="300" height="92" rx="14" fill="#EAF0EB" opacity="0.5" />
-                    <circle cx="260" cy="30" r="13" fill="#FDE68A" opacity="0.65" />
+                    <defs>
+                      {/* Himmel-Gradient */}
+                      <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#FAF7F2" />
+                        <stop offset="100%" stopColor="#EAF0EB" stopOpacity="0.8" />
+                      </linearGradient>
 
-                    {/* Erde & Horizont */}
+                      {/* Sanfte Sonne */}
+                      <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#FEF3C7" stopOpacity="0.9" />
+                        <stop offset="60%" stopColor="#FDE68A" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#FDE68A" stopOpacity="0" />
+                      </radialGradient>
+
+                      {/* Erdreich / Humus */}
+                      <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#DDD3C1" />
+                        <stop offset="40%" stopColor="#CEBFAB" />
+                        <stop offset="100%" stopColor="#BAA993" />
+                      </linearGradient>
+
+                      {/* Tiefengestein / Bedrock */}
+                      <linearGradient id="bedrockGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#BAA993" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="#9C8B76" stopOpacity="0.8" />
+                      </linearGradient>
+
+                      {/* Holz Stamm */}
+                      <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#432D1F" />
+                        <stop offset="50%" stopColor="#5E3F2B" />
+                        <stop offset="100%" stopColor="#3E291C" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Hintergrund: Atmosphäre & Himmel */}
+                    <rect x="8" y="6" width="404" height="136" rx="16" fill="url(#skyGrad)" />
+
+                    {/* Sanfte Sonne im Hintergrund */}
+                    <circle cx="340" cy="38" r="34" fill="url(#sunGlow)" />
+                    <circle cx="340" cy="38" r="14" fill="#FDE68A" opacity="0.65" />
+
+                    {/* Erdreich / Horizont & Schichten */}
                     <path
-                      d="M 10 100 Q 160 96 310 100 L 310 144 L 10 144 Z"
-                      fill="#DDD3C1"
-                      opacity="0.85"
+                      d="M 8 142 Q 130 137 210 140 Q 290 143 412 140 L 412 224 L 8 224 Z"
+                      fill="url(#soilGrad)"
                     />
+                    {/* Tiefengrund Schicht */}
                     <path
-                      d="M 10 100 Q 160 96 310 100"
+                      d="M 8 180 Q 210 174 412 182 L 412 224 L 8 224 Z"
+                      fill="url(#bedrockGrad)"
+                    />
+                    {/* Horizont-Bodenlinie */}
+                    <path
+                      d="M 8 142 Q 130 137 210 140 Q 290 143 412 140"
                       stroke="#8E644D"
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
 
-                    {/* KRONE (Top Zone) - Interaktiv */}
+                    {/* Feine Moos- & Grashalme an der Bodenlinie */}
+                    <path d="M 188 141 L 186 136 M 192 141 L 193 135 M 228 141 L 227 135 M 233 141 L 235 136" stroke="#4B6E54" strokeWidth="1.4" strokeLinecap="round" />
+
+                    {/* ================= 3. KRONE (Crown Zone) ================= */}
                     <g
                       className={`transition-all duration-300 cursor-pointer ${
                         treeZoneFilter === 'crown'
-                          ? 'opacity-100'
+                          ? 'opacity-100 scale-[1.01] origin-center'
                           : treeZoneFilter === 'all'
-                          ? 'opacity-90 hover:opacity-100'
-                          : 'opacity-35 hover:opacity-75'
+                          ? 'opacity-95 hover:opacity-100'
+                          : 'opacity-30 hover:opacity-70'
                       }`}
                       onClick={() => setTreeZoneFilter(treeZoneFilter === 'crown' ? 'all' : 'crown')}
                     >
-                      {/* Krone Laub-Cluster */}
-                      <circle cx="134" cy="46" r="21" fill="#3D5A45" />
-                      <circle cx="186" cy="44" r="21" fill="#3D5A45" />
-                      <circle cx="160" cy="34" r="26" fill="#2E4736" />
-                      <circle cx="148" cy="42" r="16" fill="#4B6E54" opacity="0.9" />
-                      <circle cx="172" cy="40" r="16" fill="#5A7D65" opacity="0.9" />
+                      {/* Krone Schatten-Basis */}
+                      <circle cx="168" cy="56" r="30" fill="#1C2E22" />
+                      <circle cx="252" cy="54" r="30" fill="#1C2E22" />
+                      <circle cx="210" cy="40" r="38" fill="#182A1E" />
 
-                      {/* Frucht- / Funken-Knotenpunkte (Wirken & Handlung) */}
-                      <circle cx="140" cy="34" r="2.8" fill="#D97706" />
-                      <circle cx="178" cy="32" r="2.8" fill="#D97706" />
-                      <circle cx="160" cy="20" r="2.8" fill="#D97706" />
-                      <circle cx="160" cy="48" r="2.8" fill="#D97706" />
+                      {/* Krone Hauptlaub-Körper */}
+                      <circle cx="148" cy="48" r="23" fill="#2E4736" />
+                      <circle cx="272" cy="46" r="23" fill="#2E4736" />
+                      <circle cx="210" cy="34" r="30" fill="#2E4736" />
+                      <circle cx="180" cy="32" r="25" fill="#3D5A45" />
+                      <circle cx="240" cy="30" r="25" fill="#3D5A45" />
 
-                      {/* Hover / Active Indikator */}
+                      {/* Krone Sonnenlicht-Highlights */}
+                      <circle cx="166" cy="36" r="17" fill="#4B6E54" opacity="0.85" />
+                      <circle cx="254" cy="34" r="17" fill="#4B6E54" opacity="0.85" />
+                      <circle cx="210" cy="20" r="19" fill="#5A7D65" opacity="0.9" />
+
+                      {/* Frucht- & Funken-Knotenpunkte (Goldene Schöpferkraft & Wirksamkeit) */}
+                      <g className="animate-pulse">
+                        <circle cx="210" cy="14" r="3.6" fill="#F59E0B" />
+                        <circle cx="210" cy="14" r="1.6" fill="#FFFBEB" />
+
+                        <circle cx="152" cy="38" r="3.2" fill="#F59E0B" />
+                        <circle cx="152" cy="38" r="1.4" fill="#FFFBEB" />
+
+                        <circle cx="268" cy="36" r="3.2" fill="#F59E0B" />
+                        <circle cx="268" cy="36" r="1.4" fill="#FFFBEB" />
+
+                        <circle cx="186" cy="52" r="2.6" fill="#FBBF24" />
+                        <circle cx="234" cy="50" r="2.6" fill="#FBBF24" />
+                      </g>
+
+                      {/* Aktiver Fokus-Ring für Krone */}
                       {treeZoneFilter === 'crown' && (
-                        <circle cx="160" cy="36" r="32" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
+                        <ellipse cx="210" cy="44" rx="92" ry="42" stroke="#2563EB" strokeWidth="1.8" strokeDasharray="4 4" fill="none" />
                       )}
                     </g>
 
-                    {/* STAMM (Middle Zone) - Interaktiv */}
+                    {/* ================= 2. STAMM (Trunk Zone) ================= */}
                     <g
                       className={`transition-all duration-300 cursor-pointer ${
                         treeZoneFilter === 'trunk'
-                          ? 'opacity-100'
+                          ? 'opacity-100 scale-[1.01] origin-center'
                           : treeZoneFilter === 'all'
-                          ? 'opacity-90 hover:opacity-100'
-                          : 'opacity-35 hover:opacity-75'
+                          ? 'opacity-95 hover:opacity-100'
+                          : 'opacity-30 hover:opacity-70'
                       }`}
                       onClick={() => setTreeZoneFilter(treeZoneFilter === 'trunk' ? 'all' : 'trunk')}
                     >
-                      {/* Solider Holz-Stamm */}
+                      {/* Solider massiver Stamm */}
                       <path
-                        d="M 154 100 L 155 60 L 165 60 L 166 100 Z"
-                        fill="#543B2B"
+                        d="M 196 142 C 199 116 201 94 198 80 L 222 80 C 219 94 221 116 224 142 Z"
+                        fill="url(#woodGrad)"
                       />
+                      {/* Rinden-Textur & Jahresringe */}
+                      <path d="M 206 140 C 208 118 208 98 206 82" stroke="#3A2519" strokeWidth="1.2" strokeLinecap="round" />
+                      <path d="M 214 140 C 212 118 212 98 214 82" stroke="#3A2519" strokeWidth="1.2" strokeLinecap="round" />
+
+                      {/* Hauptäste in die Krone */}
                       <path
-                        d="M 155 76 Q 140 68 132 60"
-                        stroke="#543B2B"
-                        strokeWidth="3.2"
+                        d="M 200 106 Q 168 92 146 76"
+                        stroke="#4A3222"
+                        strokeWidth="4.5"
                         strokeLinecap="round"
                       />
                       <path
-                        d="M 165 72 Q 180 64 188 56"
-                        stroke="#543B2B"
-                        strokeWidth="3.2"
+                        d="M 220 102 Q 252 88 274 72"
+                        stroke="#4A3222"
+                        strokeWidth="4.5"
                         strokeLinecap="round"
                       />
+                      <path
+                        d="M 210 92 L 210 66"
+                        stroke="#4A3222"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Rhythmus-Knotenpunkte (Beständigkeit & täglicher Halt) */}
+                      <circle cx="210" cy="124" r="3" fill="#059669" />
+                      <circle cx="210" cy="102" r="3" fill="#059669" />
+                      <circle cx="210" cy="84" r="3" fill="#059669" />
+
+                      {/* Aktiver Fokus-Rahmen für Stamm */}
                       {treeZoneFilter === 'trunk' && (
-                        <rect x="146" y="58" width="28" height="44" rx="6" stroke="#059669" strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
+                        <rect x="136" y="72" width="148" height="72" rx="10" stroke="#059669" strokeWidth="1.8" strokeDasharray="4 4" fill="none" />
                       )}
                     </g>
 
-                    {/* WURZELN (Bottom Zone) - Interaktiv */}
+                    {/* ================= 1. WURZELN (Roots Zone) ================= */}
                     <g
                       className={`transition-all duration-300 cursor-pointer ${
                         treeZoneFilter === 'roots'
-                          ? 'opacity-100'
+                          ? 'opacity-100 scale-[1.01] origin-center'
                           : treeZoneFilter === 'all'
-                          ? 'opacity-90 hover:opacity-100'
-                          : 'opacity-35 hover:opacity-75'
+                          ? 'opacity-95 hover:opacity-100'
+                          : 'opacity-30 hover:opacity-70'
                       }`}
                       onClick={() => setTreeZoneFilter(treeZoneFilter === 'roots' ? 'all' : 'roots')}
                     >
-                      {/* Tiefwurzeln */}
+                      {/* Tiefreichende Pfahlwurzel */}
                       <path
-                        d="M 160 100 Q 158 120 160 140"
-                        stroke="#543B2B"
-                        strokeWidth="2.8"
+                        d="M 210 142 C 209 166 208 190 210 216"
+                        stroke="#4A3222"
+                        strokeWidth="4.2"
                         strokeLinecap="round"
                       />
+                      {/* Linke Haupt-Verwurzelung */}
                       <path
-                        d="M 156 102 Q 134 114 116 130"
-                        stroke="#6E4C38"
+                        d="M 202 144 C 176 162 148 178 118 202"
+                        stroke="#5A3D2A"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      {/* Rechte Haupt-Verwurzelung */}
+                      <path
+                        d="M 218 144 C 244 162 272 178 302 202"
+                        stroke="#5A3D2A"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      {/* Feine Seitenwurzeln im Tiefengrund */}
+                      <path
+                        d="M 160 172 C 132 184 104 190 74 198"
+                        stroke="#7A543D"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                       />
                       <path
-                        d="M 164 102 Q 186 114 204 130"
-                        stroke="#6E4C38"
+                        d="M 260 172 C 288 184 316 190 346 198"
+                        stroke="#7A543D"
                         strokeWidth="2.2"
                         strokeLinecap="round"
                       />
                       <path
-                        d="M 142 110 Q 124 124 104 138"
-                        stroke="#8E644D"
-                        strokeWidth="1.6"
+                        d="M 208 178 C 192 194 180 206 164 218"
+                        stroke="#7A543D"
+                        strokeWidth="2"
                         strokeLinecap="round"
                       />
                       <path
-                        d="M 178 110 Q 196 124 216 138"
-                        stroke="#8E644D"
-                        strokeWidth="1.6"
+                        d="M 212 178 C 228 194 240 206 256 218"
+                        stroke="#7A543D"
+                        strokeWidth="2"
                         strokeLinecap="round"
                       />
+
+                      {/* Fundament-Knotenpunkte (Geerdetes Sein, Werte & Würde) */}
+                      <circle cx="210" cy="214" r="3.8" fill="#B45309" />
+                      <circle cx="210" cy="214" r="1.6" fill="#FEF3C7" />
+
+                      <circle cx="118" cy="202" r="3.4" fill="#D97706" />
+                      <circle cx="118" cy="202" r="1.4" fill="#FEF3C7" />
+
+                      <circle cx="302" cy="202" r="3.4" fill="#D97706" />
+                      <circle cx="302" cy="202" r="1.4" fill="#FEF3C7" />
+
+                      {/* Aktiver Fokus-Rahmen für Wurzeln */}
                       {treeZoneFilter === 'roots' && (
-                        <rect x="100" y="100" width="120" height="42" rx="6" stroke="#B45309" strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
+                        <rect x="62" y="146" width="296" height="76" rx="10" stroke="#B45309" strokeWidth="1.8" strokeDasharray="4 4" fill="none" />
                       )}
                     </g>
 
-                    {/* Beschriftungen im SVG (Seitlich) */}
-                    <text x="22" y="44" fill="#1E3A8A" fontSize="9" fontWeight="bold">
-                      {isDe ? '3. KRONE' : isLv ? '3. VAINAGS' : '3. CROWN'}
-                    </text>
-                    <text x="22" y="80" fill="#065F46" fontSize="9" fontWeight="bold">
-                      {isDe ? '2. STAMM' : isLv ? '2. STUMBRS' : '2. TRUNK'}
-                    </text>
-                    <text x="22" y="124" fill="#78350F" fontSize="9" fontWeight="bold">
-                      {isDe ? '1. WURZELN' : isLv ? '1. SAKNES' : '1. ROOTS'}
-                    </text>
+                    {/* Seitliche Ebenen-Beschriftungen */}
+                    <g className="select-none font-sans font-bold text-[9px]">
+                      <text x="20" y="46" fill="#1E40AF" opacity="0.9">
+                        {isDe ? '3. KRONE' : isLv ? '3. VAINAGS' : '3. CROWN'}
+                      </text>
+                      <text x="20" y="58" fill="#475569" fontSize="8" fontWeight="normal">
+                        {isDe ? 'Wirken & Handeln' : isLv ? 'Rīcība & Vīzija' : 'Action & Vision'}
+                      </text>
+
+                      <text x="20" y="102" fill="#065F46" opacity="0.9">
+                        {isDe ? '2. STAMM' : isLv ? '2. STUMBRS' : '2. TRUNK'}
+                      </text>
+                      <text x="20" y="114" fill="#475569" fontSize="8" fontWeight="normal">
+                        {isDe ? 'Rhythmus & Halt' : isLv ? 'Ritmi & Struktūra' : 'Rhythm & Habits'}
+                      </text>
+
+                      <text x="20" y="184" fill="#92400E" opacity="0.9">
+                        {isDe ? '1. WURZELN' : isLv ? '1. SAKNES' : '1. ROOTS'}
+                      </text>
+                      <text x="20" y="196" fill="#78350F" fontSize="8" fontWeight="normal">
+                        {isDe ? 'Werte & Präsenz' : isLv ? 'Vērtības & Būtība' : 'Identity & Values'}
+                      </text>
+                    </g>
                   </svg>
                 </div>
 
@@ -736,7 +895,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setTreeZoneFilter('all')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                       treeZoneFilter === 'all'
                         ? 'bg-[#2E4736] text-white shadow-xs'
                         : 'bg-white border border-[#DDD6C8] text-stone-600 hover:bg-[#FAF7F2]'
@@ -747,184 +906,190 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setTreeZoneFilter('crown')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                       treeZoneFilter === 'crown'
                         ? 'bg-blue-800 text-white shadow-xs'
                         : 'bg-white border border-[#DDD6C8] text-stone-600 hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    <Target className="w-3 h-3 text-blue-600" />
+                    <Target className="w-3.5 h-3.5 text-blue-600" />
                     <span>{isDe ? 'Krone (Wirken)' : isLv ? 'Vainags (Rīcība)' : 'Crown (Action)'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTreeZoneFilter('trunk')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                       treeZoneFilter === 'trunk'
                         ? 'bg-emerald-800 text-white shadow-xs'
                         : 'bg-white border border-[#DDD6C8] text-stone-600 hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    <Repeat className="w-3 h-3 text-emerald-600" />
+                    <Repeat className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{isDe ? 'Stamm (Rhythmus)' : isLv ? 'Stumbrs (Ritmi)' : 'Trunk (Rhythm)'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTreeZoneFilter('roots')}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                       treeZoneFilter === 'roots'
                         ? 'bg-amber-800 text-white shadow-xs'
                         : 'bg-white border border-[#DDD6C8] text-stone-600 hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    <Shield className="w-3 h-3 text-amber-600" />
+                    <Shield className="w-3.5 h-3.5 text-amber-600" />
                     <span>{isDe ? 'Wurzeln (Sein)' : isLv ? 'Saknes (Būtība)' : 'Roots (Identity)'}</span>
                   </button>
                 </div>
               </div>
 
-              {/* Die 3 verbundenen Ebenen-Karten (Von oben nach unten wie der Baum) */}
+              {/* Die 3 verbundenen Ebenen-Karten */}
               <div className="space-y-2.5">
                 {/* 3. KRONE */}
-                <div
-                  onClick={() => setTreeZoneFilter(treeZoneFilter === 'crown' ? 'all' : 'crown')}
-                  className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                    treeZoneFilter === 'crown'
-                      ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-500/30 shadow-xs'
-                      : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
-                  }`}
-                >
-                  <div className="p-2 rounded-xl bg-blue-50 text-blue-800 shrink-0 mt-0.5">
-                    <Target className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
+                {(treeZoneFilter === 'all' || treeZoneFilter === 'crown') && (
+                  <div
+                    onClick={() => setTreeZoneFilter(treeZoneFilter === 'crown' ? 'all' : 'crown')}
+                    className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                      treeZoneFilter === 'crown'
+                        ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-500/30 shadow-xs'
+                        : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
+                    }`}
+                  >
+                    <div className="p-2 rounded-xl bg-blue-50 text-blue-800 shrink-0 mt-0.5">
+                      <Target className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-[#1C261F]">
+                          {isDe
+                            ? '3. Krone — Handlung, Schöpferkraft & Wirken'
+                            : isLv
+                            ? '3. Vainags — Rīcība, Vīzija & Meistarība'
+                            : '3. Crown — Action, Vision & Sovereignty'}
+                        </h4>
+                        <span className="text-[10px] text-blue-700 italic font-serif">
+                          {isDe ? '„Wohin wirkt meine Kraft?“' : isLv ? '„Kur es virzu savu spēku?“' : '"Where do I direct my power?"'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 leading-relaxed">
                         {isDe
-                          ? '3. Krone — Handlung, Schöpferkraft & Wirken'
+                          ? 'Klare Grenzen, dein täglicher Kernschritt und mutiges Handeln im echten Leben. Schöpferkraft entfalten, ohne dich in Ablenkung zu zerstreuen.'
                           : isLv
-                          ? '3. Vainags — Rīcība, Vīzija & Meistarība'
-                          : '3. Crown — Action, Vision & Sovereignty'}
-                      </h4>
-                      <span className="text-[10px] text-blue-700 italic font-serif">
-                        {isDe ? '„Wohin wirkt meine Kraft?“' : isLv ? '„Kur es virzu savu spēku?“' : '"Where do I direct my power?"'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
-                      {isDe
-                        ? 'Klare Grenzen, dein täglicher Kernschritt und mutiges Handeln im echten Leben. Schöpferkraft entfalten, ohne dich in Ablenkung zu zerstreuen.'
-                        : isLv
-                        ? 'Skaidras robežas, viens galvenais dienas solis un drosmīga rīcība reālajā dzīvē. Radoša ietekme bez enerģijas izšķiešanas.'
-                        : 'Clear boundaries, your single daily key step, and courageous action in real life. Directing your creative power without scattering your focus.'}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🎯 Täglicher Kernschritt' : isLv ? '🎯 Galvenais solis' : '🎯 Daily Key Step'}
-                      </span>
-                      <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🛡️ Klare Grenzen' : isLv ? '🛡️ Skaidras robežas' : '🛡️ Clear Boundaries'}
-                      </span>
-                      <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '✨ Schöpferkraft & Vision' : isLv ? '✨ Vīzija & meistarība' : '✨ Creative Vision'}
-                      </span>
+                          ? 'Skaidras robežas, viens galvenais dienas solis un drosmīga rīcība reālajā dzīvē. Radoša ietekme bez enerģijas izšķiešanas.'
+                          : 'Clear boundaries, your single daily key step, and courageous action in the real world. Channelling your creative power without scattering your focus.'}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🎯 Täglicher Kernschritt' : isLv ? '🎯 Galvenais solis' : '🎯 Daily Key Step'}
+                        </span>
+                        <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🛡️ Klare Grenzen' : isLv ? '🛡️ Skaidras robežas' : '🛡️ Clear Boundaries'}
+                        </span>
+                        <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '✨ Schöpferkraft & Vision' : isLv ? '✨ Vīzija & meistarība' : '✨ Creative Sovereignty'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* 2. STAMM */}
-                <div
-                  onClick={() => setTreeZoneFilter(treeZoneFilter === 'trunk' ? 'all' : 'trunk')}
-                  className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                    treeZoneFilter === 'trunk'
-                      ? 'border-emerald-700 bg-emerald-50/40 ring-1 ring-emerald-600/30 shadow-xs'
-                      : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
-                  }`}
-                >
-                  <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 shrink-0 mt-0.5">
-                    <Repeat className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
+                {(treeZoneFilter === 'all' || treeZoneFilter === 'trunk') && (
+                  <div
+                    onClick={() => setTreeZoneFilter(treeZoneFilter === 'trunk' ? 'all' : 'trunk')}
+                    className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                      treeZoneFilter === 'trunk'
+                        ? 'border-emerald-700 bg-emerald-50/40 ring-1 ring-emerald-600/30 shadow-xs'
+                        : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
+                    }`}
+                  >
+                    <div className="p-2 rounded-xl bg-emerald-50 text-emerald-800 shrink-0 mt-0.5">
+                      <Repeat className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-[#1C261F]">
+                          {isDe
+                            ? '2. Stamm — Rhythmus & Tägliche Gewohnheiten'
+                            : isLv
+                            ? '2. Stumbrs — Ritmi & Ikdienas Paradumi'
+                            : '2. Trunk — Rhythms & Daily Habits'}
+                        </h4>
+                        <span className="text-[10px] text-emerald-800 italic font-serif">
+                          {isDe ? '„Was trägt mich im Alltag?“' : isLv ? '„Kas mani ikdienā notur?“' : '"What holds me through the storm?"'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 leading-relaxed">
                         {isDe
-                          ? '2. Stamm — Rhythmus & Tägliche Gewohnheiten'
+                          ? 'Das verlässliche Gefäß, das emotionalen Stürmen standhält. Morgen-Erdung, körperliche Vitalität, bewusste Abstinenz und der 90-Sekunden Abend-Abschluss.'
                           : isLv
-                          ? '2. Stumbrs — Ritmi & Ikdienas Paradumi'
-                          : '2. Trunk — Rhythms & Daily Habits'}
-                      </h4>
-                      <span className="text-[10px] text-emerald-800 italic font-serif">
-                        {isDe ? '„Was trägt mich im Alltag?“' : isLv ? '„Kas mani ikdienā notur?“' : '"What holds me daily?"'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
-                      {isDe
-                        ? 'Das verlässliche Gefäß, das emotionalen Stürmen standhält. Morgen-Erdung, körperliche Vitalität, bewusste Abstinenz und der 90-Sekunden Abend-Abschluss.'
-                        : isLv
-                        ? 'Uzticama struktūra emocionālām vētrām. Rīta iezemējums, fiziskā enerģija, apzināta abstinence un 90 sekunžu vakara noslēgums.'
-                        : 'The steady vessel that holds through emotional storms. Morning stillness, physical vitality, conscious clean shield, and honest evening closure.'}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '☕ Morgen-Stille' : isLv ? '☕ Rīta miers' : '☕ Morning Stillness'}
-                      </span>
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🏃 Körperliche Vitalität' : isLv ? '🏃 Fiziskā kustība' : '🏃 Vitality & Movement'}
-                      </span>
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🛡️ Sauberer Schild (Abstinenz)' : isLv ? '🛡️ Tīrs vairogs' : '🛡️ Clean Shield'}
-                      </span>
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🌙 90-Sek. Abendreflexion' : isLv ? '🌙 Vakara pārskats' : '🌙 Evening Review'}
-                      </span>
+                          ? 'Uzticama struktūra emocionālām vētrām. Rīta iezemējums, fiziskā enerģija, apzināta abstinence un 90 sekunžu vakara noslēgums.'
+                          : 'The steady, resilient vessel that anchors you through emotional storms and busy days. Morning stillness, physical vitality, a clean shield of abstinence, and an honest evening closure.'}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '☕ Morgen-Stille' : isLv ? '☕ Rīta miers' : '☕ Morning Stillness'}
+                        </span>
+                        <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🏃 Körperliche Vitalität' : isLv ? '🏃 Fiziskā kustība' : '🏃 Physical Vitality'}
+                        </span>
+                        <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🛡️ Sauberer Schild (Abstinenz)' : isLv ? '🛡️ Tīrs vairogs' : '🛡️ Clean Shield'}
+                        </span>
+                        <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🌙 90-Sek. Abendreflexion' : isLv ? '🌙 Vakara pārskats' : '🌙 90-Sec Evening Review'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* 1. WURZELN */}
-                <div
-                  onClick={() => setTreeZoneFilter(treeZoneFilter === 'roots' ? 'all' : 'roots')}
-                  className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                    treeZoneFilter === 'roots'
-                      ? 'border-amber-700 bg-amber-50/40 ring-1 ring-amber-600/30 shadow-xs'
-                      : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
-                  }`}
-                >
-                  <div className="p-2 rounded-xl bg-amber-50 text-amber-800 shrink-0 mt-0.5">
-                    <Shield className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
+                {(treeZoneFilter === 'all' || treeZoneFilter === 'roots') && (
+                  <div
+                    onClick={() => setTreeZoneFilter(treeZoneFilter === 'roots' ? 'all' : 'roots')}
+                    className={`p-3.5 bg-white rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                      treeZoneFilter === 'roots'
+                        ? 'border-amber-700 bg-amber-50/40 ring-1 ring-amber-600/30 shadow-xs'
+                        : 'border-[#DDD6C8] hover:border-[#BFD4C3]'
+                    }`}
+                  >
+                    <div className="p-2 rounded-xl bg-amber-50 text-amber-800 shrink-0 mt-0.5">
+                      <Shield className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-1.5 flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-[#1C261F]">
+                          {isDe
+                            ? '1. Wurzeln — State, Identität & Werte'
+                            : isLv
+                            ? '1. Saknes — Stāvoklis, Identitāte & Vērtības'
+                            : '1. Roots — Identity, State & Core Values'}
+                        </h4>
+                        <span className="text-[10px] text-amber-800 italic font-serif">
+                          {isDe ? '„Wer bin ich in meiner Kraft?“' : isLv ? '„Kas es esmu savā spēkā?“' : '"Who am I at my core?"'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 leading-relaxed">
                         {isDe
-                          ? '1. Wurzeln — State, Identität & Werte'
+                          ? 'Dein unerschütterlicher Kern. Echte Werte, geerdete Präsenz und der Mut zur schamfreien Rückkehr, wann immer du den Faden verloren hast.'
                           : isLv
-                          ? '1. Saknes — Stāvoklis, Identitāte & Vērtības'
-                          : '1. Roots — Identity, State & Core Values'}
-                      </h4>
-                      <span className="text-[10px] text-amber-800 italic font-serif">
-                        {isDe ? '„Wer bin ich in meiner Kraft?“' : isLv ? '„Kas es esmu savā spēkā?“' : '"Who am I in my power?"'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-relaxed">
-                      {isDe
-                        ? 'Dein unerschütterlicher Kern. Echte Werte, geerdete Präsenz und der Mut zur schamfreien Rückkehr, wann immer du den Faden verloren hast.'
-                        : isLv
-                        ? 'Tavs nesatricināmais pamats. Patiesās vērtības, iezemēta klātbūtne un drosme atgriezties bez kauna, kad dzīve novirza no ceļa.'
-                        : 'Your unshakeable foundation. Grounded presence, authentic core values, and the courage to return without shame whenever life knocks you off course.'}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🌱 Geerdete Präsenz' : isLv ? '🌱 Klātbūtne' : '🌱 Grounded Presence'}
-                      </span>
-                      <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '💎 Echte Werte' : isLv ? '💎 Pamatvērtības' : '💎 Core Values'}
-                      </span>
-                      <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                        {isDe ? '🔄 Schamfreie Rückkehr' : isLv ? '🔄 Atgriešanās bez kauna' : '🔄 Guilt-Free Return'}
-                      </span>
+                          ? 'Tavs nesatricināmais pamats. Patiesās vērtības, iezemēta klātbūtne un drosme atgriezties bez kauna, kad dzīve novirza no ceļa.'
+                          : 'Your unshakeable bedrock. Grounded presence, authentic core values, and the masculine dignity to return home without shame whenever life knocks you off course.'}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🌱 Geerdete Präsenz' : isLv ? '🌱 Klātbūtne' : '🌱 Grounded Presence'}
+                        </span>
+                        <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '💎 Echte Werte' : isLv ? '💎 Pamatvērtības' : '💎 Core Values'}
+                        </span>
+                        <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
+                          {isDe ? '🔄 Schamfreie Rückkehr' : isLv ? '🔄 Atgriešanās bez kauna' : '🔄 Guilt-Free Return'}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Erdende Abschluss-Notiz */}
@@ -933,7 +1098,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   ? 'Der Baum wächst mit jeder Rückkehr – er bricht nie ab. Du fängst nie bei Null an.'
                   : isLv
                   ? 'Koks aug ar katru atgriešanos – tas nekad nenolūzt. Tu nekad nesāc no nulles.'
-                  : 'The tree grows with every return — it never breaks. You never restart at zero.'}
+                  : 'The tree grows with every conscious return — it never breaks. You never restart at zero.'}
               </div>
             </div>
           )}
@@ -1352,10 +1517,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     <Check className="w-4 h-4 text-[#2E4736]" />
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {authError && (
-                      <div className="p-2 bg-red-50 border border-red-200 text-red-800 rounded-xl text-[11px]">
+                      <div className="p-2.5 bg-red-50 border border-red-200 text-red-800 rounded-xl text-[11px] leading-snug">
                         {authError}
+                      </div>
+                    )}
+                    {authInfo && (
+                      <div className="p-2.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-[11px] leading-snug">
+                        {authInfo}
                       </div>
                     )}
 
@@ -1395,62 +1565,84 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </span>
                     </button>
 
-                    {/* Collapsible für E-Mail / Passwort */}
-                    <details className="text-xs group">
-                      <summary className="text-[11px] text-stone-600 hover:text-[#2E4736] cursor-pointer font-medium py-1">
-                        {isDe ? 'Oder mit E-Mail & Passwort anmelden' : isLv ? 'Vai pieteikties ar e-pastu un paroli' : 'Or sign in with Email & Password'}
-                      </summary>
-                      <form onSubmit={handleAuthSubmit} className="space-y-2 pt-2 border-t border-stone-200 mt-1">
-                        <div className="grid grid-cols-2 gap-2">
+                    {/* Divider */}
+                    <div className="relative flex py-0.5 items-center">
+                      <div className="grow border-t border-stone-200"></div>
+                      <span className="shrink mx-2 text-[10px] text-stone-500 uppercase tracking-wider font-semibold">
+                        {isDe ? 'oder mit E-Mail' : isLv ? 'vai ar e-pastu' : 'or with email'}
+                      </span>
+                      <div className="grow border-t border-stone-200"></div>
+                    </div>
+
+                    {/* Tab Switcher & Form */}
+                    <div className="bg-[#FAF7F2] p-3 rounded-xl border border-[#DDD6C8] space-y-2.5">
+                      <div className="flex bg-[#EFECE6] p-0.5 rounded-lg text-xs font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthTab('signup');
+                            setAuthError(null);
+                            setAuthInfo(null);
+                          }}
+                          className={`flex-1 py-1 rounded-md text-center transition-all cursor-pointer ${
+                            authTab === 'signup'
+                              ? 'bg-white text-[#1C261F] shadow-xs'
+                              : 'text-stone-600 hover:text-[#1C261F]'
+                          }`}
+                        >
+                          {isDe ? 'Konto erstellen' : isLv ? 'Izveidot kontu' : 'Create Account'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthTab('login');
+                            setAuthError(null);
+                            setAuthInfo(null);
+                          }}
+                          className={`flex-1 py-1 rounded-md text-center transition-all cursor-pointer ${
+                            authTab === 'login'
+                              ? 'bg-white text-[#1C261F] shadow-xs'
+                              : 'text-stone-600 hover:text-[#1C261F]'
+                          }`}
+                        >
+                          {isDe ? 'Einloggen' : isLv ? 'Pieslēgties' : 'Log In'}
+                        </button>
+                      </div>
+
+                      <form onSubmit={handleAuthSubmit} className="space-y-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder={isDe ? 'E-Mail' : isLv ? 'E-pasts' : 'Email'}
-                            className="px-2.5 py-1.5 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                            placeholder={isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address'}
+                            required
+                            className="px-3 py-1.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                           />
                           <input
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder={isDe ? 'Passwort (min. 6)' : isLv ? 'Parole (vismaz 6)' : 'Password (min. 6)'}
-                            className="px-2.5 py-1.5 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                            placeholder={isDe ? 'Passwort (mind. 6 Zeichen)' : isLv ? 'Parole (vismaz 6 rakstzīmes)' : 'Password (min. 6)'}
+                            required
+                            minLength={6}
+                            className="px-3 py-1.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                           />
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setAuthTab('signup')}
-                            className={`flex-1 py-1.5 text-xs font-medium rounded-xl border transition-all ${
-                              authTab === 'signup' ? 'bg-[#2E4736] text-white' : 'bg-white text-stone-700'
-                            }`}
-                          >
-                            {isDe ? 'Account erstellen' : isLv ? 'Reģistrēties' : 'Sign Up'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setAuthTab('login')}
-                            className={`flex-1 py-1.5 text-xs font-medium rounded-xl border transition-all ${
-                              authTab === 'login' ? 'bg-[#2E4736] text-white' : 'bg-white text-stone-700'
-                            }`}
-                          >
-                            {isDe ? 'Einloggen' : isLv ? 'Pieslēgties' : 'Log In'}
-                          </button>
                         </div>
                         <button
                           type="submit"
                           disabled={authLoading}
-                          className="w-full py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+                          className="w-full py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
                         >
                           {authLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                           <span>
                             {authTab === 'signup'
-                              ? (isDe ? 'Registrieren' : isLv ? 'Izveidot kontu' : 'Create Account')
-                              : (isDe ? 'Anmelden' : isLv ? 'Ieiet' : 'Log In')}
+                              ? (isDe ? 'Account erstellen & Loslegen' : isLv ? 'Izveidot kontu un sākt' : 'Create Account & Get Started')
+                              : (isDe ? 'Anmelden & Synchronisieren' : isLv ? 'Pieslēgties un sinhronizēt' : 'Log In & Sync')}
                           </span>
                         </button>
                       </form>
-                    </details>
+                    </div>
 
                     <div className="text-[10px] text-stone-500 text-center pt-0.5">
                       {isDe

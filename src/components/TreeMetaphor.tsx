@@ -343,7 +343,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
                 : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
             }`}
           >
-            Alle Bereiche
+            {isEn ? 'All Areas' : isLv ? 'Visi līmeņi' : 'Alle Bereiche'}
           </button>
           <button
             type="button"
@@ -355,7 +355,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
-            <span>Wurzeln (Wer bin ich?)</span>
+            <span>{isEn ? 'Roots (Identity & Values)' : isLv ? 'Saknes (Identitāte)' : 'Wurzeln (Wer bin ich?)'}</span>
           </button>
           <button
             type="button"
@@ -367,7 +367,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             }`}
           >
             <Repeat className="w-3.5 h-3.5" />
-            <span>Stamm (Was tue ich?)</span>
+            <span>{isEn ? 'Trunk (Rhythms & Habits)' : isLv ? 'Stumbrs (Ritmi)' : 'Stamm (Was tue ich?)'}</span>
           </button>
           <button
             type="button"
@@ -379,7 +379,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             }`}
           >
             <Target className="w-3.5 h-3.5" />
-            <span>Krone (Wohin wirke ich?)</span>
+            <span>{isEn ? 'Crown (Action & Sovereignty)' : isLv ? 'Vainags (Rīcība)' : 'Krone (Wohin wirke ich?)'}</span>
           </button>
         </div>
       )}

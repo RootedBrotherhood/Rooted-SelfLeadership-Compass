@@ -33,6 +33,7 @@ interface ResetDayCardProps {
   onSwitchToFreeMode?: () => void;
   onOpenKickoff?: () => void;
   onOpenGuide?: () => void;
+  onOpenGuidelines?: () => void;
 }
 
 export const ResetDayCard: React.FC<ResetDayCardProps> = ({
@@ -44,10 +45,12 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onSwitchToFreeMode,
   onOpenKickoff,
   onOpenGuide,
+  onOpenGuidelines,
 }) => {
   const isDe = language === 'de';
   const isLv = language === 'lv';
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isRulesExpanded, setIsRulesExpanded] = useState(false);
   const [showSkoolModal, setShowSkoolModal] = useState(false);
   const [snippetInput, setSnippetInput] = useState(
     resetSettings.closingLetterSnippet || ''
@@ -186,6 +189,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            {onOpenGuidelines && (
+              <button
+                type="button"
+                onClick={onOpenGuidelines}
+                className="text-[11px] font-medium text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                title={isDe ? 'Reset verstehen & Richtlinien' : isLv ? 'Izprast Reset & Vadlīnijas' : 'Understanding Reset & Guidelines'}
+              >
+                <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span className="hidden sm:inline">{isDe ? 'Richtlinien' : isLv ? 'Vadlīnijas' : 'Guidelines'}</span>
+              </button>
+            )}
+
             {onOpenGuide && (
               <button
                 type="button"
@@ -314,72 +329,154 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
-          {/* TRACK A: ORIGINAL-RESET STANDARDS */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDD6C8]/60 pb-2.5">
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#2E4736]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                  Empfohlene Richtlinien & Praxis ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
-                </h3>
-              </div>
-
-              {/* Level Umschalter */}
-              <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#DDD6C8]">
+          {/* TRACK A: ORIGINAL-RESET STANDARDS (Einklappbar, standardmäßig geschlossen) */}
+          <div className="rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 overflow-hidden transition-all">
+            {!isRulesExpanded ? (
+              <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <button
                   type="button"
-                  onClick={() => handleLevelChange(1)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                    level === 1
-                      ? 'bg-[#2E4736] text-white'
-                      : 'text-stone-500 hover:text-stone-800'
-                  }`}
+                  onClick={() => setIsRulesExpanded(true)}
+                  className="flex items-center gap-2 text-left cursor-pointer group flex-1 min-w-0"
+                  title={isDe ? 'Regeln & Standards aufklappen' : isLv ? 'Atvērt noteikumus' : 'Expand rules & standards'}
                 >
-                  Level 1 (Kern)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLevelChange(2)}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                    level === 2
-                      ? 'bg-[#8E644D] text-white'
-                      : 'text-stone-500 hover:text-stone-800'
-                  }`}
-                >
-                  {isDe ? 'Level 2 (Vertieft)' : isLv ? '2. līmenis (Padziļināts)' : 'Level 2 (Deepened)'}
-                </button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-[#556358] leading-relaxed">
-              {isDe
-                ? 'Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:'
-                : isLv
-                ? 'Pārbaudītas vadlīnijas no Lasses Rooted programmas. Tās kalpo kā orientieris un iedvesma — brīvi pielāgo tās savai situācijai:'
-                : "Proven guidelines from Lasse's Rooted curriculum. They serve as orientation and inspiration — freely choose and adapt them to your personal life situation:"}
-            </p>
-
-            <ul className="space-y-1.5 text-xs text-[#1C261F]">
-              {currentDayData.originalStandards.level1.map((item, idx) => (
-                <li key={`l1-${idx}`} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-1.5 shrink-0" />
-                  <span className="leading-snug">{item}</span>
-                </li>
-              ))}
-              {level === 2 &&
-                currentDayData.originalStandards.level2.map((item, idx) => (
-                  <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#8E644D] mt-1.5 shrink-0" />
-                    <span className="leading-snug">
-                      <strong>[Level 2]</strong> {item}
+                  <Shield className="w-4 h-4 text-[#2E4736] shrink-0 group-hover:scale-110 transition-transform" />
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                      {isDe ? 'Empfohlene Richtlinien & Praxis' : isLv ? 'Vadlīnijas & Prakse' : 'Recommended Guidelines & Practice'}
                     </span>
-                  </li>
-                ))}
-            </ul>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">
+                      {level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'}
+                    </span>
+                    <span className="text-[10px] text-[#556358] font-medium">
+                      ({level === 1 ? currentDayData.originalStandards.level1.length : currentDayData.originalStandards.level1.length + currentDayData.originalStandards.level2.length} {isDe ? 'Standards' : 'standards'})
+                    </span>
+                  </div>
+                </button>
 
-            {currentDayData.originalStandards.note && (
-              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 leading-snug">
-                <strong>{isDe ? 'Hinweis:' : isLv ? 'Piezīme:' : 'Note:'}</strong> {currentDayData.originalStandards.note}
+                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  {onOpenGuidelines && (
+                    <button
+                      type="button"
+                      onClick={onOpenGuidelines}
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#DDD6C8] hover:bg-stone-50 text-[11px] font-semibold text-[#2E4736] transition-colors cursor-pointer inline-flex items-center gap-1"
+                      title={isDe ? 'Reset-Richtlinien & Grenzen öffnen' : 'Open guidelines'}
+                    >
+                      <Shield className="w-3 h-3 text-[#2E4736]" />
+                      <span>{isDe ? 'Richtlinien' : 'Guidelines'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsRulesExpanded(true)}
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#DDD6C8] hover:bg-stone-50 text-[11px] font-semibold text-stone-700 transition-colors cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <span>{isDe ? 'Regeln anzeigen' : isLv ? 'Rādīt noteikumus' : 'Show rules'}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-stone-500" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 space-y-3 animate-in fade-in duration-150">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDD6C8]/60 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-[#2E4736]" />
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                      {isDe ? 'Empfohlene Richtlinien & Praxis' : 'Recommended Guidelines & Practice'} ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {/* Level Umschalter */}
+                    <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#DDD6C8]">
+                      <button
+                        type="button"
+                        onClick={() => handleLevelChange(1)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                          level === 1
+                            ? 'bg-[#2E4736] text-white'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        Level 1 (Kern)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleLevelChange(2)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+                          level === 2
+                            ? 'bg-[#8E644D] text-white'
+                            : 'text-stone-500 hover:text-stone-800'
+                        }`}
+                      >
+                        {isDe ? 'Level 2 (Vertieft)' : isLv ? '2. līmenis (Padziļināts)' : 'Level 2 (Deepened)'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsRulesExpanded(false)}
+                      className="px-2 py-1 rounded-lg bg-white border border-[#DDD6C8] hover:bg-stone-50 text-[10px] font-semibold text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0"
+                      title={isDe ? 'Regelblock einklappen' : 'Collapse rules'}
+                    >
+                      <span>{isDe ? 'Einklappen' : 'Collapse'}</span>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-[#556358] leading-relaxed">
+                  {isDe
+                    ? 'Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:'
+                    : isLv
+                    ? 'Pārbaudītas vadlīnijas no Lasses Rooted programmas. Tās kalpo kā orientieris un iedvesma — brīvi pielāgo tās savai situācijai:'
+                    : "Proven guidelines from Lasse's Rooted curriculum. They serve as orientation and inspiration — freely choose and adapt them to your personal life situation:"}
+                </p>
+
+                <ul className="space-y-1.5 text-xs text-[#1C261F]">
+                  {currentDayData.originalStandards.level1.map((item, idx) => (
+                    <li key={`l1-${idx}`} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-1.5 shrink-0" />
+                      <span className="leading-snug">{item}</span>
+                    </li>
+                  ))}
+                  {level === 2 &&
+                    currentDayData.originalStandards.level2.map((item, idx) => (
+                      <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#8E644D] mt-1.5 shrink-0" />
+                        <span className="leading-snug">
+                          <strong>[Level 2]</strong> {item}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+
+                {currentDayData.originalStandards.note && (
+                  <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 leading-snug">
+                    <strong>{isDe ? 'Hinweis:' : isLv ? 'Piezīme:' : 'Note:'}</strong> {currentDayData.originalStandards.note}
+                  </div>
+                )}
+
+                {/* Footer bar inside expanded rules */}
+                <div className="pt-2 flex items-center justify-between border-t border-[#DDD6C8]/60 text-[11px]">
+                  {onOpenGuidelines && (
+                    <button
+                      type="button"
+                      onClick={onOpenGuidelines}
+                      className="text-[#2E4736] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Shield className="w-3.5 h-3.5" />
+                      <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen' : 'Full Reset Guidelines & Boundaries'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsRulesExpanded(false)}
+                    className="text-stone-500 hover:text-stone-800 font-medium inline-flex items-center gap-1 cursor-pointer ml-auto"
+                  >
+                    <span>{isDe ? 'Weniger anzeigen' : 'Show less'}</span>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
           </div>

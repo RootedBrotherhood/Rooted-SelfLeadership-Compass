@@ -14,7 +14,10 @@ CREATE TABLE IF NOT EXISTS public.rooted_sync (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 2. Row Level Security (RLS) sicherstellen
+-- 2. Berechtigungen vergeben (damit PostgreSQL Zugriffe an RLS delegiert)
+GRANT ALL ON TABLE public.rooted_sync TO authenticated, anon, service_role;
+
+-- 3. Row Level Security (RLS) sicherstellen
 ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
 
 -- 3. Vorherige Richtlinien entfernen
