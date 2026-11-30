@@ -1,4 +1,6 @@
-// Datumsfunktionen für konsistente lokale Zeitzonenhandhabung ohne Verschiebungen
+import { Language } from '../types';
+
+// Date utilities for consistent local timezone handling without shifts
 
 export function getLocalDateString(d = new Date()): string {
   const year = d.getFullYear();
@@ -18,27 +20,33 @@ export function shiftDateString(dateStr: string, daysDelta: number): string {
   return getLocalDateString(d);
 }
 
-export function formatHumanDate(dateStr: string): string {
+export function formatHumanDate(dateStr: string, language: Language = 'en'): string {
   const today = getLocalDateString();
   const yesterday = shiftDateString(today, -1);
   const tomorrow = shiftDateString(today, 1);
 
+  const locale = language === 'de' ? 'de-DE' : language === 'lv' ? 'lv-LV' : 'en-US';
   const dateObj = parseLocalDate(dateStr);
-  const weekday = dateObj.toLocaleDateString('de-DE', { weekday: 'long' });
-  const dayAndMonth = dateObj.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+  const weekday = dateObj.toLocaleDateString(locale, { weekday: 'long' });
+  const dayAndMonth = dateObj.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+
+  const todayLabel = language === 'de' ? 'Heute' : language === 'lv' ? 'Šodien' : 'Today';
+  const yesterdayLabel = language === 'de' ? 'Gestern' : language === 'lv' ? 'Vakar' : 'Yesterday';
+  const tomorrowLabel = language === 'de' ? 'Morgen' : language === 'lv' ? 'Rīt' : 'Tomorrow';
 
   if (dateStr === today) {
-    return `Heute (${weekday}, ${dayAndMonth})`;
+    return `${todayLabel} (${weekday}, ${dayAndMonth})`;
   } else if (dateStr === yesterday) {
-    return `Gestern (${weekday}, ${dayAndMonth})`;
+    return `${yesterdayLabel} (${weekday}, ${dayAndMonth})`;
   } else if (dateStr === tomorrow) {
-    return `Morgen (${weekday}, ${dayAndMonth})`;
+    return `${tomorrowLabel} (${weekday}, ${dayAndMonth})`;
   }
 
   return `${weekday}, ${dayAndMonth} ${dateObj.getFullYear()}`;
 }
 
-export function formatShortDate(dateStr: string): string {
+export function formatShortDate(dateStr: string, language: Language = 'en'): string {
+  const locale = language === 'de' ? 'de-DE' : language === 'lv' ? 'lv-LV' : 'en-US';
   const dateObj = parseLocalDate(dateStr);
-  return dateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  return dateObj.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
 }

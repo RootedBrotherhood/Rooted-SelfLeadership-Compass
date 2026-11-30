@@ -43,6 +43,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   const [includeDailyAnchor, setIncludeDailyAnchor] = useState(true);
   const [showContextOptions, setShowContextOptions] = useState(false);
 
+  const isEn = (state.language || 'en') === 'en';
+  const isLv = state.language === 'lv';
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const today = getLocalDateString();
   const todayCheckIn = state.checkIns[today];
@@ -65,7 +67,15 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   const hasApiKey = Boolean(state.aiSettings?.apiKey && state.aiSettings.apiKey.trim().length > 5);
 
   const handleClearChat = () => {
-    if (window.confirm('Möchtest du den bisherigen Chatverlauf wirklich leeren?')) {
+    if (
+      window.confirm(
+        isEn
+          ? 'Do you really want to clear the chat history?'
+          : isLv
+          ? 'Vai tiešām vēlaties notīrīt tērzēšanas vēsturi?'
+          : 'Möchtest du den bisherigen Chatverlauf wirklich leeren?'
+      )
+    ) {
       onUpdateChatMessages([]);
     }
   };
@@ -129,7 +139,13 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
     if (!content || isLoading) return;
 
     if (!hasApiKey) {
-      setErrorMessage('Bitte hinterlege zuerst deinen API-Schlüssel in den Einstellungen.');
+      setErrorMessage(
+        isEn
+          ? 'Please enter your API key in Settings first.'
+          : isLv
+          ? 'Lūdzu, vispirms ievadiet savu API atslēgu iestatījumos.'
+          : 'Bitte hinterlege zuerst deinen API-Schlüssel in den Einstellungen.'
+      );
       return;
     }
 
@@ -183,13 +199,17 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
 
       if (!response.ok) {
         const errText = await response.text();
-        throw new Error(`API Fehler (${response.status}): ${errText.slice(0, 150)}`);
+        throw new Error(`API Error (${response.status}): ${errText.slice(0, 150)}`);
       }
 
       const json = await response.json();
       const replyContent =
         json.choices?.[0]?.message?.content?.trim() ||
-        'Ich konnte dazu gerade keine Antwort formulieren. Bitte versuche es erneut.';
+        (isEn
+          ? 'I could not formulate a reply right now. Please try again.'
+          : isLv
+          ? 'Pašlaik nevarēju noformulēt atbildi. Lūdzu, mēģiniet vēlreiz.'
+          : 'Ich konnte dazu gerade keine Antwort formulieren. Bitte versuche es erneut.');
 
       const assistantMsg: ChatMessage = {
         id: 'msg-' + Date.now(),
@@ -201,7 +221,14 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
       onUpdateChatMessages([...newMessages, assistantMsg]);
     } catch (err: any) {
       console.error('Chat error:', err);
-      setErrorMessage(err.message || 'Verbindung zum KI-Dienst fehlgeschlagen.');
+      setErrorMessage(
+        err.message ||
+          (isEn
+            ? 'Connection to AI service failed.'
+            : isLv
+            ? 'Savienojums ar AI pakalpojumu neizdevās.'
+            : 'Verbindung zum KI-Dienst fehlgeschlagen.')
+      );
     } finally {
       setIsLoading(false);
     }
@@ -214,28 +241,51 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
     }
   };
 
-  const promptSuggestions = [
-    {
-      icon: <Sparkles className="w-3.5 h-3.5 text-emerald-600" />,
-      label: 'Nächsten machbaren Schritt finden',
-      text: 'Ich möchte bei meinem wichtigsten Vorhaben vorankommen. Hilf mir, die nächsten 15 Minuten in eine klare, konkrete Handlung zu übersetzen.',
-    },
-    {
-      icon: <Flame className="w-3.5 h-3.5 text-amber-500" />,
-      label: 'Widerstand / Blockade lösen',
-      text: 'Ich spüre gerade inneren Widerstand und Prokrastination bei meiner wichtigsten Aufgabe. Wie kann ich die kleinste machbare 10-Minuten-Version starten?',
-    },
-    {
-      icon: <Compass className="w-3.5 h-3.5 text-emerald-600" />,
-      label: 'Rückkehr nach Unterbrechung',
-      text: 'Ich habe mein Commitment die letzten Tage pausiert. Hilf mir, ohne Schuldgefühle und mit Leichtigkeit heute wieder einzusteigen.',
-    },
-    {
-      icon: <Lightbulb className="w-3.5 h-3.5 text-indigo-500" />,
-      label: 'Fokus für heute klären',
-      text: 'Was ist heute angesichts meines Energielevels und meiner Identität der eine Schritt, der wirklich einen Unterschied macht?',
-    },
-  ];
+  const promptSuggestions = isEn
+    ? [
+        {
+          icon: <Sparkles className="w-3.5 h-3.5 text-emerald-600" />,
+          label: 'Find the next doable step',
+          text: 'I want to make progress on my most important goal. Help me turn the next 15 minutes into a clear, concrete action.',
+        },
+        {
+          icon: <Flame className="w-3.5 h-3.5 text-amber-500" />,
+          label: 'Resolve resistance / block',
+          text: 'I feel inner resistance and procrastination on my most important task. How can I start the smallest doable 10-minute version?',
+        },
+        {
+          icon: <Compass className="w-3.5 h-3.5 text-emerald-600" />,
+          label: 'Return after an interruption',
+          text: 'I paused my commitment over the past few days. Help me step back in today with ease and zero guilt.',
+        },
+        {
+          icon: <Lightbulb className="w-3.5 h-3.5 text-indigo-500" />,
+          label: "Clarify today's focus",
+          text: 'Given my energy level and my identity today, what is the one step that truly makes a difference?',
+        },
+      ]
+    : [
+        {
+          icon: <Sparkles className="w-3.5 h-3.5 text-emerald-600" />,
+          label: 'Nächsten machbaren Schritt finden',
+          text: 'Ich möchte bei meinem wichtigsten Vorhaben vorankommen. Hilf mir, die nächsten 15 Minuten in eine klare, konkrete Handlung zu übersetzen.',
+        },
+        {
+          icon: <Flame className="w-3.5 h-3.5 text-amber-500" />,
+          label: 'Widerstand / Blockade lösen',
+          text: 'Ich spüre gerade inneren Widerstand und Prokrastination bei meiner wichtigsten Aufgabe. Wie kann ich die kleinste machbare 10-Minuten-Version starten?',
+        },
+        {
+          icon: <Compass className="w-3.5 h-3.5 text-emerald-600" />,
+          label: 'Rückkehr nach Unterbrechung',
+          text: 'Ich habe mein Commitment die letzten Tage pausiert. Hilf mir, ohne Schuldgefühle und mit Leichtigkeit heute wieder einzusteigen.',
+        },
+        {
+          icon: <Lightbulb className="w-3.5 h-3.5 text-indigo-500" />,
+          label: 'Fokus für heute klären',
+          text: 'Was ist heute angesichts meines Energielevels und meiner Identität der eine Schritt, der wirklich einen Unterschied macht?',
+        },
+      ];
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fadeIn">
@@ -256,7 +306,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                 </span>
               </div>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Klarheit, Reflexion & machbare nächste Schritte
+                {isEn ? 'Clarity, reflection & doable next steps' : isLv ? 'Skaidrība, refleksija un nākamie soļi' : 'Klarheit, Reflexion & machbare nächste Schritte'}
               </p>
             </div>
           </div>
@@ -265,7 +315,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
             {messages.length > 0 && (
               <button
                 onClick={handleClearChat}
-                title="Chatverlauf leeren"
+                title={isEn ? 'Clear chat history' : isLv ? 'Notīrīt vēsturi' : 'Chatverlauf leeren'}
                 className="p-2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
@@ -280,7 +330,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
           </div>
         </div>
 
-        {/* Kontext-Auswahl & Privatsphäre-Bar */}
+        {/* Context Selection & Privacy Bar */}
         <div className="px-5 py-2.5 bg-stone-100/70 dark:bg-stone-800/50 border-b border-stone-200/70 dark:border-stone-800 text-xs">
           <div className="flex items-center justify-between">
             <button
@@ -288,9 +338,9 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
               className="flex items-center gap-1.5 font-medium text-stone-700 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-400"
             >
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Geteilter Kontext im Prompt</span>
+              <span>{isEn ? 'Shared Context in Prompt' : isLv ? 'Kopīgotais konteksts' : 'Geteilter Kontext im Prompt'}</span>
               <span className="text-[11px] text-stone-500 font-normal">
-                ({[includeIdentity, includeTodayCheckIn, includeCommitments, includeDailyAnchor].filter(Boolean).length} aktiv)
+                ({[includeIdentity, includeTodayCheckIn, includeCommitments, includeDailyAnchor].filter(Boolean).length} {isEn ? 'active' : isLv ? 'aktīvi' : 'aktiv'})
               </span>
             </button>
             {onOpenSettings && (
@@ -299,7 +349,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                 className="flex items-center gap-1 text-stone-500 hover:text-stone-700 dark:hover:text-stone-300"
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>API-Settings</span>
+                <span>{isEn ? 'API Settings' : 'API-Settings'}</span>
               </button>
             )}
           </div>
@@ -313,7 +363,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                   onChange={(e) => setIncludeIdentity(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>Identität & Werte</span>
+                <span>{isEn ? 'Identity & Values' : isLv ? 'Identitāte un vērtības' : 'Identität & Werte'}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -322,7 +372,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                   onChange={(e) => setIncludeTodayCheckIn(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>Heutiger Check-in</span>
+                <span>{isEn ? "Today's Check-in" : isLv ? 'Šodienas Check-in' : 'Heutiger Check-in'}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -331,7 +381,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                   onChange={(e) => setIncludeCommitments(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>Commitments & Handlungen</span>
+                <span>{isEn ? 'Commitments & Actions' : isLv ? 'Apņemšanās un darbības' : 'Commitments & Handlungen'}</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -340,7 +390,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                   onChange={(e) => setIncludeDailyAnchor(e.target.checked)}
                   className="rounded text-emerald-600 focus:ring-emerald-500"
                 />
-                <span>Tages-Anker</span>
+                <span>{isEn ? 'Daily Anchor' : isLv ? 'Dienas enkurs' : 'Tages-Anker'}</span>
               </label>
             </div>
           )}
@@ -352,16 +402,22 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
             <div className="flex items-start gap-2.5">
               <Sparkles className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
               <div className="space-y-1.5">
-                <p className="font-semibold">Kein KI-Schlüssel hinterlegt</p>
+                <p className="font-semibold">
+                  {isEn ? 'No AI key configured' : isLv ? 'Nav norādīta AI atslēga' : 'Kein KI-Schlüssel hinterlegt'}
+                </p>
                 <p className="text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
-                  Rooted erfindet keine Schein-Antworten. Um echte Coaching-Antworten von OpenRouter oder OpenAI zu erhalten, trage deinen API-Schlüssel in den Einstellungen ein.
+                  {isEn
+                    ? 'Rooted never fabricates fake responses. To receive real coaching insights from OpenRouter or OpenAI, please add your API key in Settings.'
+                    : isLv
+                    ? 'Rooted neizgudro viltus atbildes. Lai saņemtu reālu koučinga atbalstu no OpenRouter vai OpenAI, pievienojiet savu API atslēgu iestatījumos.'
+                    : 'Rooted erfindet keine Schein-Antworten. Um echte Coaching-Antworten von OpenRouter oder OpenAI zu erhalten, trage deinen API-Schlüssel in den Einstellungen ein.'}
                 </p>
                 {onOpenSettings && (
                   <button
                     onClick={onOpenSettings}
                     className="inline-flex items-center gap-1.5 font-medium text-amber-950 dark:text-amber-100 underline decoration-amber-400 hover:text-emerald-700 transition-colors pt-1"
                   >
-                    Jetzt API-Key in Einstellungen eintragen &rarr;
+                    {isEn ? 'Add API key in Settings now →' : isLv ? 'Pievienot API atslēgu iestatījumos →' : 'Jetzt API-Key in Einstellungen eintragen →'}
                   </button>
                 )}
               </div>
@@ -377,10 +433,14 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                 <Sparkles className="w-6 h-6 text-emerald-600" />
               </div>
               <h4 className="font-serif text-base font-semibold text-stone-800 dark:text-stone-200">
-                Womit möchtest du starten?
+                {isEn ? 'Where would you like to start?' : isLv ? 'Ar ko vēlaties sākt?' : 'Womit möchtest du starten?'}
               </h4>
               <p className="text-xs max-w-sm mt-1 mb-6 text-stone-500">
-                Dein Coach hilft dir, Gedanken zu sortieren, Widerstand bei deinen Commitments zu lösen und realistische nächste Schritte zu wählen.
+                {isEn
+                  ? 'Your coach helps you organize your thoughts, dissolve resistance around commitments, and choose realistic next steps.'
+                  : isLv
+                  ? 'Jūsu koučs palīdz sakārtot domas, pārvarēt pretestību un izvēlēties reālistiskus nākamos soļus.'
+                  : 'Dein Coach hilft dir, Gedanken zu sortieren, Widerstand bei deinen Commitments zu lösen und realistische nächste Schritte zu wählen.'}
               </p>
 
               {/* Quick Prompt Cards */}
@@ -460,7 +520,7 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Schreibe deine Gedanken oder Frage..."
+              placeholder={isEn ? 'Write your thoughts or question...' : isLv ? 'Uzrakstiet savas domas vai jautājumu...' : 'Schreibe deine Gedanken oder Frage...'}
               rows={2}
               className="flex-1 bg-transparent px-3 py-1.5 text-sm resize-none focus:outline-hidden text-stone-800 dark:text-stone-100 placeholder-stone-400"
             />
@@ -478,14 +538,18 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
                 onClick={() => handleSendMessage()}
                 disabled={!inputText.trim() || isLoading}
                 className="p-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
-                title="Nachricht senden (Enter)"
+                title={isEn ? 'Send message (Enter)' : isLv ? 'Nosūtīt ziņu (Enter)' : 'Nachricht senden (Enter)'}
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
           </div>
           <p className="text-[10px] text-stone-400 dark:text-stone-500 mt-2 text-center">
-            Private direkte API-Kommunikation. Deine Daten werden nicht für KI-Training gespeichert.
+            {isEn
+              ? 'Private direct API communication. Your data is never stored for AI training.'
+              : isLv
+              ? 'Privāta tiešā API saziņa. Jūsu dati netiek glabāti AI apmācībai.'
+              : 'Private direkte API-Kommunikation. Deine Daten werden nicht für KI-Training gespeichert.'}
           </p>
         </div>
       </div>

@@ -128,11 +128,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </span>
             <div className="space-y-0.5">
               <p className="font-bold text-[#1C261F]">
-                Schön, dass du wieder da bist.
+                {isDe ? 'Schön, dass du wieder da bist.' : isLv ? 'Prieks tevi atkal redzēt.' : 'Good to see you back.'}
               </p>
               <p className="text-[#556358] text-[11px] leading-relaxed">
-                Der Reset geht genau da weiter, wo du bist — kein Zähler auf Null, keine Scham.
-                Du bist bei Tag {currentDayNum}. Möchtest du heute hier anknüpfen?
+                {isDe
+                  ? `Der Reset geht genau da weiter, wo du bist — kein Zähler auf Null, keine Scham. Du bist bei Tag ${currentDayNum}. Möchtest du heute hier anknüpfen?`
+                  : isLv
+                  ? `Reset turpinās tieši no vietas, kur paliki — nekādas vainas apziņas. Tu esi ${currentDayNum}. dienā. Vai vēlies šodien turpināt?`
+                  : `The reset continues right where you are — no resetting to zero, no shame. You are on Day ${currentDayNum}. Would you like to continue here today?`}
               </p>
             </div>
           </div>
@@ -142,14 +145,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               onClick={handleDismissPause}
               className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer"
             >
-              Hier weitermachen
+              {isDe ? 'Hier weitermachen' : isLv ? 'Turpināt šeit' : 'Continue here'}
             </button>
             <button
               type="button"
               onClick={handleDismissPause}
               className="px-2.5 py-1.5 text-stone-500 hover:text-stone-700 text-[11px] cursor-pointer"
             >
-              Ausblenden
+              {isDe ? 'Ausblenden' : isLv ? 'Paslēpt' : 'Dismiss'}
             </button>
           </div>
         </div>
@@ -162,14 +165,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF0EB] text-[#2E4736]">
                 <Flame className="w-3 h-3 text-[#2E4736]" />
-                10-Tage-Reset · Brotherhood
+                {isDe ? '10-Tage-Reset · Brotherhood' : isLv ? '10 Dienu Reset · Brotherhood' : '10-Day Reset · Brotherhood'}
               </span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">
                 {currentDayData.stageTitle}
               </span>
               {isCompleted && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                  <Check className="w-3 h-3" /> Vollendet
+                  <Check className="w-3 h-3" /> {isDe ? 'Vollendet' : isLv ? 'Pabeigts' : 'Completed'}
                 </span>
               )}
             </div>
@@ -212,7 +215,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 type="button"
                 onClick={onOpenSettings}
                 className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
-                title="Einstellungen anpassen"
+                title={isDe ? 'Einstellungen anpassen' : isLv ? 'Mainīt iestatījumus' : 'Adjust settings'}
               >
                 {isDe ? 'Optionen' : isLv ? 'Iestatījumi' : 'Options'}
               </button>
@@ -223,7 +226,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 type="button"
                 onClick={onSwitchToFreeMode}
                 className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
-                title="Zurück zur freien Tagesansicht"
+                title={isDe ? 'Zurück zur freien Tagesansicht' : isLv ? 'Atpakaļ uz brīvo dienas skatu' : 'Back to free daily view'}
               >
                 {isDe ? 'Frei nutzen' : isLv ? 'Brīvs režīms' : 'Free Mode'}
               </button>
@@ -233,7 +236,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
               className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold"
-              title={isExpanded ? 'Einklappen' : 'Details öffnen'}
+              title={isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details öffnen' : isLv ? 'Atvērt detaļas' : 'Open details')}
             >
               <span>{isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details' : isLv ? 'Detaļas' : 'Details')}</span>
               {isExpanded ? (
@@ -343,13 +346,17 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       : 'text-stone-500 hover:text-stone-800'
                   }`}
                 >
-                  Level 2 (Vertieft)
+                  {isDe ? 'Level 2 (Vertieft)' : isLv ? '2. līmenis (Padziļināts)' : 'Level 2 (Deepened)'}
                 </button>
               </div>
             </div>
 
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:
+              {isDe
+                ? 'Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:'
+                : isLv
+                ? 'Pārbaudītas vadlīnijas no Lasses Rooted programmas. Tās kalpo kā orientieris un iedvesma — brīvi pielāgo tās savai situācijai:'
+                : "Proven guidelines from Lasse's Rooted curriculum. They serve as orientation and inspiration — freely choose and adapt them to your personal life situation:"}
             </p>
 
             <ul className="space-y-1.5 text-xs text-[#1C261F]">
@@ -372,40 +379,42 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
             {currentDayData.originalStandards.note && (
               <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900 leading-snug">
-                <strong>Hinweis:</strong> {currentDayData.originalStandards.note}
+                <strong>{isDe ? 'Hinweis:' : isLv ? 'Piezīme:' : 'Note:'}</strong> {currentDayData.originalStandards.note}
               </div>
             )}
           </div>
 
-          {/* TRACK B: DER BEGLEITENDE KOMPASS-IMPULS */}
+          {/* TRACK B: COMPASS COMPANION */}
           <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] space-y-3">
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-emerald-800" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                Kompass-Begleiter: Dein Impuls & Mikro-Schritt
+                {isDe ? 'Kompass-Begleiter: Dein Impuls & Mikro-Schritt' : isLv ? 'Kompasa pavadonis: Impulss & Mikrosolis' : 'Compass Companion: Impulse & Micro-Action'}
               </h3>
             </div>
 
-            {/* Impuls */}
+            {/* Impulse */}
             <blockquote className="p-3 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-xs font-serif italic text-stone-800 leading-relaxed">
-              „{currentDayData.compassCompanion.impulse}“
+              {isDe ? `„${currentDayData.compassCompanion.impulse}“` : `"${currentDayData.compassCompanion.impulse}"`}
             </blockquote>
 
-            {/* Reflexionsfrage */}
+            {/* Reflection Prompt */}
             <div className="space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#556358]">
-                Reflexions-Frage
+                {isDe ? 'Reflexions-Frage' : isLv ? 'Refleksijas jautājums' : 'Reflection Question'}
               </div>
               <p className="text-xs text-[#1C261F] leading-relaxed">
                 {currentDayData.compassCompanion.reflectionPrompt}
               </p>
             </div>
 
-            {/* Mikro-Handlung mit Button zur Übernahme */}
+            {/* Micro-Action with Set Key Step Button */}
             <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200/70 space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 flex items-center justify-between">
-                <span>Konkreter Mikro-Schritt für heute</span>
-                <span className="text-[10px] font-normal text-emerald-700">1 machbare Tat</span>
+                <span>{isDe ? 'Konkreter Mikro-Schritt für heute' : isLv ? 'Konkrēts mikrosolis šodienai' : 'Concrete micro-action for today'}</span>
+                <span className="text-[10px] font-normal text-emerald-700">
+                  {isDe ? '1 machbare Tat' : isLv ? '1 reāla darbība' : '1 doable action'}
+                </span>
               </div>
               <p className="text-xs text-emerald-950 font-medium leading-snug">
                 {currentDayData.compassCompanion.microAction}
@@ -418,7 +427,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Als heutigen Kernfokus übernehmen</span>
+                  <span>{isDe ? 'Als heutigen Kernfokus übernehmen' : isLv ? 'Pieņemt kā galveno fokusu' : 'Set as today’s core focus'}</span>
                 </button>
               )}
             </div>

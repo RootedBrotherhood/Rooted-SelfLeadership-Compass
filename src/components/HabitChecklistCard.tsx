@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Habit, Goal } from '../types';
+import { Habit, Goal, Language } from '../types';
 import { Check, Plus, ArrowRight, Briefcase, ShieldCheck } from 'lucide-react';
 
 interface HabitChecklistCardProps {
   date: string;
   habits: Habit[];
   goals: Goal[];
+  language?: Language;
   onToggleHabit: (habitId: string, date: string) => void;
   onOpenHabitsTab: () => void;
 }
@@ -14,9 +15,12 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   date,
   habits,
   goals,
+  language = 'en',
   onToggleHabit,
   onOpenHabitsTab,
 }) => {
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [filterType, setFilterType] = useState<'all' | 'personal' | 'business' | 'abstinence'>('all');
 
   const dayOfWeek = new Date(date).getDay(); // 0 = So, 6 = Sa
@@ -41,16 +45,15 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   const completedCount = allRelevantForDate.filter((h) => h.completedDates.includes(date)).length;
   const totalCount = allRelevantForDate.length;
 
-  const categoryLabels: Record<string, string> = {
-    grounding: 'Erdung',
-    body: 'Körper',
-    mind: 'Geist',
-    focus: 'Fokus',
-  };
+  const categoryLabels: Record<string, string> = isEn
+    ? { grounding: 'Grounding', body: 'Body', mind: 'Mind', focus: 'Focus' }
+    : isLv
+    ? { grounding: 'Sazemēšanās', body: 'Ķermenis', mind: 'Prāts', focus: 'Fokuss' }
+    : { grounding: 'Erdung', body: 'Körper', mind: 'Geist', focus: 'Fokus' };
 
   return (
     <div className="rooted-card p-5 space-y-4">
-      {/* Kopfzeile */}
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-[#EDE8DE] text-[#2E4736] flex items-center justify-center font-bold text-xs">
@@ -58,10 +61,10 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-serif font-bold text-[#1C261F]">
-              Wurzel-Rituale & Routinen
+              {isEn ? 'Root Rituals & Routines' : isLv ? 'Sakņu rituāli un rutīnas' : 'Wurzel-Rituale & Routinen'}
             </h3>
             <p className="text-xs text-[#556358]">
-              Innere Anker, Outreach-Routinen & Tage in Klarheit.
+              {isEn ? 'Inner anchors, outreach routines & days in clarity.' : isLv ? 'Iekšējie enkuri, rutīnas un dienas skaidrībā.' : 'Innere Anker, Outreach-Routinen & Tage in Klarheit.'}
             </p>
           </div>
         </div>
@@ -72,7 +75,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
               {completedCount} / {totalCount}
             </span>
             {completedCount === totalCount && (
-              <span title="Alle heutigen Rituale erfüllt!">✨</span>
+              <span title={isEn ? "All today's rituals completed!" : isLv ? 'Visi šodienas rituāli izpildīti!' : 'Alle heutigen Rituale erfüllt!'}>✨</span>
             )}
           </div>
         )}
@@ -89,7 +92,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
               : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
-          Alle
+          {isEn ? 'All' : isLv ? 'Visi' : 'Alle'}
         </button>
         <button
           type="button"
@@ -125,21 +128,21 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
           }`}
         >
           <ShieldCheck className="w-3 h-3" />
-          <span>Klarheit</span>
+          <span>{isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}</span>
         </button>
       </div>
 
-      {/* Habit-Liste */}
+      {/* Habit-List */}
       {relevantHabits.length === 0 ? (
         <div className="text-center py-4 bg-[#FAF7F2] rounded-xl border border-dashed border-[#DDD6C8] text-xs text-[#556358] space-y-2">
-          <p>Keine Einträge für diesen Filter vorhanden.</p>
+          <p>{isEn ? 'No entries for this filter.' : isLv ? 'Šim filtram nav ierakstu.' : 'Keine Einträge für diesen Filter vorhanden.'}</p>
           <button
             type="button"
             onClick={onOpenHabitsTab}
             className="text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            Neues Ritual oder Routine anlegen
+            {isEn ? 'Create new ritual or routine' : isLv ? 'Izveidot jaunu rituālu vai rutīnu' : 'Neues Ritual oder Routine anlegen'}
           </button>
         </div>
       ) : (
@@ -182,7 +185,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                       </span>
                       {isAbstinence && (
                         <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded">
-                          🕊️ Klarheit
+                          🕊️ {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
                         </span>
                       )}
                       {isBusiness && (
@@ -217,17 +220,17 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         </div>
       )}
 
-      {/* Fußzeile / Link zu allen Ritualen */}
+      {/* Footer / Link to all rituals */}
       <div className="pt-1 flex items-center justify-between text-xs">
         <span className="text-[11px] text-[#7C8B80]">
-          Beständigkeit schlägt Perfektion. Kein Verlust bei Pausen.
+          {isEn ? 'Consistency beats perfection. No loss on pauses.' : isLv ? 'Pastāvība pārspēj pilnību. Nav zaudējuma pauzēs.' : 'Beständigkeit schlägt Perfektion. Kein Verlust bei Pausen.'}
         </span>
         <button
           type="button"
           onClick={onOpenHabitsTab}
           className="text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
         >
-          Alle Rituale verwalten
+          {isEn ? 'Manage all rituals' : isLv ? 'Pārvaldīt visus rituālus' : 'Alle Rituale verwalten'}
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

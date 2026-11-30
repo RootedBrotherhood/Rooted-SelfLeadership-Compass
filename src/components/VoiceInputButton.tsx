@@ -13,12 +13,15 @@ interface VoiceInputButtonProps {
 
 export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
   onTranscript,
-  language = 'de',
+  language = 'en',
   className = '',
-  title = 'Per Sprache diktieren',
+  title,
   whisperApiKey,
   whisperProvider = 'groq',
 }) => {
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
+  const resolvedTitle = title ?? (isEn ? 'Dictate by voice' : isLv ? 'Diktēt ar balsi' : 'Per Sprache diktieren');
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isWebSpeechSupported, setIsWebSpeechSupported] = useState(false);
@@ -109,8 +112,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
               onTranscript(text);
             }
           } catch (err: any) {
-            console.error('Whisper Transkriptionsfehler:', err);
-            alert(`Whisper-Transkription fehlgeschlagen: ${err.message || 'Fehler'}`);
+            console.error('Whisper transcription error:', err);
+            alert(
+              isEn
+                ? `Whisper transcription failed: ${err.message || 'Error'}`
+                : isLv
+                ? `Whisper transkripcija neizdevās: ${err.message || 'Kļūda'}`
+                : `Whisper-Transkription fehlgeschlagen: ${err.message || 'Fehler'}`
+            );
           } finally {
             setIsTranscribing(false);
           }
@@ -121,8 +130,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       mediaRecorderRef.current = mediaRecorder;
       setIsRecording(true);
     } catch (err) {
-      console.error('Mikrofon-Zugriff verweigert:', err);
-      alert('Mikrofon-Zugriff nicht gestattet oder nicht verfügbar.');
+      console.error('Microphone access denied:', err);
+      alert(
+        isEn
+          ? 'Microphone access not permitted or unavailable.'
+          : isLv
+          ? 'Mikrofona piekļuve nav atļauta vai nav pieejama.'
+          : 'Mikrofon-Zugriff nicht gestattet oder nicht verfügbar.'
+      );
       setIsRecording(false);
     }
   };
@@ -148,10 +163,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       return;
     }
 
-    // Modus B: Web Speech API Fallback
+    // Mode B: Web Speech API Fallback
     if (!recognitionRef.current) {
       alert(
-        'Die Web Speech API wird von diesem Browser nicht unterstützt. Tipp: Hinterlege in den Einstellungen einen Groq/Whisper API-Key für KI-Transkription.'
+        isEn
+          ? 'Web Speech API is not supported by this browser. Tip: Add a Groq/Whisper API key in Settings for AI transcription.'
+          : isLv
+          ? 'Šī pārlūkprogramma neatbalsta Web Speech API. Padoms: pievienojiet Groq/Whisper API atslēgu iestatījumos.'
+          : 'Die Web Speech API wird von diesem Browser nicht unterstützt. Tipp: Hinterlege in den Einstellungen einen Groq/Whisper API-Key für KI-Transkription.'
       );
       return;
     }
@@ -184,12 +203,28 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       disabled={isTranscribing}
       title={
         isTranscribing
-          ? 'Whisper KI transkribiert deine Worte...'
+          ? isEn
+            ? 'Whisper AI is transcribing your words...'
+            : isLv
+            ? 'Whisper AI transkribē jūsu vārdus...'
+            : 'Whisper KI transkribiert deine Worte...'
           : isRecording
-          ? 'Aufnahme beenden & einfügen'
+          ? isEn
+            ? 'Stop recording & insert'
+            : isLv
+            ? 'Apturēt ierakstu un ievietot'
+            : 'Aufnahme beenden & einfügen'
           : isWhisperActive
-          ? 'Mit Whisper KI diktieren (hochpräzise)'
-          : `${title} (Tipp: In Einstellungen Whisper für 10x bessere Qualität aktivieren)`
+          ? isEn
+            ? 'Dictate with Whisper AI (high precision)'
+            : isLv
+            ? 'Diktēt ar Whisper AI (augsta precizitāte)'
+            : 'Mit Whisper KI diktieren (hochpräzise)'
+          : isEn
+          ? `${resolvedTitle} (Tip: Enable Whisper in Settings for 10x better quality)`
+          : isLv
+          ? `${resolvedTitle} (Padoms: aktivizējiet Whisper iestatījumos)`
+          : `${resolvedTitle} (Tipp: In Einstellungen Whisper für 10x bessere Qualität aktivieren)`
       }
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
         isTranscribing
@@ -204,20 +239,34 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       {isTranscribing ? (
         <>
           <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
-          <span className="text-[11px] font-semibold">Transkribiere...</span>
+          <span className="text-[11px] font-semibold">
+            {isEn ? 'Transcribing...' : isLv ? 'Transkribē...' : 'Transkribiere...'}
+          </span>
         </>
       ) : isRecording ? (
         <>
           <span className="w-2 h-2 rounded-full bg-white animate-ping" />
           <Mic className="w-3.5 h-3.5" />
-          <span className="text-[11px] font-semibold">Aufnahme...</span>
+          <span className="text-[11px] font-semibold">
+            {isEn ? 'Recording...' : isLv ? 'Ieraksta...' : 'Aufnahme...'}
+          </span>
         </>
       ) : (
         <>
           <Mic className="w-3.5 h-3.5" />
           {isWhisperActive && <Sparkles className="w-2.5 h-2.5 text-emerald-600 -ml-0.5" />}
           <span className="text-[11px] hidden sm:inline">
-            {isWhisperActive ? 'Whisper Diktat' : 'Diktieren'}
+            {isWhisperActive
+              ? isEn
+                ? 'Whisper Dictation'
+                : isLv
+                ? 'Whisper diktāts'
+                : 'Whisper Diktat'
+              : isEn
+              ? 'Dictate'
+              : isLv
+              ? 'Diktēt'
+              : 'Diktieren'}
           </span>
         </>
       )}

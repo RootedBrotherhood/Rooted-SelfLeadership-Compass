@@ -99,7 +99,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl hover:bg-[#EDE8DE] text-stone-600 transition-colors cursor-pointer"
-            aria-label="Menü schließen"
+            aria-label={isEn ? 'Close menu' : isLv ? 'Aizvērt izvēlni' : 'Menü schließen'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -226,13 +226,13 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                     ? 'bg-amber-200 text-amber-900 hover:bg-amber-300'
                     : 'bg-[#EAF0EB] text-[#203626]'
                 }`}
-                title="Klicken für Cloud-Einstellungen & SQL-Setup"
+                title={isEn ? 'Click for cloud settings & SQL setup' : isLv ? 'Klikšķiniet mākoņa iestatījumiem un SQL' : 'Klicken für Cloud-Einstellungen & SQL-Setup'}
               >
                 {syncStatus === 'syncing'
-                  ? 'Syncing...'
+                  ? isEn ? 'Syncing...' : isLv ? 'Sinhronizē...' : 'Syncing...'
                   : syncStatus === 'error'
-                  ? 'Setup nötig ⚠️'
-                  : 'Aktiv'}
+                  ? isEn ? 'Setup needed ⚠️' : isLv ? 'Nepieciešama iestatīšana ⚠️' : 'Setup nötig ⚠️'
+                  : isEn ? 'Active' : isLv ? 'Aktīvs' : 'Aktiv'}
               </button>
             </div>
 
@@ -246,11 +246,15 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 className="w-full text-left p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
               >
                 <div className="font-semibold flex items-center justify-between">
-                  <span>Supabase-Berechtigung fehlt (42501)</span>
-                  <span className="text-[10px] underline">Fix anzeigen &rarr;</span>
+                  <span>{isEn ? 'Supabase permission missing (42501)' : isLv ? 'Trūkst Supabase atļaujas (42501)' : 'Supabase-Berechtigung fehlt (42501)'}</span>
+                  <span className="text-[10px] underline">{isEn ? 'Show fix →' : isLv ? 'Rādīt risinājumu →' : 'Fix anzeigen →'}</span>
                 </div>
                 <div className="text-[10px] text-amber-800 mt-0.5">
-                  Führe das 1-Klick SQL-Skript im Supabase Editor aus, um Lese- & Schreibzugriff zu erlauben.
+                  {isEn
+                    ? 'Run the 1-click SQL script in the Supabase Editor to allow read & write access.'
+                    : isLv
+                    ? 'Palaidiet 1-klikšķa SQL skriptu Supabase redaktorā, lai atļautu piekļuvi.'
+                    : 'Führe das 1-Klick SQL-Skript im Supabase Editor aus, um Lese- & Schreibzugriff zu erlauben.'}
                 </div>
               </button>
             )}

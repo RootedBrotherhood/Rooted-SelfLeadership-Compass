@@ -51,6 +51,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   onOpenNewItemModal,
 }) => {
   const t = getT(language);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [icsNotification, setIcsNotification] = useState<string | null>(null);
 
@@ -75,7 +77,13 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
   const handleExportIcs = (item: TimelineItem) => {
     exportItemToIcs(item);
-    setIcsNotification(`„${item.title}“ wurde als .ics-Datei heruntergeladen (einmaliger Export).`);
+    setIcsNotification(
+      isEn
+        ? `"${item.title}" downloaded as .ics file (one-time export).`
+        : isLv
+        ? `„${item.title}“ lejupielādēts kā .ics fails (vienreizējs eksports).`
+        : `„${item.title}“ wurde als .ics-Datei heruntergeladen (einmaliger Export).`
+    );
     setTimeout(() => setIcsNotification(null), 4000);
   };
 
@@ -92,14 +100,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => onSelectDate(shiftDateString(selectedDate, -1))}
-              aria-label="Vorheriger Tag"
+              aria-label={isEn ? 'Previous day' : isLv ? 'Iepriekšējā diena' : 'Vorheriger Tag'}
               className="p-2 hover:bg-[#EDE8DE] text-[#556358] hover:text-[#1C261F] rounded-xl transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={() => onSelectDate(shiftDateString(selectedDate, 1))}
-              aria-label="Nächster Tag"
+              aria-label={isEn ? 'Next day' : isLv ? 'Nākamā diena' : 'Nächster Tag'}
               className="p-2 hover:bg-[#EDE8DE] text-[#556358] hover:text-[#1C261F] rounded-xl transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
@@ -107,11 +115,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
             <div>
               <h2 className="text-lg font-serif font-bold text-[#1C261F] leading-snug">
-                {formatHumanDate(selectedDate)}
+                {formatHumanDate(selectedDate, language)}
               </h2>
               <p className="text-xs text-[#556358]">
                 {dayItems.length === 0
-                  ? 'Keine Einträge für diesen Tag'
+                  ? isEn ? 'No entries for this day' : isLv ? 'Nav ierakstu šai dienai' : 'Keine Einträge für diesen Tag'
+                  : isEn
+                  ? `${dayItems.filter((i) => i.isCompleted).length} of ${dayItems.length} completed`
+                  : isLv
+                  ? `${dayItems.filter((i) => i.isCompleted).length} no ${dayItems.length} izpildīts`
                   : `${dayItems.filter((i) => i.isCompleted).length} von ${dayItems.length} erledigt`}
               </p>
             </div>
@@ -132,7 +144,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               type="date"
               value={selectedDate}
               onChange={(e) => e.target.value && onSelectDate(e.target.value)}
-              aria-label="Datum direkt wählen"
+              aria-label={isEn ? 'Choose date directly' : isLv ? 'Izvēlēties datumu' : 'Datum direkt wählen'}
               className="rooted-input px-3 py-1.5 text-xs font-medium cursor-pointer"
             />
 
@@ -156,7 +168,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             onClick={() => setIcsNotification(null)}
             className="text-[#2E4736] hover:underline text-xs font-bold cursor-pointer"
           >
-            Schließen
+            {t.close}
           </button>
         </div>
       )}
@@ -181,7 +193,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                   >
                     <div className="flex items-center gap-2 overflow-hidden">
                       <span className="text-[10px] font-mono text-amber-800">
-                        {formatShortDate(pastItem.date)}
+                        {formatShortDate(pastItem.date, language)}
                       </span>
                       <span className="font-semibold text-[#1C261F] truncate">
                         {pastItem.title}
@@ -219,7 +231,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             </h3>
           </div>
           <span className="text-xs text-[#556358]">
-            {scheduledItems.length} {scheduledItems.length === 1 ? 'Eintrag' : 'Einträge'}
+            {scheduledItems.length} {scheduledItems.length === 1 ? t.entryCountSingle : t.entryCountPlural}
           </span>
         </div>
 
@@ -307,7 +319,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                       href={getGoogleCalendarIntentUrl(item)}
                       target="_blank"
                       rel="noreferrer"
-                      title="In Google Kalender öffnen & speichern (inkl. Erinnerung)"
+                      title={isEn ? 'Open & save in Google Calendar (incl. reminder)' : 'In Google Kalender öffnen & speichern (inkl. Erinnerung)'}
                       className="p-1.5 text-[#556358] hover:text-[#2E4736] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer inline-flex items-center"
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -315,7 +327,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleExportIcs(item)}
-                      title="Einmaliger .ics Export für deinen Kalender (Apple/Outlook)"
+                      title={isEn ? 'One-time .ics export for your calendar (Apple/Outlook)' : 'Einmaliger .ics Export für deinen Kalender (Apple/Outlook)'}
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -331,7 +343,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onEditItem(item)}
-                      title="Bearbeiten"
+                      title={t.edit}
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -339,7 +351,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeleteConfirmId(item.id)}
-                      title="Löschen"
+                      title={t.delete}
                       className="p-1.5 text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -352,7 +364,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         )}
       </div>
 
-      {/* 2. Sektion: Flexible Aufgaben ohne feste Uhrzeit */}
+      {/* 2. Section: Flexible Tasks without fixed time */}
       <div className="rooted-card p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
@@ -364,7 +376,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             </p>
           </div>
           <span className="text-xs text-[#556358]">
-            {unscheduledItems.length} {unscheduledItems.length === 1 ? 'Aufgabe' : 'Aufgaben'}
+            {unscheduledItems.length} {unscheduledItems.length === 1 ? t.taskCountSingle : t.taskCountPlural}
           </span>
         </div>
 
@@ -433,13 +445,13 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Aktionen rechts */}
+                  {/* Actions right */}
                   <div className="flex items-center gap-1 mt-2 sm:mt-0 sm:ml-3 self-end sm:self-center">
                     <a
                       href={getGoogleCalendarIntentUrl(item)}
                       target="_blank"
                       rel="noreferrer"
-                      title="In Google Kalender öffnen & speichern (inkl. Erinnerung)"
+                      title={isEn ? 'Open & save in Google Calendar (incl. reminder)' : 'In Google Kalender öffnen & speichern (inkl. Erinnerung)'}
                       className="p-1.5 text-[#556358] hover:text-[#2E4736] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer inline-flex items-center"
                     >
                       <Calendar className="w-3.5 h-3.5" />
@@ -447,7 +459,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleExportIcs(item)}
-                      title="Einmaliger .ics Export für deinen Kalender (Apple/Outlook)"
+                      title={isEn ? 'One-time .ics export for your calendar (Apple/Outlook)' : 'Einmaliger .ics Export für deinen Kalender (Apple/Outlook)'}
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -463,7 +475,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onEditItem(item)}
-                      title="Bearbeiten"
+                      title={t.edit}
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -471,7 +483,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeleteConfirmId(item.id)}
-                      title="Löschen"
+                      title={t.delete}
                       className="p-1.5 text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -484,15 +496,15 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         )}
       </div>
 
-      {/* Löschbestätigungs-Dialog */}
+      {/* Delete confirmation dialog */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-sm p-6 shadow-2xl">
             <h4 className="text-base font-serif font-bold text-[#1C261F] mb-2">
-              Eintrag löschen?
+              {isEn ? 'Delete entry?' : isLv ? 'Dzēst ierakstu?' : 'Eintrag löschen?'}
             </h4>
             <p className="text-xs text-[#556358] mb-4">
-              Möchtest du diesen Eintrag wirklich entfernen? Diese Aktion kann nicht rückgängig gemacht werden.
+              {t.deleteEntryConfirm}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -500,7 +512,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 onClick={() => setDeleteConfirmId(null)}
                 className="px-3 py-1.5 text-xs font-semibold text-[#556358] hover:text-[#1C261F] rounded-xl hover:bg-[#EDE8DE] cursor-pointer"
               >
-                Abbrechen
+                {t.cancel}
               </button>
               <button
                 type="button"
@@ -510,7 +522,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 }}
                 className="px-3 py-1.5 text-xs font-semibold bg-red-700 hover:bg-red-800 text-white rounded-xl cursor-pointer"
               >
-                Löschen
+                {t.delete}
               </button>
             </div>
           </div>

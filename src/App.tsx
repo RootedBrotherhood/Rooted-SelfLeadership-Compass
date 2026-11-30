@@ -95,6 +95,8 @@ export const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const t = getT(state.language);
+  const isEn = (state.language || 'en') === 'en';
+  const isLv = state.language === 'lv';
 
   // Modal State für Timeline Items
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
@@ -494,62 +496,117 @@ export const App: React.FC = () => {
     });
   };
 
-  // Beispieltagesablauf laden (für sofortige Orientierung)
+  // Load sample daily schedule
   const handleRestoreSampleItems = (targetDate = selectedDate) => {
-    const curatedItems: TimelineItem[] = [
-      {
-        id: `curated-${Date.now()}-1`,
-        title: 'Morgen-Check-in & Stille (Zeit für mich)',
-        type: 'appointment',
-        date: targetDate,
-        startTime: '08:00',
-        endTime: '08:30',
-        isCompleted: false,
-        notes: '2 Minuten im Körper ankommen, 3 bewusste Atemzüge, Tag spüren.',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: `curated-${Date.now()}-2`,
-        title: 'Fokus: 30 Min am Buch schreiben',
-        type: 'appointment',
-        date: targetDate,
-        startTime: '09:30',
-        endTime: '10:30',
-        isCompleted: false,
-        isKeyFocus: true,
-        notes: 'Handy im Flugmodus, roten Faden spüren.',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: `curated-${Date.now()}-3`,
-        title: 'Tägliche Ausrichtung & Stille (15–20 Min)',
-        type: 'appointment',
-        date: targetDate,
-        startTime: '11:00',
-        endTime: '11:30',
-        isCompleted: false,
-        notes: 'Innere Klarheit und Zentrierung vor den Aufgaben des Tages.',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: `curated-${Date.now()}-4`,
-        title: 'Austausch mit Männern / Nachricht an Community',
-        type: 'task',
-        date: targetDate,
-        isCompleted: false,
-        notes: 'Ehrliche Sprachnachricht oder Kontakt pflegen.',
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: `curated-${Date.now()}-5`,
-        title: 'Spaziergang im Grünen & Durchatmen (Fundament)',
-        type: 'task',
-        date: targetDate,
-        isCompleted: false,
-        notes: 'Frische Luft ohne Leistungsdruck.',
-        createdAt: new Date().toISOString(),
-      },
-    ];
+    const curatedItems: TimelineItem[] = isEn
+      ? [
+          {
+            id: `curated-${Date.now()}-1`,
+            title: 'Morning Check-in & Stillness (Time for myself)',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '08:00',
+            endTime: '08:30',
+            isCompleted: false,
+            notes: '2 minutes arriving in the body, 3 conscious breaths, feel the day.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-2`,
+            title: 'Focus: 30 min Deep Work',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '09:30',
+            endTime: '10:30',
+            isCompleted: false,
+            isKeyFocus: true,
+            notes: 'Phone in airplane mode, stay on the red thread.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-3`,
+            title: 'Daily Alignment & Stillness (15–20 min)',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '11:00',
+            endTime: '11:30',
+            isCompleted: false,
+            notes: 'Inner clarity and centering before the tasks of the day.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-4`,
+            title: 'Brotherhood Check-in / Message to Community',
+            type: 'task',
+            date: targetDate,
+            isCompleted: false,
+            notes: 'Send an honest voice note or nurture connection.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-5`,
+            title: 'Walk in Nature & Deep Breath (Foundation)',
+            type: 'task',
+            date: targetDate,
+            isCompleted: false,
+            notes: 'Fresh air without performance pressure.',
+            createdAt: new Date().toISOString(),
+          },
+        ]
+      : [
+          {
+            id: `curated-${Date.now()}-1`,
+            title: 'Morgen-Check-in & Stille (Zeit für mich)',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '08:00',
+            endTime: '08:30',
+            isCompleted: false,
+            notes: '2 Minuten im Körper ankommen, 3 bewusste Atemzüge, Tag spüren.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-2`,
+            title: 'Fokus: 30 Min am Buch schreiben',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '09:30',
+            endTime: '10:30',
+            isCompleted: false,
+            isKeyFocus: true,
+            notes: 'Handy im Flugmodus, roten Faden spüren.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-3`,
+            title: 'Tägliche Ausrichtung & Stille (15–20 Min)',
+            type: 'appointment',
+            date: targetDate,
+            startTime: '11:00',
+            endTime: '11:30',
+            isCompleted: false,
+            notes: 'Innere Klarheit und Zentrierung vor den Aufgaben des Tages.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-4`,
+            title: 'Austausch mit Männern / Nachricht an Community',
+            type: 'task',
+            date: targetDate,
+            isCompleted: false,
+            notes: 'Ehrliche Sprachnachricht oder Kontakt pflegen.',
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: `curated-${Date.now()}-5`,
+            title: 'Spaziergang im Grünen & Durchatmen (Fundament)',
+            type: 'task',
+            date: targetDate,
+            isCompleted: false,
+            notes: 'Frische Luft ohne Leistungsdruck.',
+            createdAt: new Date().toISOString(),
+          },
+        ];
 
     setState((prev) => ({
       ...prev,
@@ -570,8 +627,8 @@ export const App: React.FC = () => {
             frequency: commitment.frequency || 'daily',
             status: commitment.status || 'active',
             isYouTubeCommitment: commitment.isYouTubeCommitment,
-            smallVersion: commitment.smallVersion || 'Eine 2-Minuten-Version für schwere Tage',
-            returnPlan: commitment.returnPlan || 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.',
+            smallVersion: commitment.smallVersion || (isEn ? 'A 2-minute version for tough days' : 'Eine 2-Minuten-Version für schwere Tage'),
+            returnPlan: commitment.returnPlan || (isEn ? 'After a break, restart the next day with the mini-version without blame.' : 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.'),
             nextConcreteAction: commitment.nextConcreteAction,
             logs: commitment.logs || {},
             createdAt: new Date().toISOString(),
@@ -947,19 +1004,19 @@ export const App: React.FC = () => {
                 type="button"
                 onClick={() => handleToggleAppMode('dashboard')}
                 className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                title="Zum vollen Dashboard mit Vision Board, Timeline & Statistiken"
+                title={isEn ? 'To full dashboard with Vision Board, Timeline & Insights' : isLv ? 'Uz pilnu paneli' : 'Zum vollen Dashboard mit Vision Board, Timeline & Statistiken'}
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 <span className="hidden xs:inline">Dashboard</span>
               </button>
 
-              {/* Menü Drawer öffnen */}
+              {/* Open menu drawer */}
               <button
                 type="button"
                 onClick={() => setIsMobileNavOpen(true)}
                 className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer"
-                title="Menü öffnen"
-                aria-label="Menü öffnen"
+                title={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
+                aria-label={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -1008,23 +1065,26 @@ export const App: React.FC = () => {
           }}
         />
 
-        {/* Pomodoro Fokus-Timer */}
+        {/* Focus Timer */}
         <FocusTimerModal
           isOpen={isFocusModalOpen}
           onClose={() => setIsFocusModalOpen(false)}
-          defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || 'Tagesfokus'}
+          defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || (isEn ? 'Daily Focus' : isLv ? 'Dienas fokuss' : 'Tagesfokus')}
+          language={state.language}
         />
 
-        {/* Floating Action Button (FAB) für KI Coach */}
+        {/* Floating Action Button (FAB) for AI Coach */}
         <button
           type="button"
           onClick={() => setIsAiChatOpen(true)}
           className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          title="KI Self-Leadership Begleiter öffnen"
-          aria-label="KI Coach öffnen"
+          title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
+          aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
         >
           <Bot className="w-5 h-5 text-emerald-200" />
-          <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
+          <span className="hidden sm:inline text-xs font-semibold tracking-wide">
+            {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
+          </span>
         </button>
 
         {/* Mobile Bottom Navigation Bar */}
@@ -1142,25 +1202,25 @@ export const App: React.FC = () => {
               title="Mindful Focus Companion"
             >
               <Timer className="w-3.5 h-3.5" />
-              <span>Fokus</span>
+              <span>{isEn ? 'Focus' : isLv ? 'Fokuss' : 'Fokus'}</span>
             </button>
 
-            {/* Quick Action: Für Notion kopieren (Desktop) */}
+            {/* Quick Action: Copy for Notion (Desktop) */}
             <button
               type="button"
               onClick={handleCopyNotion}
               className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] items-center gap-1 transition-colors cursor-pointer"
-              title="Heutigen Tag für Notion formatieren & kopieren"
+              title={isEn ? "Format & copy today's day for Notion" : isLv ? 'Formatēt un kopēt šodienu priekš Notion' : 'Heutigen Tag für Notion formatieren & kopieren'}
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Notion</span>
             </button>
 
-            {/* Baum-Badge */}
+            {/* Tree Badge */}
             <button
               onClick={() => setActiveTab('tree')}
               className="hover:opacity-85 transition-opacity cursor-pointer ml-1"
-              title="Klicke hier, um deinen Baum & Identität zu betrachten"
+              title={isEn ? 'Click here to view your tree & identity' : isLv ? 'Klikšķiniet, lai apskatītu koku un identitāti' : 'Klicke hier, um deinen Baum & Identität zu betrachten'}
             >
               <TreeMetaphor
                 activeDaysCount={state.activeDays.length}
@@ -1169,13 +1229,13 @@ export const App: React.FC = () => {
               />
             </button>
 
-            {/* Hamburger Menü (Mobile) */}
+            {/* Hamburger Menu (Mobile) */}
             <button
               type="button"
               onClick={() => setIsMobileNavOpen(true)}
               className="md:hidden p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer ml-1"
-              title="Menü öffnen"
-              aria-label="Menü öffnen"
+              title={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
+              aria-label={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -1273,11 +1333,12 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            {/* Täglicher Gewohnheiten-Schnell-Check */}
+            {/* Daily Habit Quick-Check */}
             <HabitChecklistCard
               date={selectedDate}
               habits={state.habits}
               goals={state.goals}
+              language={state.language}
               onToggleHabit={handleToggleHabitForDate}
               onOpenHabitsTab={() => setActiveTab('habits')}
             />
@@ -1316,7 +1377,7 @@ export const App: React.FC = () => {
                   </span>
                   {state.reviews[selectedDate] && (
                     <span className="text-[11px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                      Erledigt
+                      {t.done}
                     </span>
                   )}
                 </div>
@@ -1341,12 +1402,13 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Commitments & Handlungen */}
+        {/* Tab 2: Commitments & Actions */}
         {activeTab === 'commitments' && (
           <div className="animate-fade-in">
             <CommitmentsView
               commitments={state.commitments}
               selectedDate={selectedDate}
+              language={state.language}
               onToggleCommitmentAction={handleToggleCommitmentAction}
               onSaveCommitment={handleSaveCommitment}
               onDeleteCommitment={handleDeleteCommitment}
@@ -1428,7 +1490,7 @@ export const App: React.FC = () => {
 
 
 
-      {/* Modal für Erstellen/Bearbeiten von Aufgaben/Terminen */}
+      {/* Modal for Create/Edit Tasks & Events */}
       <ItemModal
         isOpen={isItemModalOpen}
         onClose={() => {
@@ -1439,9 +1501,10 @@ export const App: React.FC = () => {
         initialItem={editingItem}
         defaultDate={selectedDate}
         goals={state.goals}
+        language={state.language}
       />
 
-      {/* Globaler KI-Begleiter Drawer */}
+      {/* Global AI Companion Drawer */}
       <AiChatDrawer
         isOpen={isAiChatOpen}
         onClose={() => setIsAiChatOpen(false)}
@@ -1453,31 +1516,40 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Mindful Focus Companion (Pomodoro & Erdungs-Impulse) */}
+      {/* Mindful Focus Companion (Pomodoro & Grounding Impulses) */}
       <FocusTimerModal
         isOpen={isFocusModalOpen}
         onClose={() => setIsFocusModalOpen(false)}
-        defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || 'Heutiger Kernschritt'}
+        defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || (isEn ? "Today's Key Focus" : isLv ? 'Šodienas galvenais fokuss' : 'Heutiger Kernschritt')}
+        language={state.language}
       />
 
-      {/* Notion Kopiert Toast Banner */}
+      {/* Notion Copied Toast Banner */}
       {copiedToast && (
         <div className="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2E4736] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-fade-in border border-[#A8C4B0]">
           <span>✨</span>
-          <span>Tagesausrichtung für Notion in die Zwischenablage kopiert!</span>
+          <span>
+            {isEn
+              ? 'Daily alignment copied to clipboard for Notion!'
+              : isLv
+              ? 'Dienas plāns nokopēts starpliktuvē priekš Notion!'
+              : 'Tagesausrichtung für Notion in die Zwischenablage kopiert!'}
+          </span>
         </div>
       )}
 
-      {/* Floating Action Button (FAB) für KI Coach */}
+      {/* Floating Action Button (FAB) for AI Coach */}
       <button
         type="button"
         onClick={() => setIsAiChatOpen(true)}
         className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-        title="KI Self-Leadership Begleiter öffnen"
-        aria-label="KI Coach öffnen"
+        title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
+        aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
       >
         <Bot className="w-5 h-5 text-emerald-200" />
-        <span className="hidden sm:inline text-xs font-semibold tracking-wide">KI Coach</span>
+        <span className="hidden sm:inline text-xs font-semibold tracking-wide">
+          {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
+        </span>
       </button>
 
       {/* Mobile Bottom Navigation Bar */}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Habit, Goal, Language, RoutineType } from '../types';
 import { getLocalDateString } from '../utils/date';
+import { getT } from '../utils/i18n';
 import {
   Plus,
   Trash2,
@@ -28,11 +29,14 @@ interface HabitsViewProps {
 export const HabitsView: React.FC<HabitsViewProps> = ({
   habits,
   goals,
-  language = 'de',
+  language = 'en',
   onSaveHabit,
   onDeleteHabit,
   onToggleHabitDate,
 }) => {
+  const t = getT(language);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   type HabitTab = 'all' | 'wellbeing' | 'work' | 'grounding' | 'connection' | 'clarity';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
@@ -108,7 +112,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
   const handleResetAbstinence = (h: Habit) => {
     const confirmed = confirm(
-      `Möchtest du einen sanften Neuanfang für "${h.title}" setzen?\n\nKeine Scham, kein Vorwurf – jeder Tag ist ein neuer Schritt des Wachstums. Dein Zähler startet ab heute sanft von vorn.`
+      isEn
+        ? `Would you like to set a gentle fresh start for "${h.title}"?\n\nNo shame, no blame – every day is a new step of growth. Your counter starts gently from today.`
+        : isLv
+        ? `Vai vēlaties maigu jaunu sākumu priekš "${h.title}"?\n\nBez kauna un pārmetumiem – katra diena ir jauns solis.`
+        : `Möchtest du einen sanften Neuanfang für "${h.title}" setzen?\n\nKeine Scham, kein Vorwurf – jeder Tag ist ein neuer Schritt des Wachstums. Dein Zähler startet ab heute sanft von vorn.`
     );
     if (confirmed) {
       onSaveHabit({
@@ -146,10 +154,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     string,
     { label: string; icon: React.ReactNode; color: string }
   > = {
-    grounding: { label: 'Erdung & Zuhause', icon: <Compass className="w-3.5 h-3.5" />, color: '#2E4736' },
-    body: { label: 'Körper & Vitalität', icon: <Heart className="w-3.5 h-3.5" />, color: '#8E644D' },
-    mind: { label: 'Geist & Seele', icon: <Brain className="w-3.5 h-3.5" />, color: '#4A6B82' },
-    focus: { label: 'Fokus & Tun', icon: <Flame className="w-3.5 h-3.5" />, color: '#C27D38' },
+    grounding: { label: isEn ? 'Grounding & Home' : isLv ? 'Sazemēšanās un mājas' : 'Erdung & Zuhause', icon: <Compass className="w-3.5 h-3.5" />, color: '#2E4736' },
+    body: { label: isEn ? 'Body & Vitality' : isLv ? 'Ķermenis un vitalitāte' : 'Körper & Vitalität', icon: <Heart className="w-3.5 h-3.5" />, color: '#8E644D' },
+    mind: { label: isEn ? 'Mind & Soul' : isLv ? 'Prāts un dvēsele' : 'Geist & Seele', icon: <Brain className="w-3.5 h-3.5" />, color: '#4A6B82' },
+    focus: { label: isEn ? 'Focus & Action' : isLv ? 'Fokuss un darbība' : 'Fokus & Tun', icon: <Flame className="w-3.5 h-3.5" />, color: '#C27D38' },
     wellbeing: { label: 'Wellbeing & Body', icon: <Heart className="w-3.5 h-3.5" />, color: '#2E4736' },
     work: { label: 'Work & Focus', icon: <Briefcase className="w-3.5 h-3.5" />, color: '#8E644D' },
     connection: { label: 'Connection & Brotherhood', icon: <Compass className="w-3.5 h-3.5" />, color: '#4A6B82' },
@@ -170,19 +178,17 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header Karte */}
+      {/* Header Card */}
       <div className="rooted-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xl">🌱</span>
             <h2 className="text-xl font-serif font-bold text-[#1C261F]">
-              Rituale, Routinen & Lebensbereiche
+              {t.habitsTitle}
             </h2>
           </div>
           <p className="text-xs text-[#556358] mt-1.5 max-w-xl leading-relaxed">
-            Deine Gewohnheiten geben dir Halt. Aufgeteilt in <strong>Wellbeing</strong>, 
-            <strong>Work & Fokus</strong>, <strong>Erdung</strong>, <strong>Connection</strong> und 
-            achtsame <strong>Tage in Klarheit</strong> – stets ohne Versagensdruck oder Schuldgefühle.
+            {t.habitsSubtitle}
           </p>
         </div>
 
@@ -192,7 +198,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
           className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-xl inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer shadow-sm flex-shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Eintrag hinzufügen</span>
+          <span>{t.addHabitBtn}</span>
         </button>
       </div>
 
@@ -207,7 +213,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
-          Alle ({habits.length})
+          {t.all} ({habits.length})
         </button>
         <button
           type="button"
@@ -271,18 +277,18 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </button>
       </div>
 
-      {/* Gewohnheiten Liste */}
+      {/* Habits List */}
       {filteredHabits.length === 0 ? (
         <div className="rooted-card p-10 text-center space-y-3">
           <p className="text-sm font-medium text-[#1C261F]">
-            Keine Einträge in diesem Bereich.
+            {isEn ? 'No entries in this area yet.' : isLv ? 'Šajā jomā vēl nav ierakstu.' : 'Keine Einträge in diesem Bereich.'}
           </p>
           <p className="text-xs text-[#556358] max-w-md mx-auto">
             {activeTab === 'work'
-              ? 'Füge wiederkehrende Outreach-Schritte, Content-Erstellung oder Arbeitsroutinen hinzu.'
+              ? isEn ? 'Add recurring outreach steps, content creation, or focus routines.' : isLv ? 'Pievienojiet atkārtotus darba soļus vai rutīnas.' : 'Füge wiederkehrende Outreach-Schritte, Content-Erstellung oder Arbeitsroutinen hinzu.'
               : activeTab === 'clarity'
-              ? 'Tracke Tage in Klarheit (z.B. kein Social-Media Binge, kein Konsum, bewusstes Freisein) ohne Schuldgefühle.'
-              : 'Wähle einfache Rituale, die dich erden und nähren.'}
+              ? isEn ? 'Track days in clarity (e.g., no social media binge, mindful freedom) without guilt.' : isLv ? 'Sekojiet skaidrības dienām bez vainas apziņas.' : 'Tracke Tage in Klarheit (z.B. kein Social-Media Binge, kein Konsum, bewusstes Freisein) ohne Schuldgefühle.'
+              : isEn ? 'Choose simple rituals that ground and nourish you.' : isLv ? 'Izvēlieties vienkāršus rituālus, kas jūs sazemē un baro.' : 'Wähle einfache Rituale, die dich erden und nähren.'}
           </p>
           <button
             type="button"
@@ -290,7 +296,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer mt-2"
           >
             <Plus className="w-4 h-4" />
-            Neuen Eintrag anlegen
+            {isEn ? 'Add new entry' : isLv ? 'Pievienot jaunu ierakstu' : 'Neuen Eintrag anlegen'}
           </button>
         </div>
       ) : (
@@ -351,10 +357,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       {!isAbstinence && (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#EDE8DE] text-[#556358]">
                           {habit.frequency === 'daily'
-                            ? 'Täglich'
+                            ? t.frequencyDaily
                             : habit.frequency === 'weekdays'
-                            ? 'Mo–Fr'
-                            : 'Wochenende'}
+                            ? isEn ? 'Mon–Fri' : isLv ? 'P–Pk' : 'Mo–Fr'
+                            : isEn ? 'Weekends' : isLv ? 'Brīvdienas' : 'Wochenende'}
                         </span>
                       )}
 
@@ -369,30 +375,30 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       <p className="text-xs text-[#556358]">{habit.description}</p>
                     )}
 
-                    {/* Spezielle Anzeige für Abstinenz / Tage in Klarheit */}
+                    {/* Special Display for Abstinence / Days in Clarity */}
                     {isAbstinence && (
                       <div className="pt-2 space-y-1.5">
                         <div className="flex items-center gap-2">
                           <span className="font-serif text-base font-bold text-[#2E4736]">
-                            ✨ {daysInClarity} Tage in Klarheit
+                            ✨ {daysInClarity} {isEn ? 'days in clarity' : isLv ? 'dienas skaidrībā' : 'Tage in Klarheit'}
                           </span>
                           {habit.cleanDaysTarget && (
                             <span className="text-xs text-[#556358]">
-                              (Meilenstein: {habit.cleanDaysTarget} Tage)
+                              ({isEn ? 'Milestone' : isLv ? 'Mērķis' : 'Meilenstein'}: {habit.cleanDaysTarget} {isEn ? 'days' : isLv ? 'dienas' : 'Tage'})
                             </span>
                           )}
                         </div>
 
                         {habit.reasonWhy && (
                           <p className="text-xs italic text-[#556358]">
-                            „Wofür: {habit.reasonWhy}“
+                            {isEn ? `"Why: ${habit.reasonWhy}"` : isLv ? `„Kāpēc: ${habit.reasonWhy}“` : `„Wofür: ${habit.reasonWhy}“`}
                           </p>
                         )}
                       </div>
                     )}
                   </div>
 
-                  {/* Rechte Seite: Buttons */}
+                  {/* Right Side: Buttons */}
                   <div className="flex items-center gap-2 self-end sm:self-auto flex-shrink-0">
                     {isAbstinence ? (
                       <>
@@ -406,17 +412,21 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                           }`}
                         >
                           <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>{isCompletedToday ? 'Heute klar geblieben ✨' : 'Heute bestätigen'}</span>
+                          <span>
+                            {isCompletedToday
+                              ? isEn ? 'Stayed clear today ✨' : isLv ? 'Šodien skaidrs ✨' : 'Heute klar geblieben ✨'
+                              : isEn ? 'Confirm today' : isLv ? 'Apstiprināt šodien' : 'Heute bestätigen'}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleResetAbstinence(habit)}
                           className="px-2.5 py-1.5 text-xs font-medium rounded-xl text-[#8E644D] bg-[#EDE8DE]/60 hover:bg-[#EDE8DE] inline-flex items-center gap-1 cursor-pointer"
-                          title="Sanfter Neuanfang ohne Scham"
+                          title={isEn ? 'Gentle fresh start without shame' : isLv ? 'Maigs jauns sākums bez kauna' : 'Sanfter Neuanfang ohne Scham'}
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Neuanfang</span>
+                          <span className="hidden sm:inline">{isEn ? 'Fresh start' : isLv ? 'Jauns sākums' : 'Neuanfang'}</span>
                         </button>
                       </>
                     ) : (
@@ -430,7 +440,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>{isCompletedToday ? 'Heute erledigt' : 'Heute abhaken'}</span>
+                        <span>
+                          {isCompletedToday
+                            ? isEn ? 'Done today' : isLv ? 'Šodien izdarīts' : 'Heute erledigt'
+                            : isEn ? 'Check off today' : isLv ? 'Atzīmēt šodien' : 'Heute abhaken'}
+                        </span>
                       </button>
                     )}
 
@@ -438,7 +452,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       type="button"
                       onClick={() => handleOpenEditModal(habit)}
                       className="p-1.5 text-[#556358] hover:text-[#1C261F] rounded-lg hover:bg-[#EDE8DE] transition-colors cursor-pointer"
-                      title="Bearbeiten"
+                      title={t.edit}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -446,24 +460,32 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm(`Möchtest du "${habit.title}" wirklich löschen?`)) {
+                        if (
+                          confirm(
+                            isEn
+                              ? `Do you really want to delete "${habit.title}"?`
+                              : isLv
+                              ? `Vai tiešām vēlaties dzēst "${habit.title}"?`
+                              : `Möchtest du "${habit.title}" wirklich löschen?`
+                          )
+                        ) {
                           onDeleteHabit(habit.id);
                         }
                       }}
                       className="p-1.5 text-[#556358] hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                      title="Löschen"
+                      title={t.delete}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
-                {/* Untere Leiste: Historie (7 Tage oder 4 Wochen) */}
+                {/* Bottom Bar: History (7 Days or 4 Weeks) */}
                 <div className="pt-3 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="flex items-center gap-1.5 mr-1">
                       <span className="text-[11px] font-semibold text-[#556358]">
-                        Übersicht:
+                        {isEn ? 'Overview:' : isLv ? 'Pārskats:' : 'Übersicht:'}
                       </span>
                       <div className="inline-flex rounded-lg bg-[#EDE8DE] p-0.5 text-[10px]">
                         <button
@@ -475,7 +497,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               : 'text-[#556358] hover:text-[#1C261F]'
                           }`}
                         >
-                          7 Tage
+                          {isEn ? '7 Days' : isLv ? '7 dienas' : '7 Tage'}
                         </button>
                         <button
                           type="button"
@@ -486,7 +508,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               : 'text-[#556358] hover:text-[#1C261F]'
                           }`}
                         >
-                          4 Wochen
+                          {isEn ? '4 Weeks' : isLv ? '4 nedēļas' : '4 Wochen'}
                         </button>
                       </div>
                     </div>
@@ -505,7 +527,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                                   ? 'bg-[#2E4736] text-white shadow-xs'
                                   : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                              title={`${dateStr} - ${done ? 'Erledigt' : 'Ruhiger Tag'}`}
+                              title={`${dateStr} - ${done ? (isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt') : (isEn ? 'Quiet day' : isLv ? 'Mierīga diena' : 'Ruhiger Tag')}`}
                             >
                               <span>{weekdayName}</span>
                             </button>
@@ -526,7 +548,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                                   ? 'bg-[#2E4736] text-white font-bold shadow-2xs'
                                   : 'bg-stone-100 border border-stone-200/50 text-stone-400 hover:border-stone-300'
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                              title={`${dateStr} - ${done ? 'Praxis getan' : 'Ruhiger Tag (schamfrei)'}`}
+                              title={`${dateStr} - ${done ? (isEn ? 'Practice done' : isLv ? 'Prakse izpildīta' : 'Praxis getan') : (isEn ? 'Quiet day (guilt-free)' : isLv ? 'Mierīga diena (bez vainas)' : 'Ruhiger Tag (schamfrei)')}`}
                             >
                               {done ? '✓' : dayNum}
                             </button>
@@ -537,8 +559,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </div>
 
                   <div className="text-[11px] text-[#556358]">
-                    <span>Insgesamt getan: </span>
-                    <strong className="text-[#1C261F]">{totalDaysCompleted} Tage</strong>
+                    <span>{isEn ? 'Total completed: ' : isLv ? 'Kopā izpildīts: ' : 'Insgesamt getan: '}</span>
+                    <strong className="text-[#1C261F]">
+                      {totalDaysCompleted} {isEn ? 'days' : isLv ? 'dienas' : 'Tage'}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -553,7 +577,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
           <div className="rooted-card w-full max-w-md p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-[#DDD6C8]/60 bg-[#FAF7F2]">
               <h3 className="font-serif font-bold text-base text-[#1C261F]">
-                {editingHabit ? 'Eintrag bearbeiten' : 'Neuen Eintrag anlegen'}
+                {editingHabit
+                  ? isEn ? 'Edit Entry' : isLv ? 'Rediģēt ierakstu' : 'Eintrag bearbeiten'
+                  : isEn ? 'Create New Entry' : isLv ? 'Izveidot jaunu ierakstu' : 'Neuen Eintrag anlegen'}
               </h3>
               <button
                 type="button"
@@ -565,10 +591,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              {/* Bereich / Typ-Auswahl */}
+              {/* Area / Type Selection */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
-                  Lebensbereich
+                  {isEn ? 'Life Pillar' : isLv ? 'Dzīves joma' : 'Lebensbereich'}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   <button
@@ -602,7 +628,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    🏡 Erdung
+                    🏡 {isEn ? 'Grounding' : isLv ? 'Sazemēšanās' : 'Erdung'}
                   </button>
                   <button
                     type="button"
@@ -624,14 +650,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
                   >
-                    🕊️ Klarheit
+                    🕊️ {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                  Bezeichnung
+                  {isEn ? 'Title' : isLv ? 'Nosaukums' : 'Bezeichnung'}
                 </label>
                 <input
                   type="text"
@@ -640,10 +666,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={
                     routineType === 'business'
-                      ? 'Z. B. 3 Outreach-Nachrichten versenden'
+                      ? isEn ? 'E.g., Send 3 outreach messages' : 'Z. B. 3 Outreach-Nachrichten versenden'
                       : routineType === 'abstinence'
-                      ? 'Z. B. Social Media Fasten / Kein Endless Scrolling'
-                      : 'Z. B. Morgendliche 3 tiefe Atemzüge'
+                      ? isEn ? 'E.g., Social media fast / No endless scrolling' : 'Z. B. Social Media Fasten / Kein Endless Scrolling'
+                      : isEn ? 'E.g., 3 deep morning breaths' : 'Z. B. Morgendliche 3 tiefe Atemzüge'
                   }
                   className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   autoFocus
@@ -652,24 +678,24 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                  Kurze Intention / Beschreibung (optional)
+                  {isEn ? 'Short intention / description (optional)' : isLv ? 'Īss nolūks / apraksts (neobl.)' : 'Kurze Intention / Beschreibung (optional)'}
                 </label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Z. B. Bevor das Smartphone berührt wird..."
+                  placeholder={isEn ? 'E.g., Before touching the smartphone...' : 'Z. B. Bevor das Smartphone berührt wird...'}
                   className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                 />
               </div>
 
-              {/* Spezifische Felder für Abstinenz */}
+              {/* Specific fields for Clarity / Abstinence */}
               {routineType === 'abstinence' ? (
                 <div className="space-y-3 p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8]">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                        Frei seit Datum
+                        {isEn ? 'Clear since date' : isLv ? 'Brīvs kopš datuma' : 'Frei seit Datum'}
                       </label>
                       <input
                         type="date"
@@ -680,14 +706,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     </div>
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                        Meilenstein (Tage)
+                        {isEn ? 'Milestone (days)' : isLv ? 'Mērķis (dienas)' : 'Meilenstein (Tage)'}
                       </label>
                       <input
                         type="number"
                         min="1"
                         value={cleanDaysTarget}
                         onChange={(e) => setCleanDaysTarget(e.target.value)}
-                        placeholder="Z.B. 30"
+                        placeholder={isEn ? 'E.g. 30' : 'Z.B. 30'}
                         className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
                       />
                     </div>
@@ -695,13 +721,13 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                      Was schenkt mir dieses Freisein? (Intention)
+                      {isEn ? 'What does this freedom give me? (Intention)' : isLv ? 'Ko man dod šī brīvība?' : 'Was schenkt mir dieses Freisein? (Intention)'}
                     </label>
                     <input
                       type="text"
                       value={reasonWhy}
                       onChange={(e) => setReasonWhy(e.target.value)}
-                      placeholder="Z. B. Klarer Kopf, echtes Selbstvertrauen, innere Ruhe"
+                      placeholder={isEn ? 'E.g., Clear mind, real self-confidence, inner calm' : 'Z. B. Klarer Kopf, echtes Selbstvertrauen, innere Ruhe'}
                       className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
                     />
                   </div>
@@ -710,32 +736,32 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                      Kategorie
+                      {isEn ? 'Category' : isLv ? 'Kategorija' : 'Kategorie'}
                     </label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as any)}
                       className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
                     >
-                      <option value="grounding">Erdung</option>
-                      <option value="body">Körper & Vitalität</option>
-                      <option value="mind">Geist & Seele</option>
-                      <option value="focus">Fokus & Tun</option>
+                      <option value="grounding">{isEn ? 'Grounding' : isLv ? 'Sazemēšanās' : 'Erdung'}</option>
+                      <option value="body">{isEn ? 'Body & Vitality' : isLv ? 'Ķermenis un vitalitāte' : 'Körper & Vitalität'}</option>
+                      <option value="mind">{isEn ? 'Mind & Soul' : isLv ? 'Prāts un dvēsele' : 'Geist & Seele'}</option>
+                      <option value="focus">{isEn ? 'Focus & Action' : isLv ? 'Fokuss un darbība' : 'Fokus & Tun'}</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                      Rhythmus
+                      {isEn ? 'Frequency' : isLv ? 'Ritms' : 'Rhythmus'}
                     </label>
                     <select
                       value={frequency}
                       onChange={(e) => setFrequency(e.target.value as any)}
                       className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
                     >
-                      <option value="daily">Täglich</option>
-                      <option value="weekdays">Nur Wochentage (Mo–Fr)</option>
-                      <option value="weekends">Nur Wochenende</option>
+                      <option value="daily">{t.frequencyDaily}</option>
+                      <option value="weekdays">{isEn ? 'Weekdays only (Mon–Fri)' : isLv ? 'Tikai darba dienās' : 'Nur Wochentage (Mo–Fr)'}</option>
+                      <option value="weekends">{isEn ? 'Weekends only' : isLv ? 'Tikai brīvdienās' : 'Nur Wochenende'}</option>
                     </select>
                   </div>
                 </div>
@@ -744,14 +770,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               {goals.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                    Mit persönlichem Ziel verknüpfen (optional)
+                    {isEn ? 'Link to personal goal (optional)' : isLv ? 'Saistīt ar mērķi (neobl.)' : 'Mit persönlichem Ziel verknüpfen (optional)'}
                   </label>
                   <select
                     value={goalId}
                     onChange={(e) => setGoalId(e.target.value)}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
                   >
-                    <option value="">Kein Ziel verknüpft</option>
+                    <option value="">{isEn ? 'No goal linked' : isLv ? 'Nav saistīts mērķis' : 'Kein Ziel verknüpft'}</option>
                     {goals.map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.title}
@@ -767,13 +793,13 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 text-xs font-medium text-[#556358] hover:bg-[#EDE8DE] rounded-xl cursor-pointer"
                 >
-                  Abbrechen
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
                   className="rooted-btn-primary px-5 py-2 text-xs font-semibold rounded-xl cursor-pointer"
                 >
-                  Speichern
+                  {t.save}
                 </button>
               </div>
             </form>

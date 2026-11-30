@@ -14,6 +14,7 @@ import {
   getLocalDateString,
 } from '../utils/date';
 import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
+import { getT } from '../utils/i18n';
 import {
   Anchor,
   Sparkles,
@@ -94,6 +95,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenSettings,
   onKickoffReset,
 }) => {
+  const lang = state.language || 'en';
+  const t = getT(lang);
+  const isEn = lang === 'en';
+  const isLv = lang === 'lv';
+
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
   const [keyStepInput, setKeyStepInput] = useState('');
   const [isReviewOpen, setIsReviewOpen] = useState(false);
@@ -220,7 +226,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             type="button"
             onClick={() => onSelectDate(shiftDateString(selectedDate, -1))}
             className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer"
-            title="Vorheriger Tag"
+            title={isEn ? 'Previous day' : isLv ? 'Iepriekšējā diena' : 'Vorheriger Tag'}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -228,7 +234,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-[#2E4736]" />
             <span className="font-serif font-bold text-sm sm:text-base text-[#1C261F]">
-              {formatHumanDate(selectedDate)}
+              {formatHumanDate(selectedDate, lang)}
             </span>
           </div>
 
@@ -236,7 +242,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             type="button"
             onClick={() => onSelectDate(shiftDateString(selectedDate, 1))}
             className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer"
-            title="Nächster Tag"
+            title={isEn ? 'Next day' : isLv ? 'Nākamā diena' : 'Nächster Tag'}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -247,7 +253,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               onClick={() => onSelectDate(todayStr)}
               className="text-[11px] font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-2 py-0.5 rounded-full transition-colors cursor-pointer"
             >
-              Zu Heute
+              {t.toToday}
             </button>
           )}
         </div>
@@ -258,10 +264,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               type="button"
               onClick={onOpenOnboarding}
               className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
-              title="Spiegel & Kompass Einführung öffnen"
+              title={isEn ? 'Open Mirror & Compass introduction' : isLv ? 'Atvērt Spoguļa un Kompasa ievadu' : 'Spiegel & Kompass Einführung öffnen'}
             >
               <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span className="hidden sm:inline">Spiegel & Kompass</span>
+              <span className="hidden sm:inline">{isEn ? 'Mirror & Compass' : isLv ? 'Spogulis un Kompass' : 'Spiegel & Kompass'}</span>
             </button>
           )}
           <button
@@ -286,18 +292,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </div>
       </div>
 
-      {/* 2. WARUM & WER BIN ICH? (Visions- & Identitäts-Anker) */}
+      {/* 2. WHY & WHO AM I? (Vision & Identity Anchor) */}
       <section className="space-y-2">
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
           <span className="flex items-center gap-1.5">
             <Anchor className="w-3.5 h-3.5 text-emerald-800" />
-            <span>1. Warum & Wer bin ich?</span>
+            <span>{isEn ? '1. Why & Who Am I?' : isLv ? '1. Kāpēc un kas es esmu?' : '1. Warum & Wer bin ich?'}</span>
           </span>
           <button
             onClick={onSwitchToDashboard}
             className="text-stone-500 hover:text-emerald-800 text-[10px] font-medium transition-colors cursor-pointer"
           >
-            Vision Board anpassen &rarr;
+            {isEn ? 'Customize Vision Board →' : isLv ? 'Pielāgot vīzijas dēli →' : 'Vision Board anpassen →'}
           </button>
         </div>
 
@@ -311,7 +317,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent flex flex-col justify-end p-5 text-white space-y-1">
                 <span className="text-[10px] font-bold tracking-widest uppercase text-emerald-300">
-                  Täglicher Visions-Anker
+                  {isEn ? 'Daily Vision Anchor' : isLv ? 'Dienas vīzijas enkurs' : 'Täglicher Visions-Anker'}
                 </span>
                 <h2 className="text-base sm:text-lg font-serif font-bold text-white leading-tight drop-shadow-sm">
                   {dailyAnchor.title}
@@ -324,13 +330,15 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               </div>
             </div>
 
-            {/* Identitäts-Leitsatz & Werte */}
+            {/* Identity Statement & Values */}
             <div className="p-4 bg-[#FAF7F2] border-t border-[#DDD6C8]/60 space-y-2 text-xs">
               <div className="flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-800 mt-0.5 shrink-0" />
                 <div className="space-y-1">
                   <p className="font-serif italic text-stone-800 text-xs sm:text-sm">
-                    „{identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“
+                    {isEn
+                      ? `"${identity.targetIdentity || 'A conscious, courageous creator and grounded leader acting from inner calm.'}"`
+                      : `„${identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“`}
                   </p>
                   {identity.values && identity.values.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -353,7 +361,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-stone-900">
               <img
                 src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80"
-                alt="Ruhiger Wald als Symbol für Verwurzelung"
+                alt={isEn ? 'Calm forest symbolizing grounded roots' : 'Ruhiger Wald als Symbol für Verwurzelung'}
                 className="w-full h-full object-cover opacity-90"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
@@ -361,10 +369,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <div className="p-5 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
                 <Compass className="w-4 h-4" />
-                <span>Dein Identitäts-Anker</span>
+                <span>{isEn ? 'Your Identity Anchor' : isLv ? 'Tavs identitātes enkurs' : 'Dein Identitäts-Anker'}</span>
               </div>
               <p className="font-serif italic text-sm text-stone-800">
-                „{identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“
+                {isEn
+                  ? `"${identity.targetIdentity || 'A conscious, courageous creator and grounded leader acting from inner calm.'}"`
+                  : `„${identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“`}
               </p>
               {identity.values && identity.values.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -383,16 +393,16 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 onClick={onSwitchToDashboard}
                 className="text-xs text-emerald-800 font-semibold underline block pt-1 cursor-pointer"
               >
-                Eigenes Bild im Vision Board anlegen &rarr;
+                {isEn ? 'Add your own image in Vision Board →' : isLv ? 'Pievienot savu attēlu Vīzijas dēlī →' : 'Eigenes Bild im Vision Board anlegen →'}
               </button>
             </div>
           </div>
         )}
 
-        {/* Aktuelles Übergeordnetes Ziel */}
+        {/* Current Focus Goal */}
         {focusGoal && (
           <div className="px-4 py-2.5 rounded-xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/60 flex items-center justify-between text-xs">
-            <span className="text-[#556358] font-medium">Fokus-Richtung:</span>
+            <span className="text-[#556358] font-medium">{isEn ? 'Focus Direction:' : isLv ? 'Fokusa virziens:' : 'Fokus-Richtung:'}</span>
             <span className="font-semibold text-[#1C261F] text-right truncate ml-2">
               {focusGoal.title}
             </span>
@@ -425,14 +435,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-[#1C261F] font-serif">
-                  10-Tage-Reset & Brotherhood
+                  {isEn ? '10-Day Reset & Brotherhood' : isLv ? '10 dienu Reset un Brālība' : '10-Tage-Reset & Brotherhood'}
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
                   Evergreen Pilot
                 </span>
               </div>
               <p className="text-[11px] text-[#556358] line-clamp-1">
-                Begleiteter 10-Tage-Prozess: Reizreduktion, Stille, Clean Shield & Tagesimpulse im eigenen Tempo.
+                {isEn
+                  ? 'Guided 10-day process: stimulus reduction, stillness, Clean Shield & daily impulses at your own pace.'
+                  : isLv
+                  ? 'Vadīts 10 dienu process: stimulu mazināšana, klusums un dienas impulsi jūsu tempā.'
+                  : 'Begleiteter 10-Tage-Prozess: Reizreduktion, Stille, Clean Shield & Tagesimpulse im eigenen Tempo.'}
               </p>
             </div>
           </div>
@@ -441,32 +455,34 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             onClick={() => setIsKickoffModalOpen(true)}
             className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 shadow-xs transition-all cursor-pointer"
           >
-            <span>Reset starten</span>
+            <span>{isEn ? 'Start Reset' : isLv ? 'Sākt Reset' : 'Reset starten'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* 3. WAS HEUTE? — DEINE PRIORITÄTEN & COMMITMENTS */}
+      {/* 3. WHAT TODAY? — PRIORITIES & COMMITMENTS */}
       <section className="space-y-3">
         <div className="flex items-center justify-between text-[11px] uppercase font-bold tracking-wider text-[#556358] px-1">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-emerald-800" />
-            <span>2. Was heute? — Prioritäten</span>
+            <span>{isEn ? '2. What Today? — Priorities' : isLv ? '2. Kas šodien? — Prioritātes' : '2. Was heute? — Prioritäten'}</span>
           </span>
           <span className="text-[10px] font-normal lowercase tracking-normal text-stone-500 hidden sm:inline">
-            Nicht erfasst = Pause, kein Versagen
+            {isEn ? 'Not logged = Pause, never failure' : isLv ? 'Nav atzīmēts = Pauze, nevis neveiksme' : 'Nicht erfasst = Pause, kein Versagen'}
           </span>
         </div>
 
         {activeCommitments.length === 0 ? (
           <div className="p-6 rounded-2xl bg-white border border-[#DDD6C8] text-center space-y-2">
-            <p className="text-xs text-stone-500">Noch keine aktiven Commitments festgelegt.</p>
+            <p className="text-xs text-stone-500">
+              {isEn ? 'No active commitments defined yet.' : isLv ? 'Vēl nav noteiktu aktīvu apņemšanos.' : 'Noch keine aktiven Commitments festgelegt.'}
+            </p>
             <button
               onClick={onSwitchToDashboard}
               className="text-xs font-semibold text-emerald-800 underline cursor-pointer"
             >
-              Commitments im Dashboard einrichten &rarr;
+              {isEn ? 'Set up commitments in Dashboard →' : isLv ? 'Iestatīt apņemšanās panelī →' : 'Commitments im Dashboard einrichten →'}
             </button>
           </div>
         ) : (
@@ -499,11 +515,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     </div>
 
                     <span className="text-[10px] font-medium text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full shrink-0">
-                      {c.frequency === 'daily' ? 'Täglich' : 'Rhythmus'}
+                      {c.frequency === 'daily' ? t.frequencyDaily : (isEn ? 'Rhythm' : isLv ? 'Ritms' : 'Rhythmus')}
                     </span>
                   </div>
 
-                  {/* Standard-Commitment Toggle */}
+                  {/* Standard Commitment Toggle */}
                   <button
                     type="button"
                     onClick={() =>
@@ -518,10 +534,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     <div className="space-y-0.5">
                       <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-800" />
-                        <span>Heute umgesetzt</span>
+                        <span>{isEn ? 'Completed today' : isLv ? 'Izpildīts šodien' : 'Heute umgesetzt'}</span>
                       </div>
                       <p className="text-[11px] text-[#556358]">
-                        {c.nextConcreteAction || 'Echter Schritt getan'}
+                        {c.nextConcreteAction || (isEn ? 'Real step taken' : isLv ? 'Reāls solis sperts' : 'Echter Schritt getan')}
                       </p>
                     </div>
                     <div
@@ -535,10 +551,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     </div>
                   </button>
 
-                  {/* Mini-Version für schwierige Tage */}
+                  {/* Mini-Version for tough days */}
                   {c.smallVersion && (
                     <div className="pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-[#556358]">Wenig Energie?</span>
+                      <span className="text-[11px] text-[#556358]">
+                        {isEn ? 'Low energy?' : isLv ? 'Maz enerģijas?' : 'Wenig Energie?'}
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
@@ -553,10 +571,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         {isSmallUsed ? (
                           <>
                             <Check className="w-3 h-3 text-amber-700" />
-                            <span>Mini-Version gewählt: „{c.smallVersion}“</span>
+                            <span>
+                              {isEn ? `Mini-version chosen: "${c.smallVersion}"` : isLv ? `Izvēlēta mini versija: „${c.smallVersion}“` : `Mini-Version gewählt: „${c.smallVersion}“`}
+                            </span>
                           </>
                         ) : (
-                          <span>Mini-Version nutzen: „{c.smallVersion}“</span>
+                          <span>
+                            {isEn ? `Use mini-version: "${c.smallVersion}"` : isLv ? `Izmantot mini versiju: „${c.smallVersion}“` : `Mini-Version nutzen: „${c.smallVersion}“`}
+                          </span>
                         )}
                       </button>
                     </div>
@@ -702,7 +724,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           >
             <ListTodo className="w-4 h-4 text-[#2E4736]" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F] group-hover:text-[#2E4736] transition-colors">
-              4. Aufgaben & Tagesplan
+              {isEn ? '4. Tasks & Daily Schedule' : isLv ? '4. Uzdevumi un dienas plāns' : '4. Aufgaben & Tagesplan'}
             </span>
             <span className="text-[11px] font-semibold text-[#556358] bg-[#EDE8DE] px-2 py-0.5 rounded-full ml-1">
               {completedItemsCount}/{todayItems.length}
@@ -719,9 +741,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               type="button"
               onClick={onOpenTodayTimeline}
               className="text-xs text-[#2E4736] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
-              title="Vollständigen Tagesplan mit Uhrzeiten öffnen"
+              title={isEn ? 'Open full daily schedule with timeblocks' : isLv ? 'Atvērt pilnu dienas plānu' : 'Vollständigen Tagesplan mit Uhrzeiten öffnen'}
             >
-              <span>Vollansicht</span>
+              <span>{isEn ? 'Full View' : isLv ? 'Pilns skats' : 'Vollansicht'}</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -729,7 +751,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
         {isTasksOpen && (
           <div className="p-4 sm:p-5 space-y-4">
-            {/* Wenn noch keine Aufgaben für heute existieren */}
+            {/* If no tasks exist for today yet */}
             {todayItems.length === 0 ? (
               <div className="text-center py-5 px-3 space-y-3 bg-[#FAF7F2] rounded-2xl border border-dashed border-[#DDD6C8]">
                 <div className="w-10 h-10 rounded-full bg-white border border-[#DDD6C8] flex items-center justify-center mx-auto text-[#2E4736]">
@@ -737,10 +759,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 </div>
                 <div className="space-y-1">
                   <h4 className="text-sm font-semibold text-[#1C261F]">
-                    Noch keine Aufgaben für diesen Tag angelegt
+                    {isEn ? 'No tasks scheduled for this day yet' : isLv ? 'Šai dienai vēl nav ieplānotu uzdevumu' : 'Noch keine Aufgaben für diesen Tag angelegt'}
                   </h4>
                   <p className="text-xs text-[#556358] max-w-sm mx-auto">
-                    Möchtest du eine neue Aufgabe eintragen oder deine gewohnte Tagesstruktur als Vorlage laden?
+                    {isEn
+                      ? 'Would you like to add a new task or load your usual daily structure as a template?'
+                      : isLv
+                      ? 'Vai vēlaties pievienot jaunu uzdevumu vai ielādēt parasto dienas struktūru kā veidni?'
+                      : 'Möchtest du eine neue Aufgabe eintragen oder deine gewohnte Tagesstruktur als Vorlage laden?'}
                   </p>
                 </div>
 
@@ -751,7 +777,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Beispiel-Tagesablauf laden</span>
+                    <span>{isEn ? 'Load sample schedule' : isLv ? 'Ielādēt parauga grafiku' : 'Beispiel-Tagesablauf laden'}</span>
                   </button>
 
                   <button
@@ -760,7 +786,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-xs font-medium text-[#1C261F] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#2E4736]" />
-                    <span>Aufgabe hinzufügen</span>
+                    <span>{isEn ? 'Add task' : isLv ? 'Pievienot uzdevumu' : 'Aufgabe hinzufügen'}</span>
                   </button>
                 </div>
               </div>
@@ -809,7 +835,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
                             {item.isKeyFocus && (
                               <span className="text-[10px] font-semibold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md">
-                                ★ Fokus
+                                ★ {isEn ? 'Focus' : isLv ? 'Fokuss' : 'Fokus'}
                               </span>
                             )}
                           </div>
@@ -845,14 +871,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Aktionen pro Aufgabe: Verschieben, Kalender & Löschen */}
+                      {/* Actions per task: Move, Calendar & Delete */}
                       <div className="flex items-center gap-1 shrink-0">
                         <a
                           href={getGoogleCalendarIntentUrl(item)}
                           target="_blank"
                           rel="noreferrer"
                           className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 transition-colors inline-flex items-center"
-                          title="In Google Kalender öffnen & speichern (inkl. Push-Erinnerung)"
+                          title={isEn ? 'Open & save in Google Calendar (incl. reminder)' : 'In Google Kalender öffnen & speichern (inkl. Push-Erinnerung)'}
                         >
                           <Calendar className="w-3.5 h-3.5" />
                         </a>
@@ -862,9 +888,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                             type="button"
                             onClick={() => onMoveItemDate(item.id, tomorrowDate)}
                             className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 text-[10px] font-medium transition-colors"
-                            title="Auf morgen verschieben"
+                            title={t.moveToTomorrow}
                           >
-                            <span className="hidden sm:inline">Morgen &rarr;</span>
+                            <span className="hidden sm:inline">{isEn ? 'Tomorrow →' : isLv ? 'Rīt →' : 'Morgen →'}</span>
                             <ArrowRight className="w-3.5 h-3.5 sm:hidden" />
                           </button>
                         )}
@@ -873,7 +899,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                           type="button"
                           onClick={() => onDeleteItem(item.id)}
                           className="p-1 rounded text-stone-300 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                          title="Löschen"
+                          title={t.delete}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -884,7 +910,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               </div>
             )}
 
-            {/* Schnelleingabe / Formular für neue Aufgabe */}
+            {/* Quick input / form for new task */}
             {isAddingTask ? (
               <form
                 onSubmit={handleQuickAddTask}
@@ -893,7 +919,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
-                    placeholder="Neue Aufgabe oder To-Do..."
+                    placeholder={isEn ? 'New task or to-do...' : isLv ? 'Jauns uzdevums...' : 'Neue Aufgabe oder To-Do...'}
                     value={newTaskTitle}
                     onChange={(e) => setNewTaskTitle(e.target.value)}
                     className="rooted-input flex-1 text-xs px-3 py-2 bg-white"
@@ -904,7 +930,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     value={newTaskTime}
                     onChange={(e) => setNewTaskTime(e.target.value)}
                     className="rooted-input text-xs px-2.5 py-2 bg-white w-full sm:w-28 text-stone-600"
-                    title="Optionale Uhrzeit"
+                    title={isEn ? 'Optional time' : isLv ? 'Neobligāts laiks' : 'Optionale Uhrzeit'}
                   />
                 </div>
 
@@ -918,14 +944,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     }}
                     className="px-3 py-1 rounded-lg text-xs text-stone-500 hover:bg-stone-200 transition-colors cursor-pointer"
                   >
-                    Abbrechen
+                    {t.cancel}
                   </button>
                   <button
                     type="submit"
                     disabled={!newTaskTitle.trim()}
                     className="px-3 py-1 rounded-lg bg-[#2E4736] text-white text-xs font-semibold disabled:opacity-40 transition-colors cursor-pointer"
                   >
-                    Hinzufügen
+                    {isEn ? 'Add' : isLv ? 'Pievienot' : 'Hinzufügen'}
                   </button>
                 </div>
               </form>
@@ -937,7 +963,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   className="text-xs font-semibold text-[#2E4736] hover:text-[#203626] inline-flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-[#EAF0EB] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Aufgabe / Termin eintragen</span>
+                  <span>{isEn ? 'Add task / event' : isLv ? 'Pievienot uzdevumu / notikumu' : 'Aufgabe / Termin eintragen'}</span>
                 </button>
 
                 {todayItems.length > 0 && (
@@ -945,10 +971,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     type="button"
                     onClick={() => onRestoreSampleItems(selectedDate)}
                     className="text-[11px] text-[#7C8B80] hover:text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                    title="Gewohnte Tagesablauf-Vorlage anhängen"
+                    title={isEn ? 'Append usual daily schedule template' : isLv ? 'Pievienot parasto dienas grafika veidni' : 'Gewohnte Tagesablauf-Vorlage anhängen'}
                   >
                     <RotateCcw className="w-3 h-3" />
-                    <span>Vorlage ergänzen</span>
+                    <span>{isEn ? 'Add template' : isLv ? 'Pievienot veidni' : 'Vorlage ergänzen'}</span>
                   </button>
                 )}
               </div>
@@ -957,7 +983,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
-      {/* 6. TAGESRÜCKBLICK & NOTION EXPORT (OPTIONAL) */}
+      {/* 6. DAILY REVIEW & NOTION EXPORT (OPTIONAL) */}
       <section className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]/80">
         <button
           type="button"
@@ -967,72 +993,72 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           <div className="flex items-center gap-2">
             <Smile className="w-4 h-4 text-emerald-800" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-              5. Tagesrückblick (Optional)
+              {isEn ? '5. Daily Review (Optional)' : isLv ? '5. Dienas apskats (neobligāts)' : '5. Tagesrückblick (Optional)'}
             </span>
             {currentReview.whatHelped && (
               <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">
-                Ausgefüllt
+                {isEn ? 'Completed' : isLv ? 'Aizpildīts' : 'Ausgefüllt'}
               </span>
             )}
           </div>
           <span className="text-xs text-stone-400">
-            {isReviewOpen ? 'Einklappen' : 'Öffnen'}
+            {isReviewOpen ? t.collapse : (isEn ? 'Open' : isLv ? 'Atvērt' : 'Öffnen')}
           </span>
         </button>
 
         {isReviewOpen && (
           <div className="p-5 pt-2 border-t border-[#DDD6C8]/60 space-y-3 bg-[#FAF7F2]">
             <p className="text-xs text-[#556358]">
-              Keine Bewertung, kein schlechtes Gewissen. Ein schlichter, ehrlicher Raum zum Wahrnehmen.
+              {t.reviewSubtitle}
             </p>
 
             <div className="space-y-2.5 text-xs">
               <div>
                 <label className="block font-medium text-[#1C261F] mb-1">
-                  Was hat heute geholfen?
+                  {t.helpedTitle}
                 </label>
                 <input
                   type="text"
                   value={currentReview.whatHelped || ''}
                   onChange={(e) => handleReviewChange('whatHelped', e.target.value)}
-                  placeholder="z.B. Klare Mini-Version, Spaziergang in der Sonne..."
+                  placeholder={isEn ? 'e.g., Clear mini-version, walk in the sun...' : isLv ? 'piem., Skaidra mini versija, pastaiga saulē...' : 'z.B. Klare Mini-Version, Spaziergang in der Sonne...'}
                   className="rooted-input w-full text-xs px-3 py-2 bg-white"
                 />
               </div>
 
               <div>
                 <label className="block font-medium text-[#1C261F] mb-1">
-                  Was habe ich beobachtet?
+                  {t.observedTitle}
                 </label>
                 <input
                   type="text"
                   value={currentReview.whatObserved || ''}
                   onChange={(e) => handleReviewChange('whatObserved', e.target.value)}
-                  placeholder="z.B. Widerstand vor der Kamera nach 2 Minuten verflogen..."
+                  placeholder={isEn ? 'e.g., Resistance faded after 2 minutes of starting...' : isLv ? 'piem., Pretestība pazuda pēc 2 minūtēm...' : 'z.B. Widerstand vor der Kamera nach 2 Minuten verflogen...'}
                   className="rooted-input w-full text-xs px-3 py-2 bg-white"
                 />
               </div>
 
               <div>
                 <label className="block font-medium text-[#1C261F] mb-1">
-                  Was darf morgen einfacher sein?
+                  {t.easierTitle}
                 </label>
                 <input
                   type="text"
                   value={currentReview.whatCouldBeEasier || ''}
                   onChange={(e) => handleReviewChange('whatCouldBeEasier', e.target.value)}
-                  placeholder="z.B. Handy morgens erst nach der Zeit für mich selbst anschalten..."
+                  placeholder={isEn ? 'e.g., Turn on phone only after my morning time for myself...' : isLv ? 'piem., Ieslēgt telefonu tikai pēc rīta laika sev...' : 'z.B. Handy morgens erst nach der Zeit für mich selbst anschalten...'}
                   className="rooted-input w-full text-xs px-3 py-2 bg-white"
                 />
               </div>
 
-              {/* Spiegel & Kompass Impuls für morgen */}
+              {/* Mirror & Compass Impulse for Tomorrow */}
               <div className="pt-2 border-t border-[#DDD6C8]/60">
                 <label className="block font-semibold text-[#1C261F] mb-1">
-                  Spiegel & Kompass: Impuls für morgen
+                  {t.reviewImpulseTitle}
                 </label>
                 <p className="text-[11px] text-[#718076] mb-2">
-                  Wie möchtest du morgen vorgehen?
+                  {isEn ? 'How would you like to proceed tomorrow?' : isLv ? 'Kā vēlaties turpināt rīt?' : 'Wie möchtest du morgen vorgehen?'}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -1044,8 +1070,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         : 'bg-white text-[#2E4736] border-[#DDD6C8] hover:bg-[#EDE8DE]'
                     }`}
                   >
-                    <span className="block font-bold">🌱 Beibehalten</span>
-                    <span className="block text-[10px] opacity-80 mt-0.5">Kurs halten</span>
+                    <span className="block font-bold">{t.keepCourseTitle}</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">{t.keepCourseSub}</span>
                   </button>
                   <button
                     type="button"
@@ -1056,8 +1082,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         : 'bg-white text-[#8E644D] border-[#DDD6C8] hover:bg-[#EDE8DE]'
                     }`}
                   >
-                    <span className="block font-bold">🔄 Ändern</span>
-                    <span className="block text-[10px] opacity-80 mt-0.5">Schritt anpassen</span>
+                    <span className="block font-bold">{t.adjustStepTitle}</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">{t.adjustStepSub}</span>
                   </button>
                   <button
                     type="button"
@@ -1068,8 +1094,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#EDE8DE]'
                     }`}
                   >
-                    <span className="block font-bold">☕ Pausieren</span>
-                    <span className="block text-[10px] opacity-80 mt-0.5">Bewusst ruhen</span>
+                    <span className="block font-bold">{t.pauseRestTitle}</span>
+                    <span className="block text-[10px] opacity-80 mt-0.5">{t.pauseRestSub}</span>
                   </button>
                 </div>
               </div>
@@ -1082,22 +1108,26 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 className="px-3.5 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-xs font-semibold text-[#2E4736] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>Tag für Notion kopieren</span>
+                <span>{isEn ? 'Copy day for Notion' : isLv ? 'Kopēt dienu priekš Notion' : 'Tag für Notion kopieren'}</span>
               </button>
             </div>
           </div>
         )}
       </section>
 
-      {/* 7. SCHUTZ VOR SCHULDGEFÜHLEN / GENTLE RETURN BANNER */}
+      {/* 7. GUILT-FREE / GENTLE RETURN BANNER */}
       <div className="p-4 rounded-2xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/70 text-xs text-[#556358] flex items-start gap-3">
         <Sparkles className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-semibold text-[#1C261F]">
-            Sanfter Wiedereinstieg nach Unterbrechungen
+            {isEn ? 'Gentle return after interruptions' : isLv ? 'Maiga atgriešanās pēc pārtraukuma' : 'Sanfter Wiedereinstieg nach Unterbrechungen'}
           </p>
           <p className="leading-relaxed text-[11px]">
-            Wenn du einen Tag aussetzt, verlierst du keinen Fortschritt. Die Kette reißt nicht ab — du machst morgen einfach mit deiner Mini-Version weiter.
+            {isEn
+              ? 'If you miss a day, you lose zero progress. The chain never breaks — tomorrow you simply continue with your mini-version.'
+              : isLv
+              ? 'Ja izlaižat dienu, jūs nezaudējat progresu. Ķēde nepārtrūkst — rīt vienkārši turpiniet ar mini versiju.'
+              : 'Wenn du einen Tag aussetzt, verlierst du keinen Fortschritt. Die Kette reißt nicht ab — du machst morgen einfach mit deiner Mini-Version weiter.'}
           </p>
         </div>
       </div>

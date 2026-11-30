@@ -17,13 +17,15 @@ interface GoalsViewProps {
 export const GoalsView: React.FC<GoalsViewProps> = ({
   goals,
   items,
-  language = 'de',
+  language = 'en',
   onSaveGoal,
   onDeleteGoal,
   onCreateStepForGoal,
   onToggleCompleteItem,
 }) => {
   const t = getT(language);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   const [goalTitle, setGoalTitle] = useState('');
@@ -113,15 +115,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         </button>
       </div>
 
-      {/* Ziele-Liste */}
+      {/* Goals List */}
       {goals.length === 0 ? (
         <div className="rooted-card border-dashed p-10 text-center">
           <Target className="w-8 h-8 text-[#7C8B80] mx-auto mb-2 opacity-60" />
           <h3 className="text-sm font-bold text-[#1C261F] mb-1 font-serif">
-            Noch keine Ziele festgelegt
+            {t.noGoalsTitle}
           </h3>
           <p className="text-xs text-[#556358] max-w-md mx-auto mb-4">
-            Definiere 1–3 wichtige persönliche Richtungen, um deinem Alltag Fokus zu geben. Du kannst auch ein Bild hinterlegen, um dich visuell inspirieren zu lassen.
+            {t.noGoalsSubtitle}
           </p>
           <button
             type="button"
@@ -129,7 +131,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Erstes Ziel anlegen</span>
+            <span>{t.newGoalBtn}</span>
           </button>
         </div>
       ) : (
@@ -167,7 +169,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         type="button"
                         onClick={() => handleOpenEdit(goal)}
                         className="p-1.5 text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
-                        title="Ziel bearbeiten"
+                        title={isEn ? 'Edit goal' : isLv ? 'Rediģēt mērķi' : 'Ziel bearbeiten'}
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -175,19 +177,19 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         type="button"
                         onClick={() => setDeleteConfirmId(goal.id)}
                         className="p-1.5 text-[#7C8B80] hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                        title="Ziel löschen"
+                        title={isEn ? 'Delete goal' : isLv ? 'Dzēst mērķi' : 'Ziel löschen'}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Lösch-Bestätigung inline */}
+                  {/* Inline delete confirmation */}
                   {deleteConfirmId === goal.id && (
                     <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-900 animate-fade-in">
-                      <p className="font-semibold mb-1">Ziel wirklich löschen?</p>
+                      <p className="font-semibold mb-1">{t.deleteGoalTitle}</p>
                       <p className="text-[11px] mb-2 text-red-800">
-                        Zugehörige Aufgaben bleiben erhalten, verlieren jedoch die Zielverknüpfung.
+                        {t.deleteGoalNotice}
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -198,14 +200,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                           }}
                           className="px-3 py-1 bg-red-700 text-white rounded-lg text-xs font-semibold hover:bg-red-800 cursor-pointer"
                         >
-                          Ja, löschen
+                          {isEn ? 'Yes, delete' : isLv ? 'Jā, dzēst' : 'Ja, löschen'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteConfirmId(null)}
                           className="px-3 py-1 bg-[#EDE8DE] text-[#1C261F] rounded-lg text-xs font-semibold hover:bg-[#E2DBD0] cursor-pointer"
                         >
-                          Abbrechen
+                          {t.cancel}
                         </button>
                       </div>
                     </div>
@@ -255,17 +257,21 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                         ))}
                         {openSteps.length > 3 && (
                           <p className="text-[10px] text-[#556358] italic pl-1">
-                            +{openSteps.length - 3} weitere offene Schritte
+                            {isEn
+                              ? `+${openSteps.length - 3} more open steps`
+                              : isLv
+                              ? `+${openSteps.length - 3} citi atvērti soļi`
+                              : `+${openSteps.length - 3} weitere offene Schritte`}
                           </p>
                         )}
                       </div>
                     ) : (
                       <p className="text-xs text-[#7C8B80] italic">
-                        Kein nächster Schritt definiert.
+                        {isEn ? 'No next step defined.' : isLv ? 'Nav noteikts nākamais solis.' : 'Kein nächster Schritt definiert.'}
                       </p>
                     )}
 
-                    {/* Schnelleingabe für nächsten Schritt */}
+                    {/* Quick input for next step */}
                     <div className="pt-2">
                       <div className="flex gap-1.5">
                         <input
@@ -280,7 +286,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                               handleAddQuickStep(goal.id);
                             }
                           }}
-                          placeholder="Konkreten nächsten Schritt planen..."
+                          placeholder={isEn ? 'Plan concrete next step...' : isLv ? 'Plānot konkrētu nākamo soli...' : 'Konkreten nächsten Schritt planen...'}
                           className="rooted-input flex-1 text-xs px-3 py-1.5"
                         />
                         <button
@@ -311,7 +317,9 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDD6C8]">
               <h3 className="text-lg font-serif font-bold text-[#1C261F]">
-                {editingGoal ? 'Ziel bearbeiten' : 'Neues Ziel oder Richtung anlegen'}
+                {editingGoal
+                  ? isEn ? 'Edit Goal' : isLv ? 'Rediģēt mērķi' : 'Ziel bearbeiten'
+                  : isEn ? 'Create New Goal or Direction' : isLv ? 'Izveidot jaunu mērķi vai virzienu' : 'Neues Ziel oder Richtung anlegen'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -324,14 +332,14 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             <form onSubmit={handleSubmitGoal} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                  Ziel oder Ausrichtung
+                  {isEn ? 'Goal or Direction' : isLv ? 'Mērķis vai virziens' : 'Ziel oder Ausrichtung'}
                 </label>
                 <input
                   type="text"
                   required
                   value={goalTitle}
                   onChange={(e) => setGoalTitle(e.target.value)}
-                  placeholder="Z. B. Gelassenheit & gesunder Körper"
+                  placeholder={isEn ? 'E.g., Calmness & Healthy Body' : isLv ? 'Piem., Miers un veselīgs ķermenis' : 'Z. B. Gelassenheit & gesunder Körper'}
                   className="rooted-input w-full text-sm px-3.5 py-2.5 font-medium"
                   autoFocus
                 />
@@ -339,33 +347,33 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                  Warum ist mir das wichtig? (Bedeutung & emotionaler Kern)
+                  {isEn ? 'Why does this matter to me? (Meaning & emotional core)' : isLv ? 'Kāpēc tas man ir svarīgi?' : 'Warum ist mir das wichtig? (Bedeutung & emotionaler Kern)'}
                 </label>
                 <textarea
                   rows={3}
                   value={whyItMatters}
                   onChange={(e) => setWhyItMatters(e.target.value)}
-                  placeholder="Warum mache ich das wirklich? Was gibt es mir, wenn dieses Ziel lebendig ist?"
+                  placeholder={isEn ? 'Why am I really doing this? What does it give me when this goal is alive?' : isLv ? 'Kāpēc es to patiesībā daru?' : 'Warum mache ich das wirklich? Was gibt es mir, wenn dieses Ziel lebendig ist?'}
                   className="rooted-input w-full text-xs px-3 py-2 leading-relaxed"
                 />
               </div>
 
-              {/* Visuelle Bild-URL oder Upload */}
+              {/* Visual Image URL or Upload */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1 flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5" /> Visuelles Motivationsbild (URL oder Datei-Upload)
+                  <ImageIcon className="w-3.5 h-3.5" /> {isEn ? 'Visual Motivation Image (URL or file upload)' : isLv ? 'Vizuālās motivācijas attēls (URL vai augšupielāde)' : 'Visuelles Motivationsbild (URL oder Datei-Upload)'}
                 </label>
                 <div className="space-y-2">
                   <input
                     type="url"
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/... oder Bild-URL"
+                    placeholder={isEn ? 'https://images.unsplash.com/... or image URL' : isLv ? 'https://images.unsplash.com/... vai attēla URL' : 'https://images.unsplash.com/... oder Bild-URL'}
                     className="rooted-input w-full text-xs px-3 py-2"
                   />
                   <div className="flex items-center gap-2">
                     <label className="text-[11px] font-semibold text-[#1C261F] bg-[#EDE8DE] hover:bg-[#E2DBD0] px-3 py-1.5 rounded-lg cursor-pointer transition-colors">
-                      📁 Bild von Computer hochladen
+                      {isEn ? '📁 Upload image from computer' : isLv ? '📁 Augšupielādēt attēlu no datora' : '📁 Bild von Computer hochladen'}
                       <input
                         type="file"
                         accept="image/*"
@@ -387,7 +395,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     <div className="relative h-28 rounded-xl overflow-hidden border border-[#DDD6C8]">
                       <img
                         src={imageUrl}
-                        alt="Vorschau"
+                        alt={isEn ? 'Preview' : isLv ? 'Priekšskatījums' : 'Vorschau'}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -401,13 +409,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-[#556358] hover:text-[#1C261F] rounded-xl hover:bg-[#EDE8DE] cursor-pointer"
                 >
-                  Abbrechen
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
                   className="rooted-btn-primary px-5 py-2 text-xs font-semibold shadow-sm cursor-pointer"
                 >
-                  {editingGoal ? 'Speichern' : 'Ziel anlegen'}
+                  {editingGoal ? t.save : (isEn ? 'Create Goal' : isLv ? 'Izveidot mērķi' : 'Ziel anlegen')}
                 </button>
               </div>
             </form>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Commitment, CommitmentLog } from '../types';
+import { Commitment, CommitmentLog, Language } from '../types';
+import { getT } from '../utils/i18n';
 import {
   Compass,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
 interface CommitmentsViewProps {
   commitments: Commitment[];
   selectedDate: string;
+  language?: Language;
   onSaveCommitment: (commitment: Partial<Commitment>) => void;
   onDeleteCommitment: (id: string) => void;
   onToggleCommitmentAction: (
@@ -30,10 +32,14 @@ interface CommitmentsViewProps {
 export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
   commitments,
   selectedDate,
+  language = 'en',
   onSaveCommitment,
   onDeleteCommitment,
   onToggleCommitmentAction,
 }) => {
+  const t = getT(language);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCommitment, setEditingCommitment] = useState<Commitment | null>(null);
 
@@ -73,7 +79,13 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !reasonWhy.trim()) {
-      alert('Bitte fülle mindestens Titel und den Grund (Warum mir das wichtig ist) aus.');
+      alert(
+        isEn
+          ? 'Please fill in at least the Title and Reason Why.'
+          : isLv
+          ? 'Lūdzu, aizpildiet vismaz nosaukumu un iemeslu.'
+          : 'Bitte fülle mindestens Titel und den Grund (Warum mir das wichtig ist) aus.'
+      );
       return;
     }
 
@@ -82,10 +94,20 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
       title: title.trim(),
       description: description.trim() || undefined,
       reasonWhy: reasonWhy.trim(),
-      smallVersion: smallVersion.trim() || 'Eine 2-Minuten-Version für schwere Tage',
+      smallVersion:
+        smallVersion.trim() ||
+        (isEn
+          ? 'A 2-minute version for tough days'
+          : isLv
+          ? '2 minūšu versija grūtām dienām'
+          : 'Eine 2-Minuten-Version für schwere Tage'),
       returnPlan:
         returnPlan.trim() ||
-        'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.',
+        (isEn
+          ? 'After a break, restart the next day with the mini-version without self-reproach.'
+          : isLv
+          ? 'Pēc pārtraukuma nākamajā dienā atsākt ar mini versiju bez pārmetumiem.'
+          : 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.'),
       nextConcreteAction: nextConcreteAction.trim() || undefined,
       frequency,
       status: editingCommitment ? editingCommitment.status : 'active',
@@ -119,12 +141,11 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
           <div className="flex items-center gap-2">
             <Compass className="w-5 h-5 text-emerald-800" />
             <h2 className="text-xl font-serif font-bold text-[#1C261F]">
-              Commitments & Tägliche Handlungen
+              {t.commitmentsTitle}
             </h2>
           </div>
           <p className="text-xs text-[#556358] mt-1 max-w-xl">
-            Verbinde deine Vision mit verbindlichen, echten Schritten in der Wirklichkeit. 
-            Mit verlässlicher täglicher Umsetzung, geschützten Mini-Versionen für schwere Tage und schamfreien Wiedereinstiegs-Plänen.
+            {t.commitmentsSubtitle}
           </p>
         </div>
 
@@ -134,7 +155,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
           className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-2xl inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>Weiteres Commitment anlegen</span>
+          <span>{t.addCommitmentBtn}</span>
         </button>
       </div>
 
@@ -157,14 +178,15 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      🌱 Verbindliches Commitment
+                      🌱 {isEn ? 'Active Commitment' : isLv ? 'Apņemšanās' : 'Verbindliches Commitment'}
                     </span>
                     <span className="text-[11px] text-[#556358] font-medium">
-                      Frequenz: {c.frequency === 'daily' ? 'Täglich' : 'Werktage'}
+                      {isEn ? 'Frequency:' : isLv ? 'Biežums:' : 'Frequenz:'}{' '}
+                      {c.frequency === 'daily' ? t.frequencyDaily : t.frequencyWeekdays}
                     </span>
                     {c.status === 'paused' && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-200 text-stone-600">
-                        Pausiert
+                        {isEn ? 'Paused' : isLv ? 'Apturēts' : 'Pausiert'}
                       </span>
                     )}
                   </div>
@@ -178,23 +200,23 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   )}
                 </div>
 
-                {/* Status-Umschalter & Bearbeiten */}
+                {/* Status Toggle & Edit */}
                 <div className="flex items-center gap-2 self-start sm:self-auto">
                   <button
                     type="button"
                     onClick={() => handleToggleStatus(c)}
                     className="p-1.5 text-xs text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1"
-                    title={c.status === 'active' ? 'Commitment pausieren' : 'Commitment fortsetzen'}
+                    title={c.status === 'active' ? t.pauseCommitment : t.resumeCommitment}
                   >
                     {c.status === 'active' ? (
                       <>
                         <Pause className="w-3.5 h-3.5" />
-                        <span className="text-[11px]">Pausieren</span>
+                        <span className="text-[11px]">{t.pauseCommitment}</span>
                       </>
                     ) : (
                       <>
                         <Play className="w-3.5 h-3.5 text-emerald-700" />
-                        <span className="text-[11px] text-emerald-700 font-semibold">Fortsetzen</span>
+                        <span className="text-[11px] text-emerald-700 font-semibold">{t.resumeCommitment}</span>
                       </>
                     )}
                   </button>
@@ -203,7 +225,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                     type="button"
                     onClick={() => openEditModal(c)}
                     className="p-1.5 text-xs text-[#556358] hover:text-[#1C261F] hover:bg-[#EDE8DE] rounded-lg transition-colors cursor-pointer"
-                    title="Bearbeiten"
+                    title={t.edit}
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
@@ -212,12 +234,20 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm(`Möchtest du das Commitment „${c.title}“ wirklich löschen?`)) {
+                        if (
+                          confirm(
+                            isEn
+                              ? `Do you really want to delete the commitment "${c.title}"?`
+                              : isLv
+                              ? `Vai tiešām vēlaties dzēst apņemšanos „${c.title}“?`
+                              : `Möchtest du das Commitment „${c.title}“ wirklich löschen?`
+                          )
+                        ) {
                           onDeleteCommitment(c.id);
                         }
                       }}
                       className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                      title="Löschen"
+                      title={t.delete}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -225,15 +255,15 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 </div>
               </div>
 
-              {/* HEUTIGER CHECK-IN FÜR DIESES COMMITMENT */}
+              {/* TODAY'S CHECK-IN FOR THIS COMMITMENT */}
               <div className="bg-white/90 p-4 sm:p-5 rounded-2xl border border-[#DDD6C8]/70 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#1C261F] uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-emerald-700" />
-                    <span>Aktion für heute ({selectedDate}):</span>
+                    <span>{isEn ? `Action for today (${selectedDate}):` : isLv ? `Rīcība šodienai (${selectedDate}):` : `Aktion für heute (${selectedDate}):`}</span>
                   </span>
                   <span className="text-[11px] text-[#556358]">
-                    Nicht erfasst = Pause, kein Fehlschlag
+                    {isEn ? 'Not logged = Pause, never failure' : isLv ? 'Nav atzīmēts = Pauze, nevis neveiksme' : 'Nicht erfasst = Pause, kein Fehlschlag'}
                   </span>
                 </div>
 
@@ -252,10 +282,10 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   <div className="space-y-0.5">
                     <div className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                      <span>Heute umgesetzt</span>
+                      <span>{isEn ? 'Completed today' : isLv ? 'Izpildīts šodien' : 'Heute umgesetzt'}</span>
                     </div>
                     <p className="text-[11px] text-[#556358]">
-                      {c.nextConcreteAction || 'Schritt in die Realität gebracht'}
+                      {c.nextConcreteAction || (isEn ? 'Stepped into reality' : isLv ? 'Īstenots realitātē' : 'Schritt in die Realität gebracht')}
                     </p>
                   </div>
                   <div
@@ -269,11 +299,11 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   </div>
                 </button>
 
-                {/* Optionale Mini-Version für schwere Tage */}
+                {/* Optional Mini-Version for tough days */}
                 <div className="pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-[#556358]">
-                      Wenig Energie heute?
+                      {isEn ? 'Low energy today?' : isLv ? 'Maz enerģijas šodien?' : 'Wenig Energie heute?'}
                     </span>
                     <button
                       type="button"
@@ -289,45 +319,47 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                       {isSmallVersionUsed ? (
                         <>
                           <Check className="w-3 h-3 text-amber-700" />
-                          <span>Mini-Version aktiviert</span>
+                          <span>{isEn ? 'Mini-version active' : isLv ? 'Mini versija aktīva' : 'Mini-Version aktiviert'}</span>
                         </>
                       ) : (
-                        <span>Mini-Version nutzen: „{c.smallVersion}“</span>
+                        <span>
+                          {isEn ? `Use mini-version: "${c.smallVersion}"` : isLv ? `Izmantot mini versiju: „${c.smallVersion}“` : `Mini-Version nutzen: „${c.smallVersion}“`}
+                        </span>
                       )}
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* DREI ANKER-BOXEN: Bedeutung, Mini-Version & Return-Plan */}
+              {/* THREE ANCHOR BOXES: Meaning, Mini-Version & Return Plan */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                {/* 1. Bedeutung / Reason Why */}
+                {/* 1. Meaning / Reason Why */}
                 <div className="p-3.5 rounded-xl bg-white/60 border border-[#DDD6C8]/60 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8E644D]">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Warum mir das wichtig ist</span>
+                    <span>{isEn ? 'Why this matters to me' : isLv ? 'Kāpēc man tas ir svarīgi' : 'Warum mir das wichtig ist'}</span>
                   </div>
                   <p className="text-xs text-[#1C261F] font-medium leading-relaxed">
                     {c.reasonWhy}
                   </p>
                 </div>
 
-                {/* 2. Mini-Version für schwierige Tage */}
+                {/* 2. Mini-Version for tough days */}
                 <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
                     <Clock className="w-3.5 h-3.5" />
-                    <span>Kleine Version (Low-Energy)</span>
+                    <span>{isEn ? 'Small Version (Low-Energy)' : isLv ? 'Mazā versija (zemai enerģijai)' : 'Kleine Version (Low-Energy)'}</span>
                   </div>
                   <p className="text-xs text-[#1C261F] font-medium leading-relaxed">
                     {c.smallVersion}
                   </p>
                 </div>
 
-                {/* 3. Return-Plan nach Pause */}
+                {/* 3. Gentle Return Plan */}
                 <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Sanfter Return-Plan</span>
+                    <span>{isEn ? 'Gentle Return Plan' : isLv ? 'Maigs atgriešanās plāns' : 'Sanfter Return-Plan'}</span>
                   </div>
                   <p className="text-xs text-[#1C261F] font-medium leading-relaxed">
                     {c.returnPlan}
@@ -335,10 +367,10 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 </div>
               </div>
 
-              {/* Letzte 7 Tage Kontinuität (Kein Versagen, nur Beobachtung) */}
+              {/* Last 7 days continuity */}
               <div className="pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs text-[#556358]">
                 <span className="text-[11px] font-medium">
-                  Rhythmus der letzten 7 Tage:
+                  {isEn ? 'Rhythm over the last 7 days:' : isLv ? 'Pēdējo 7 dienu ritms:' : 'Rhythmus der letzten 7 Tage:'}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {last7Days.map((d) => {
@@ -351,8 +383,8 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                         key={d}
                         title={`${d}: ${
                           rec
-                            ? 'Umgesetzt'
-                            : 'Pause / Nicht erfasst'
+                            ? isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Umgesetzt'
+                            : isEn ? 'Pause / Not logged' : isLv ? 'Pauze / Nav atzīmēts' : 'Pause / Nicht erfasst'
                         }`}
                         className={`w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-mono transition-transform ${
                           isSelected ? 'ring-2 ring-emerald-700 scale-110' : ''
@@ -372,14 +404,22 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
           );
         })}
 
-        {/* Platzhalter-Karten für freie Plätze */}
+        {/* Placeholder cards for free slots */}
         {commitments.length < 3 && (
           <div className="p-6 border-2 border-dashed border-[#DDD6C8] rounded-2xl text-center space-y-3 bg-[#FAF7F2]/40">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
-              Freier Platz für dein nächstes Commitment ({commitments.length} von 3)
+              {isEn
+                ? `Open slot for your next commitment (${commitments.length} of 3)`
+                : isLv
+                ? `Brīva vieta nākamajai apņemšanās (${commitments.length} no 3)`
+                : `Freier Platz für dein nächstes Commitment (${commitments.length} von 3)`}
             </h4>
             <p className="text-xs text-[#556358] max-w-sm mx-auto">
-              Definiere bis zu 3 zentrale Lebens-Commitments. Wähle Handlungen, die deine Identität und Ausrichtung verkörpern (z. B. Meditation, Sport, Deep Work, Lesen).
+              {isEn
+                ? 'Define up to 3 core life commitments. Choose actions that embody your identity and direction (e.g., meditation, training, deep work, reading).'
+                : isLv
+                ? 'Nosakiet līdz 3 galvenajām dzīves apņemšanās reizēm (piem., meditācija, sports, dziļš darbs, lasīšana).'
+                : 'Definiere bis zu 3 zentrale Lebens-Commitments. Wähle Handlungen, die deine Identität und Ausrichtung verkörpern (z. B. Meditation, Sport, Deep Work, Lesen).'}
             </p>
             <button
               type="button"
@@ -387,13 +427,13 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
               className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer mt-1"
             >
               <Plus className="w-4 h-4" />
-              <span>Commitment festlegen</span>
+              <span>{isEn ? 'Define commitment' : isLv ? 'Noteikt apņemšanos' : 'Commitment festlegen'}</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Modal zum Anlegen / Bearbeiten */}
+      {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-lg p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
@@ -407,7 +447,9 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
 
             <div className="border-b border-[#DDD6C8] pb-3">
               <h3 className="text-base font-serif font-bold text-[#1C261F]">
-                {editingCommitment ? 'Commitment anpassen' : 'Neues Commitment anlegen'}
+                {editingCommitment
+                  ? isEn ? 'Edit Commitment' : isLv ? 'Rediģēt apņemšanos' : 'Commitment anpassen'
+                  : isEn ? 'Create New Commitment' : isLv ? 'Izveidot jaunu apņemšanos' : 'Neues Commitment anlegen'}
               </h3>
               <p className="text-xs text-[#556358]">
                 Vision → Identity → Goal → Commitment → Action
@@ -417,28 +459,28 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Titel des Commitments *
+                  {isEn ? 'Commitment Title *' : isLv ? 'Apņemšanās nosaukums *' : 'Titel des Commitments *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="z. B. Tägliche Meditation & Stille (20 Min)"
+                  placeholder={isEn ? 'e.g., Daily meditation & stillness (20 min)' : isLv ? 'piem., Ikdienas meditācija un klusums (20 min)' : 'z. B. Tägliche Meditation & Stille (20 Min)'}
                   className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl font-medium"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Warum mir das wichtig ist (Bedeutung / Reason Why) *
+                  {isEn ? 'Why this matters to me (Reason Why) *' : isLv ? 'Kāpēc man tas ir svarīgi *' : 'Warum mir das wichtig ist (Bedeutung / Reason Why) *'}
                 </label>
                 <textarea
                   rows={2}
                   required
                   value={reasonWhy}
                   onChange={(e) => setReasonWhy(e.target.value)}
-                  placeholder="Welche Wirkung hat dieses Commitment auf mein Leben und meine Identität?"
+                  placeholder={isEn ? 'What impact does this commitment have on my life and identity?' : isLv ? 'Kāda ir šīs apņemšanās ietekme uz manu dzīvi un identitāti?' : 'Welche Wirkung hat dieses Commitment auf mein Leben und meine Identität?'}
                   className="rooted-input w-full text-xs px-3.5 py-2 rounded-xl font-medium"
                 />
               </div>
@@ -446,27 +488,27 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    Mini-Version für schwere Tage *
+                    {isEn ? 'Mini-version for tough days *' : isLv ? 'Mini versija grūtām dienām *' : 'Mini-Version für schwere Tage *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={smallVersion}
                     onChange={(e) => setSmallVersion(e.target.value)}
-                    placeholder="z. B. 5 Min bewusstes Atmen im Sitzen"
+                    placeholder={isEn ? 'e.g., 5 min mindful breathing seated' : isLv ? 'piem., 5 min apzināta elpošana' : 'z. B. 5 Min bewusstes Atmen im Sitzen'}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    Nächster machbarer Schritt
+                    {isEn ? 'Next doable step' : isLv ? 'Nākamais reālistiskais solis' : 'Nächster machbarer Schritt'}
                   </label>
                   <input
                     type="text"
                     value={nextConcreteAction}
                     onChange={(e) => setNextConcreteAction(e.target.value)}
-                    placeholder="z. B. Kissen bereitlegen & Wecker stellen"
+                    placeholder={isEn ? 'e.g., Lay out cushion & set timer' : isLv ? 'piem., Sagatavot spilvenu un taimeri' : 'z. B. Kissen bereitlegen & Wecker stellen'}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   />
                 </div>
@@ -474,14 +516,14 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Sanfter Return-Plan (nach einer Pause / Unterbrechung) *
+                  {isEn ? 'Gentle return plan (after a pause / break) *' : isLv ? 'Maigs atgriešanās plāns (pēc pauzes) *' : 'Sanfter Return-Plan (nach einer Pause / Unterbrechung) *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={returnPlan}
                   onChange={(e) => setReturnPlan(e.target.value)}
-                  placeholder="z. B. Am nächsten Tag ohne Vorwurf mit der 5-Min-Version wieder starten."
+                  placeholder={isEn ? 'e.g., Restart the next day with the 5-min version without guilt.' : isLv ? 'piem., Nākamajā dienā atsākt ar 5 min versiju bez vainas apziņas.' : 'z. B. Am nächsten Tag ohne Vorwurf mit der 5-Min-Version wieder starten.'}
                   className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                 />
               </div>
@@ -492,14 +534,14 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-[#556358] hover:bg-[#EDE8DE] rounded-xl cursor-pointer"
                 >
-                  Abbrechen
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
                   className="rooted-btn-primary px-5 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Speichern</span>
+                  <span>{t.save}</span>
                 </button>
               </div>
             </form>

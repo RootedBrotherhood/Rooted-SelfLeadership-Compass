@@ -15,7 +15,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   activeDaysCount,
   className = '',
   compact = false,
-  language = 'de',
+  language = 'en',
   selectedZone = 'all',
   onSelectZone,
 }) => {
@@ -311,13 +311,23 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
       {/* Text Info */}
       <div className="max-w-md mx-auto space-y-1.5">
         <span className="inline-block px-3 py-1 bg-[#EAF0EB] text-[#2E4736] text-xs font-bold rounded-full uppercase tracking-wider">
-          {stageTitle} · {activeDaysCount} {activeDaysCount === 1 ? 'Tag' : 'Tage'} präsent
+          {stageTitle} · {activeDaysCount}{' '}
+          {isEn
+            ? activeDaysCount === 1 ? 'day' : 'days'
+            : isLv
+            ? activeDaysCount === 1 ? 'diena' : 'dienas'
+            : activeDaysCount === 1 ? 'Tag' : 'Tage'}{' '}
+          {isEn ? 'present' : isLv ? 'klātienē' : 'präsent'}
         </span>
         <p className="text-[#1C261F] text-sm font-medium">
           {stageDescription}
         </p>
         <p className="text-stone-500 text-xs italic">
-          Kein Verlust von Fortschritt bei Pausen. Deine Wurzeln bleiben fest im Boden.
+          {isEn
+            ? 'No loss of progress during pauses. Your roots stay firmly in the ground.'
+            : isLv
+            ? 'Nav progresa zuduma pauzēs. Tavas saknes paliek stingri zemē.'
+            : 'Kein Verlust von Fortschritt bei Pausen. Deine Wurzeln bleiben fest im Boden.'}
         </p>
       </div>
 

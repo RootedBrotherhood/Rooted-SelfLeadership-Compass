@@ -277,10 +277,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               {filteredSkills.map((skill) => {
                 const zoneBadge =
                   skill.zone === 'roots'
-                    ? { label: 'Wurzel', bg: 'bg-amber-100/80 text-amber-900 border-amber-200' }
+                    ? { label: isDe ? 'Wurzel' : isLv ? 'Sakne' : 'Root', bg: 'bg-amber-100/80 text-amber-900 border-amber-200' }
                     : skill.zone === 'trunk'
-                    ? { label: 'Stamm', bg: 'bg-stone-200/80 text-stone-800 border-stone-300' }
-                    : { label: 'Krone', bg: 'bg-emerald-100/80 text-emerald-900 border-emerald-200' };
+                    ? { label: isDe ? 'Stamm' : isLv ? 'Stumbrs' : 'Trunk', bg: 'bg-stone-200/80 text-stone-800 border-stone-300' }
+                    : { label: isDe ? 'Krone' : isLv ? 'Vainags' : 'Crown', bg: 'bg-emerald-100/80 text-emerald-900 border-emerald-200' };
 
                 return (
                   <div
@@ -312,12 +312,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                           )}
                           {skill.scope === 'expansion' && (
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                              Meister
+                              {isDe ? 'Meister' : isLv ? 'Meistarība' : 'Mastery'}
                             </span>
                           )}
                           {(skill.scope === 'personal' || skill.custom) && (
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                              Eigen
+                              {isDe ? 'Eigen' : isLv ? 'Savs' : 'Custom'}
                             </span>
                           )}
                           <span
@@ -333,7 +333,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                                 onDeleteCustomSkill(skill.id);
                               }}
                               className="text-stone-400 hover:text-red-600 p-1 rounded-lg"
-                              title="Skill löschen"
+                              title={isDe ? 'Skill löschen' : isLv ? 'Dzēst prasmi' : 'Delete skill'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -349,7 +349,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     <div className="space-y-1.5 pt-2 border-t border-[#DDD6C8]/50">
                       <div className="flex items-center justify-between text-[10px]">
                         <span className="font-bold text-[#2E4736]">
-                          Stufe {skill.level} · {getSkillLevelLabel(skill.level, language)}
+                          {isDe ? `Stufe ${skill.level}` : isLv ? `${skill.level}. līmenis` : `Level ${skill.level}`} · {getSkillLevelLabel(skill.level, language)}
                         </span>
                         <span className="text-stone-500 font-medium">
                           {skill.progress}%
@@ -623,7 +623,14 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
               <div className="flex items-center justify-between text-xs font-bold text-[#2E4736]">
-                <span>Stufe {selectedSkill.level} von 5 · {getSkillLevelLabel(selectedSkill.level, language)}</span>
+                <span>
+                  {isDe
+                    ? `Stufe ${selectedSkill.level} von 5`
+                    : isLv
+                    ? `${selectedSkill.level}. līmenis no 5`
+                    : `Level ${selectedSkill.level} of 5`}{' '}
+                  · {getSkillLevelLabel(selectedSkill.level, language)}
+                </span>
                 <span>{selectedSkill.progress}%</span>
               </div>
               <div className="h-2 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
@@ -640,10 +647,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             {selectedSkill.reflectionPrompt && (
               <div className="p-4 bg-[#EAF0EB] rounded-2xl border border-[#BFD4C3] space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
-                  🌱 Tägliche Reflexionsfrage
+                  {isDe ? '🌱 Tägliche Reflexionsfrage' : isLv ? '🌱 Ikdienas refleksijas jautājums' : '🌱 Daily Reflection Question'}
                 </span>
                 <p className="text-xs font-serif font-semibold text-[#1C261F] leading-snug">
-                  „{selectedSkill.reflectionPrompt}“
+                  {isDe ? `„${selectedSkill.reflectionPrompt}“` : `"${selectedSkill.reflectionPrompt}"`}
                 </p>
               </div>
             )}
@@ -654,7 +661,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 onClick={() => setSelectedSkill(null)}
                 className="w-full py-2.5 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
               >
-                Schließen
+                {t.close}
               </button>
             </div>
           </div>
@@ -667,7 +674,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold font-serif text-[#1C261F]">
-                Neuen Skill-Knoten anlegen
+                {isDe ? 'Neuen Skill-Knoten anlegen' : isLv ? 'Izveidot jaunu prasmi' : 'Create New Skill Node'}
               </h3>
               <button
                 type="button"
@@ -681,13 +688,13 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             <form onSubmit={handleCreateCustomSkill} className="space-y-3.5">
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
-                  Lebensbaum-Zone
+                  {isDe ? 'Lebensbaum-Zone' : isLv ? 'Dzīves koka zona' : 'Tree of Life Zone'}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'roots' as const, label: '🌱 Wurzeln' },
-                    { id: 'trunk' as const, label: '🪵 Stamm' },
-                    { id: 'crown' as const, label: '🍃 Krone' },
+                    { id: 'roots' as const, label: isDe ? '🌱 Wurzeln' : isLv ? '🌱 Saknes' : '🌱 Roots' },
+                    { id: 'trunk' as const, label: isDe ? '🪵 Stamm' : isLv ? '🪵 Stumbrs' : '🪵 Trunk' },
+                    { id: 'crown' as const, label: isDe ? '🍃 Krone' : isLv ? '🍃 Vainags' : '🍃 Crown' },
                   ].map((z) => (
                     <button
                       key={z.id}
@@ -707,53 +714,53 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
-                  Titel der Fähigkeit
+                  {isDe ? 'Titel der Fähigkeit' : isLv ? 'Prasmes nosaukums' : 'Skill Title'}
                 </label>
                 <input
                   type="text"
                   required
                   value={newSkillTitle}
                   onChange={(e) => setNewSkillTitle(e.target.value)}
-                  placeholder="z. B. Mutige Konversationen"
+                  placeholder={isDe ? 'z. B. Mutige Konversationen' : isLv ? 'piem., Drosmīgas sarunas' : 'e.g., Courageous Conversations'}
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
-                  Kategorie / Kontext
+                  {isDe ? 'Kategorie / Kontext' : isLv ? 'Kategorija / Konteksts' : 'Category / Context'}
                 </label>
                 <input
                   type="text"
                   value={newSkillCategory}
                   onChange={(e) => setNewSkillCategory(e.target.value)}
-                  placeholder="z. B. Brotherhood & Kommunikation"
+                  placeholder={isDe ? 'z. B. Brotherhood & Kommunikation' : isLv ? 'piem., Brālība un komunikācija' : 'e.g., Brotherhood & Communication'}
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
-                  Bedeutung & Beschreibung
+                  {isDe ? 'Bedeutung & Beschreibung' : isLv ? 'Nozīme un apraksts' : 'Meaning & Description'}
                 </label>
                 <textarea
                   rows={2}
                   value={newSkillDesc}
                   onChange={(e) => setNewSkillDesc(e.target.value)}
-                  placeholder="Was bedeutet dieser Skill für deine Geschichte und dein Wachstum?"
+                  placeholder={isDe ? 'Was bedeutet dieser Skill für deine Geschichte und dein Wachstum?' : isLv ? 'Ko šī prasme nozīmē tavai izaugsmei?' : 'What does this skill mean for your story and growth?'}
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
-                  Reflexionsfrage (Optional)
+                  {isDe ? 'Reflexionsfrage (Optional)' : isLv ? 'Refleksijas jautājums (neobl.)' : 'Reflection Question (Optional)'}
                 </label>
                 <input
                   type="text"
                   value={newSkillPrompt}
                   onChange={(e) => setNewSkillPrompt(e.target.value)}
-                  placeholder="z. B. Wann habe ich mich heute getraut, ganz ehrlich zu sein?"
+                  placeholder={isDe ? 'z. B. Wann habe ich mich heute getraut, ganz ehrlich zu sein?' : isLv ? 'piem., Kad šodien uzdrošinājos būt pilnīgi godīgs?' : 'e.g., When did I dare to be completely honest today?'}
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -764,13 +771,13 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   onClick={() => setIsAddSkillOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-stone-600 hover:text-stone-900 rounded-xl"
                 >
-                  Abbrechen
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
                 >
-                  Skill verankern
+                  {isDe ? 'Skill verankern' : isLv ? 'Nostiprināt prasmi' : 'Anchor Skill'}
                 </button>
               </div>
             </form>

@@ -88,6 +88,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateResetSettings,
 }) => {
   const t = getT(state.language);
+  const isEn = (state.language || 'en') === 'en';
+  const isLv = state.language === 'lv';
   const fileInputRef = useRef<HTMLInputElement>(null);
   const icsFileInputRef = useRef<HTMLInputElement>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -214,7 +216,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         autoSync: supabaseAutoSync,
         lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
       });
-      setStatusMsg('Supabase-Einstellungen gespeichert.');
+      setStatusMsg(isEn ? 'Supabase settings saved.' : isLv ? 'Supabase iestatījumi saglabāti.' : 'Supabase-Einstellungen gespeichert.');
       setTimeout(() => setStatusMsg(null), 3000);
     }
   };
@@ -231,15 +233,23 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           lastSyncedAt: res.timestamp,
         });
       }
-      setStatusMsg('✅ Alle Daten erfolgreich in Supabase gesichert.');
+      setStatusMsg(isEn ? '✅ All data successfully saved to Supabase.' : isLv ? '✅ Dati veiksmīgi saglabāti Supabase.' : '✅ Alle Daten erfolgreich in Supabase gesichert.');
     } else {
-      setStatusMsg(`❌ Fehler: ${res.message}`);
+      setStatusMsg(`❌ ${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
     setTimeout(() => setStatusMsg(null), 4000);
   };
 
   const handleManualPull = async () => {
-    if (!window.confirm('Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben.')) {
+    if (
+      !window.confirm(
+        isEn
+          ? 'Do you want to load your state from Supabase? Unsaved local data will be overwritten.'
+          : isLv
+          ? 'Vai vēlaties ielādēt datus no Supabase? Nesaglabātie vietējie dati tiks pārrakstīti.'
+          : 'Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben.'
+      )
+    ) {
       return;
     }
     setSupabaseSyncing(true);
@@ -247,9 +257,9 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
     setSupabaseSyncing(false);
     if (res.success && res.state) {
       onRestoreState(res.state);
-      setStatusMsg('✅ Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
+      setStatusMsg(isEn ? '✅ Data successfully restored from Supabase Cloud!' : isLv ? '✅ Dati veiksmīgi atjaunoti no Supabase!' : '✅ Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
     } else {
-      setStatusMsg(`❌ Fehler: ${res.message}`);
+      setStatusMsg(`❌ ${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
     setTimeout(() => setStatusMsg(null), 4000);
   };
@@ -277,7 +287,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
       if (parsed) {
         setConfirmDialog({ type: 'import', payload: parsed });
       } else {
-        alert('Die ausgewählte Datei ist kein gültiges Rooted-Backup.');
+        alert(isEn ? 'The selected file is not a valid Rooted backup.' : isLv ? 'Izvēlētais fails nav derīgs Rooted dublējums.' : 'Die ausgewählte Datei ist kein gültiges Rooted-Backup.');
       }
     };
     reader.readAsText(file);
@@ -289,13 +299,13 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
     if (confirmDialog.type === 'import' && confirmDialog.payload) {
       onRestoreState(confirmDialog.payload);
-      setStatusMsg('Backup erfolgreich wiederhergestellt.');
+      setStatusMsg(isEn ? 'Backup successfully restored.' : isLv ? 'Dublējums veiksmīgi atjaunots.' : 'Backup erfolgreich wiederhergestellt.');
     } else if (confirmDialog.type === 'sample') {
       onRestoreState(getSampleState());
-      setStatusMsg('Beispieldaten erfolgreich geladen.');
+      setStatusMsg(isEn ? 'Sample data successfully loaded.' : isLv ? 'Parauga dati veiksmīgi ielādēti.' : 'Beispieldaten erfolgreich geladen.');
     } else if (confirmDialog.type === 'reset') {
       onRestoreState(INITIAL_EMPTY_STATE);
-      setStatusMsg('Alle Einträge wurden zurückgesetzt.');
+      setStatusMsg(isEn ? 'All entries have been reset.' : isLv ? 'Visi ieraksti ir atiestatīti.' : 'Alle Einträge wurden zurückgesetzt.');
     }
 
     setConfirmDialog(null);
@@ -319,7 +329,13 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
   // Google Calendar Handlers
   const handleConnectGoogleCalendar = async () => {
     if (!gcalClientId.trim()) {
-      alert('Bitte gib zuerst deine Google Client-ID ein oder nutze unten die Demo-Synchronisation.');
+      alert(
+        isEn
+          ? 'Please enter your Google Client ID first or use the Demo Sync below.'
+          : isLv
+          ? 'Lūdzu, vispirms ievadiet savu Google Client ID vai izmantojiet demonstrācijas sinhronizāciju.'
+          : 'Bitte gib zuerst deine Google Client-ID ein oder nutze unten die Demo-Synchronisation.'
+      );
       return;
     }
 
@@ -332,18 +348,24 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         connected: true,
       });
 
-      // Termine für heute direkt laden
+      // Load today's events directly
       const today = getLocalDateString();
       const events = await fetchGoogleCalendarEvents(token, today);
       if (events.length > 0 && onImportItems) {
         onImportItems(events);
       }
 
-      setStatusMsg(`Mit Google Kalender verbunden! ${events.length} Termine für heute synchronisiert.`);
+      setStatusMsg(
+        isEn
+          ? `Connected to Google Calendar! ${events.length} events synced for today.`
+          : isLv
+          ? `Savienots ar Google Calendar! Šodienai sinhronizēti ${events.length} notikumi.`
+          : `Mit Google Kalender verbunden! ${events.length} Termine für heute synchronisiert.`
+      );
       setTimeout(() => setStatusMsg(null), 4000);
     } catch (err: any) {
-      console.error('Google Calendar Fehler:', err);
-      alert(`Google Login Fehler: ${err.message || err}`);
+      console.error('Google Calendar Error:', err);
+      alert(`${isEn ? 'Google Login Error' : 'Google Login Fehler'}: ${err.message || err}`);
     } finally {
       setGcalLoading(false);
     }
@@ -355,7 +377,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
       clientId: gcalClientId,
       connected: false,
     });
-    setStatusMsg('Google Kalender-Verbindung getrennt.');
+    setStatusMsg(isEn ? 'Google Calendar disconnected.' : isLv ? 'Google Calendar atvienots.' : 'Google Kalender-Verbindung getrennt.');
     setTimeout(() => setStatusMsg(null), 3000);
   };
 
@@ -372,10 +394,16 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
       if (onImportItems) {
         onImportItems(events);
       }
-      setStatusMsg(`${events.length} Google Kalender-Termine für heute aktualisiert.`);
+      setStatusMsg(
+        isEn
+          ? `${events.length} Google Calendar events updated for today.`
+          : isLv
+          ? `Šodienai atjaunoti ${events.length} Google Calendar notikumi.`
+          : `${events.length} Google Kalender-Termine für heute aktualisiert.`
+      );
       setTimeout(() => setStatusMsg(null), 3000);
     } catch (err: any) {
-      alert(`Synchronisierungsfehler: ${err.message}`);
+      alert(`${isEn ? 'Sync error' : 'Synchronisierungsfehler'}: ${err.message}`);
     } finally {
       setGcalLoading(false);
     }
@@ -437,13 +465,17 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto animate-fade-in">
-      {/* Kopfbereich */}
+      {/* Header */}
       <div className="border-b border-[#DDD6C8] pb-4">
         <h2 className="text-xl font-serif font-bold text-[#1C261F] tracking-tight">
           {t.settingsTitle}
         </h2>
         <p className="text-xs text-[#556358] mt-1">
-          Passe Sprache, deinen optionalen KI-Schlüssel, Kalender-Integration und Datensicherung an.
+          {isEn
+            ? 'Customize language, your optional AI key, calendar integration, and data backup.'
+            : isLv
+            ? 'Pielāgojiet valodu, AI atslēgu, kalendāra integrāciju un datu dublēšanu.'
+            : 'Passe Sprache, deinen optionalen KI-Schlüssel, Kalender-Integration und Datensicherung an.'}
         </p>
       </div>
 
@@ -504,7 +536,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         </div>
       </div>
 
-      {/* 10-Tage-Reset & Brotherhood Begleiter */}
+      {/* 10-Day Reset & Brotherhood Companion */}
       <div className="rooted-card p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -513,33 +545,48 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-                10-Tage-Reset & Brotherhood Begleiter
+                {isEn ? '10-Day Reset & Brotherhood Companion' : isLv ? '10 dienu Reset un Brālība' : '10-Tage-Reset & Brotherhood Begleiter'}
               </h3>
               <p className="text-[11px] text-[#556358]">
-                Intensivphase für Erdung, Reizreduktion, Schattenarbeit & Archetypen
+                {isEn
+                  ? 'Intensive phase for grounding, stimulus reduction, shadow work & archetypes'
+                  : isLv
+                  ? 'Intensīva fāze sazemēšanai, stimulu mazināšanai un arhetipiem'
+                  : 'Intensivphase für Erdung, Reizreduktion, Schattenarbeit & Archetypen'}
               </p>
             </div>
           </div>
           {resetConfig.enabled ? (
             <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-[#BFD4C3]">
-              <Check className="w-3 h-3 text-[#2E4736]" /> Aktiv (Tag {resetConfig.currentDay ?? 0})
+              <Check className="w-3 h-3 text-[#2E4736]" />{' '}
+              {isEn ? `Active (Day ${resetConfig.currentDay ?? 0})` : isLv ? `Aktīvs (${resetConfig.currentDay ?? 0}. diena)` : `Aktiv (Tag ${resetConfig.currentDay ?? 0})`}
             </span>
           ) : (
             <span className="text-[11px] text-[#7C8B80] bg-[#F5F2EB] px-2.5 py-0.5 rounded-full border border-[#DDD6C8]">
-              Inaktiv / Freier Modus
+              {isEn ? 'Inactive / Free Mode' : isLv ? 'Neaktīvs / Brīvais režīms' : 'Inaktiv / Freier Modus'}
             </span>
           )}
         </div>
 
-        {/* Toggle Reset Modus */}
+        {/* Toggle Reset Mode */}
         <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-bold text-[#1C261F]">
-              {resetConfig.enabled ? '10-Tage-Reset ist aktiv' : 'Freier Kompass-Modus'}
+              {resetConfig.enabled
+                ? isEn ? '10-Day Reset is active' : isLv ? '10 dienu Reset ir aktīvs' : '10-Tage-Reset ist aktiv'
+                : isEn ? 'Free Compass Mode' : isLv ? 'Brīvais Kompasa režīms' : 'Freier Kompass-Modus'}
             </div>
             <p className="text-[11px] text-[#556358] leading-relaxed">
               {resetConfig.enabled
-                ? 'Die Reset-Tageskarte wird in deiner Tagesansicht angezeigt. Du kannst jederzeit pausieren, ohne dass dein Fortschritt verloren geht.'
+                ? isEn
+                  ? 'The reset day card is shown in your daily view. You can pause at any time without losing progress.'
+                  : isLv
+                  ? 'Reset dienas karte tiek rādīta jūsu dienas skatā. Varat apturēt jebkurā laikā.'
+                  : 'Die Reset-Tageskarte wird in deiner Tagesansicht angezeigt. Du kannst jederzeit pausieren, ohne dass dein Fortschritt verloren geht.'
+                : isEn
+                ? 'Would you like to activate the guided 10-day structure with original standards and daily impulses?'
+                : isLv
+                ? 'Vai vēlaties aktivizēt 10 dienu struktūru ar dienas impulsiem?'
                 : 'Möchtest du die begleitete 10-Tage-Struktur mit Original-Standards und täglichen Impulsen aktivieren?'}
             </p>
           </div>
@@ -561,7 +608,9 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 : 'bg-[#2E4736] text-white hover:bg-[#203626] shadow-xs'
             }`}
           >
-            {resetConfig.enabled ? 'Reset pausieren' : 'Reset jetzt aktivieren'}
+            {resetConfig.enabled
+              ? isEn ? 'Pause Reset' : isLv ? 'Apturēt Reset' : 'Reset pausieren'
+              : isEn ? 'Activate Reset now' : isLv ? 'Aktivizēt Reset' : 'Reset jetzt aktivieren'}
           </button>
         </div>
 
@@ -571,7 +620,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Intensitäts-Level
+                {isEn ? 'Intensity Level' : isLv ? 'Intensitātes līmenis' : 'Intensitäts-Level'}
               </label>
               <div className="flex gap-2">
                 <button
@@ -585,7 +634,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 >
                   <div className="font-bold">Level 1</div>
                   <div className={`text-[10px] ${resetConfig.level === 1 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                    Fokus & Reduktion
+                    {isEn ? 'Focus & Reduction' : isLv ? 'Fokuss un samazināšana' : 'Fokus & Reduktion'}
                   </div>
                 </button>
                 <button
@@ -599,7 +648,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 >
                   <div className="font-bold">Level 2</div>
                   <div className={`text-[10px] ${resetConfig.level === 2 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                    Vollständige Askese
+                    {isEn ? 'Full Asceticism' : isLv ? 'Pilnīga askēze' : 'Vollständige Askese'}
                   </div>
                 </button>
               </div>
@@ -607,7 +656,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
             <div>
               <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Aktueller Reset-Tag
+                {isEn ? 'Current Reset Day' : isLv ? 'Pašreizējā Reset diena' : 'Aktueller Reset-Tag'}
               </label>
               <select
                 value={resetConfig.currentDay ?? 0}
@@ -618,7 +667,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               >
                 {RESET_CURRICULUM.map((day) => (
                   <option key={day.dayNumber} value={day.dayNumber}>
-                    Tag {day.dayNumber}: {day.subtitle}
+                    {isEn ? `Day ${day.dayNumber}` : isLv ? `${day.dayNumber}. diena` : `Tag ${day.dayNumber}`}: {isEn ? (day.subtitleEn || day.subtitle) : day.subtitle}
                   </option>
                 ))}
               </select>
@@ -633,11 +682,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               </label>
               {!skoolUrlInput.trim() ? (
                 <span className="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">
-                  Material folgt
+                  {t.materialPending}
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3] px-2 py-0.5 rounded-full">
-                  Konfiguriert
+                  {isEn ? 'Configured' : isLv ? 'Konfigurēts' : 'Konfiguriert'}
                 </span>
               )}
             </div>
@@ -656,53 +705,79 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               >
                 {resetSavedNotice ? (
                   <span className="flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5" /> Gespeichert
+                    <Check className="w-3.5 h-3.5" /> {t.saved}
                   </span>
                 ) : (
-                  'Speichern'
+                  t.save
                 )}
               </button>
             </div>
             <p className="text-[11px] text-[#7C8B80]">
-              Falls kein Link hinterlegt ist, bleibt die App zu 100% autark nutzbar. Bei Klick auf einen Community-Link werden keinerlei private Daten oder Reflexionen übertragen.
+              {isEn
+                ? 'If no link is provided, the app remains 100% standalone. Clicking a community link never transmits private data or reflections.'
+                : isLv
+                ? 'Ja saite nav norādīta, lietotne paliek 100% autonoma. Privātie dati netiek pārsūtīti.'
+                : 'Falls kein Link hinterlegt ist, bleibt die App zu 100% autark nutzbar. Bei Klick auf einen Community-Link werden keinerlei private Daten oder Reflexionen übertragen.'}
             </p>
           </div>
 
-          {/* Tag 10 Commitment Snippet für den Kreis */}
+          {/* Day 10 Commitment Snippet for the Circle */}
           <div className="space-y-2 pt-2 border-t border-[#DDD6C8]/60">
             <label className="block text-xs font-semibold text-[#556358]">
-              Tag 10 — Geteiltes Commitment für den Brotherhood-Kreis (Optional)
+              {isEn
+                ? 'Day 10 — Shared Commitment for the Brotherhood Circle (Optional)'
+                : isLv
+                ? '10. diena — Kopīgā apņemšanās Brālības lokam (neobl.)'
+                : 'Tag 10 — Geteiltes Commitment für den Brotherhood-Kreis (Optional)'}
             </label>
             <textarea
               rows={2}
               value={snippetInput}
               onChange={(e) => setSnippetInput(e.target.value)}
-              placeholder="1–2 Sätze, die du in deinem Brotherhood-Kreis oder Call laut aussprechen möchtest..."
+              placeholder={
+                isEn
+                  ? '1–2 sentences you want to speak aloud in your Brotherhood circle or call...'
+                  : isLv
+                  ? '1–2 teikumi, ko vēlaties pateikt skaļi savā Brālības lokā...'
+                  : '1–2 Sätze, die du in deinem Brotherhood-Kreis oder Call laut aussprechen möchtest...'
+              }
               className="rooted-input w-full text-xs px-3 py-2 resize-none"
             />
             <div className="flex items-center justify-between">
               <span className="text-[10px] text-[#7C8B80]">
-                Dein persönlicher Brief an dich selbst bleibt zu 100% vertraulich auf diesem Gerät.
+                {isEn
+                  ? 'Your personal letter to yourself stays 100% confidential on this device.'
+                  : isLv
+                  ? 'Jūsu personīgā vēstule sev paliek 100% konfidenciāla šajā ierīcē.'
+                  : 'Dein persönlicher Brief an dich selbst bleibt zu 100% vertraulich auf diesem Gerät.'}
               </span>
               <button
                 type="button"
                 onClick={handleSaveResetSettings}
                 className="px-3 py-1 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#E2DBD0] text-[#1C261F] transition-colors cursor-pointer"
               >
-                Snippet sichern
+                {isEn ? 'Save snippet' : isLv ? 'Saglabāt fragmentu' : 'Snippet sichern'}
               </button>
             </div>
           </div>
 
-          {/* Sanfter Neustart */}
+          {/* Gentle Restart */}
           <div className="pt-2 border-t border-[#DDD6C8]/60 flex items-center justify-between">
             <span className="text-xs text-[#556358]">
-              Nach einer Pause neu ausrichten?
+              {isEn ? 'Realign after a pause?' : isLv ? 'Pielāgoties pēc pauzes?' : 'Nach einer Pause neu ausrichten?'}
             </span>
             <button
               type="button"
               onClick={() => {
-                if (window.confirm('Möchtest du den Reset ohne Vorwurf auf Tag 0 neu starten?')) {
+                if (
+                  window.confirm(
+                    isEn
+                      ? 'Do you want to restart the reset from Day 0 without any blame?'
+                      : isLv
+                      ? 'Vai vēlaties atsākt Reset no 0. dienas bez pārmetumiem?'
+                      : 'Möchtest du den Reset ohne Vorwurf auf Tag 0 neu starten?'
+                  )
+                ) {
                   onUpdateResetSettings?.({
                     currentDay: 0,
                     completedDays: [],
@@ -714,47 +789,57 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               className="px-3 py-1.5 text-xs font-semibold text-stone-700 bg-white border border-[#DDD6C8] hover:bg-[#FAF7F2] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 text-stone-500" />
-              <span>Sanfter Neustart (Tag 0)</span>
+              <span>{isEn ? 'Gentle Restart (Day 0)' : isLv ? 'Maigs restarts (0. diena)' : 'Sanfter Neustart (Tag 0)'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. Kalenderintegration (Google OAuth SSO + ICS-Import) */}
+      {/* 2. Calendar Integration (Google OAuth SSO + ICS Import) */}
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#2E4736]" />
             <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-              Google Kalender & Kalender-Import
+              {isEn ? 'Google Calendar & Calendar Import' : isLv ? 'Google Calendar un kalendāra imports' : 'Google Kalender & Kalender-Import'}
             </h3>
           </div>
           {state.googleCalendar?.connected && (
             <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <Check className="w-3.5 h-3.5 text-[#2E4736]" /> Verbunden
+              <Check className="w-3.5 h-3.5 text-[#2E4736]" /> {isEn ? 'Connected' : isLv ? 'Savienots' : 'Verbunden'}
             </span>
           )}
         </div>
 
         <p className="text-xs text-[#556358] leading-relaxed">
-          Verbinde Rooted via <strong>Single Sign-On (Google OAuth 2.0)</strong>, um deine echten Google-Kalender-Termine direkt in deiner Timeline zu sehen.
+          {isEn ? (
+            <>Connect Rooted via <strong>Single Sign-On (Google OAuth 2.0)</strong> to see your real Google Calendar events directly in your timeline.</>
+          ) : isLv ? (
+            <>Savienojiet Rooted ar <strong>Single Sign-On (Google OAuth 2.0)</strong>, lai redzētu Google Calendar notikumus savā laika joslā.</>
+          ) : (
+            <>Verbinde Rooted via <strong>Single Sign-On (Google OAuth 2.0)</strong>, um deine echten Google-Kalender-Termine direkt in deiner Timeline zu sehen.</>
+          )}
         </p>
 
         {/* Google OAuth Client Box */}
         <div className="p-4 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-3">
           <div>
             <label className="block text-xs font-semibold text-[#556358] mb-1">
-              Google Cloud OAuth Client-ID
+              Google Cloud OAuth Client ID
             </label>
             <input
               type="text"
               value={gcalClientId}
               onChange={(e) => setGcalClientId(e.target.value)}
-              placeholder="z.B. 123456789-abc.apps.googleusercontent.com"
+              placeholder={isEn ? 'e.g. 123456789-abc.apps.googleusercontent.com' : 'z.B. 123456789-abc.apps.googleusercontent.com'}
               className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
             />
             <p className="text-[10px] text-[#7C8B80] mt-1">
-              Benötigt eine kostenlose Client-ID aus der Google Cloud Console mit autorisierter Herkunft <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.
+              {isEn ? (
+                <>Requires a free Client ID from Google Cloud Console with authorized origin <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.</>
+              ) : (
+                <>Benötigt eine kostenlose Client-ID aus der Google Cloud Console mit autorisierter Herkunft <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.</>
+              )}
             </p>
           </div>
 
@@ -771,7 +856,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 ) : (
                   <Link2 className="w-3.5 h-3.5" />
                 )}
-                <span>Mit Google Kalender verbinden</span>
+                <span>{isEn ? 'Connect Google Calendar' : isLv ? 'Savienot Google Calendar' : 'Mit Google Kalender verbinden'}</span>
               </button>
             ) : (
               <>
@@ -782,7 +867,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   className="rooted-btn-primary px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${gcalLoading ? 'animate-spin' : ''}`} />
-                  <span>Termine synchronisieren</span>
+                  <span>{isEn ? 'Sync events' : isLv ? 'Sinhronizēt notikumus' : 'Termine synchronisieren'}</span>
                 </button>
                 <button
                   type="button"
@@ -790,33 +875,33 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   className="px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Unlink className="w-3.5 h-3.5" />
-                  <span>Trennen</span>
+                  <span>{isEn ? 'Disconnect' : isLv ? 'Atvienot' : 'Trennen'}</span>
                 </button>
               </>
             )}
 
-            {/* Sofortige Test-Option */}
+            {/* Instant Test Option */}
             <button
               type="button"
               onClick={handleDemoCalendarSync}
               className="px-3 py-2 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Lädt 2 Beispiel-Termine in die Timeline, um die Optik sofort zu testen"
+              title={isEn ? 'Loads 2 sample events into the timeline to test the layout' : 'Lädt 2 Beispiel-Termine in die Timeline, um die Optik sofort zu testen'}
             >
               <Sparkles className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span>Demo-Kalender testen</span>
+              <span>{isEn ? 'Test demo calendar' : isLv ? 'Testēt demonstrācijas kalendāru' : 'Demo-Kalender testen'}</span>
             </button>
           </div>
         </div>
 
-        {/* Sofortiger Offline-Import via .ics Datei */}
+        {/* Instant Offline Import via .ics file */}
         <div className="pt-2 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h4 className="text-xs font-semibold text-[#1C261F] flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-[#556358]" />
-              Offline-Kalenderdatei importieren (.ics)
+              {isEn ? 'Import offline calendar file (.ics)' : isLv ? 'Importēt bezsaistes kalendāra failu (.ics)' : 'Offline-Kalenderdatei importieren (.ics)'}
             </h4>
             <p className="text-[11px] text-[#556358]">
-              Exportiere eine .ics Datei aus Google, Apple oder Outlook und lade sie hier hinein.
+              {isEn ? 'Export a .ics file from Google, Apple, or Outlook and upload it here.' : isLv ? 'Eksportējiet .ics failu un augšupielādējiet šeit.' : 'Exportiere eine .ics Datei aus Google, Apple oder Outlook und lade sie hier hinein.'}
             </p>
           </div>
 
@@ -834,49 +919,61 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             className="px-3.5 py-1.5 text-xs font-semibold text-[#1C261F] bg-white border border-[#DDD6C8] hover:border-[#2E4736] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
           >
             <Upload className="w-3.5 h-3.5 text-[#556358]" />
-            <span>.ics Datei wählen</span>
+            <span>{isEn ? 'Choose .ics file' : isLv ? 'Izvēlēties .ics failu' : '.ics Datei wählen'}</span>
           </button>
         </div>
       </div>
 
-      {/* Notion & Wissensmanagement */}
+      {/* Notion & Knowledge Management */}
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-[#2E4736]" />
           <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-            Notion & Wissensmanagement: Architektur & Datenschutz
+            {isEn ? 'Notion & Knowledge Management: Architecture & Privacy' : isLv ? 'Notion un zināšanu pārvaldība' : 'Notion & Wissensmanagement: Architektur & Datenschutz'}
           </h3>
         </div>
 
         <p className="text-xs text-[#556358] leading-relaxed">
-          Du nutzt Notion privat für Vision, Identität und langfristiges Journaling. Rooted ist als täglicher, handlungsorientierter Begleiter konzipiert — nicht als Duplikat deiner Notion-Datenbank.
+          {isEn
+            ? 'You use Notion privately for vision, identity, and long-term journaling. Rooted is designed as a daily, action-oriented companion — not a duplicate of your Notion database.'
+            : isLv
+            ? 'Jūs izmantojat Notion privāti vīzijai un ilgtermiņa žurnālam. Rooted ir izstrādāts kā ikdienas darbības pavadonis.'
+            : 'Du nutzt Notion privat für Vision, Identität und langfristiges Journaling. Rooted ist als täglicher, handlungsorientierter Begleiter konzipiert — nicht als Duplikat deiner Notion-Datenbank.'}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <div className="p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-1.5">
             <h4 className="text-xs font-semibold text-[#1C261F] flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-[#2E4736]" /> Selektiver Import
+              <Shield className="w-3.5 h-3.5 text-[#2E4736]" /> {isEn ? 'Selective Import' : isLv ? 'Selektīvs imports' : 'Selektiver Import'}
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Bilder und Leitsätze aus Notion werden über das <strong>Vision Board</strong> einzeln hochgeladen. Deine privaten Notion-Inhalte bleiben geschützt.
+              {isEn ? (
+                <>Images and guiding phrases from Notion are uploaded individually via the <strong>Vision Board</strong>. Your private Notion pages stay protected.</>
+              ) : (
+                <>Bilder und Leitsätze aus Notion werden über das <strong>Vision Board</strong> einzeln hochgeladen. Deine privaten Notion-Inhalte bleiben geschützt.</>
+              )}
             </p>
           </div>
 
           <div className="p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-1.5">
             <h4 className="text-xs font-semibold text-[#1C261F] flex items-center gap-1.5">
-              <Download className="w-3.5 h-3.5 text-[#2E4736]" /> 1-Klick Markdown-Export
+              <Download className="w-3.5 h-3.5 text-[#2E4736]" /> {isEn ? '1-Click Markdown Export' : isLv ? '1-klikšķa Markdown eksports' : '1-Klick Markdown-Export'}
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Kopiere deinen Tag mit Check-in, erledigten Commitments und Reflexion sofort als sauberes Markdown in dein persönliches Notion-Tagebuch.
+              {isEn
+                ? 'Copy your day with check-in, completed commitments, and reflection as clean Markdown straight into your personal Notion journal.'
+                : 'Kopiere deinen Tag mit Check-in, erledigten Commitments und Reflexion sofort als sauberes Markdown in dein persönliches Notion-Tagebuch.'}
             </p>
           </div>
 
           <div className="p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-1.5">
             <h4 className="text-xs font-semibold text-[#1C261F] flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-[#7C8B80]" /> Warum kein Auto-Sync?
+              <Key className="w-3.5 h-3.5 text-[#7C8B80]" /> {isEn ? 'Why no auto-sync?' : isLv ? 'Kāpēc nav auto-sinhronizācijas?' : 'Warum kein Auto-Sync?'}
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Eine Live-Notion-API erfordert externe Token und Server. Der lokale Ansatz garantiert 100% Offline-Sicherheit ohne Fremdzugriff.
+              {isEn
+                ? 'A live Notion API requires external tokens and servers. The local-first approach guarantees 100% offline security with zero third-party access.'
+                : 'Eine Live-Notion-API erfordert externe Token und Server. Der lokale Ansatz garantiert 100% Offline-Sicherheit ohne Fremdzugriff.'}
             </p>
           </div>
         </div>
@@ -893,24 +990,24 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           </div>
           {aiApiKey ? (
             <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <Check className="w-3 h-3 text-[#2E4736]" /> API aktiv
+              <Check className="w-3 h-3 text-[#2E4736]" /> {isEn ? 'API active' : isLv ? 'API aktīvs' : 'API aktiv'}
             </span>
           ) : (
             <span className="text-[11px] text-[#7C8B80] bg-[#F5F2EB] px-2.5 py-0.5 rounded-full">
-              Lokale Weisheit aktiv (kein Key nötig)
+              {isEn ? 'Local wisdom active (no key needed)' : isLv ? 'Vietējā gudrība aktīva (atslēga nav nepieciešama)' : 'Lokale Weisheit aktiv (kein Key nötig)'}
             </span>
           )}
         </div>
 
         <p className="text-xs text-[#556358] leading-relaxed">
-          Rooted funktioniert vollständig lokal und privat. Wenn du deinen eigenen Key (z. B. von OpenRouter oder OpenAI) hinterlegst, formt die KI persönliche Tages-Impulse anhand deiner Werte und deines Identitätsprofils.
+          {t.aiConfigDesc}
         </p>
 
         <form onSubmit={handleSaveAi} className="space-y-4 pt-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Anbieter
+                {t.apiProviderLabel}
               </label>
               <select
                 value={aiProvider}
@@ -922,14 +1019,14 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 }}
                 className="rooted-input w-full text-xs px-3 py-2"
               >
-                <option value="openrouter">OpenRouter (Empfohlen)</option>
+                <option value="openrouter">{isEn ? 'OpenRouter (Recommended)' : isLv ? 'OpenRouter (Ieteicams)' : 'OpenRouter (Empfohlen)'}</option>
                 <option value="openai">OpenAI</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#556358] mb-1">
-                Modell
+                {isEn ? 'Model' : isLv ? 'Modelis' : 'Modell'}
               </label>
               <input
                 type="text"
@@ -943,62 +1040,74 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
           <div>
             <label className="block text-xs font-semibold text-[#556358] mb-1 flex items-center gap-1">
-              <Key className="w-3.5 h-3.5 text-[#556358]" /> API-Key
+              <Key className="w-3.5 h-3.5 text-[#556358]" /> API Key
             </label>
             <input
               type="password"
               value={aiApiKey}
               onChange={(e) => setAiApiKey(e.target.value)}
-              placeholder="sk-or-v1-... oder sk-proj-..."
+              placeholder={isEn ? 'sk-or-v1-... or sk-proj-...' : 'sk-or-v1-... oder sk-proj-...'}
               className="rooted-input w-full text-xs px-3 py-2 font-mono"
             />
             <p className="text-[11px] text-[#7C8B80] mt-1">
-              Dein Key bleibt nur lokal im Speicher deines Browsers und wird niemals auf fremde Server geladen.
+              {isEn
+                ? 'Your key stays strictly local in your browser storage and is never uploaded to third-party servers.'
+                : isLv
+                ? 'Jūsu atslēga paliek tikai vietējā pārlūkprogrammas krātuvē.'
+                : 'Dein Key bleibt nur lokal im Speicher deines Browsers und wird niemals auf fremde Server geladen.'}
             </p>
           </div>
 
-          {/* Whisper Spracherkennung (Präzises Diktat) */}
+          {/* Whisper Speech Recognition */}
           <div className="pt-4 border-t border-[#DDD6C8]/60 space-y-3">
             <div className="flex items-center gap-2">
               <Mic className="w-4 h-4 text-[#2E4736]" />
               <h4 className="text-xs font-bold text-[#1C261F]">
-                Sprachaufnahme & Whisper-Transkription
+                {isEn ? 'Voice Recording & Whisper Transcription' : isLv ? 'Balss ieraksts un Whisper transkripcija' : 'Sprachaufnahme & Whisper-Transkription'}
               </h4>
             </div>
             <p className="text-[11px] text-[#556358] leading-relaxed">
-              Standard-Browser-Diktat bricht oft ab oder macht Fehler. Mit <strong>Whisper</strong> werden Audionotizen per Mikrofon aufgenommen und fehlerfrei transkribiert.
+              {isEn ? (
+                <>Standard browser dictation often cuts off or makes mistakes. With <strong>Whisper</strong>, voice notes are recorded via microphone and accurately transcribed.</>
+              ) : (
+                <>Standard-Browser-Diktat bricht oft ab oder macht Fehler. Mit <strong>Whisper</strong> werden Audionotizen per Mikrofon aufgenommen und fehlerfrei transkribiert.</>
+              )}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  Whisper Anbieter
+                  {isEn ? 'Whisper Provider' : isLv ? 'Whisper sniedzējs' : 'Whisper Anbieter'}
                 </label>
                 <select
                   value={whisperProvider}
                   onChange={(e) => setWhisperProvider(e.target.value as 'groq' | 'openai')}
                   className="rooted-input w-full text-xs px-3 py-2"
                 >
-                  <option value="groq">Groq Whisper (Empfohlen, ultraschnell, ~$0.0007/min)</option>
+                  <option value="groq">{isEn ? 'Groq Whisper (Recommended, ultra-fast, ~$0.0007/min)' : 'Groq Whisper (Empfohlen, ultraschnell, ~$0.0007/min)'}</option>
                   <option value="openai">OpenAI Whisper (whisper-1, ~$0.006/min)</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  Whisper API-Key (Groq oder OpenAI)
+                  {isEn ? 'Whisper API Key (Groq or OpenAI)' : isLv ? 'Whisper API atslēga (Groq vai OpenAI)' : 'Whisper API-Key (Groq oder OpenAI)'}
                 </label>
                 <input
                   type="password"
                   value={whisperApiKey}
                   onChange={(e) => setWhisperApiKey(e.target.value)}
-                  placeholder="gsk_... oder sk-..."
+                  placeholder={isEn ? 'gsk_... or sk-...' : 'gsk_... oder sk-...'}
                   className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
                 />
               </div>
             </div>
             <p className="text-[10px] text-[#7C8B80]">
-              Tipp: Ein kostenloser API-Key bei <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> liefert sofortige Transkriptionen in Echtzeit.
+              {isEn ? (
+                <>Tip: A free API key from <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> delivers instant real-time transcriptions.</>
+              ) : (
+                <>Tipp: Ein kostenloser API-Key bei <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> liefert sofortige Transkriptionen in Echtzeit.</>
+              )}
             </p>
           </div>
 
@@ -1009,38 +1118,44 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             >
               {aiSavedNotice ? (
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> Gespeichert
+                  <Check className="w-3.5 h-3.5" /> {t.saved}
                 </span>
               ) : (
-                'KI- & Spracheinstellungen speichern'
+                isEn ? 'Save AI & Voice Settings' : isLv ? 'Saglabāt AI un balss iestatījumus' : 'KI- & Spracheinstellungen speichern'
               )}
             </button>
           </div>
         </form>
       </div>
 
-      {/* 3. Supabase Cloud-Synchronisation (Multi-Device: Mac + iPhone) */}
+      {/* 3. Supabase Cloud Synchronization (Multi-Device) */}
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Cloud className="w-4 h-4 text-[#2E4736]" />
             <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-              Rooted Cloud (Multi-Device Synchronisation)
+              {isEn ? 'Rooted Cloud (Multi-Device Sync)' : isLv ? 'Rooted Cloud (Vairāku ierīču sinhronizācija)' : 'Rooted Cloud (Multi-Device Synchronisation)'}
             </h3>
           </div>
           {state.supabaseSettings?.connected ? (
             <span className="text-[11px] font-semibold bg-[#EAF0EB] text-[#203626] px-2.5 py-0.5 rounded-full flex items-center gap-1 border border-[#BFD4C3]">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" /> Cloud Aktiv
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" /> {isEn ? 'Cloud Active' : isLv ? 'Mākonis aktīvs' : 'Cloud Aktiv'}
             </span>
           ) : (
             <span className="text-[11px] font-medium bg-[#EDE8DE] text-[#556358] px-2.5 py-0.5 rounded-full">
-              Lokal (Nicht synchronisiert)
+              {isEn ? 'Local (Not synced)' : isLv ? 'Vietējais (nav sinhronizēts)' : 'Lokal (Nicht synchronisiert)'}
             </span>
           )}
         </div>
 
         <p className="text-xs text-[#556358] leading-relaxed">
-          Sichere deinen Stand zentral in der Rooted Cloud, um deine Aufgaben, Gewohnheiten, Check-Ins und Life-Map automatisch zwischen <strong>Mac, iPhone (PWA) und weiteren Geräten</strong> synchron zu halten.
+          {isEn ? (
+            <>Back up your state centrally in Rooted Cloud to keep your tasks, habits, check-ins, and life map automatically synced across <strong>Mac, iPhone (PWA), and other devices</strong>.</>
+          ) : isLv ? (
+            <>Saglabājiet savu stāvokli Rooted Cloud, lai uzdevumi un ieradumi būtu sinhronizēti starp <strong>Mac, iPhone un citām ierīcēm</strong>.</>
+          ) : (
+            <>Sichere deinen Stand zentral in der Rooted Cloud, um deine Aufgaben, Gewohnheiten, Check-Ins und Life-Map automatisch zwischen <strong>Mac, iPhone (PWA) und weiteren Geräten</strong> synchron zu halten.</>
+          )}
         </p>
 
         {/* Account Status / Login Card */}
@@ -1053,13 +1168,13 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               <div>
                 <div className="text-xs font-bold text-[#1C261F]">
                   {state.supabaseSettings?.userEmail
-                    ? `Angemeldet als ${state.supabaseSettings.userEmail}`
-                    : 'Zentrales Benutzerkonto (Empfohlen)'}
+                    ? isEn ? `Signed in as ${state.supabaseSettings.userEmail}` : isLv ? `Pieslēdzies kā ${state.supabaseSettings.userEmail}` : `Angemeldet als ${state.supabaseSettings.userEmail}`
+                    : isEn ? 'Central User Account (Recommended)' : isLv ? 'Centrālais lietotāja konts (Ieteicams)' : 'Zentrales Benutzerkonto (Empfohlen)'}
                 </div>
                 <div className="text-[11px] text-[#556358]">
                   {state.supabaseSettings?.userEmail
-                    ? 'Dein persönlicher Fortschritt wird isoliert auf deinen Account gespeichert.'
-                    : 'Erstelle in 10 Sekunden einen kostenlosen Account (E-Mail & Passwort), um deinen Fortschritt auf allen Geräten zu synchronisieren.'}
+                    ? isEn ? 'Your personal progress is stored isolated to your account.' : isLv ? 'Jūsu progress tiek saglabāts izolēti jūsu kontā.' : 'Dein persönlicher Fortschritt wird isoliert auf deinen Account gespeichert.'
+                    : isEn ? 'Create a free account (email & password) in 10 seconds to sync your progress across all devices.' : isLv ? 'Izveidojiet bezmaksas kontu 10 sekundēs, lai sinhronizētu progresu visās ierīcēs.' : 'Erstelle in 10 Sekunden einen kostenlosen Account (E-Mail & Passwort), um deinen Fortschritt auf allen Geräten zu synchronisieren.'}
                 </div>
               </div>
             </div>
@@ -1071,7 +1186,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   onClick={onSignOut}
                   className="px-3.5 py-1.5 text-xs font-semibold text-stone-700 bg-[#EDE8DE] hover:bg-[#DDD6C8] rounded-xl transition-colors cursor-pointer"
                 >
-                  Abmelden
+                  {isEn ? 'Sign Out' : isLv ? 'Izrakstīties' : 'Abmelden'}
                 </button>
               ) : (
                 <button
@@ -1080,7 +1195,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   className="px-4 py-2 text-xs font-bold text-white bg-[#2E4736] hover:bg-[#203626] rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Key className="w-3.5 h-3.5" />
-                  <span>Account erstellen / Anmelden</span>
+                  <span>{isEn ? 'Create Account / Sign In' : isLv ? 'Izveidot kontu / Pieslēgties' : 'Account erstellen / Anmelden'}</span>
                 </button>
               )}
             </div>
@@ -1104,7 +1219,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 className="rounded border-[#BDB3A1] text-[#2E4736] focus:ring-[#2E4736] w-4 h-4 cursor-pointer"
               />
               <span className="text-xs text-[#1C261F] font-medium">
-                Auto-Sync bei Änderungen
+                {isEn ? 'Auto-sync on changes' : isLv ? 'Automātiska sinhronizācija' : 'Auto-Sync bei Änderungen'}
               </span>
             </label>
 
@@ -1116,7 +1231,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 className="rooted-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>{supabaseSyncing ? 'Sichere...' : 'Jetzt in Cloud sichern'}</span>
+                <span>
+                  {supabaseSyncing
+                    ? isEn ? 'Saving...' : isLv ? 'Saglabā...' : 'Sichere...'
+                    : isEn ? 'Save to Cloud now' : isLv ? 'Saglabāt mākonī' : 'Jetzt in Cloud sichern'}
+                </span>
               </button>
 
               <button
@@ -1126,14 +1245,15 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 className="rooted-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer text-amber-900 border-amber-300 hover:bg-amber-50 disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5 text-amber-800" />
-                <span>Aus Cloud laden</span>
+                <span>{isEn ? 'Load from Cloud' : isLv ? 'Ielādēt no mākoņa' : 'Aus Cloud laden'}</span>
               </button>
             </div>
           </div>
 
           {state.supabaseSettings?.lastSyncedAt && (
             <p className="text-[10px] text-[#7C8B80]">
-              Letzter Cloud-Sync: {new Date(state.supabaseSettings.lastSyncedAt).toLocaleString('de-DE')}
+              {isEn ? 'Last cloud sync:' : isLv ? 'Pēdējā sinhronizācija:' : 'Letzter Cloud-Sync:'}{' '}
+              {new Date(state.supabaseSettings.lastSyncedAt).toLocaleString(isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE')}
             </p>
           )}
 
@@ -1156,7 +1276,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           )}
         </div>
 
-        {/* Entwickler- & Eigene-Datenbank-Akkordeon (für normale Endnutzer verborgen) */}
+        {/* Developer & Custom Database Accordion */}
         <div className="pt-2 border-t border-[#DDD6C8]/60">
           <button
             type="button"
@@ -1165,7 +1285,13 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           >
             <span className="flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span>⚙️ Entwickler / Eigene Supabase-Datenbank & SQL-Setup (Optional)</span>
+              <span>
+                {isEn
+                  ? '⚙️ Developer / Custom Supabase Database & SQL Setup (Optional)'
+                  : isLv
+                  ? '⚙️ Izstrādātājs / Pielāgota Supabase datubāze un SQL (neobl.)'
+                  : '⚙️ Entwickler / Eigene Supabase-Datenbank & SQL-Setup (Optional)'}
+              </span>
             </span>
             {showAdvancedDb ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -1173,14 +1299,18 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           {showAdvancedDb && (
             <div className="mt-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] space-y-4 animate-fade-in">
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#203626] leading-relaxed">
-                💡 <strong>Vorkonfigurierte Zentral-Datenbank:</strong> Deine Rooted-Installation verbindet sich standardmäßig mit deiner gehosteten Supabase-Instanz. Deine Nutzer müssen sich <strong>nicht</strong> bei Supabase registrieren, sondern erstellen einfach ihr Benutzerkonto in der App.
+                {isEn ? (
+                  <>💡 <strong>Pre-configured Central Database:</strong> Your Rooted installation connects by default to your hosted Supabase instance. Users do <strong>not</strong> need to register at Supabase — they simply create their account in the app.</>
+                ) : (
+                  <>💡 <strong>Vorkonfigurierte Zentral-Datenbank:</strong> Deine Rooted-Installation verbindet sich standardmäßig mit deiner gehosteten Supabase-Instanz. Deine Nutzer müssen sich <strong>nicht</strong> bei Supabase registrieren, sondern erstellen einfach ihr Benutzerkonto in der App.</>
+                )}
               </div>
 
               <form onSubmit={handleSaveSupabase} className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-[#556358] mb-1">
-                      Supabase Projekt-URL
+                      {isEn ? 'Supabase Project URL' : 'Supabase Projekt-URL'}
                     </label>
                     <input
                       type="text"
@@ -1207,23 +1337,23 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-[#556358]">
-                      Manueller Gast-Sync-Schlüssel (Alternative ohne Account)
+                      {isEn ? 'Manual Guest Sync Key (Alternative without account)' : 'Manueller Gast-Sync-Schlüssel (Alternative ohne Account)'}
                     </label>
                     <button
                       type="button"
                       onClick={() => setSupabaseSyncKey(generateRandomSyncKey())}
                       className="text-[10px] text-[#2E4736] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                      title="Neue zufällige Gast-ID erstellen"
+                      title={isEn ? 'Generate new random guest ID' : 'Neue zufällige Gast-ID erstellen'}
                     >
                       <Sparkles className="w-3 h-3 text-[#2E4736]" />
-                      <span>Neue Gast-ID würfeln</span>
+                      <span>{isEn ? 'Roll new Guest ID' : 'Neue Gast-ID würfeln'}</span>
                     </button>
                   </div>
                   <input
                     type="text"
                     value={supabaseSyncKey}
                     onChange={(e) => setSupabaseSyncKey(e.target.value)}
-                    placeholder="z. B. user_abc123"
+                    placeholder={isEn ? 'e.g. user_abc123' : 'z. B. user_abc123'}
                     className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
                   />
                 </div>
@@ -1236,19 +1366,19 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                     className="rooted-btn-primary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${supabaseTesting ? 'animate-spin' : ''}`} />
-                    <span>{supabaseTesting ? 'Teste Verbindung...' : 'Verbindung testen'}</span>
+                    <span>{supabaseTesting ? (isEn ? 'Testing connection...' : 'Teste Verbindung...') : (isEn ? 'Test Connection' : 'Verbindung testen')}</span>
                   </button>
 
                   <button
                     type="submit"
                     className="px-3.5 py-1.5 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl cursor-pointer transition-colors ml-auto"
                   >
-                    Einstellungen speichern
+                    {t.saveSettings}
                   </button>
                 </div>
               </form>
 
-              {/* 1-Klick SQL Setup Helper */}
+              {/* 1-Click SQL Setup Helper */}
               <div className="pt-3 border-t border-[#DDD6C8]/60 space-y-2">
                 <button
                   type="button"
@@ -1257,7 +1387,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 >
                   <span className="flex items-center gap-1.5">
                     <Database className="w-3.5 h-3.5" />
-                    <span>🛠️ SQL-Setup für Supabase (Behebt Fehler 42501 Permission Denied)</span>
+                    <span>
+                      {isEn
+                        ? '🛠️ SQL Setup for Supabase (Fixes Error 42501 Permission Denied)'
+                        : '🛠️ SQL-Setup für Supabase (Behebt Fehler 42501 Permission Denied)'}
+                    </span>
                   </span>
                   {showSqlGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
@@ -1265,9 +1399,19 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 {showSqlGuide && (
                   <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs text-[#556358]">
                     <ol className="list-decimal list-inside space-y-1 leading-relaxed text-[11px]">
-                      <li>Öffne dein Supabase Dashboard auf <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
-                      <li>Wähle dein Projekt und klicke links auf <strong>SQL Editor</strong>.</li>
-                      <li>Klicke auf <strong>New query</strong>, füge das Skript ein und drücke <strong>Run</strong>:</li>
+                      {isEn ? (
+                        <>
+                          <li>Open your Supabase Dashboard at <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
+                          <li>Select your project and click <strong>SQL Editor</strong> on the left.</li>
+                          <li>Click <strong>New query</strong>, paste the script, and press <strong>Run</strong>:</li>
+                        </>
+                      ) : (
+                        <>
+                          <li>Öffne dein Supabase Dashboard auf <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer" className="underline font-semibold text-[#2E4736]">supabase.com</a>.</li>
+                          <li>Wähle dein Projekt und klicke links auf <strong>SQL Editor</strong>.</li>
+                          <li>Klicke auf <strong>New query</strong>, füge das Skript ein und drücke <strong>Run</strong>:</li>
+                        </>
+                      )}
                     </ol>
 
                     <div className="relative mt-2">
@@ -1280,7 +1424,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                         className="absolute top-2 right-2 px-2 py-1 bg-white/20 hover:bg-white/30 text-white rounded text-[10px] font-semibold flex items-center gap-1 backdrop-blur-sm cursor-pointer transition-colors"
                       >
                         {sqlCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                        <span>{sqlCopied ? 'Kopiert!' : 'SQL kopieren'}</span>
+                        <span>{sqlCopied ? (isEn ? 'Copied!' : 'Kopiert!') : (isEn ? 'Copy SQL' : 'SQL kopieren')}</span>
                       </button>
                     </div>
                   </div>
@@ -1300,7 +1444,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           </h3>
         </div>
         <p className="text-xs text-[#556358] leading-relaxed">
-          Deine Aufgaben, Ziele, Check-ins und Notizen werden ausschließlich in diesem Browser aufbewahrt. Erstelle regelmäßig ein Backup als JSON-Datei, um deine Daten jederzeit auf einem anderen Gerät oder nach dem Bereinigen des Caches wiederherzustellen.
+          {isEn
+            ? 'Your tasks, goals, check-ins, and notes are stored locally in this browser. Create regular JSON backups to restore your data anytime on another device or after clearing your cache.'
+            : isLv
+            ? 'Jūsu uzdevumi, mērķi un piezīmes tiek glabāti šajā pārlūkprogrammā. Regulāri izveidojiet JSON dublējumus.'
+            : 'Deine Aufgaben, Ziele, Check-ins und Notizen werden ausschließlich in diesem Browser aufbewahrt. Erstelle regelmäßig ein Backup als JSON-Datei, um deine Daten jederzeit auf einem anderen Gerät oder nach dem Bereinigen des Caches wiederherzustellen.'}
         </p>
 
         <div className="flex flex-wrap gap-2.5 pt-1">
@@ -1332,13 +1480,17 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         </div>
       </div>
 
-      {/* 4. Beispieldaten & Reset */}
+      {/* 4. Sample Data & Reset */}
       <div className="rooted-card p-6 space-y-3">
         <h3 className="text-sm font-bold text-[#1C261F] font-serif">
-          Testdaten & Zurücksetzen
+          {isEn ? 'Sample Data & Reset' : isLv ? 'Parauga dati un atiestatīšana' : 'Testdaten & Zurücksetzen'}
         </h3>
         <p className="text-xs text-[#556358]">
-          Möchtest du die App mit vorbereiteten Beispielen ausprobieren oder ganz von vorne beginnen?
+          {isEn
+            ? 'Would you like to try the app with prepared examples or start completely fresh?'
+            : isLv
+            ? 'Vai vēlaties izmēģināt lietotni ar sagatavotiem piemēriem vai sākt no nulles?'
+            : 'Möchtest du die App mit vorbereiteten Beispielen ausprobieren oder ganz von vorne beginnen?'}
         </p>
 
         <div className="flex flex-wrap gap-2.5 pt-1">
@@ -1348,7 +1500,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             className="px-3.5 py-1.5 text-xs font-semibold text-[#556358] bg-[#EDE8DE] hover:bg-[#E2DBD0] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#2E4736]" />
-            <span>Beispieldaten laden</span>
+            <span>{isEn ? 'Load sample data' : isLv ? 'Ielādēt parauga datus' : 'Beispieldaten laden'}</span>
           </button>
 
           <button
@@ -1357,12 +1509,12 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             className="px-3.5 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Alles zurücksetzen</span>
+            <span>{isEn ? 'Reset everything' : isLv ? 'Atiestatīt visu' : 'Alles zurücksetzen'}</span>
           </button>
         </div>
       </div>
 
-      {/* 5. Kalenderintegration (Dezent & einklappbar) */}
+      {/* 5. Calendar Integration Note */}
       <div className="rooted-card overflow-hidden">
         <button
           type="button"
@@ -1372,7 +1524,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#556358]" />
             <span className="text-xs font-bold text-[#1C261F] font-serif">
-              Hinweis: Echte Kalender-Synchronisation (Google / Apple)
+              {isEn ? 'Note: True Calendar Sync (Google / Apple)' : isLv ? 'Piezīme: Kalendāra sinhronizācija' : 'Hinweis: Echte Kalender-Synchronisation (Google / Apple)'}
             </span>
           </div>
           {isCalendarInfoOpen ? (
@@ -1384,36 +1536,49 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
         {isCalendarInfoOpen && (
           <div className="px-6 pb-5 pt-2 text-xs text-[#556358] space-y-2 border-t border-[#DDD6C8]/60 leading-relaxed">
-            <p>
-              Im aktuellen MVP kannst du für zeitlich geplante Termine eine standardisierte <strong>.ics-Kalenderdatei</strong> mit einem Klick exportieren und in deinen Apple- oder Google-Kalender übernehmen.
-            </p>
-            <p>
-              Für eine echte automatische 2-Wege-Synchronisation wären externe Cloud-Server, OAuth-Freigaben und weitreichende Leserechte auf all deine privaten Kalenderdaten notwendig. Solange du die App für dich testest, bleibt deine Privatsphäre so zu 100% geschützt.
-            </p>
+            {isEn ? (
+              <>
+                <p>
+                  In the current version, you can export a standardized <strong>.ics calendar file</strong> with one click for scheduled events and import it into Apple or Google Calendar.
+                </p>
+                <p>
+                  True automatic 2-way synchronization would require external cloud servers, OAuth approvals, and broad read permissions on your private calendar data. Keeping it local ensures 100% privacy.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Im aktuellen MVP kannst du für zeitlich geplante Termine eine standardisierte <strong>.ics-Kalenderdatei</strong> mit einem Klick exportieren und in deinen Apple- oder Google-Kalender übernehmen.
+                </p>
+                <p>
+                  Für eine echte automatische 2-Wege-Synchronisation wären externe Cloud-Server, OAuth-Freigaben und weitreichende Leserechte auf all deine privaten Kalenderdaten notwendig. Solange du die App für dich testest, bleibt deine Privatsphäre so zu 100% geschützt.
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>
 
-      {/* Bestätigungsdialog für Import / Sample / Reset */}
+      {/* Confirmation dialog for Import / Sample / Reset */}
       {confirmDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center gap-3 mb-3 text-[#2E4736]">
               <AlertCircle className="w-6 h-6 flex-shrink-0 text-amber-600" />
               <h4 className="text-base font-serif font-bold text-[#1C261F]">
-                {confirmDialog.type === 'import' && 'Backup wiederherstellen?'}
-                {confirmDialog.type === 'sample' && 'Beispieldaten laden?'}
-                {confirmDialog.type === 'reset' && 'Wirklich alles zurücksetzen?'}
+                {confirmDialog.type === 'import' && (isEn ? 'Restore backup?' : isLv ? 'Atjaunot dublējumu?' : 'Backup wiederherstellen?')}
+                {confirmDialog.type === 'sample' && (isEn ? 'Load sample data?' : isLv ? 'Ielādēt parauga datus?' : 'Beispieldaten laden?')}
+                {confirmDialog.type === 'reset' && (isEn ? 'Really reset everything?' : isLv ? 'Tiešām atiestatīt visu?' : 'Wirklich alles zurücksetzen?')}
               </h4>
             </div>
 
             <p className="text-xs text-[#556358] mb-5 leading-relaxed">
               {confirmDialog.type === 'import' &&
-                'Deine aktuellen lokalen Einträge werden durch die Daten der Datei ersetzt.'}
+                (isEn ? 'Your current local entries will be replaced by the data from the file.' : 'Deine aktuellen lokalen Einträge werden durch die Daten der Datei ersetzt.')}
               {confirmDialog.type === 'sample' &&
-                'Deine aktuellen Einträge werden durch Beispieldaten ersetzt, damit du alle Funktionen direkt gefüllt siehst.'}
+                (isEn ? 'Your current entries will be replaced with sample data so you can explore all features filled.' : 'Deine aktuellen Einträge werden durch Beispieldaten ersetzt, damit du alle Funktionen direkt gefüllt siehst.')}
               {confirmDialog.type === 'reset' &&
-                'Alle lokal im Browser gespeicherten Aufgaben, Ziele, Check-ins und Notizen werden unwiderruflich gelöscht.'}
+                (isEn ? 'All tasks, goals, check-ins, and notes stored locally in this browser will be permanently deleted.' : 'Alle lokal im Browser gespeicherten Aufgaben, Ziele, Check-ins und Notizen werden unwiderruflich gelöscht.')}
             </p>
 
             <div className="flex justify-end gap-2">
@@ -1422,7 +1587,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 onClick={() => setConfirmDialog(null)}
                 className="px-4 py-2 text-xs font-semibold text-[#556358] hover:text-[#1C261F] rounded-xl hover:bg-[#EDE8DE] cursor-pointer"
               >
-                Abbrechen
+                {t.cancel}
               </button>
               <button
                 type="button"
@@ -1433,7 +1598,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                     : 'bg-[#2E4736] hover:bg-[#223528]'
                 }`}
               >
-                Bestätigen
+                {t.confirm}
               </button>
             </div>
           </div>

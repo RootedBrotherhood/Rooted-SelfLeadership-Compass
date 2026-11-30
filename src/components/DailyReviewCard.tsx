@@ -15,11 +15,13 @@ interface DailyReviewCardProps {
 export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   date,
   review,
-  language = 'de',
+  language = 'en',
   onSaveReview,
   onCopyForNotion,
 }) => {
   const t = getT(language);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [whatHelped, setWhatHelped] = useState(review?.whatHelped || '');
   const [whatObserved, setWhatObserved] = useState(review?.whatObserved || '');
   const [whatCouldBeEasier, setWhatCouldBeEasier] = useState(review?.whatCouldBeEasier || '');
@@ -94,17 +96,17 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
               type="button"
               onClick={handleNotionCopyClick}
               className="px-2.5 py-1 text-xs font-medium rounded-lg text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] inline-flex items-center gap-1 cursor-pointer transition-colors"
-              title="Formatiert den gesamten Tag als Markdown für Notion"
+              title={isEn ? 'Formats the entire day as Markdown for Notion' : isLv ? 'Formatē visu dienu kā Markdown priekš Notion' : 'Formatiert den gesamten Tag als Markdown für Notion'}
             >
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700 font-semibold">Kopiert!</span>
+                  <span className="text-emerald-700 font-semibold">{isEn ? 'Copied!' : isLv ? 'Nokopēts!' : 'Kopiert!'}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Für Notion</span>
+                  <span className="hidden sm:inline">{isEn ? 'For Notion' : isLv ? 'Priekš Notion' : 'Für Notion'}</span>
                 </>
               )}
             </button>
@@ -137,7 +139,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             value={whatHelped}
             onChange={(e) => setWhatHelped(e.target.value)}
             onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
-            placeholder="Eine Pause, ein gutes Gespräch, Fokus auf eine Sache..."
+            placeholder={isEn ? 'A quiet break, a good conversation, focus on one thing...' : isLv ? 'Pauze, laba saruna, fokuss uz vienu lietu...' : 'Eine Pause, ein gutes Gespräch, Fokus auf eine Sache...'}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
         </div>
@@ -166,7 +168,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             value={whatObserved}
             onChange={(e) => setWhatObserved(e.target.value)}
             onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
-            placeholder="Über meine Energie, Ablenkungen oder Gedankenmuster..."
+            placeholder={t.observedPlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
         </div>
@@ -195,18 +197,18 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             value={whatCouldBeEasier}
             onChange={(e) => setWhatCouldBeEasier(e.target.value)}
             onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
-            placeholder="Früher stoppen, eine Sache weglassen, mehr Luft zwischen Terminen..."
+            placeholder={t.easierPlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
         </div>
 
-        {/* 4. Spiegel & Kompass: Impuls für morgen */}
+        {/* 4. Mirror & Compass: Impulse for Tomorrow */}
         <div className="pt-2 border-t border-[#DDD6C8]/60">
           <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-            Spiegel & Kompass: Impuls für morgen
+            {t.reviewImpulseTitle}
           </label>
           <p className="text-xs text-[#718076] mb-2.5">
-            Möchtest du deinen Fokus und deine Routinen morgen beibehalten, bewusst anpassen oder pausieren?
+            {t.reviewImpulseSub}
           </p>
           <div className="grid grid-cols-3 gap-2">
             <button
@@ -218,8 +220,8 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
                   : 'bg-[#FAF7F2] text-[#2E4736] border-[#DDD6C8] hover:bg-[#EDE8DE]'
               }`}
             >
-              <span className="block font-bold">🌱 Beibehalten</span>
-              <span className="block text-[10px] opacity-80 mt-0.5">Kurs halten</span>
+              <span className="block font-bold">{t.keepCourseTitle}</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">{t.keepCourseSub}</span>
             </button>
             <button
               type="button"
@@ -230,8 +232,8 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
                   : 'bg-[#FAF7F2] text-[#8E644D] border-[#DDD6C8] hover:bg-[#EDE8DE]'
               }`}
             >
-              <span className="block font-bold">🔄 Ändern</span>
-              <span className="block text-[10px] opacity-80 mt-0.5">Schritt anpassen</span>
+              <span className="block font-bold">{t.adjustStepTitle}</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">{t.adjustStepSub}</span>
             </button>
             <button
               type="button"
@@ -242,8 +244,8 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
                   : 'bg-[#FAF7F2] text-[#556358] border-[#DDD6C8] hover:bg-[#EDE8DE]'
               }`}
             >
-              <span className="block font-bold">☕ Pausieren</span>
-              <span className="block text-[10px] opacity-80 mt-0.5">Bewusst ruhen</span>
+              <span className="block font-bold">{t.pauseRestTitle}</span>
+              <span className="block text-[10px] opacity-80 mt-0.5">{t.pauseRestSub}</span>
             </button>
           </div>
         </div>

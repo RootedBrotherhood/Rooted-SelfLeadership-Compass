@@ -28,11 +28,14 @@ interface VisionBoardViewProps {
 export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   visionItems,
   goals,
+  language = 'en',
   onSaveVisionItem,
   onDeleteVisionItem,
   onSetDailyAnchor,
   onReorderVisionItems,
 }) => {
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<VisionItem | null>(null);
 
@@ -72,7 +75,13 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Bitte wähle eine gültige Bilddatei aus (PNG, JPG, WebP).');
+      alert(
+        isEn
+          ? 'Please select a valid image file (PNG, JPG, WebP).'
+          : isLv
+          ? 'Lūdzu, izvēlieties derīgu attēla failu (PNG, JPG, WebP).'
+          : 'Bitte wähle eine gültige Bilddatei aus (PNG, JPG, WebP).'
+      );
       return;
     }
 
@@ -117,7 +126,13 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !imageUrl.trim()) {
-      alert('Bitte gib mindestens einen Titel und ein Bild an.');
+      alert(
+        isEn
+          ? 'Please provide at least a title and an image.'
+          : isLv
+          ? 'Lūdzu, norādiet vismaz nosaukumu un attēlu.'
+          : 'Bitte gib mindestens einen Titel und ein Bild an.'
+      );
       return;
     }
 
@@ -163,8 +178,22 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
             </h2>
           </div>
           <p className="text-xs text-[#556358] mt-1 max-w-xl">
-            Verankere visuelle Bilder für deine Zukunft, deine Identität und deine Werte. 
-            Wähle ein zentrales Bild als deinen <strong>täglichen Anker</strong>, der dich im Minimalistic Mode leitet.
+            {isEn ? (
+              <>
+                Anchor visual images for your future, your identity, and your values. Choose one central image as your{' '}
+                <strong>daily anchor</strong> to guide you in Minimalistic Mode.
+              </>
+            ) : isLv ? (
+              <>
+                Nostipriniet vizuālus attēlus savai nākotnei, identitātei un vērtībām. Izvēlieties vienu galveno attēlu kā savu{' '}
+                <strong>dienas enkuru</strong> minimālistiskajā režīmā.
+              </>
+            ) : (
+              <>
+                Verankere visuelle Bilder für deine Zukunft, deine Identität und deine Werte. Wähle ein zentrales Bild als deinen{' '}
+                <strong>täglichen Anker</strong>, der dich im Minimalistic Mode leitet.
+              </>
+            )}
           </p>
         </div>
 
@@ -174,11 +203,11 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
           className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-2xl inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-sm"
         >
           <Plus className="w-4 h-4" />
-          <span>Bild / Identität hinzufügen</span>
+          <span>{isEn ? 'Add Image / Identity' : isLv ? 'Pievienot attēlu / identitāti' : 'Bild / Identität hinzufügen'}</span>
         </button>
       </div>
 
-      {/* Aktiver Tages-Anker Teaser */}
+      {/* Active Daily Anchor Teaser */}
       {activeAnchor && (
         <div className="bg-gradient-to-r from-emerald-900/10 via-amber-900/5 to-transparent p-4 sm:p-5 rounded-2xl border border-emerald-800/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -192,7 +221,13 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
             <div>
               <div className="flex items-center gap-1.5 text-emerald-800 text-[11px] font-semibold uppercase tracking-wider">
                 <Anchor className="w-3.5 h-3.5" />
-                <span>Aktueller Tages-Anker (Minimalistic Mode)</span>
+                <span>
+                  {isEn
+                    ? 'Current Daily Anchor (Minimalistic Mode)'
+                    : isLv
+                    ? 'Pašreizējais dienas enkurs (Minimālistiskais režīms)'
+                    : 'Aktueller Tages-Anker (Minimalistic Mode)'}
+                </span>
               </div>
               <h3 className="text-sm font-bold text-[#1C261F]">{activeAnchor.title}</h3>
               {activeAnchor.description && (
@@ -202,18 +237,24 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
           </div>
 
           <span className="text-[11px] text-[#556358] bg-white/70 px-3 py-1 rounded-lg border border-[#DDD6C8]/60 shrink-0">
-            Wird im Minimal-Modus angezeigt
+            {isEn ? 'Displayed in Minimal Mode' : isLv ? 'Redzams minimālajā režīmā' : 'Wird im Minimal-Modus angezeigt'}
           </span>
         </div>
       )}
 
-      {/* Grid der Vision Items */}
+      {/* Grid of Vision Items */}
       {visionItems.length === 0 ? (
         <div className="text-center py-12 rooted-card space-y-3">
           <ImageIcon className="w-12 h-12 text-[#8E644D]/50 mx-auto" />
-          <h3 className="text-sm font-bold text-[#1C261F]">Noch keine Vision-Bilder verankert</h3>
+          <h3 className="text-sm font-bold text-[#1C261F]">
+            {isEn ? 'No vision images anchored yet' : isLv ? 'Vēl nav pievienotu vīzijas attēlu' : 'Noch keine Vision-Bilder verankert'}
+          </h3>
           <p className="text-xs text-[#556358] max-w-md mx-auto">
-            Lade eigene Bilder hoch oder füge Bild-Links ein, um deine Identität (z. B. als Creator) und deine wichtigsten Ziele visuell lebendig zu machen.
+            {isEn
+              ? 'Upload your own images or paste image URLs to bring your identity and most important goals visually to life.'
+              : isLv
+              ? 'Augšupielādējiet savus attēlus vai ievietojiet attēlu saites, lai vizuāli iedzīvinātu savu identitāti un mērķus.'
+              : 'Lade eigene Bilder hoch oder füge Bild-Links ein, um deine Identität (z. B. als Creator) und deine wichtigsten Ziele visuell lebendig zu machen.'}
           </p>
           <button
             type="button"
@@ -221,7 +262,7 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
             className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-2 cursor-pointer mt-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Erstes Bild anlegen</span>
+            <span>{isEn ? 'Add first image' : isLv ? 'Pievienot pirmo attēlu' : 'Erstes Bild anlegen'}</span>
           </button>
         </div>
       ) : (
@@ -248,22 +289,22 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                       loading="lazy"
                     />
 
-                    {/* Kategorie Badge */}
+                    {/* Category Badge */}
                     <div className="absolute top-2 left-2">
                       <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-sm text-white">
-                        {item.category === 'identity' && '🌱 Identität'}
+                        {item.category === 'identity' && (isEn ? '🌱 Identity' : isLv ? '🌱 Identitāte' : '🌱 Identität')}
                         {item.category === 'vision' && '✨ Vision'}
-                        {item.category === 'goal' && '🎯 Ziel'}
-                        {item.category === 'value' && '💎 Wert'}
+                        {item.category === 'goal' && (isEn ? '🎯 Goal' : isLv ? '🎯 Mērķis' : '🎯 Ziel')}
+                        {item.category === 'value' && (isEn ? '💎 Value' : isLv ? '💎 Vērtība' : '💎 Wert')}
                       </span>
                     </div>
 
-                    {/* Anker Badge */}
+                    {/* Anchor Badge */}
                     {item.isDailyAnchor && (
                       <div className="absolute top-2 right-2">
                         <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-700 text-white shadow-sm inline-flex items-center gap-1">
                           <Anchor className="w-3 h-3" />
-                          <span>Tages-Anker</span>
+                          <span>{isEn ? 'Daily Anchor' : isLv ? 'Dienas enkurs' : 'Tages-Anker'}</span>
                         </span>
                       </div>
                     )}
@@ -283,22 +324,22 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                     {relatedGoal && (
                       <div className="pt-1 flex items-center gap-1.5 text-[11px] text-[#2E4736] font-medium">
                         <Compass className="w-3 h-3 text-emerald-700" />
-                        <span>Ziel: {relatedGoal.title}</span>
+                        <span>{isEn ? 'Goal:' : isLv ? 'Mērķis:' : 'Ziel:'} {relatedGoal.title}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Fußleiste mit Reorder & Aktionen */}
+                {/* Footer with Reorder & Actions */}
                 <div className="p-4 pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs text-[#556358]">
-                  {/* Reihenfolge Buttons */}
+                  {/* Order Buttons */}
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMoveOrder(index, 'up')}
                       className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
-                      title="Nach oben verschieben"
+                      title={isEn ? 'Move up' : isLv ? 'Pārvietot augšup' : 'Nach oben verschieben'}
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -307,23 +348,23 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                       disabled={index === visionItems.length - 1}
                       onClick={() => handleMoveOrder(index, 'down')}
                       className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
-                      title="Nach unten verschieben"
+                      title={isEn ? 'Move down' : isLv ? 'Pārvietot lejup' : 'Nach unten verschieben'}
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  {/* Aktionen */}
+                  {/* Actions */}
                   <div className="flex items-center gap-2">
                     {!item.isDailyAnchor && (
                       <button
                         type="button"
                         onClick={() => onSetDailyAnchor(item.id)}
                         className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 hover:underline cursor-pointer"
-                        title="Als heutigen Vision-Anker auswählen"
+                        title={isEn ? "Select as today's vision anchor" : isLv ? 'Izvēlēties par šodienas enkuru' : 'Als heutigen Vision-Anker auswählen'}
                       >
                         <Anchor className="w-3 h-3" />
-                        <span>Als Anker</span>
+                        <span>{isEn ? 'Set Anchor' : isLv ? 'Kā enkuru' : 'Als Anker'}</span>
                       </button>
                     )}
 
@@ -332,18 +373,26 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                       onClick={() => openEditModal(item)}
                       className="text-[11px] font-medium hover:text-[#1C261F] cursor-pointer"
                     >
-                      Bearbeiten
+                      {isEn ? 'Edit' : isLv ? 'Rediģēt' : 'Bearbeiten'}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm(`„${item.title}“ wirklich vom Vision Board löschen?`)) {
+                        if (
+                          confirm(
+                            isEn
+                              ? `Really delete "${item.title}" from the Vision Board?`
+                              : isLv
+                              ? `Vai tiešām dzēst „${item.title}“ no Vīzijas dēļa?`
+                              : `„${item.title}“ wirklich vom Vision Board löschen?`
+                          )
+                        ) {
                           onDeleteVisionItem(item.id);
                         }
                       }}
                       className="text-stone-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer"
-                      title="Löschen"
+                      title={isEn ? 'Delete' : isLv ? 'Dzēst' : 'Löschen'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -369,33 +418,39 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
 
             <div className="border-b border-[#DDD6C8] pb-3">
               <h3 className="text-base font-serif font-bold text-[#1C261F]">
-                {editingItem ? 'Vision-Eintrag bearbeiten' : 'Neues Bild / Identität verankern'}
+                {editingItem
+                  ? isEn ? 'Edit Vision Entry' : isLv ? 'Rediģēt vīzijas ierakstu' : 'Vision-Eintrag bearbeiten'
+                  : isEn ? 'Anchor New Image / Identity' : isLv ? 'Nostiprināt jaunu attēlu / identitāti' : 'Neues Bild / Identität verankern'}
               </h3>
               <p className="text-xs text-[#556358]">
-                Bilder bleiben privat und sicher in deinem Browser gespeichert.
+                {isEn
+                  ? 'Images stay private and securely stored in your browser.'
+                  : isLv
+                  ? 'Attēli paliek privāti un droši saglabāti jūsu pārlūkprogrammā.'
+                  : 'Bilder bleiben privat und sicher in deinem Browser gespeichert.'}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Titel */}
+              {/* Title */}
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Titel / Leitgedanke *
+                  {isEn ? 'Title / Guiding Thought *' : isLv ? 'Nosaukums / vadošā doma *' : 'Titel / Leitgedanke *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="z. B. Authentischer Creator & Community Leader"
+                  placeholder={isEn ? 'e.g., Authentic Creator & Community Leader' : isLv ? 'piem., Autentisks radītājs un līderis' : 'z. B. Authentischer Creator & Community Leader'}
                   className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl font-medium"
                 />
               </div>
 
-              {/* Bild Auswahl: Upload oder URL */}
+              {/* Image Selection: Upload or URL */}
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Bild * (Upload von Festplatte oder Web-Link)
+                  {isEn ? 'Image * (Upload from device or web link)' : isLv ? 'Attēls * (Augšupielāde vai saite)' : 'Bild * (Upload von Festplatte oder Web-Link)'}
                 </label>
                 <div className="space-y-2">
                   <div className="flex gap-2">
@@ -405,7 +460,11 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                       className="flex-1 py-2 px-3 border border-[#DDD6C8] hover:border-emerald-600 bg-white hover:bg-emerald-50 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer transition-colors text-[#1C261F]"
                     >
                       <Upload className="w-4 h-4 text-emerald-700" />
-                      <span>{isUploading ? 'Wird optimiert...' : 'Datei vom Computer hochladen'}</span>
+                      <span>
+                        {isUploading
+                          ? isEn ? 'Optimizing...' : isLv ? 'Optimizē...' : 'Wird optimiert...'
+                          : isEn ? 'Upload file from computer' : isLv ? 'Augšupielādēt failu no datora' : 'Datei vom Computer hochladen'}
+                      </span>
                     </button>
                     <input
                       ref={fileInputRef}
@@ -421,26 +480,26 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                       type="url"
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="Oder Bild-URL einfügen (z. B. https://images.unsplash.com/...)"
+                      placeholder={isEn ? 'Or paste image URL (e.g., https://images.unsplash.com/...)' : isLv ? 'Vai ievietojiet attēla URL' : 'Oder Bild-URL einfügen (z. B. https://images.unsplash.com/...)'}
                       className="rooted-input w-full text-xs px-3.5 py-2 rounded-xl pl-8"
                     />
                     <Link2 className="w-3.5 h-3.5 text-[#556358] absolute left-2.5 top-3" />
                   </div>
                 </div>
 
-                {/* Bildvorschau */}
+                {/* Image preview */}
                 {imageUrl && (
                   <div className="mt-3 aspect-video w-full rounded-xl overflow-hidden border border-[#DDD6C8] bg-stone-100 relative">
                     <img
                       src={imageUrl}
-                      alt="Vorschau"
+                      alt={isEn ? 'Preview' : isLv ? 'Priekšskatījums' : 'Vorschau'}
                       className="w-full h-full object-cover"
                     />
                     <button
                       type="button"
                       onClick={() => setImageUrl('')}
                       className="absolute top-2 right-2 p-1 bg-black/60 text-white rounded-full hover:bg-black/80 cursor-pointer"
-                      title="Bild entfernen"
+                      title={isEn ? 'Remove image' : isLv ? 'Noņemt attēlu' : 'Bild entfernen'}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -448,34 +507,34 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                 )}
               </div>
 
-              {/* Kategorie */}
+              {/* Category */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    Bereich / Kategorie
+                    {isEn ? 'Area / Category' : isLv ? 'Joma / kategorija' : 'Bereich / Kategorie'}
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as any)}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   >
-                    <option value="identity">🌱 Identität (Identity Shift)</option>
-                    <option value="vision">✨ Vision (Zukunftsbild)</option>
-                    <option value="goal">🎯 Ziel</option>
-                    <option value="value">💎 Kernwert</option>
+                    <option value="identity">{isEn ? '🌱 Identity (Identity Shift)' : isLv ? '🌱 Identitāte' : '🌱 Identität (Identity Shift)'}</option>
+                    <option value="vision">{isEn ? '✨ Vision (Future Image)' : isLv ? '✨ Vīzija' : '✨ Vision (Zukunftsbild)'}</option>
+                    <option value="goal">{isEn ? '🎯 Goal' : isLv ? '🎯 Mērķis' : '🎯 Ziel'}</option>
+                    <option value="value">{isEn ? '💎 Core Value' : isLv ? '💎 Pamatvērtība' : '💎 Kernwert'}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    Verknüpftes Ziel (optional)
+                    {isEn ? 'Linked Goal (optional)' : isLv ? 'Saistītais mērķis (neobl.)' : 'Verknüpftes Ziel (optional)'}
                   </label>
                   <select
                     value={relatedGoalId}
                     onChange={(e) => setRelatedGoalId(e.target.value)}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   >
-                    <option value="">Keinem Ziel zugeordnet</option>
+                    <option value="">{isEn ? 'Not linked to a goal' : isLv ? 'Nav saistīts ar mērķi' : 'Keinem Ziel zugeordnet'}</option>
                     {goals.map((g) => (
                       <option key={g.id} value={g.id}>
                         {g.title}
@@ -485,16 +544,16 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                 </div>
               </div>
 
-              {/* Beschreibung */}
+              {/* Description */}
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  Bedeutung & Gefühl (optional)
+                  {isEn ? 'Meaning & Feeling (optional)' : isLv ? 'Nozīme un sajūta (neobl.)' : 'Bedeutung & Gefühl (optional)'}
                 </label>
                 <textarea
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Was ruft dieses Bild in dir wach? Wer bist du, wenn du dieses Bild lebst?"
+                  placeholder={isEn ? 'What does this image awaken in you? Who are you when you live this image?' : isLv ? 'Ko šis attēls jūsos modina?' : 'Was ruft dieses Bild in dir wach? Wer bist du, wenn du dieses Bild lebst?'}
                   className="rooted-input w-full text-xs px-3.5 py-2 rounded-xl font-medium"
                 />
               </div>
@@ -505,14 +564,14 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 text-xs font-semibold text-[#556358] hover:bg-[#EDE8DE] rounded-xl cursor-pointer"
                 >
-                  Abbrechen
+                  {isEn ? 'Cancel' : isLv ? 'Atcelt' : 'Abbrechen'}
                 </button>
                 <button
                   type="submit"
                   className="rooted-btn-primary px-5 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Speichern</span>
+                  <span>{isEn ? 'Save' : isLv ? 'Saglabāt' : 'Speichern'}</span>
                 </button>
               </div>
             </form>
