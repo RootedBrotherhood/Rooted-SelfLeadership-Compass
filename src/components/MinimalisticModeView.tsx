@@ -15,6 +15,7 @@ import {
 } from '../utils/date';
 import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
 import { getT } from '../utils/i18n';
+import { hapticTap, hapticSuccess, hapticSelection } from '../utils/haptics';
 import {
   Anchor,
   Sparkles,
@@ -227,8 +228,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onSelectDate(shiftDateString(selectedDate, -1))}
-            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer"
+            onClick={() => {
+              hapticTap();
+              onSelectDate(shiftDateString(selectedDate, -1));
+            }}
+            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring"
             title={isEn ? 'Previous day' : isLv ? 'Iepriekšējā diena' : 'Vorheriger Tag'}
           >
             <ChevronLeft className="w-4 h-4" />
@@ -236,15 +240,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
           <div className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4 text-[#2E4736]" />
-            <span className="font-serif font-bold text-sm sm:text-base text-[#1C261F]">
+            <span className="font-serif font-bold text-sm sm:text-base text-[#1C261F] tracking-tight">
               {formatHumanDate(selectedDate, lang)}
             </span>
           </div>
 
           <button
             type="button"
-            onClick={() => onSelectDate(shiftDateString(selectedDate, 1))}
-            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer"
+            onClick={() => {
+              hapticTap();
+              onSelectDate(shiftDateString(selectedDate, 1));
+            }}
+            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring"
             title={isEn ? 'Next day' : isLv ? 'Nākamā diena' : 'Nächster Tag'}
           >
             <ChevronRight className="w-4 h-4" />
@@ -253,8 +260,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           {!isViewingToday && (
             <button
               type="button"
-              onClick={() => onSelectDate(todayStr)}
-              className="text-[11px] font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+              onClick={() => {
+                hapticTap();
+                onSelectDate(todayStr);
+              }}
+              className="text-[11px] font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-2 py-0.5 rounded-full transition-colors cursor-pointer interactive-spring font-tabular"
             >
               {t.toToday}
             </button>
@@ -311,7 +321,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </div>
 
         {dailyAnchor ? (
-          <div className="rooted-card overflow-hidden shadow-xs relative group border border-[#DDD6C8]/80 bg-white">
+          <div className="rooted-card-premium overflow-hidden shadow-xs relative group border border-[#DDD6C8]/80 bg-white">
             <div className="relative aspect-[16/7] sm:aspect-[21/8] w-full overflow-hidden bg-stone-900">
               <img
                 src={dailyAnchor.imageUrl}
@@ -326,7 +336,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   {dailyAnchor.title}
                 </h2>
                 {dailyAnchor.description && (
-                  <p className="text-xs text-stone-200 line-clamp-2 drop-shadow-sm">
+                  <p className="text-xs text-stone-200 line-clamp-2 drop-shadow-sm font-editorial">
                     {dailyAnchor.description}
                   </p>
                 )}
@@ -338,7 +348,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               <div className="flex items-start gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-800 mt-0.5 shrink-0" />
                 <div className="space-y-1">
-                  <p className="font-serif italic text-stone-800 text-xs sm:text-sm">
+                  <p className="font-editorial italic text-stone-800 text-xs sm:text-sm leading-relaxed">
                     {isEn
                       ? `"${identity.targetIdentity || 'A conscious, courageous creator and grounded leader acting from inner calm.'}"`
                       : `„${identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“`}
@@ -348,7 +358,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                       {identity.values.map((val, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60"
+                          className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60 font-tabular"
                         >
                           {val}
                         </span>
@@ -360,7 +370,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]">
+          <div className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8]">
             <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-stone-900">
               <img
                 src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80"
@@ -374,7 +384,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 <Compass className="w-4 h-4" />
                 <span>{isEn ? 'Your Identity Anchor' : isLv ? 'Tavs identitātes enkurs' : 'Dein Identitäts-Anker'}</span>
               </div>
-              <p className="font-serif italic text-sm text-stone-800">
+              <p className="font-editorial italic text-sm text-stone-800 leading-relaxed">
                 {isEn
                   ? `"${identity.targetIdentity || 'A conscious, courageous creator and grounded leader acting from inner calm.'}"`
                   : `„${identity.targetIdentity || 'Ein bewusster, mutiger Schöpfer und geerdeter Leader, der aus innerer Ruhe handelt.'}“`}
@@ -384,7 +394,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   {identity.values.map((val, idx) => (
                     <span
                       key={idx}
-                      className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626]"
+                      className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] font-tabular"
                     >
                       {val}
                     </span>
@@ -431,7 +441,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           />
         </section>
       ) : (
-        <div className="rooted-card p-4 bg-gradient-to-r from-[#FAF7F2] to-[#EAF0EB] border border-[#BFD4C3]/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="rooted-card-premium p-4 bg-gradient-to-r from-[#FAF7F2] to-[#EAF0EB] border border-[#BFD4C3]/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#2E4736] text-amber-200 flex items-center justify-center shrink-0 shadow-xs">
               <Flame className="w-5 h-5 text-amber-300" />
@@ -457,8 +467,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             <button
               type="button"
-              onClick={() => setIsGuidelinesModalOpen(true)}
-              className="px-3 py-2 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              onClick={() => {
+                hapticTap();
+                setIsGuidelinesModalOpen(true);
+              }}
+              className="px-3 py-2 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs interactive-spring"
               title={isEn ? 'View confirmed reset guidelines' : isLv ? 'Skatīt vadlīnijas' : 'Bestätigte Richtlinien einsehen'}
             >
               <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
@@ -466,8 +479,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setIsKickoffModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+              onClick={() => {
+                hapticTap();
+                setIsKickoffModalOpen(true);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer interactive-spring"
             >
               <span>{isEn ? 'Start Reset' : isLv ? 'Sākt Reset' : 'Reset starten'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -483,13 +499,13 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-emerald-800" />
             <span>{isEn ? '2. What Today? — Priorities' : isLv ? '2. Kas šodien? — Prioritātes' : '2. Was heute? — Prioritäten'}</span>
           </span>
-          <span className="text-[10px] font-normal lowercase tracking-normal text-stone-500 hidden sm:inline">
+          <span className="text-[10px] font-normal lowercase tracking-normal text-stone-500 hidden sm:inline font-editorial">
             {isEn ? 'Not logged = Pause, never failure' : isLv ? 'Nav atzīmēts = Pauze, nevis neveiksme' : 'Nicht erfasst = Pause, kein Versagen'}
           </span>
         </div>
 
         {activeCommitments.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-white border border-[#DDD6C8] text-center space-y-2">
+          <div className="p-6 rounded-2xl bg-white border border-[#DDD6C8] text-center space-y-2 rooted-card-premium">
             <p className="text-xs text-stone-500">
               {isEn ? 'No active commitments defined yet.' : isLv ? 'Vēl nav noteiktu aktīvu apņemšanos.' : 'Noch keine aktiven Commitments festgelegt.'}
             </p>
@@ -510,7 +526,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               return (
                 <div
                   key={c.id}
-                  className="rooted-card p-4 sm:p-5 space-y-3 bg-white border border-[#DDD6C8]/90 shadow-xs"
+                  className="rooted-card-premium p-4 sm:p-5 space-y-3 bg-white border border-[#DDD6C8]/90 shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
@@ -518,18 +534,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         {getCommitmentIcon(c)}
                       </div>
                       <div>
-                        <h3 className="font-serif font-bold text-sm sm:text-base text-[#1C261F] leading-snug">
+                        <h3 className="font-serif font-bold text-sm sm:text-base text-[#1C261F] leading-snug tracking-tight">
                           {c.title}
                         </h3>
                         {c.description && (
-                          <p className="text-[11px] text-[#556358] mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-[#556358] mt-0.5 line-clamp-1 font-editorial">
                             {c.description}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <span className="text-[10px] font-medium text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full shrink-0">
+                    <span className="text-[10px] font-medium text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full shrink-0 font-tabular">
                       {c.frequency === 'daily' ? t.frequencyDaily : (isEn ? 'Rhythm' : isLv ? 'Ritms' : 'Rhythmus')}
                     </span>
                   </div>
@@ -537,12 +553,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   {/* Standard Commitment Toggle */}
                   <button
                     type="button"
-                    onClick={() =>
-                      onToggleCommitmentAction(c.id, 'recorded', selectedDate)
-                    }
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full ${
+                    onClick={() => {
+                      if (!isRecorded) {
+                        hapticSuccess();
+                      } else {
+                        hapticTap();
+                      }
+                      onToggleCommitmentAction(c.id, 'recorded', selectedDate);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between w-full interactive-spring ${
                       isRecorded
-                        ? 'bg-emerald-50 border-emerald-400 shadow-xs'
+                        ? 'bg-emerald-50 border-emerald-400 shadow-xs rooted-glow-emerald'
                         : 'bg-[#FAF7F2] border-[#DDD6C8] hover:border-emerald-300'
                     }`}
                   >
@@ -574,12 +595,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                       </span>
                       <button
                         type="button"
-                        onClick={() =>
-                          onToggleCommitmentAction(c.id, 'completedSmallVersion', selectedDate)
-                        }
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                        onClick={() => {
+                          if (!isSmallUsed) {
+                            hapticSuccess();
+                          } else {
+                            hapticTap();
+                          }
+                          onToggleCommitmentAction(c.id, 'completedSmallVersion', selectedDate);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 interactive-spring ${
                           isSmallUsed
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                            ? 'bg-amber-100 text-amber-900 border border-amber-300 rooted-glow-amber'
                             : 'bg-stone-100 text-[#556358] hover:bg-stone-200'
                         }`}
                       >
@@ -621,7 +647,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
         {displayStepText && !isEditingKeyStep ? (
           <div
-            className={`p-4 rounded-xl border flex items-center justify-between gap-3 transition-all ${
+            className={`p-4 rounded-xl border flex items-center justify-between gap-3 transition-all rooted-card-premium ${
               keyStepItem?.isCompleted
                 ? 'bg-emerald-50/70 border-emerald-300 text-stone-500'
                 : 'bg-white border-[#DDD6C8] hover:border-[#8E644D] text-[#1C261F]'
@@ -630,8 +656,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <div
               className="space-y-0.5 flex-1 cursor-pointer"
               onClick={() => {
-                if (keyStepItem) onToggleCompleteItem(keyStepItem.id);
-                else handleKeyStepSubmit(displayStepText);
+                if (keyStepItem) {
+                  if (!keyStepItem.isCompleted) hapticSuccess();
+                  else hapticTap();
+                  onToggleCompleteItem(keyStepItem.id);
+                } else {
+                  hapticSuccess();
+                  handleKeyStepSubmit(displayStepText);
+                }
               }}
             >
               <p
@@ -657,7 +689,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="p-1.5 text-stone-400 hover:text-[#2E4736] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer inline-flex items-center"
+                className="p-1.5 text-stone-400 hover:text-[#2E4736] rounded-lg hover:bg-stone-100 transition-colors cursor-pointer inline-flex items-center interactive-spring"
                 title="In Google Kalender eintragen (inkl. Push-Erinnerung)"
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -666,10 +698,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  hapticTap();
                   setKeyStepInput(displayStepText);
                   setIsEditingKeyStep(true);
                 }}
-                className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer interactive-spring"
                 title="Schritt bearbeiten"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -678,12 +711,18 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (keyStepItem) onToggleCompleteItem(keyStepItem.id);
-                  else handleKeyStepSubmit(displayStepText);
+                  if (keyStepItem) {
+                    if (!keyStepItem.isCompleted) hapticSuccess();
+                    else hapticTap();
+                    onToggleCompleteItem(keyStepItem.id);
+                  } else {
+                    hapticSuccess();
+                    handleKeyStepSubmit(displayStepText);
+                  }
                 }}
-                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 cursor-pointer ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 cursor-pointer interactive-spring ${
                   keyStepItem?.isCompleted
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-600 text-white rooted-glow-emerald'
                     : 'border border-stone-300 bg-white hover:border-emerald-500'
                 }`}
               >
@@ -692,7 +731,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-4 rounded-xl bg-white border border-[#DDD6C8] space-y-2">
+          <div className="p-4 rounded-xl bg-white border border-[#DDD6C8] space-y-2 rooted-card-premium">
             <p className="text-xs text-[#556358]">
               Was ist der eine machbare Schritt, der heute wirklich einen Unterschied macht?
             </p>
@@ -705,6 +744,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
+                    hapticSuccess();
                     handleKeyStepSubmit(keyStepInput);
                   }
                 }}
@@ -712,15 +752,21 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 autoFocus
               />
               <VoiceInputButton
-                onTranscript={(text) => handleKeyStepSubmit(text)}
+                onTranscript={(text) => {
+                  hapticSuccess();
+                  handleKeyStepSubmit(text);
+                }}
                 whisperApiKey={state.aiSettings?.whisperApiKey || state.aiSettings?.apiKey}
                 whisperProvider={state.aiSettings?.whisperProvider || 'groq'}
               />
               <button
                 type="button"
-                onClick={() => handleKeyStepSubmit(keyStepInput)}
+                onClick={() => {
+                  hapticSuccess();
+                  handleKeyStepSubmit(keyStepInput);
+                }}
                 disabled={!keyStepInput.trim()}
-                className="px-3.5 py-2 bg-[#2E4736] text-white text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer"
+                className="px-3.5 py-2 bg-[#2E4736] text-white text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer interactive-spring"
               >
                 Festlegen
               </button>
@@ -730,18 +776,21 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       </section>
 
       {/* 5. HEUTIGE AUFGABEN & TAGESPLAN (TO-DOS & TIMELINE) */}
-      <section className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]/90 shadow-xs">
+      <section className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8]/90 shadow-xs">
         <div className="w-full px-5 py-3.5 flex items-center justify-between border-b border-[#DDD6C8]/60 bg-[#FAF7F2]/60">
           <button
             type="button"
-            onClick={() => setIsTasksOpen(!isTasksOpen)}
+            onClick={() => {
+              hapticTap();
+              setIsTasksOpen(!isTasksOpen);
+            }}
             className="flex items-center gap-2 text-left cursor-pointer group"
           >
             <ListTodo className="w-4 h-4 text-[#2E4736]" />
             <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F] group-hover:text-[#2E4736] transition-colors">
               {isEn ? '4. Tasks & Daily Schedule' : isLv ? '4. Uzdevumi un dienas plāns' : '4. Aufgaben & Tagesplan'}
             </span>
-            <span className="text-[11px] font-semibold text-[#556358] bg-[#EDE8DE] px-2 py-0.5 rounded-full ml-1">
+            <span className="text-[11px] font-semibold text-[#556358] bg-[#EDE8DE] px-2 py-0.5 rounded-full ml-1 font-tabular">
               {completedItemsCount}/{todayItems.length}
             </span>
             {isTasksOpen ? (
@@ -827,10 +876,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                       <div className="flex items-start gap-3 flex-1 min-w-0">
                         <button
                           type="button"
-                          onClick={() => onToggleCompleteItem(item.id)}
-                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer ${
+                          onClick={() => {
+                            if (!item.isCompleted) hapticSuccess();
+                            else hapticTap();
+                            onToggleCompleteItem(item.id);
+                          }}
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer interactive-spring ${
                             item.isCompleted
-                              ? 'bg-[#2E4736] text-white'
+                              ? 'bg-[#2E4736] text-white rooted-glow-emerald'
                               : 'border border-stone-300 bg-white hover:border-[#2E4736]'
                           }`}
                         >
@@ -840,7 +893,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex items-center flex-wrap gap-1.5">
                             <span
-                              onClick={() => onToggleCompleteItem(item.id)}
+                              onClick={() => {
+                                if (!item.isCompleted) hapticSuccess();
+                                else hapticTap();
+                                onToggleCompleteItem(item.id);
+                              }}
                               className={`text-xs sm:text-sm font-medium leading-tight cursor-pointer ${
                                 item.isCompleted ? 'line-through text-stone-400' : 'text-[#1C261F]'
                               }`}
@@ -858,7 +915,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                           {/* Zusatzinfos (Uhrzeit, Ziel, Notiz) */}
                           <div className="flex items-center flex-wrap gap-2 text-[11px] text-[#7C8B80]">
                             {item.startTime && (
-                              <span className="flex items-center gap-1 text-[#2E4736] font-medium bg-[#EAF0EB] px-1.5 py-0.2 rounded">
+                              <span className="flex items-center gap-1 text-[#2E4736] font-medium bg-[#EAF0EB] px-1.5 py-0.2 rounded font-tabular">
                                 <Clock className="w-3 h-3" />
                                 {item.startTime}
                                 {item.endTime ? ` – ${item.endTime}` : ''}
@@ -878,7 +935,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                             )}
 
                             {item.notes && (
-                              <span className="truncate max-w-[150px] italic">
+                              <span className="truncate max-w-[150px] italic font-editorial">
                                 {item.notes}
                               </span>
                             )}
@@ -892,7 +949,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                           href={getGoogleCalendarIntentUrl(item)}
                           target="_blank"
                           rel="noreferrer"
-                          className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 transition-colors inline-flex items-center"
+                          className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 transition-colors inline-flex items-center interactive-spring"
                           title={isEn ? 'Open & save in Google Calendar (incl. reminder)' : 'In Google Kalender öffnen & speichern (inkl. Push-Erinnerung)'}
                         >
                           <Calendar className="w-3.5 h-3.5" />
@@ -901,8 +958,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         {!item.isCompleted && (
                           <button
                             type="button"
-                            onClick={() => onMoveItemDate(item.id, tomorrowDate)}
-                            className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 text-[10px] font-medium transition-colors"
+                            onClick={() => {
+                              hapticTap();
+                              onMoveItemDate(item.id, tomorrowDate);
+                            }}
+                            className="p-1 rounded text-stone-400 hover:text-[#2E4736] hover:bg-stone-100 text-[10px] font-medium transition-colors interactive-spring"
                             title={t.moveToTomorrow}
                           >
                             <span className="hidden sm:inline">{isEn ? 'Tomorrow →' : isLv ? 'Rīt →' : 'Morgen →'}</span>
@@ -912,8 +972,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => onDeleteItem(item.id)}
-                          className="p-1 rounded text-stone-300 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          onClick={() => {
+                            hapticTap();
+                            onDeleteItem(item.id);
+                          }}
+                          className="p-1 rounded text-stone-300 hover:text-rose-600 hover:bg-rose-50 transition-colors interactive-spring"
                           title={t.delete}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -999,10 +1062,13 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       </section>
 
       {/* 6. DAILY REVIEW & NOTION EXPORT (OPTIONAL) */}
-      <section className="rooted-card overflow-hidden bg-white border border-[#DDD6C8]/80">
+      <section className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8]/80">
         <button
           type="button"
-          onClick={() => setIsReviewOpen(!isReviewOpen)}
+          onClick={() => {
+            hapticTap();
+            setIsReviewOpen(!isReviewOpen);
+          }}
           className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2">
@@ -1011,7 +1077,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               {isEn ? '5. Daily Review (Optional)' : isLv ? '5. Dienas apskats (neobligāts)' : '5. Tagesrückblick (Optional)'}
             </span>
             {currentReview.whatHelped && (
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium font-tabular">
                 {isEn ? 'Completed' : isLv ? 'Aizpildīts' : 'Ausgefüllt'}
               </span>
             )}
@@ -1023,7 +1089,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
         {isReviewOpen && (
           <div className="p-5 pt-2 border-t border-[#DDD6C8]/60 space-y-3 bg-[#FAF7F2]">
-            <p className="text-xs text-[#556358]">
+            <p className="text-xs text-[#556358] font-editorial">
               {t.reviewSubtitle}
             </p>
 
@@ -1072,14 +1138,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 <label className="block font-semibold text-[#1C261F] mb-1">
                   {t.reviewImpulseTitle}
                 </label>
-                <p className="text-[11px] text-[#718076] mb-2">
+                <p className="text-[11px] text-[#718076] mb-2 font-editorial">
                   {isEn ? 'How would you like to proceed tomorrow?' : isLv ? 'Kā vēlaties turpināt rīt?' : 'Wie möchtest du morgen vorgehen?'}
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => handleChoiceToggle('beibehalten')}
-                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                    onClick={() => {
+                      hapticSelection();
+                      handleChoiceToggle('beibehalten');
+                    }}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer interactive-spring ${
                       currentReview.nextChoice === 'beibehalten'
                         ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-xs'
                         : 'bg-white text-[#2E4736] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1090,8 +1159,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleChoiceToggle('aendern')}
-                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                    onClick={() => {
+                      hapticSelection();
+                      handleChoiceToggle('aendern');
+                    }}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer interactive-spring ${
                       currentReview.nextChoice === 'aendern'
                         ? 'bg-[#8E644D] text-white border-[#8E644D] shadow-xs'
                         : 'bg-white text-[#8E644D] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1102,8 +1174,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleChoiceToggle('pausieren')}
-                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer ${
+                    onClick={() => {
+                      hapticSelection();
+                      handleChoiceToggle('pausieren');
+                    }}
+                    className={`p-2 rounded-xl text-xs font-medium border text-center transition-all cursor-pointer interactive-spring ${
                       currentReview.nextChoice === 'pausieren'
                         ? 'bg-[#556358] text-white border-[#556358] shadow-xs'
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1119,8 +1194,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <div className="flex justify-end pt-2">
               <button
                 type="button"
-                onClick={onCopyNotion}
-                className="px-3.5 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-xs font-semibold text-[#2E4736] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                onClick={() => {
+                  hapticTap();
+                  onCopyNotion();
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-xs font-semibold text-[#2E4736] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs interactive-spring"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>{isEn ? 'Copy day for Notion' : isLv ? 'Kopēt dienu priekš Notion' : 'Tag für Notion kopieren'}</span>

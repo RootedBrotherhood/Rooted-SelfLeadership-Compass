@@ -40,12 +40,19 @@ export default {
           light: '#96AA8B',
           DEFAULT: '#6B8261',
           dark: '#4B5E43',
-        }
+          deep: '#2E4736',
+        },
+        bark: {
+          light: '#4A3B34',
+          DEFAULT: '#2C221E',
+          dark: '#1C1512',
+        },
+        deepSlate: '#18221B',
       },
       fontFamily: {
-        serif: ['Georgia', 'Cambria', 'serif'],
+        serif: ['"Newsreader"', 'Georgia', 'Cambria', 'serif'],
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-      }
+      },
     },
   },
   plugins: [],

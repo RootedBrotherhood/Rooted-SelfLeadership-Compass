@@ -23,6 +23,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
+import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
 
 interface ResetDayCardProps {
   resetSettings: ResetSettings;
@@ -77,6 +78,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     !resetSettings.hasDismissedPauseBanner;
 
   const handleDaySelect = (dayNum: number) => {
+    hapticSelection();
     onUpdateResetSettings({
       currentDay: dayNum,
       lastActiveDate: todayStr,
@@ -87,8 +89,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     const list = resetSettings.completedDays ? [...resetSettings.completedDays] : [];
     const index = list.indexOf(currentDayNum);
     if (index >= 0) {
+      hapticTap();
       list.splice(index, 1);
     } else {
+      if (currentDayNum === 10) {
+        hapticLevelUp();
+      } else {
+        hapticSuccess();
+      }
       list.push(currentDayNum);
     }
     onUpdateResetSettings({
@@ -98,6 +106,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   };
 
   const handleLevelChange = (newLevel: 1 | 2) => {
+    hapticTap();
     onUpdateResetSettings({ level: newLevel });
   };
 
@@ -108,6 +117,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   };
 
   const handleDismissPause = () => {
+    hapticTap();
     onUpdateResetSettings({
       hasDismissedPauseBanner: true,
       lastActiveDate: todayStr,
@@ -115,13 +125,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   };
 
   const handleSaveSnippet = () => {
+    hapticSuccess();
     onUpdateResetSettings({
       closingLetterSnippet: snippetInput.trim() || undefined,
     });
   };
 
   return (
-    <div className="rooted-card overflow-hidden bg-white border border-[#DDD6C8] shadow-xs transition-all">
+    <div className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8] shadow-sm transition-all">
       {/* 1. SANFTER WIEDEREINSTIEGS-BANNER NACH PAUSE */}
       {isAfterPause && (
         <div className="bg-[#FAF7F2] border-b border-[#BFD4C3] p-4 text-xs text-[#2E4736] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
@@ -180,7 +191,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               )}
             </div>
 
-            <h2 className="text-base sm:text-lg font-serif font-bold text-[#1C261F] leading-tight">
+            <h2 className="text-base sm:text-xl font-editorial font-bold text-[#1C261F] leading-tight">
               {currentDayData.title}
             </h2>
             <p className="text-xs text-[#556358] font-medium">
@@ -249,8 +260,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
             <button
               type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold"
+              onClick={() => {
+                hapticSelection();
+                setIsExpanded(!isExpanded);
+              }}
+              className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold interactive-spring"
               title={isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details öffnen' : isLv ? 'Atvērt detaļas' : 'Open details')}
             >
               <span>{isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details' : isLv ? 'Detaļas' : 'Details')}</span>
@@ -264,7 +278,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
         </div>
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
-        <div className="pt-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <div className="pt-3.5 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none font-tabular">
           {curriculum.map((day) => {
             const isSelected = day.dayNumber === currentDayNum;
             const isDayDone = resetSettings.completedDays?.includes(day.dayNumber);
@@ -274,9 +288,9 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 key={day.dayNumber}
                 type="button"
                 onClick={() => handleDaySelect(day.dayNumber)}
-                className={`flex-shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`flex-shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 interactive-spring ${
                   isSelected
-                    ? 'bg-[#2E4736] text-white shadow-xs'
+                    ? 'bg-[#2E4736] text-white shadow-xs rooted-glow-emerald'
                     : isDayDone
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
                     : 'bg-white text-stone-600 border border-[#DDD6C8] hover:border-[#BFD4C3]'
@@ -491,7 +505,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             {/* Impulse */}
-            <blockquote className="p-3 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-xs font-serif italic text-stone-800 leading-relaxed">
+            <blockquote className="p-3.5 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-sm font-editorial italic text-stone-800 leading-relaxed shadow-2xs">
               {isDe ? `„${currentDayData.compassCompanion.impulse}“` : `"${currentDayData.compassCompanion.impulse}"`}
             </blockquote>
 
@@ -506,7 +520,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             {/* Micro-Action with Set Key Step Button */}
-            <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-200/70 space-y-2">
+            <div className="p-3.5 bg-emerald-50/60 rounded-xl border border-emerald-200/70 space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-900 flex items-center justify-between">
                 <span>{isDe ? 'Konkreter Mikro-Schritt für heute' : isLv ? 'Konkrēts mikrosolis šodienai' : 'Concrete micro-action for today'}</span>
                 <span className="text-[10px] font-normal text-emerald-700">
@@ -520,8 +534,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               {onSetKeyStep && (
                 <button
                   type="button"
-                  onClick={() => onSetKeyStep(currentDayData.compassCompanion.microAction)}
-                  className="px-3 py-1.5 rounded-lg bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                  onClick={() => {
+                    hapticSuccess();
+                    onSetKeyStep(currentDayData.compassCompanion.microAction);
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs interactive-spring"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>{isDe ? 'Als heutigen Kernfokus übernehmen' : isLv ? 'Pieņemt kā galveno fokusu' : 'Set as today’s core focus'}</span>

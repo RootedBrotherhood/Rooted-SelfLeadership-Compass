@@ -44,22 +44,65 @@
 }
 
 /* 
-  Elegante, kontrastreiche Rooted-Karten:
-  Klares Weiß auf warmem Hintergrund mit feinem Schatten und definiertem Rand.
-  Hebe den Arbeitsbereich sofort vom Hintergrund ab!
+  Elegante, handwerklich verfeinerte Rooted-Karten (Editorial Depth):
+  Klares Weiß auf warmem Sandstein mit subtiler innerer Lichtkante (tactile top-bevel)
+  und organischen Tiefenschatten inspiriert von Things 3 & Linear.
 */
 .rooted-card {
   background-color: #FFFFFF;
   border: 1px solid #DDD6C8;
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px rgba(35, 45, 38, 0.035);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(35, 45, 38, 0.04), 0 4px 12px -2px rgba(35, 45, 38, 0.02);
+}
+
+.rooted-card-premium {
+  background-color: #FFFFFF;
+  border: 1px solid #D7CEBE;
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px -1px rgba(35, 45, 38, 0.06), 0 6px 16px -3px rgba(35, 45, 38, 0.04);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.rooted-card-premium:hover {
+  border-color: #C8BAA5;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 12px -2px rgba(35, 45, 38, 0.08), 0 8px 24px -4px rgba(35, 45, 38, 0.05);
 }
 
 .rooted-card-accent {
   background-color: #FFFFFF;
   border: 1.5px solid #2E4736;
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 3px rgba(46, 71, 54, 0.06);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 8px rgba(46, 71, 54, 0.08);
+}
+
+/* Luminous Glows für Status und Meilensteine */
+.rooted-glow-amber {
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 2px 10px rgba(245, 158, 11, 0.18);
+}
+
+.rooted-glow-emerald {
+  box-shadow: 0 0 0 1px rgba(46, 71, 54, 0.2), 0 2px 10px rgba(46, 71, 54, 0.14);
+}
+
+/* Reduzierte Haptik-Reaktion auf Buttons / Toggles */
+.interactive-spring {
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.interactive-spring:active {
+  transform: scale(0.97);
+}
+
+/* Editorial Serif Veredelung */
+.font-editorial {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 .rooted-input {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Habit, Goal, Language } from '../types';
 import { Check, Plus, ArrowRight, Briefcase, ShieldCheck } from 'lucide-react';
+import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
 
 interface HabitChecklistCardProps {
   date: string;
@@ -51,16 +52,34 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
     ? { grounding: 'Sazemēšanās', body: 'Ķermenis', mind: 'Prāts', focus: 'Fokuss' }
     : { grounding: 'Erdung', body: 'Körper', mind: 'Geist', focus: 'Fokus' };
 
+  const handleFilterClick = (type: 'all' | 'personal' | 'business' | 'abstinence') => {
+    hapticSelection();
+    setFilterType(type);
+  };
+
+  const handleToggle = (habitId: string, currentlyCompleted: boolean) => {
+    if (!currentlyCompleted) {
+      if (completedCount + 1 >= totalCount && totalCount > 1) {
+        hapticLevelUp();
+      } else {
+        hapticSuccess();
+      }
+    } else {
+      hapticTap();
+    }
+    onToggleHabit(habitId, date);
+  };
+
   return (
-    <div className="rooted-card p-5 space-y-4">
+    <div className="rooted-card-premium p-5 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#EDE8DE] text-[#2E4736] flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-full bg-[#EDE8DE] text-[#2E4736] flex items-center justify-center font-bold text-xs shadow-2xs border border-[#DDD6C8]/60">
             🌱
           </div>
           <div>
-            <h3 className="text-sm font-serif font-bold text-[#1C261F]">
+            <h3 className="font-editorial text-base sm:text-lg font-bold text-[#1C261F] tracking-tight">
               {isEn ? 'Root Rituals & Routines' : isLv ? 'Sakņu rituāli un rutīnas' : 'Wurzel-Rituale & Routinen'}
             </h3>
             <p className="text-xs text-[#556358]">
@@ -70,7 +89,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         </div>
 
         {totalCount > 0 && (
-          <div className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EDE8DE] text-[#2E4736]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EDE8DE] text-[#2E4736] font-tabular border border-[#DDD6C8]/60 shadow-2xs">
             <span>
               {completedCount} / {totalCount}
             </span>
@@ -85,7 +104,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
         <button
           type="button"
-          onClick={() => setFilterType('all')}
+          onClick={() => handleFilterClick('all')}
           className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
             filterType === 'all'
               ? 'bg-[#2E4736] text-white shadow-xs'
@@ -96,7 +115,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => setFilterType('personal')}
+          onClick={() => handleFilterClick('personal')}
           className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
             filterType === 'personal'
               ? 'bg-[#2E4736] text-white shadow-xs'
@@ -108,7 +127,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => setFilterType('business')}
+          onClick={() => handleFilterClick('business')}
           className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
             filterType === 'business'
               ? 'bg-[#8E644D] text-white shadow-xs'
@@ -120,7 +139,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => setFilterType('abstinence')}
+          onClick={() => handleFilterClick('abstinence')}
           className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
             filterType === 'abstinence'
               ? 'bg-[#4A6B82] text-white shadow-xs'
@@ -156,40 +175,40 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
             return (
               <div
                 key={habit.id}
-                onClick={() => onToggleHabit(habit.id, date)}
-                className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                onClick={() => handleToggle(habit.id, isCompleted)}
+                className={`flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer interactive-spring active:scale-[0.985] ${
                   isCompleted
                     ? 'bg-[#F2F6F3] border-[#A8C4B0] text-[#1C261F]'
-                    : 'bg-white border-[#DDD6C8] hover:border-[#2E4736]/50'
+                    : 'bg-white border-[#DDD6C8] hover:border-[#2E4736]/40 hover:shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-colors flex-shrink-0 ${
+                    className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all flex-shrink-0 ${
                       isCompleted
-                        ? 'bg-[#2E4736] border-[#2E4736] text-white shadow-sm'
-                        : 'border-[#DDD6C8] bg-white'
+                        ? 'bg-[#2E4736] border-[#2E4736] text-white shadow-xs'
+                        : 'border-[#DDD6C8] bg-white group-hover:border-[#2E4736]'
                     }`}
                   >
-                    {isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    {isCompleted && <Check className="w-3.5 h-3.5 stroke-[3] animate-fade-in" />}
                   </div>
 
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`text-xs font-medium ${
+                        className={`text-xs font-medium tracking-tight ${
                           isCompleted ? 'line-through text-[#7C8B80]' : 'text-[#1C261F]'
                         }`}
                       >
                         {habit.title}
                       </span>
                       {isAbstinence && (
-                        <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded border border-[#DDD6C8]/40">
                           🕊️ {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
                         </span>
                       )}
                       {isBusiness && (
-                        <span className="text-[10px] font-semibold text-[#8E644D] bg-[#EDE8DE] px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] font-semibold text-[#8E644D] bg-[#EDE8DE] px-1.5 py-0.2 rounded border border-[#DDD6C8]/40">
                           💼 Business
                         </span>
                       )}
