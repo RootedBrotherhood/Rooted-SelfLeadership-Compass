@@ -60,6 +60,19 @@ export const BOOK_CHAPTERS: BookChapter[] = [
         frequency: 'daily',
       },
     },
+    essence: {
+      coreInsight:
+        'Wer dauerhaft betäubt ist, verliert das Gespür für den eigenen inneren Kompass. Echte Bodenhaftung entsteht nicht durch noch mehr Druck oder ständige Leistungsoptimierung, sondern durch das bewusste Aushalten der Stille und die Rückkehr in den eigenen Körper.',
+      reflectionPrompt:
+        'Wo betäube ich mich im Alltag am häufigsten – mit Bildschirmen, ständiger Erreichbarkeit oder Hektik? Was fürchte ich zu hören, wenn es ganz still wird?',
+      actionableStep:
+        'Schenke dir heute 15 Minuten analoge Stille ohne Telefon und Musik. Setze dich ans offene Fenster, spüre das Gewicht deiner Füße auf dem Boden und atme tief in den Bauch.',
+      takeaways: [
+        'Zerstreuung raubt die Kraft zur Initiierung; wir reagieren nur noch, statt unser Leben von innen nach außen zu führen.',
+        'Je höher die Krone wachsen soll, desto tiefer müssen die Wurzeln ins dunkle Erdreich reichen.',
+        'Die erste Stunde des Tages gehört deiner inneren Ausrichtung, nicht den Meinungen und Reizen fremder Menschen.',
+      ],
+    },
     contentMarkdown: `## I. Das Rauschen der ständigen Betäubung
 
 Wir leben in einer Zeit des ununterbrochenen Rauschens. Schon im ersten Augenblick des Erwachens greift die Hand wie fremdgesteuert nach dem leuchtenden Rechteck auf dem Nachttisch. Noch bevor der Atem den Körper ganz ausgefüllt hat, strömen die Nachrichten, Alarme, Meinungen und Reize von Millionen Fremden in unser Bewusstsein.
@@ -150,6 +163,19 @@ Die Betäubung endet in dem Moment, in dem du bereit bist, die Stille auszuhalte
       reflectionPrompt: 'An welcher Stelle in deinem Leben hast du bisher fremde Erwartungen über deine eigene Würde und deine Standards gestellt? Welches Versprechen gibst du dir heute?',
       actionLabel: 'Erkenntnis im Kompass festhalten',
     },
+    essence: {
+      coreInsight:
+        'Ein Standard ist kein Wunschzettel und kein fernes Ziel. Ein Standard ist der unantastbare Boden, unter den du dich weigerst zu sinken. Wahre Souveränität entsteht, wenn deine inneren Maßstäbe lauter sind als der Lärm fremder Erwartungen.',
+      reflectionPrompt:
+        'An welcher Stelle lebe ich wie ein Chamäleon und sage Ja, obwohl mein Inneres Nein schreit? Welchem Menschen oder welcher Bequemlichkeit versuche ich es recht zu machen?',
+      actionableStep:
+        'Formuliere heute ein einziges persönliches Ehrenwort – einen unantastbaren Standard (Non-Negotiable) für deinen Tag, den du bedingungslos einhältst.',
+      takeaways: [
+        'Ziele ziehen in die ungewisse Zukunft; Standards verankern deine Würde und Zuverlässigkeit im Hier und Jetzt.',
+        'Ein freundliches, aber klares Nein zu anderen ist das stärkste Ja zu deinen eigenen Wurzeln.',
+        'Selbstachtung ist kein diffuses Gefühl, sondern das wachsende Vertrauen in das eigene gehaltene Wort.',
+      ],
+    },
     contentMarkdown: `## I. Das Chamäleon-Dilemma: Gefallen wollen um jeden Preis
 
 Der gefährlichste Verrat ist nicht der, den andere an uns verüben. Es ist der leise, alltägliche Selbstverrat: Ja zu sagen, wenn jede Faser unseres Wesens Nein schreit. Ein Lächeln aufzusetzen, um Konflikten auszuweichen. Die eigene Meinung herunterzuschlucken, damit der Raum harmonisch bleibt.
@@ -239,6 +265,19 @@ Wann hast du dir das letzte Mal ein Versprechen gegeben und es gehalten – ganz
       skoolUrl: 'https://www.skool.com/rooted',
       reflectionPrompt: 'Wie fühlt es sich an, den inneren Richter zum Schweigen zu bringen und einfach ohne Drama den nächsten richtigen Schritt zu tun?',
       actionLabel: 'Im Brotherhood Circle teilen',
+    },
+    essence: {
+      coreInsight:
+        'Nicht das Stolpern wirft uns aus der Bahn, sondern die Schamfalle und der innere Richter danach. Meisterschaft misst sich nicht an makellosen Serien, sondern an der Kunst, die Spanne zwischen dem Hinfallen und dem unaufgeregten Wiederaufstehen von Monaten auf Minuten zu verkürzen.',
+      reflectionPrompt:
+        'Welches Scheitern oder welchen Ausrutscher werfe ich mir heimlich immer noch vor? Was würde geschehen, wenn ich mir selbst mit derselben Güte begegne, die ich einem besten Freund schenken würde?',
+      actionableStep:
+        'Wende beim nächsten Stolpern sofort die 2-Minuten-Mini-Version an (z.B. 3 bewusste Atemzüge oder 1 Liegestütz). Zeige deinem Nervensystem: Die Kette ist nicht gerissen. Ich bin noch im Spiel.',
+      takeaways: [
+        'Reue führt zu heilsamer Einsicht („Ich habe gestern einen Fehler gemacht“); Scham vergiftet das Selbst („Ich bin fehlerhaft“).',
+        'Nach dem Fall sofort zur Mini-Version zurückkehren, um Überforderung und die Scham-Spirale zu stoppen.',
+        'Schamfreies Wiedererscheinen: Verstecke dich nicht im Dunkeln, sondern kehre ohne Drama und ohne Rechtfertigung zurück.',
+      ],
     },
     contentMarkdown: `## I. Die Schamfalle: Warum wir nach dem Stolpern ganz aufgeben
 

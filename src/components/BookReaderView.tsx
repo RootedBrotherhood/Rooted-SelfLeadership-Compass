@@ -83,6 +83,28 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   const [availableVoices, setAvailableVoices] = useState<ElevenLabsVoice[]>([]);
   const [notesInput, setNotesInput] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [readingContentMode, setReadingContentMode] = useState<'essence' | 'full'>(() => {
+    try {
+      const stored = localStorage.getItem('rooted_reader_content_view_mode');
+      return stored === 'essence' || stored === 'full' ? stored : 'full';
+    } catch {
+      return 'full';
+    }
+  });
+
+  const handleSetReaderMode = (mode: 'essence' | 'full') => {
+    setReadingContentMode(mode);
+    try {
+      localStorage.setItem('rooted_reader_content_view_mode', mode);
+    } catch {
+      // ignore
+    }
+    showToast(
+      mode === 'essence'
+        ? '⚡ Essenz-Modus: Kern-Erkenntnis, Reflexion & Schritt'
+        : '📖 Vollständiges Buchkapitel aktiviert'
+    );
+  };
 
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -468,37 +490,226 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           </div>
         </header>
 
-        {/* Audio Sections Quick Jump Bar */}
-        {chapter.audioSections && chapter.audioSections.length > 0 && (
-          <nav aria-label="Audio Abschnitte" className="mb-8 p-3 rounded-2xl bg-white/60 border border-[#DDD6C8]/60 flex items-center gap-2 overflow-x-auto text-xs">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 mr-1">
-              Sprungmarken:
-            </span>
-            {chapter.audioSections.map((sec) => (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => {
-                  if (onStartAudiobook && !isThisChapterPlaying) {
-                    onStartAudiobook(chapter);
-                  }
-                  if (onSeekAudio) {
-                    onSeekAudio(sec.startTime);
-                  }
-                }}
-                className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium"
-              >
-                {sec.title}
-              </button>
-            ))}
-          </nav>
-        )}
+        {/* READER VIEW MODE TOGGLE (Essenz / Kompakt vs. Vollständiges Buchkapitel) */}
+        <div className="mb-8 p-1.5 rounded-2xl bg-[#EDE6D8]/80 border border-[#D5C9B3] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => handleSetReaderMode('essence')}
+              className={`flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                readingContentMode === 'essence'
+                  ? 'bg-[#2E4736] text-white shadow-xs'
+                  : 'text-stone-700 hover:text-[#2E4736] hover:bg-white/60'
+              }`}
+            >
+              <Sparkles className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${readingContentMode === 'essence' ? 'text-amber-300' : 'text-[#2E4736]'}`} />
+              <span>Essenz / Kompakt</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSetReaderMode('full')}
+              className={`flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                readingContentMode === 'full'
+                  ? 'bg-[#2E4736] text-white shadow-xs'
+                  : 'text-stone-700 hover:text-[#2E4736] hover:bg-white/60'
+              }`}
+            >
+              <BookOpen className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${readingContentMode === 'full' ? 'text-emerald-300' : 'text-stone-600'}`} />
+              <span>Vollständiges Buchkapitel</span>
+            </button>
+          </div>
 
-        {/* MAIN TEXT BODY */}
-        <article
-          ref={contentRef}
-          className={`${fontClass} ${sizeClass} ${modeTheme.text} space-y-6 prose-stone`}
-        >
+          <div className="hidden sm:flex items-center gap-2 text-[11px] text-stone-600 font-serif italic pr-2">
+            {readingContentMode === 'essence' ? (
+              <span>Schnelle Übersicht: Kern-Erkenntnis, Reflexion & Schritt</span>
+            ) : (
+              <span>Volltext aus dem Manuskript (~{chapter.readingTimeMinutes} Min.)</span>
+            )}
+          </div>
+        </div>
+
+        {/* CONDITIONAL CONTENT: ESSENZ vs. FULL CHAPTER */}
+        {readingContentMode === 'essence' ? (
+          <section className="space-y-6 animate-fade-in">
+            {/* Header info banner for essence */}
+            <div className="p-4 rounded-2xl bg-[#EAF0EB]/90 border border-[#C6DAC9] flex items-center justify-between text-xs text-[#2E4736]">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#2E4736] shrink-0" />
+                <span className="font-semibold">Kompakter Digest:</span>
+                <span className="text-stone-700">Die Quintessenz auf den Punkt gebracht.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSetReaderMode('full')}
+                className="text-[11px] underline font-medium hover:text-[#18261C] shrink-0"
+              >
+                Ganzes Kapitel lesen
+              </button>
+            </div>
+
+            {/* 1. KERN-ERKENNTNIS */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-white/95 border border-[#DDD6C8] shadow-sm space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 rounded-lg bg-[#2E4736] text-white">
+                  <Shield className="w-4 h-4 text-emerald-300" />
+                </span>
+                <span className="text-[11px] font-bold tracking-widest uppercase text-[#2E4736]">
+                  1. Kern-Erkenntnis
+                </span>
+              </div>
+              <blockquote className="font-serif italic text-lg sm:text-xl text-[#1C261F] leading-relaxed border-l-4 border-[#2E4736] pl-4 py-1">
+                „{chapter.essence?.coreInsight || chapter.quotes?.[0]?.text || chapter.subtitle}“
+              </blockquote>
+              {chapter.essence?.takeaways && chapter.essence.takeaways.length > 0 && (
+                <div className="pt-2 space-y-2">
+                  <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                    Zentrale Erkenntnisse:
+                  </span>
+                  <ul className="space-y-2 text-xs sm:text-sm text-stone-700">
+                    {chapter.essence.takeaways.map((point, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-2 shrink-0" />
+                        <span className="leading-relaxed">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* 2. REFLEXIONS-IMPULS */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-[#FAF7F2] to-[#F4ECD8] border border-[#DDD6C8] shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-[#8E644D] text-white">
+                    <Compass className="w-4 h-4 text-amber-200" />
+                  </span>
+                  <span className="text-[11px] font-bold tracking-widest uppercase text-[#8E644D]">
+                    2. Reflexions-Impuls
+                  </span>
+                </div>
+                <span className="text-[11px] text-stone-500 font-serif italic">
+                  Ehrlicher Blick nach innen
+                </span>
+              </div>
+              <p className="font-serif text-base sm:text-lg text-[#1C261F] leading-relaxed font-medium">
+                {chapter.essence?.reflectionPrompt || chapter.questAction.reflectionPrompt}
+              </p>
+
+              {/* Quick reflection input */}
+              <div className="space-y-2 pt-2">
+                <label className="text-[11px] font-bold text-stone-600 block">
+                  Deine persönliche Erkenntnis festhalten:
+                </label>
+                <textarea
+                  value={notesInput}
+                  onChange={(e) => setNotesInput(e.target.value)}
+                  placeholder="Halte deinen Gedanken fest..."
+                  rows={3}
+                  className="w-full p-3 rounded-2xl bg-white border border-[#DDD6C8] text-xs sm:text-sm text-stone-900 focus:outline-hidden focus:border-[#2E4736] font-serif leading-relaxed resize-none"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleSaveNotes}
+                    className="px-3.5 py-1.5 rounded-xl bg-[#2E4736] text-white text-xs font-semibold hover:bg-[#203626] transition-colors cursor-pointer"
+                  >
+                    Notiz speichern
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. MACHBARER SCHRITT */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-[#EAF0EB]/80 border-2 border-[#BFD4C3] shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-[#2E4736] text-white">
+                    <Flame className="w-4 h-4 text-amber-300" />
+                  </span>
+                  <span className="text-[11px] font-bold tracking-widest uppercase text-[#2E4736]">
+                    3. Machbarer Schritt
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                  Niedrigschwellige Tat
+                </span>
+              </div>
+              <p className="text-sm sm:text-base text-[#1C261F] font-medium leading-relaxed">
+                {chapter.essence?.actionableStep || chapter.questAction.description}
+              </p>
+
+              {chapter.questAction.habitDraft && (
+                <div className="p-3.5 rounded-2xl bg-white/90 border border-[#BFD4C3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div>
+                    <span className="font-bold text-[#1C261F] block">
+                      Vorschlag als tägliche Routine:
+                    </span>
+                    <span className="text-stone-600">
+                      {chapter.questAction.habitDraft.title} ({chapter.questAction.habitDraft.smallVersion})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleConvertHabit}
+                    className="px-3.5 py-2 rounded-xl bg-[#2E4736] text-white font-semibold text-xs hover:bg-[#203626] transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>In Routinen übernehmen</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Switch to full text prompt */}
+            <div className="p-4 rounded-2xl bg-white/70 border border-[#DDD6C8] text-center space-y-2">
+              <p className="text-xs text-stone-600 font-serif italic">
+                Möchtest du das gesamte Kapitel mit allen Hintergrundtexten lesen?
+              </p>
+              <button
+                type="button"
+                onClick={() => handleSetReaderMode('full')}
+                className="px-4 py-2 rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#1C261F] text-xs font-semibold font-serif inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>Zum vollständigen Buchkapitel wechseln</span>
+                <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* Audio Sections Quick Jump Bar */}
+            {chapter.audioSections && chapter.audioSections.length > 0 && (
+              <nav aria-label="Audio Abschnitte" className="mb-8 p-3 rounded-2xl bg-white/60 border border-[#DDD6C8]/60 flex items-center gap-2 overflow-x-auto text-xs">
+                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 mr-1">
+                  Sprungmarken:
+                </span>
+                {chapter.audioSections.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => {
+                      if (onStartAudiobook && !isThisChapterPlaying) {
+                        onStartAudiobook(chapter);
+                      }
+                      if (onSeekAudio) {
+                        onSeekAudio(sec.startTime);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium"
+                  >
+                    {sec.title}
+                  </button>
+                ))}
+              </nav>
+            )}
+
+            {/* MAIN TEXT BODY */}
+            <article
+              ref={contentRef}
+              className={`${fontClass} ${sizeClass} ${modeTheme.text} space-y-6 prose-stone`}
+            >
           {chapter.contentMarkdown.split('\n\n').map((paragraph, index) => {
             const trimmed = paragraph.trim();
 
@@ -589,6 +800,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             );
           })}
         </article>
+      </>
+    )}
 
         {/* CHAPTER QUEST & GAMIFIED ACTION CARD */}
         <section className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF7F2] to-[#EFE8DC] border-2 border-[#D7CCB8] shadow-md space-y-6">

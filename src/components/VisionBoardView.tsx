@@ -13,6 +13,7 @@ import {
   Link2,
   Check,
   Compass,
+  Camera,
 } from 'lucide-react';
 
 interface VisionBoardViewProps {
@@ -48,6 +49,8 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   const [isUploading, setIsUploading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const openCreateModal = () => {
     setEditingItem(null);
@@ -69,11 +72,8 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
     setIsModalOpen(true);
   };
 
-  // Bild komprimieren und als Base64 laden (Canvas Resize)
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  // Bild komprimieren und als Base64 laden (Canvas Resize & Compression zur Schonung des LocalStorage)
+  const processImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
       alert(
         isEn
@@ -87,40 +87,101 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
 
     setIsUploading(true);
     const reader = new FileReader();
+    reader.onerror = () => {
+      setIsUploading(false);
+      alert(
+        isEn
+          ? 'Failed to read image file.'
+          : isLv
+          ? 'Neizdevās nolasīt attēla failu.'
+          : 'Fehler beim Lesen der Bilddatei.'
+      );
+    };
     reader.onload = (readerEvent) => {
       const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 1200;
-        const MAX_HEIGHT = 1200;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-
-        // Komprimierte Daten-URL
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
-        setImageUrl(compressedBase64);
+      img.onerror = () => {
         setIsUploading(false);
+        alert(
+          isEn
+            ? 'Failed to load image.'
+            : isLv
+            ? 'Neizdevās ielādēt attēlu.'
+            : 'Fehler beim Laden des Bildes.'
+        );
+      };
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 960;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_DIM) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            }
+          } else {
+            if (height > MAX_DIM) {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            throw new Error('Canvas context unavailable');
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Komprimiert auf leichtgewichtiges JPEG (~60-120KB) gegen LocalStorage Quota-Limits
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
+          setImageUrl(compressedBase64);
+        } catch (err) {
+          console.error('Image compression error:', err);
+          alert(
+            isEn
+              ? 'Could not process image.'
+              : isLv
+              ? 'Neizdevās apstrādāt attēlu.'
+              : 'Das Bild konnte nicht komprimiert werden.'
+          );
+        } finally {
+          setIsUploading(false);
+        }
       };
       img.src = readerEvent.target?.result as string;
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processImageFile(file);
+    }
+    e.target.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processImageFile(file);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -254,7 +315,7 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
               ? 'Upload your own images or paste image URLs to bring your identity and most important goals visually to life.'
               : isLv
               ? 'Augšupielādējiet savus attēlus vai ievietojiet attēlu saites, lai vizuāli iedzīvinātu savu identitāti un mērķus.'
-              : 'Lade eigene Bilder hoch oder füge Bild-Links ein, um deine Identität (z. B. als Creator) und deine wichtigsten Ziele visuell lebendig zu machen.'}
+              : 'Lade eigene Bilder hoch oder füge Bild-Links ein, um deine Identität und deine wichtigsten Ziele visuell lebendig zu machen.'}
           </p>
           <button
             type="button"
@@ -442,69 +503,137 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={isEn ? 'e.g., Authentic Creator & Community Leader' : isLv ? 'piem., Autentisks radītājs un līderis' : 'z. B. Authentischer Creator & Community Leader'}
+                  placeholder={isEn ? 'e.g., Inner Peace & Clarity' : isLv ? 'piem., Iekšējs miers un skaidrība' : 'z. B. Innere Ruhe & Klarer Fokus'}
                   className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl font-medium"
                 />
               </div>
 
-              {/* Image Selection: Upload or URL */}
+              {/* Image Selection: Upload, Camera, or URL */}
               <div>
                 <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  {isEn ? 'Image * (Upload from device or web link)' : isLv ? 'Attēls * (Augšupielāde vai saite)' : 'Bild * (Upload von Festplatte oder Web-Link)'}
+                  {isEn ? 'Image * (Device, Camera, or Web URL)' : isLv ? 'Attēls * (Ierīce, kamera vai saite)' : 'Bild * (Datei, Kamera oder Web-Link)'}
                 </label>
-                <div className="space-y-2">
-                  <div className="flex gap-2">
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="flex-1 py-2 px-3 border border-[#DDD6C8] hover:border-emerald-600 bg-white hover:bg-emerald-50 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer transition-colors text-[#1C261F]"
+                      disabled={isUploading}
+                      className="py-2.5 px-3 border border-[#DDD6C8] hover:border-emerald-600 bg-white hover:bg-emerald-50/60 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer transition-colors text-[#1C261F] disabled:opacity-50"
                     >
-                      <Upload className="w-4 h-4 text-emerald-700" />
-                      <span>
+                      <Upload className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span className="truncate">
                         {isUploading
-                          ? isEn ? 'Optimizing...' : isLv ? 'Optimizē...' : 'Wird optimiert...'
-                          : isEn ? 'Upload file from computer' : isLv ? 'Augšupielādēt failu no datora' : 'Datei vom Computer hochladen'}
+                          ? (isEn ? 'Optimizing...' : isLv ? 'Optimizē...' : 'Wird optimiert...')
+                          : (isEn ? 'Upload File' : isLv ? 'Izvēlēties failu' : 'Datei wählen')}
                       </span>
                     </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                    />
+
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      disabled={isUploading}
+                      className="py-2.5 px-3 border border-[#DDD6C8] hover:border-emerald-600 bg-white hover:bg-emerald-50/60 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer transition-colors text-[#1C261F] disabled:opacity-50"
+                    >
+                      <Camera className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span className="truncate">
+                        {isEn ? 'Take Photo' : isLv ? 'Uzņemt foto' : 'Foto aufnehmen'}
+                      </span>
+                    </button>
                   </div>
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
 
                   <div className="relative">
                     <input
                       type="url"
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder={isEn ? 'Or paste image URL (e.g., https://images.unsplash.com/...)' : isLv ? 'Vai ievietojiet attēla URL' : 'Oder Bild-URL einfügen (z. B. https://images.unsplash.com/...)'}
-                      className="rooted-input w-full text-xs px-3.5 py-2 rounded-xl pl-8"
+                      placeholder={isEn ? 'Or paste image URL (e.g., https://...)' : isLv ? 'Vai ievietojiet attēla URL' : 'Oder Bild-URL einfügen (z. B. https://...)'}
+                      className="rooted-input w-full text-xs px-3.5 py-2.5 rounded-xl pl-9"
                     />
-                    <Link2 className="w-3.5 h-3.5 text-[#556358] absolute left-2.5 top-3" />
+                    <Link2 className="w-4 h-4 text-[#556358] absolute left-3 top-3" />
                   </div>
-                </div>
 
-                {/* Image preview */}
-                {imageUrl && (
-                  <div className="mt-3 aspect-video w-full rounded-xl overflow-hidden border border-[#DDD6C8] bg-stone-100 relative">
-                    <img
-                      src={imageUrl}
-                      alt={isEn ? 'Preview' : isLv ? 'Priekšskatījums' : 'Vorschau'}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setImageUrl('')}
-                      className="absolute top-2 right-2 p-1 bg-black/60 text-white rounded-full hover:bg-black/80 cursor-pointer"
-                      title={isEn ? 'Remove image' : isLv ? 'Noņemt attēlu' : 'Bild entfernen'}
+                  {/* Drag and drop dropzone or preview */}
+                  {!imageUrl ? (
+                    <div
+                      onDrop={handleDrop}
+                      onDragOver={handleDragOver}
+                      onDragLeave={handleDragLeave}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${
+                        isDragging
+                          ? 'border-emerald-600 bg-emerald-50/70'
+                          : 'border-[#DDD6C8] hover:border-emerald-500/60 bg-[#F9F7F3]'
+                      }`}
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                      <ImageIcon className="w-6 h-6 text-[#8E644D]/50 mx-auto mb-1.5" />
+                      <p className="text-xs text-[#556358]">
+                        {isEn
+                          ? 'Drag & drop image here, or select via button'
+                          : isLv
+                          ? 'Ievelciet attēlu šeit vai izvēlieties ar pogu'
+                          : 'Bild hier hineinziehen oder über die Buttons wählen'}
+                      </p>
+                      <p className="text-[10px] text-[#8E644D] mt-0.5">
+                        {isEn
+                          ? 'Automatically compressed to preserve storage'
+                          : isLv
+                          ? 'Automātiski optimizēts vietas taupīšanai'
+                          : 'Wird automatisch platzsparend komprimiert'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-[#DDD6C8] bg-stone-100 shadow-inner group">
+                      <img
+                        src={imageUrl}
+                        alt={isEn ? 'Preview' : isLv ? 'Priekšskatījums' : 'Vorschau'}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="px-3 py-1.5 bg-white/90 hover:bg-white text-[#1C261F] text-xs font-semibold rounded-lg shadow cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{isEn ? 'Replace' : isLv ? 'Aizstāt' : 'Ersetzen'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setImageUrl('')}
+                          className="px-3 py-1.5 bg-red-600/90 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>{isEn ? 'Remove' : isLv ? 'Noņemt' : 'Entfernen'}</span>
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setImageUrl('')}
+                        className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-black/80 text-white rounded-full cursor-pointer md:hidden"
+                        title={isEn ? 'Remove image' : isLv ? 'Noņemt attēlu' : 'Bild entfernen'}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Category */}

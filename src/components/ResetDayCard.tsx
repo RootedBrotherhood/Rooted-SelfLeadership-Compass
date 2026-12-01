@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ResetSettings,
   Language,
@@ -6,7 +6,9 @@ import {
 import {
   getResetCurriculum,
   ResetDayCurriculum,
-} from '../data/resetCurriculum';
+  getResetMilestone,
+  isResetMilestoneDay,
+} from '../data/resetProgram';
 import {
   Shield,
   Sparkles,
@@ -21,6 +23,8 @@ import {
   Flame,
   Layers,
   FileText,
+  Target,
+  BookmarkCheck,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
@@ -56,6 +60,32 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   const [snippetInput, setSnippetInput] = useState(
     resetSettings.closingLetterSnippet || ''
   );
+  const [day1Intention, setDay1Intention] = useState(resetSettings.day1Intention || '');
+  const [day1LinkedGoal, setDay1LinkedGoal] = useState(resetSettings.day1LinkedGoalId || '');
+  const [day5WorkingWell, setDay5WorkingWell] = useState(resetSettings.day5WorkingWell || '');
+  const [day5SimplifyNote, setDay5SimplifyNote] = useState(resetSettings.day5SimplifyNote || '');
+  const [day10IdentityVision, setDay10IdentityVision] = useState(resetSettings.day10IdentityVision || '');
+  const [day10AnchoredPractice, setDay10AnchoredPractice] = useState(resetSettings.day10AnchoredPractice || '');
+  const [savedMilestoneDay, setSavedMilestoneDay] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (resetSettings.day1Intention !== undefined) setDay1Intention(resetSettings.day1Intention);
+    if (resetSettings.day1LinkedGoalId !== undefined) setDay1LinkedGoal(resetSettings.day1LinkedGoalId);
+    if (resetSettings.day5WorkingWell !== undefined) setDay5WorkingWell(resetSettings.day5WorkingWell);
+    if (resetSettings.day5SimplifyNote !== undefined) setDay5SimplifyNote(resetSettings.day5SimplifyNote);
+    if (resetSettings.day10IdentityVision !== undefined) setDay10IdentityVision(resetSettings.day10IdentityVision);
+    if (resetSettings.day10AnchoredPractice !== undefined) setDay10AnchoredPractice(resetSettings.day10AnchoredPractice);
+    if (resetSettings.closingLetterSnippet !== undefined) setSnippetInput(resetSettings.closingLetterSnippet);
+  }, [
+    resetSettings.day1Intention,
+    resetSettings.day1LinkedGoalId,
+    resetSettings.day5WorkingWell,
+    resetSettings.day5SimplifyNote,
+    resetSettings.day10IdentityVision,
+    resetSettings.day10AnchoredPractice,
+    resetSettings.closingLetterSnippet,
+  ]);
+
   const officialSkoolUrl =
     resetSettings.skoolCommunityUrl || 'https://www.skool.com/rooted-brotherhood-9664/about';
   const [isSettingSkoolUrl, setIsSettingSkoolUrl] = useState(false);
@@ -129,6 +159,34 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     onUpdateResetSettings({
       closingLetterSnippet: snippetInput.trim() || undefined,
     });
+  };
+
+  const currentMilestone = isResetMilestoneDay(currentDayNum)
+    ? getResetMilestone(currentDayNum, language)
+    : undefined;
+
+  const handleSaveMilestone = (day: number) => {
+    hapticSuccess();
+    if (day === 1) {
+      onUpdateResetSettings({
+        day1Intention: day1Intention.trim() || undefined,
+        day1LinkedGoalId: day1LinkedGoal.trim() || undefined,
+      });
+    } else if (day === 5) {
+      onUpdateResetSettings({
+        day5WorkingWell: day5WorkingWell.trim() || undefined,
+        day5SimplifyNote: day5SimplifyNote.trim() || undefined,
+      });
+    } else if (day === 10) {
+      onUpdateResetSettings({
+        day10IdentityVision: day10IdentityVision.trim() || undefined,
+        day10AnchoredPractice: day10AnchoredPractice.trim() || undefined,
+      });
+    }
+    setSavedMilestoneDay(day);
+    setTimeout(() => {
+      setSavedMilestoneDay(null);
+    }, 2500);
   };
 
   return (
@@ -501,6 +559,192 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               </div>
             )}
           </div>
+
+          {/* MILESTONE CARD (Tag 1, 5, 10): INTENTION, VISION & REFLEXION */}
+          {currentMilestone && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#FAF7F2] via-white to-[#F4EFE6] border-2 border-[#BFD4C3] shadow-xs space-y-4 animate-in fade-in duration-200">
+              {/* Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD6C8]/70 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="p-2 rounded-xl bg-[#2E4736] text-white shadow-xs">
+                    <Target className="w-4 h-4 text-emerald-300" />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
+                        {currentMilestone.badge}
+                      </span>
+                      <span className="text-[11px] font-semibold text-stone-500">
+                        {isDe ? `Meilenstein Tag ${currentMilestone.dayNumber}` : isLv ? `Atskaites punkts ${currentMilestone.dayNumber}. diena` : `Milestone Day ${currentMilestone.dayNumber}`}
+                      </span>
+                    </div>
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#1C261F] mt-0.5">
+                      {currentMilestone.title}
+                    </h3>
+                  </div>
+                </div>
+
+                {savedMilestoneDay === currentMilestone.dayNumber && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-in fade-in">
+                    <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>{isDe ? 'Meilenstein gespeichert!' : isLv ? 'Saglabāts!' : 'Milestone saved!'}</span>
+                  </span>
+                )}
+              </div>
+
+              {/* Explanation & Guiding Prompt */}
+              <div className="space-y-2">
+                <p className="text-xs text-[#556358] leading-relaxed">
+                  {currentMilestone.explanation}
+                </p>
+                <div className="p-3 bg-white/80 rounded-xl border-l-3 border-[#2E4736] text-xs font-serif italic text-[#1C261F] leading-relaxed shadow-2xs">
+                  „{currentMilestone.leitbildPrompt}“
+                </div>
+              </div>
+
+              {/* Interactive Inputs */}
+              <div className="space-y-3 pt-1">
+                {/* Day 1 Inputs */}
+                {currentMilestone.dayNumber === 1 && (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Deine Intention / Warum machst du diesen Reset?' : 'Your Core Intention / Why this reset?'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={day1Intention}
+                        onChange={(e) => setDay1Intention(e.target.value)}
+                        placeholder={isDe ? 'z. B. Ich möchte den Autopiloten stoppen, mehr innere Ruhe spüren und klarer für meine Familie da sein...' : 'e.g. Stop the autopilot, regain inner calm and grounded presence...'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] leading-relaxed shadow-2xs resize-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Verbundenes Ziel / Leitbild (aus deinem Kompass)' : 'Connected Goal / Guiding Star'}
+                      </label>
+                      <input
+                        type="text"
+                        value={day1LinkedGoal}
+                        onChange={(e) => setDay1LinkedGoal(e.target.value)}
+                        placeholder={isDe ? 'z. B. Ziel: Täglich 15 Minuten echte Präsenz ohne Smartphone' : 'e.g. Goal: Daily 15 min grounded presence without phone'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] shadow-2xs"
+                      />
+                      <p className="text-[11px] text-[#556358] italic">
+                        💡 {currentMilestone.goalVisionDescription}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Day 5 Inputs */}
+                {currentMilestone.dayNumber === 5 && (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Was funktioniert in den ersten 5 Tagen spürbar gut für dich?' : 'What is working well in the first 5 days?'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={day5WorkingWell}
+                        onChange={(e) => setDay5WorkingWell(e.target.value)}
+                        placeholder={isDe ? 'z. B. Die 5 Minuten Morgenstille tun mir überraschend gut und geben Klarheit...' : 'e.g. The 5 min morning stillness gives me surprising groundedness...'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] leading-relaxed shadow-2xs resize-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Was darf einfacher werden? (Die 2-Minuten-Version)' : 'What could be simplified? (The 2-minute version)'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={day5SimplifyNote}
+                        onChange={(e) => setDay5SimplifyNote(e.target.value)}
+                        placeholder={isDe ? 'z. B. Bei der Kaltwasserdusche reichen 10 Sekunden; den Druck rausnehmen...' : 'e.g. 10 seconds of cold water is plenty; release perfectionism...'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] leading-relaxed shadow-2xs resize-none"
+                      />
+                      <p className="text-[11px] text-[#556358] italic">
+                        💡 {currentMilestone.goalVisionDescription}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Day 10 Inputs */}
+                {currentMilestone.dayNumber === 10 && (
+                  <>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Deine Vision für die nächsten 30 Tage (Wer willst du sein?)' : 'Your Vision for the next 30 days (Who do you choose to be?)'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={day10IdentityVision}
+                        onChange={(e) => setDay10IdentityVision(e.target.value)}
+                        placeholder={isDe ? 'z. B. Ein ruhiger, präsenter Mann, der aus innerer Stille handelt und seine Grenzen wahrt...' : 'e.g. A calm, grounded man acting from stillness and holding healthy boundaries...'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] leading-relaxed shadow-2xs resize-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
+                        {isDe ? 'Deine EINE feste Anker-Praxis nach dem Reset' : 'Your ONE anchored practice after the reset'}
+                      </label>
+                      <input
+                        type="text"
+                        value={day10AnchoredPractice}
+                        onChange={(e) => setDay10AnchoredPractice(e.target.value)}
+                        placeholder={isDe ? 'z. B. Jeden Morgen 5 Minuten Stille vor dem ersten Bildschirmkontakt' : 'e.g. Every morning 5 min stillness before first screen contact'}
+                        className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] shadow-2xs"
+                      />
+                      <p className="text-[11px] text-[#556358] italic">
+                        💡 {currentMilestone.goalVisionDescription}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Save Button */}
+                <div className="pt-2 flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleSaveMilestone(currentMilestone.dayNumber)}
+                    className="px-4 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs cursor-pointer interactive-spring transition-all"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>
+                      {savedMilestoneDay === currentMilestone.dayNumber
+                        ? (isDe ? 'Gespeichert' : isLv ? 'Saglabāts' : 'Saved')
+                        : (isDe ? 'Meilenstein sichern' : isLv ? 'Saglabāt atskaiti' : 'Save milestone')}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Health & Safety Boundary Box (PDF S. 134–135) */}
+              <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#BFD4C3] flex items-start gap-3">
+                <div className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736] shrink-0 mt-0.5">
+                  <Shield className="w-4 h-4 text-[#2E4736]" />
+                </div>
+                <div className="space-y-1 flex-1">
+                  <h5 className="text-[11px] font-bold uppercase tracking-wider text-[#2E4736] flex flex-wrap items-center gap-1.5">
+                    <span>{currentMilestone.healthSafety.title}</span>
+                    <span className="text-[9px] font-normal text-stone-500 normal-case">· {currentMilestone.healthSafety.notice}</span>
+                  </h5>
+                  <ul className="space-y-1 text-xs text-[#556358] leading-relaxed pt-1">
+                    {currentMilestone.healthSafety.principles.map((principle, pIdx) => (
+                      <li key={`hs-${pIdx}`} className="flex items-start gap-1.5">
+                        <span className="text-emerald-700 font-bold shrink-0">•</span>
+                        <span>{principle}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* TRACK B: COMPASS COMPANION */}
           <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] space-y-3">

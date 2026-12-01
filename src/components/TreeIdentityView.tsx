@@ -23,6 +23,8 @@ import {
   X,
   Trash2,
   Layers,
+  Edit2,
+  RotateCcw,
 } from 'lucide-react';
 
 interface TreeIdentityViewProps {
@@ -51,6 +53,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onOpenBook,
 }) => {
   const t = getT(language);
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+
   const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
@@ -67,16 +72,77 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [justSaved, setJustSaved] = useState(false);
   const [newValInput, setNewValInput] = useState('');
 
-  // Add Custom Skill Modal State
+  // Add / Edit Skill Modal State
   const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<SkillNode | null>(null);
   const [newSkillTitle, setNewSkillTitle] = useState('');
   const [newSkillCategory, setNewSkillCategory] = useState('');
   const [newSkillDesc, setNewSkillDesc] = useState('');
   const [newSkillZone, setNewSkillZone] = useState<TreeZone>('crown');
   const [newSkillPrompt, setNewSkillPrompt] = useState('');
+  const [newSkillScope, setNewSkillScope] = useState<'reset' | 'expansion' | 'personal'>('expansion');
 
-  // Dynamischer Skill-Tree mit getrennten Reset- und Meister-Ebenen
-  const allSkills = calculateSkillTree(state);
+  // De-personalize default skills into universal, neutral archetypes
+  const sanitizeSkill = (s: SkillNode): SkillNode => {
+    if (s.custom) return s;
+
+    if (s.id === 'skill-brotherhood') {
+      return {
+        ...s,
+        title: isDe ? 'Wahrhaftige Gemeinschaft & Verbindung' : isLv ? 'Patiesa kopiena un saikne' : 'Conscious Community & Connection',
+        category: isDe ? 'Gemeinschaft & Dienst' : isLv ? 'Kopiena un kalpošana' : 'Community & Service',
+        description: isDe
+          ? 'Gleichgesinnte Menschen auf Augenhöhe begleiten, ehrliche Räume halten und Verbundenheit ohne Masken leben.'
+          : isLv
+          ? 'Uzturēt patiesas attiecības un atvērtu kopienas telpu bez maskām.'
+          : 'Accompany like-minded peers, hold authentic spaces, and cultivate deep connection without masks.',
+        reflectionPrompt: isDe
+          ? 'Mit welchem Menschen kann ich heute ein ehrliches, wahrhaftiges Wort austauschen?'
+          : isLv
+          ? 'Ar kuru cilvēku šodien varu dalīties patiesā sarunā?'
+          : 'With which person can I share a genuine, honest conversation today?',
+      };
+    }
+    if (s.id === 'skill-book') {
+      return {
+        ...s,
+        title: isDe ? 'Schöpferkraft & Werk' : isLv ? 'Radošums un darbs' : 'Creative Craft & Work',
+        category: isDe ? 'Geist & Philosophie' : isLv ? 'Gars un filozofija' : 'Mind & Philosophy',
+        description: isDe
+          ? 'Deine Erkenntnisse formulieren, Wissen bündeln und deine Gedanken in ein geordnetes, greifbares Werk fließen lassen.'
+          : isLv
+          ? 'Formulēt atziņas un dot tās pasaulei kā pabeigtu darbu.'
+          : 'Formulate your insights, distill knowledge, and channel your energy into a tangible, meaningful creation.',
+        reflectionPrompt: isDe
+          ? 'Welche ehrliche Erkenntnis oder schöpferische Arbeit darf heute einen Schritt wachsen?'
+          : isLv
+          ? 'Kāda atziņa vai darbs šodien vēlas spert soli uz priekšu?'
+          : 'What honest insight or creative craft wants to take a step forward today?',
+      };
+    }
+    if (s.id === 'skill-youtube') {
+      return {
+        ...s,
+        title: isDe ? 'Authentische Stimme & Ausdruck' : isLv ? 'Autentiska balss' : 'Authentic Voice & Expression',
+        category: isDe ? 'Ausdruck & Mut' : isLv ? 'Izpausme un drosme' : 'Expression & Courage',
+        description: isDe
+          ? 'Wahrhaftig deine Gedanken und Werte teilen – ohne Perfektionismus, im Dienst an anderen.'
+          : isLv
+          ? 'Dalīties ar savām domām un vērtībām bez perfekcionisma.'
+          : 'Share your thoughts and values authentically — without perfectionism, in service to others.',
+        reflectionPrompt: isDe
+          ? 'Habe ich heute den Mut, mich unvollkommen, aber echt mitzuteilen?'
+          : isLv
+          ? 'Vai man šodien ir drosme paust sevi patiesi?'
+          : 'Do I have the courage today to speak honestly and openly?',
+      };
+    }
+    return s;
+  };
+
+  // Dynamischer Skill-Tree mit neutralisierten Basisskills und vollem Customizing
+  const rawSkills = calculateSkillTree(state);
+  const allSkills = rawSkills.map(sanitizeSkill);
   const filteredSkills = allSkills.filter((s) => {
     const matchesZone = selectedZone === 'all' || s.zone === selectedZone;
     const itemScope = s.scope || (s.custom ? 'personal' : 'reset');
@@ -86,9 +152,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
   // Dynamische Vitalitäts- und Verwurzelungsberechnung für Kernwerte
   const valueVitalities = calculateValueVitality(state);
-
-  const isDe = language === 'de';
-  const isLv = language === 'lv';
 
   const handleFieldChange = (field: keyof IdentityProfile, value: any) => {
     setProfile((prev) => ({
@@ -120,26 +183,67 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     setTimeout(() => setJustSaved(false), 2500);
   };
 
-  const handleCreateCustomSkill = (e: React.FormEvent) => {
+  const handleOpenAddSkill = () => {
+    setEditingSkill(null);
+    setNewSkillTitle('');
+    setNewSkillCategory('');
+    setNewSkillDesc('');
+    setNewSkillZone('crown');
+    setNewSkillPrompt('');
+    setNewSkillScope('personal');
+    setIsAddSkillOpen(true);
+  };
+
+  const handleOpenEditSkill = (skill: SkillNode) => {
+    setEditingSkill(skill);
+    setNewSkillTitle(skill.title);
+    setNewSkillCategory(skill.category);
+    setNewSkillDesc(skill.description);
+    setNewSkillZone(skill.zone);
+    setNewSkillPrompt(skill.reflectionPrompt || '');
+    setNewSkillScope(skill.scope || (skill.custom ? 'personal' : 'expansion'));
+    setIsAddSkillOpen(true);
+  };
+
+  const handleSaveSkillSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSkillTitle.trim() || !onSaveCustomSkill) return;
 
-    const newSkill: SkillNode = {
-      id: `custom-skill-${Date.now()}`,
-      zone: newSkillZone,
-      title: newSkillTitle.trim(),
-      category: newSkillCategory.trim() || (newSkillZone === 'roots' ? 'Wurzel-Kompetenz' : newSkillZone === 'trunk' ? 'Rhythmus-Skill' : 'Schöpfer-Kraft'),
-      description: newSkillDesc.trim(),
-      level: 1,
-      progress: 25,
-      unlocked: true,
-      iconName: 'Sparkles',
-      reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
-      custom: true,
-    };
+    if (editingSkill) {
+      const updated: SkillNode = {
+        ...editingSkill,
+        title: newSkillTitle.trim(),
+        category: newSkillCategory.trim() || (newSkillZone === 'roots' ? 'Wurzel-Kompetenz' : newSkillZone === 'trunk' ? 'Rhythmus-Skill' : 'Schöpfer-Kraft'),
+        description: newSkillDesc.trim(),
+        zone: newSkillZone,
+        reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
+        scope: newSkillScope,
+        custom: true,
+      };
+      onSaveCustomSkill(updated);
+      if (selectedSkill?.id === editingSkill.id) {
+        setSelectedSkill(updated);
+      }
+    } else {
+      const newSkill: SkillNode = {
+        id: `custom-skill-${Date.now()}`,
+        zone: newSkillZone,
+        title: newSkillTitle.trim(),
+        category: newSkillCategory.trim() || (newSkillZone === 'roots' ? 'Wurzel-Kompetenz' : newSkillZone === 'trunk' ? 'Rhythmus-Skill' : 'Schöpfer-Kraft'),
+        description: newSkillDesc.trim(),
+        level: 1,
+        progress: 25,
+        unlocked: true,
+        iconName: 'Sparkles',
+        reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
+        scope: newSkillScope,
+        custom: true,
+      };
+      onSaveCustomSkill(newSkill);
+    }
 
-    onSaveCustomSkill(newSkill);
     setIsAddSkillOpen(false);
+    setEditingSkill(null);
     setNewSkillTitle('');
     setNewSkillCategory('');
     setNewSkillDesc('');
@@ -241,7 +345,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               {onSaveCustomSkill && (
                 <button
                   type="button"
-                  onClick={() => setIsAddSkillOpen(true)}
+                  onClick={handleOpenAddSkill}
                   className="px-3.5 py-2 bg-white hover:bg-[#FAF7F2] border border-[#DDD6C8] hover:border-[#BFD4C3] text-xs font-bold text-[#1C261F] rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#2E4736]" />
@@ -330,6 +434,19 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                           >
                             {zoneBadge.label}
                           </span>
+                          {onSaveCustomSkill && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenEditSkill(skill);
+                              }}
+                              className="text-stone-400 hover:text-[#2E4736] p-1 rounded-lg transition-colors cursor-pointer"
+                              title={isDe ? 'Skill anpassen' : isLv ? 'Pielāgot prasmi' : 'Customize skill'}
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           {skill.custom && onDeleteCustomSkill && (
                             <button
                               type="button"
@@ -337,7 +454,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                                 e.stopPropagation();
                                 onDeleteCustomSkill(skill.id);
                               }}
-                              className="text-stone-400 hover:text-red-600 p-1 rounded-lg"
+                              className="text-stone-400 hover:text-red-600 p-1 rounded-lg cursor-pointer"
                               title={isDe ? 'Skill löschen' : isLv ? 'Dzēst prasmi' : 'Delete skill'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -393,7 +510,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   ? 'Verankere dein Selbstbild, deine Kernwerte und die Person, zu der du dich entfaltest (Identity Shift).'
                   : isLv
                   ? 'Nostiprini savu pašidentitāti, pamatvērtības un personību, par kuru tu veidojies (Identity Shift).'
-                  : 'Anchor your self-image, core values, and the man you are stepping into (Identity Shift).'}
+                  : 'Anchor your self-image, core values, and the person you are growing into (Identity Shift).'}
               </p>
             </div>
 
@@ -478,7 +595,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             </div>
 
-            {/* Wurzeln gestärkt durch deine Routinen (Value Vitality & Habit Reinforcement) */}
+            {/* Living Values Compass (Calm qualitative states: Blühend / Wachsend / Ruhend) */}
             {valueVitalities.length > 0 && (
               <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -489,17 +606,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     <div>
                       <h4 className="text-xs font-bold uppercase tracking-wider">
                         {isDe
-                          ? 'Wurzeln gestärkt durch deine Routinen'
+                          ? 'Lebendiger Werte-Kompass'
                           : isLv
-                          ? 'Saknes, ko stiprina tavas rutīnas'
-                          : 'Roots Nourished by Your Routines'}
+                          ? 'Dzīvais vērtību kompass'
+                          : 'Living Values Compass'}
                       </h4>
                       <p className="text-[11px] text-stone-500">
                         {isDe
-                          ? 'Vitalität deiner Werte basierend auf deinen täglichen Gewohnheiten der letzten 7 & 30 Tage.'
+                          ? 'Sanfte Vitalität deiner Kernwerte, genährt durch deine täglichen Gewohnheiten – ohne Leistungsdruck.'
                           : isLv
-                          ? 'Vērtību vitalitāte balstoties uz taviem ikdienas ieradumiem.'
-                          : 'Vitality of your core values nurtured through daily habit completions.'}
+                          ? 'Tavu pamatvērtību vitalitāte, ko baro ikdienas ieradumi bez spiediena.'
+                          : 'Gentle vitality of your core values, nourished by your daily rhythms — free of pressure.'}
                       </p>
                     </div>
                   </div>
@@ -510,18 +627,21 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     const statusMeta =
                       item.status === 'blooming'
                         ? {
-                            label: isDe ? 'In Blüte 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            sublabel: isDe ? 'Vital & tief im Alltag verankert' : isLv ? 'Dzīvs un dziļi iesakņojies' : 'Vital & deeply lived in daily flow',
                             badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
                             bar: 'bg-emerald-600',
                           }
                         : item.status === 'growing'
                         ? {
-                            label: isDe ? 'Im Wachstum 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            sublabel: isDe ? 'Im aktiven Entfalten & sanften Aufbau' : isLv ? 'Aktīvi veidojas un attīstās' : 'Active momentum & gentle roots',
                             badge: 'bg-amber-100 text-amber-800 border-amber-200',
                             bar: 'bg-amber-600',
                           }
                         : {
                             label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
+                            sublabel: isDe ? 'In friedlicher Pause – wartet ohne Druck' : isLv ? 'Mierīgā atpūtā bez spiediena' : 'In peaceful pause — ready without rush',
                             badge: 'bg-stone-100 text-stone-600 border-stone-200',
                             bar: 'bg-stone-400',
                           };
@@ -537,16 +657,21 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                             <span>{item.value}</span>
                           </span>
                           <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusMeta.badge}`}
+                            className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusMeta.badge}`}
                           >
                             {statusMeta.label}
                           </span>
                         </div>
 
-                        {/* Vitality Progress Bar */}
+                        {/* Qualitative Description */}
+                        <p className="text-[11px] text-stone-600 font-medium">
+                          {statusMeta.sublabel}
+                        </p>
+
+                        {/* Living Resonance Bar */}
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[10px] text-stone-500 font-medium">
-                            <span>{isDe ? 'Vitalitäts-Grad' : 'Vitality Score'}</span>
+                            <span>{isDe ? 'Lebendige Resonanz' : isLv ? 'Dzīvā rezonanse' : 'Living Resonance'}</span>
                             <span className="font-bold text-[#1C261F]">{item.vitalityScore}%</span>
                           </div>
                           <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
@@ -557,38 +682,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                           </div>
                         </div>
 
-                        {/* Stats Breakdown */}
-                        <div className="grid grid-cols-3 gap-1.5 pt-1 text-center">
-                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
-                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
-                              {isDe ? '7 Tage' : '7 Days'}
-                            </span>
-                            <span className="text-xs font-bold text-[#1C261F]">
-                              {item.completions7d}
-                            </span>
-                          </div>
-                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
-                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
-                              {isDe ? '30 Tage' : '30 Days'}
-                            </span>
-                            <span className="text-xs font-bold text-[#1C261F]">
-                              {item.completions30d}
-                            </span>
-                          </div>
-                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
-                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
-                              {isDe ? 'Gesamt' : 'Total'}
-                            </span>
-                            <span className="text-xs font-bold text-[#2E4736]">
-                              {item.totalCompletions}
-                            </span>
-                          </div>
-                        </div>
-
                         {/* Linked Habits */}
                         <div className="pt-1">
                           <span className="text-[10px] text-stone-500 block mb-1">
-                            {isDe ? 'Nährende Routinen:' : 'Nourishing Routines:'}
+                            {isDe ? 'Nährende Routinen:' : isLv ? 'Barojošas rutīnas:' : 'Nourishing Routines:'}
                           </span>
                           {item.linkedHabits.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
@@ -599,9 +696,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                                 >
                                   <span>✓</span>
                                   <span>{h.title}</span>
-                                  <span className="text-[9px] text-emerald-700 font-bold">
-                                    ({h.completedDates.length}x)
-                                  </span>
                                 </span>
                               ))}
                             </div>
@@ -609,10 +703,24 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                             <span className="text-[10px] italic text-stone-400">
                               {isDe
                                 ? 'Noch keine Routine verknüpft (im Gewohnheiten-Tab zuweisen)'
+                                : isLv
+                                ? 'Vēl nav piesaistīta rutīna (pievienot ieradumu sadaļā)'
                                 : 'No routine linked yet (assign in Habits tab)'}
                             </span>
                           )}
                         </div>
+
+                        {/* Soft rhythm indicator (calm living state instead of KPI counters) */}
+                        {item.lastNourishedDate && (
+                          <div className="text-[10px] text-stone-400 pt-0.5 flex items-center justify-between">
+                            <span>{isDe ? 'Zuletzt genährt:' : isLv ? 'Pēdējoreiz barots:' : 'Last nourished:'}</span>
+                            <span className="font-medium text-stone-600">
+                              {item.lastNourishedDate === new Date().toISOString().split('T')[0]
+                                ? (isDe ? 'Heute' : isLv ? 'Šodien' : 'Today')
+                                : item.lastNourishedDate}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -682,7 +790,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   rows={3}
                   value={profile.empoweringBeliefs}
                   onChange={(e) => handleFieldChange('empoweringBeliefs', e.target.value)}
-                  placeholder={isDe ? 'Z. B. Ein einziger klarer Schritt am Tag reicht aus, um mein Buch und die Brotherhood voranzubringen.' : isLv ? 'Piemēram, viens skaidrs solis dienā ir pietiekams...' : 'E.g., A single grounded action a day is enough to move my life and mission forward.'}
+                  placeholder={isDe ? 'Z. B. Ein einziger klarer Schritt am Tag reicht aus, um mein Leben, meine Prioritäten und meine Vision voranzubringen.' : isLv ? 'Piemēram, viens skaidrs solis dienā ir pietiekams, lai virzītu uz priekšu manus mērķus.' : 'E.g., A single grounded action a day is enough to move my life, craft, and mission forward.'}
                   className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -809,21 +917,29 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   {isDe ? '🌱 Vitalität der Kernwerte' : isLv ? '🌱 Pamatvērtību vitalitāte' : '🌱 Core Value Vitality'}
                 </span>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                  {valueVitalities.map((vv) => (
-                    <div
-                      key={vv.value}
-                      className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span>{vv.status === 'blooming' ? '🌺' : vv.status === 'growing' ? '🌱' : '🍂'}</span>
-                        <span className="font-semibold text-[#1C261F]">{vv.value}</span>
+                  {valueVitalities.map((vv) => {
+                    const vvStatus =
+                      vv.status === 'blooming'
+                        ? { label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                        : vv.status === 'growing'
+                        ? { label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
+                        : { label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂', badge: 'bg-stone-100 text-stone-600 border-stone-200' };
+
+                    return (
+                      <div
+                        key={vv.value}
+                        className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span>🌱</span>
+                          <span className="font-semibold text-[#1C261F]">{vv.value}</span>
+                        </div>
+                        <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${vvStatus.badge}`}>
+                          {vvStatus.label}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 text-[10px]">
-                        <span className="text-stone-500">{vv.completions7d}x / 7d</span>
-                        <span className="font-bold text-[#2E4736]">{vv.vitalityScore}%</span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -854,7 +970,38 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               );
             })()}
 
-            <div className="text-center pt-2 space-y-2">
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center gap-2">
+                {onSaveCustomSkill && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const skillToEdit = selectedSkill;
+                      setSelectedSkill(null);
+                      handleOpenEditSkill(skillToEdit);
+                    }}
+                    className="flex-1 py-2.5 px-3 bg-white hover:bg-[#FAF7F2] border border-[#DDD6C8] text-[#1C261F] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  >
+                    <Edit2 className="w-3.5 h-3.5 text-[#2E4736]" />
+                    <span>{isDe ? 'Skill anpassen' : isLv ? 'Pielāgot prasmi' : 'Customize Skill'}</span>
+                  </button>
+                )}
+                {selectedSkill.custom && onDeleteCustomSkill && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDeleteCustomSkill(selectedSkill.id);
+                      setSelectedSkill(null);
+                    }}
+                    className="py-2.5 px-3 bg-white hover:bg-red-50 border border-red-200 text-red-700 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    title={isDe ? 'Auf Standard zurücksetzen' : 'Reset to default'}
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{isDe ? 'Zurücksetzen' : 'Reset'}</span>
+                  </button>
+                )}
+              </div>
+
               {onOpenBook && (
                 <button
                   type="button"
@@ -893,24 +1040,29 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         </div>
       )}
 
-      {/* ================= MODAL: EIGENEN SKILL HINZUFÜGEN ================= */}
+      {/* ================= MODAL: SKILL ANLEGEN / BEARBEITEN ================= */}
       {isAddSkillOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold font-serif text-[#1C261F]">
-                {isDe ? 'Neuen Skill-Knoten anlegen' : isLv ? 'Izveidot jaunu prasmi' : 'Create New Skill Node'}
+                {editingSkill
+                  ? isDe ? 'Skill-Knoten bearbeiten' : isLv ? 'Rediģēt prasmi' : 'Edit Skill Node'
+                  : isDe ? 'Neuen Skill-Knoten anlegen' : isLv ? 'Izveidot jaunu prasmi' : 'Create New Skill Node'}
               </h3>
               <button
                 type="button"
-                onClick={() => setIsAddSkillOpen(false)}
+                onClick={() => {
+                  setIsAddSkillOpen(false);
+                  setEditingSkill(null);
+                }}
                 className="p-1 rounded-lg hover:bg-[#EDE8DE] text-stone-500 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateCustomSkill} className="space-y-3.5">
+            <form onSubmit={handleSaveSkillSubmit} className="space-y-3.5">
               <div>
                 <label className="text-xs font-bold text-stone-700 block mb-1">
                   {isDe ? 'Lebensbaum-Zone' : isLv ? 'Dzīves koka zona' : 'Tree of Life Zone'}
@@ -959,7 +1111,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   type="text"
                   value={newSkillCategory}
                   onChange={(e) => setNewSkillCategory(e.target.value)}
-                  placeholder={isDe ? 'z. B. Brotherhood & Kommunikation' : isLv ? 'piem., Brālība un komunikācija' : 'e.g., Brotherhood & Communication'}
+                  placeholder={isDe ? 'z. B. Gemeinschaft & Kommunikation' : isLv ? 'piem., Kopiena un komunikācija' : 'e.g., Community & Communication'}
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
@@ -993,7 +1145,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddSkillOpen(false)}
+                  onClick={() => {
+                    setIsAddSkillOpen(false);
+                    setEditingSkill(null);
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-stone-600 hover:text-stone-900 rounded-xl"
                 >
                   {t.cancel}
@@ -1002,7 +1157,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   type="submit"
                   className="px-5 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer"
                 >
-                  {isDe ? 'Skill verankern' : isLv ? 'Nostiprināt prasmi' : 'Anchor Skill'}
+                  {editingSkill
+                    ? isDe ? 'Änderungen speichern' : isLv ? 'Saglabāt izmaiņas' : 'Save Changes'
+                    : isDe ? 'Skill verankern' : isLv ? 'Nostiprināt prasmi' : 'Anchor Skill'}
                 </button>
               </div>
             </form>

@@ -23,6 +23,7 @@ import { BOOK_CHAPTERS, getNextChapter, getPrevChapter } from './data/bookChapte
 import { BookReaderView } from './components/BookReaderView';
 import { AudiobookPlayer } from './components/AudiobookPlayer';
 import { WebSpeechNarrator } from './services/elevenlabs';
+import { isFeatureEnabled } from './config/features';
 import {
   loadRootedState,
   saveRootedState,
@@ -1296,17 +1297,35 @@ export const App: React.FC = () => {
         />
 
         {/* Globaler KI-Begleiter Drawer */}
-        <AiChatDrawer
-          isOpen={isAiChatOpen}
-          onClose={() => setIsAiChatOpen(false)}
-          state={state}
-          onUpdateChatMessages={handleUpdateChatMessages}
-          onOpenSettings={() => {
-            setIsAiChatOpen(false);
-            handleToggleAppMode('dashboard');
-            setActiveTab('settings');
-          }}
-        />
+        {isFeatureEnabled('enableAiChat') && (
+          <>
+            <AiChatDrawer
+              isOpen={isAiChatOpen}
+              onClose={() => setIsAiChatOpen(false)}
+              state={state}
+              onUpdateChatMessages={handleUpdateChatMessages}
+              onOpenSettings={() => {
+                setIsAiChatOpen(false);
+                handleToggleAppMode('dashboard');
+                setActiveTab('settings');
+              }}
+            />
+
+            {/* Floating Action Button (FAB) for AI Coach */}
+            <button
+              type="button"
+              onClick={() => setIsAiChatOpen(true)}
+              className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
+              aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
+            >
+              <Bot className="w-5 h-5 text-emerald-200" />
+              <span className="hidden sm:inline text-xs font-semibold tracking-wide">
+                {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
+              </span>
+            </button>
+          </>
+        )}
 
         {/* Focus Timer */}
         <FocusTimerModal
@@ -1315,20 +1334,6 @@ export const App: React.FC = () => {
           defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || (isEn ? 'Daily Focus' : isLv ? 'Dienas fokuss' : 'Tagesfokus')}
           language={state.language}
         />
-
-        {/* Floating Action Button (FAB) for AI Coach */}
-        <button
-          type="button"
-          onClick={() => setIsAiChatOpen(true)}
-          className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
-          aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
-        >
-          <Bot className="w-5 h-5 text-emerald-200" />
-          <span className="hidden sm:inline text-xs font-semibold tracking-wide">
-            {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
-          </span>
-        </button>
 
         {/* Global Sticky / Floating Audiobook Player */}
         {currentPlayingChapter && (
@@ -1822,16 +1827,18 @@ export const App: React.FC = () => {
       />
 
       {/* Global AI Companion Drawer */}
-      <AiChatDrawer
-        isOpen={isAiChatOpen}
-        onClose={() => setIsAiChatOpen(false)}
-        state={state}
-        onUpdateChatMessages={handleUpdateChatMessages}
-        onOpenSettings={() => {
-          setIsAiChatOpen(false);
-          setActiveTab('settings');
-        }}
-      />
+      {isFeatureEnabled('enableAiChat') && (
+        <AiChatDrawer
+          isOpen={isAiChatOpen}
+          onClose={() => setIsAiChatOpen(false)}
+          state={state}
+          onUpdateChatMessages={handleUpdateChatMessages}
+          onOpenSettings={() => {
+            setIsAiChatOpen(false);
+            setActiveTab('settings');
+          }}
+        />
+      )}
 
       {/* Mindful Focus Companion (Pomodoro & Grounding Impulses) */}
       <FocusTimerModal
@@ -1856,18 +1863,20 @@ export const App: React.FC = () => {
       )}
 
       {/* Floating Action Button (FAB) for AI Coach */}
-      <button
-        type="button"
-        onClick={() => setIsAiChatOpen(true)}
-        className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-        title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
-        aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
-      >
-        <Bot className="w-5 h-5 text-emerald-200" />
-        <span className="hidden sm:inline text-xs font-semibold tracking-wide">
-          {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
-        </span>
-      </button>
+      {isFeatureEnabled('enableAiChat') && (
+        <button
+          type="button"
+          onClick={() => setIsAiChatOpen(true)}
+          className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
+          aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
+        >
+          <Bot className="w-5 h-5 text-emerald-200" />
+          <span className="hidden sm:inline text-xs font-semibold tracking-wide">
+            {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
+          </span>
+        </button>
+      )}
 
       {/* Global Sticky / Floating Audiobook Player */}
       {currentPlayingChapter && (

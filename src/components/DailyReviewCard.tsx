@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { DailyReview, Language } from '../types';
 import { getT } from '../utils/i18n';
-import { Moon, Check, Copy } from 'lucide-react';
+import { Moon, Check, Copy, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 
 interface DailyReviewCardProps {
@@ -25,6 +25,9 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   const [whatHelped, setWhatHelped] = useState(review?.whatHelped || '');
   const [whatObserved, setWhatObserved] = useState(review?.whatObserved || '');
   const [whatCouldBeEasier, setWhatCouldBeEasier] = useState(review?.whatCouldBeEasier || '');
+  const [learned, setLearned] = useState(review?.learned || '');
+  const [eveningGratitude, setEveningGratitude] = useState(review?.eveningGratitude || '');
+  const [isDeepeningOpen, setIsDeepeningOpen] = useState(Boolean(review?.learned || review?.eveningGratitude));
   const [nextChoice, setNextChoice] = useState<'beibehalten' | 'aendern' | 'pausieren' | undefined>(
     review?.nextChoice
   );
@@ -35,13 +38,20 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
     setWhatHelped(review?.whatHelped || '');
     setWhatObserved(review?.whatObserved || '');
     setWhatCouldBeEasier(review?.whatCouldBeEasier || '');
+    setLearned(review?.learned || '');
+    setEveningGratitude(review?.eveningGratitude || '');
     setNextChoice(review?.nextChoice);
+    if (review?.learned || review?.eveningGratitude) {
+      setIsDeepeningOpen(true);
+    }
   }, [date, review]);
 
   const handleUpdate = (
     helped: string,
     observed: string,
     easier: string,
+    newLearned: string = learned,
+    newGratitude: string = eveningGratitude,
     choice: 'beibehalten' | 'aendern' | 'pausieren' | undefined = nextChoice
   ) => {
     const updated: DailyReview = {
@@ -49,6 +59,8 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
       whatHelped: helped,
       whatObserved: observed,
       whatCouldBeEasier: easier,
+      learned: newLearned,
+      eveningGratitude: newGratitude,
       nextChoice: choice,
       updatedAt: new Date().toISOString(),
     };
@@ -60,7 +72,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   const handleChoiceClick = (choice: 'beibehalten' | 'aendern' | 'pausieren') => {
     const newChoice = nextChoice === choice ? undefined : choice;
     setNextChoice(newChoice);
-    handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, newChoice);
+    handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude, newChoice);
   };
 
   const handleNotionCopyClick = () => {
@@ -129,7 +141,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
               onTranscript={(text) => {
                 const combined = whatHelped ? `${whatHelped} ${text}` : text;
                 setWhatHelped(combined);
-                handleUpdate(combined, whatObserved, whatCouldBeEasier);
+                handleUpdate(combined, whatObserved, whatCouldBeEasier, learned, eveningGratitude);
               }}
             />
           </div>
@@ -138,7 +150,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             rows={2}
             value={whatHelped}
             onChange={(e) => setWhatHelped(e.target.value)}
-            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
             placeholder={isEn ? 'A quiet break, a good conversation, focus on one thing...' : isLv ? 'Pauze, laba saruna, fokuss uz vienu lietu...' : 'Eine Pause, ein gutes Gespräch, Fokus auf eine Sache...'}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
@@ -158,7 +170,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
               onTranscript={(text) => {
                 const combined = whatObserved ? `${whatObserved} ${text}` : text;
                 setWhatObserved(combined);
-                handleUpdate(whatHelped, combined, whatCouldBeEasier);
+                handleUpdate(whatHelped, combined, whatCouldBeEasier, learned, eveningGratitude);
               }}
             />
           </div>
@@ -167,7 +179,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             rows={2}
             value={whatObserved}
             onChange={(e) => setWhatObserved(e.target.value)}
-            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
             placeholder={t.observedPlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
@@ -187,7 +199,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
               onTranscript={(text) => {
                 const combined = whatCouldBeEasier ? `${whatCouldBeEasier} ${text}` : text;
                 setWhatCouldBeEasier(combined);
-                handleUpdate(whatHelped, whatObserved, combined);
+                handleUpdate(whatHelped, whatObserved, combined, learned, eveningGratitude);
               }}
             />
           </div>
@@ -196,10 +208,94 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             rows={2}
             value={whatCouldBeEasier}
             onChange={(e) => setWhatCouldBeEasier(e.target.value)}
-            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
             placeholder={t.easierPlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
+        </div>
+
+        {/* Optional: Erkenntnisse & Dankbarkeit */}
+        <div className="pt-2 border-t border-[#DDD6C8]/60">
+          <button
+            type="button"
+            onClick={() => setIsDeepeningOpen((prev) => !prev)}
+            className="w-full flex items-center justify-between py-2 text-xs font-semibold text-[#556358] hover:text-[#1C261F] transition-colors cursor-pointer group"
+          >
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#8E644D]" />
+              <span>{t.reviewDeepeningToggle}</span>
+              {(learned.trim() || eveningGratitude.trim()) && !isDeepeningOpen && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736]" />
+              )}
+            </div>
+            {isDeepeningOpen ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#7C8B80] group-hover:text-[#1C261F]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-[#7C8B80] group-hover:text-[#1C261F]" />
+            )}
+          </button>
+
+          {isDeepeningOpen && (
+            <div className="mt-2.5 space-y-3.5 animate-fade-in">
+              {/* Was habe ich heute gelernt? */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label
+                    htmlFor="learned-input"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+                  >
+                    {t.learnedTitle}
+                  </label>
+                  <VoiceInputButton
+                    language={language}
+                    onTranscript={(text) => {
+                      const combined = learned ? `${learned} ${text}` : text;
+                      setLearned(combined);
+                      handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, combined, eveningGratitude);
+                    }}
+                  />
+                </div>
+                <textarea
+                  id="learned-input"
+                  rows={2}
+                  value={learned}
+                  onChange={(e) => setLearned(e.target.value)}
+                  onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
+                  placeholder={t.learnedPlaceholder}
+                  className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+                />
+              </div>
+
+              {/* Wofür bin ich heute dankbar? */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label
+                    htmlFor="evening-gratitude-input"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+                  >
+                    {t.eveningGratitudeTitle}
+                  </label>
+                  <VoiceInputButton
+                    language={language}
+                    onTranscript={(text) => {
+                      const combined = eveningGratitude ? `${eveningGratitude} ${text}` : text;
+                      setEveningGratitude(combined);
+                      handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, combined);
+                    }}
+                  />
+                </div>
+                <textarea
+                  id="evening-gratitude-input"
+                  rows={2}
+                  value={eveningGratitude}
+                  onChange={(e) => setEveningGratitude(e.target.value)}
+                  onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
+                  placeholder={t.eveningGratitudePlaceholder}
+                  className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 4. Mirror & Compass: Impulse for Tomorrow */}

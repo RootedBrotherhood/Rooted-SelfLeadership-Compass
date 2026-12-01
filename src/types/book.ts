@@ -36,6 +36,13 @@ export interface BookChapterQuote {
   author?: string;
 }
 
+export interface ChapterEssence {
+  coreInsight: string; // Kern-Erkenntnis
+  reflectionPrompt: string; // Reflexions-Impuls
+  actionableStep: string; // Machbarer Schritt
+  takeaways?: string[]; // Ergänzende Kernpunkte
+}
+
 export interface BookChapter {
   id: string;
   number: number;
@@ -51,6 +58,7 @@ export interface BookChapter {
   linkedValueId?: string;
   quotes?: BookChapterQuote[];
   audioSections?: AudioSection[];
+  essence?: ChapterEssence;
 }
 
 export interface AudioPlayerState {

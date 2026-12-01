@@ -31,6 +31,8 @@ export interface DailyCheckIn {
   presentAndNeeded: string; // "Was ist gerade präsent und was brauche ich heute?"
   keyStep: string; // "Was ist heute mein wichtigster machbarer Schritt?"
   keyStepTransferred?: boolean;
+  gratitude?: string; // "Wofür bin ich heute dankbar?"
+  feeling?: string; // "Wie fühle ich mich gerade?"
   aiAdvice?: string; // Individueller Ratschlag der KI
   updatedAt: string;
 }
@@ -40,6 +42,8 @@ export interface DailyReview {
   whatHelped: string; // "Was hat heute geholfen?"
   whatObserved: string; // "Was habe ich beobachtet?"
   whatCouldBeEasier: string; // "Was darf morgen einfacher sein?"
+  learned?: string; // "Was habe ich heute gelernt / beobachtet?"
+  eveningGratitude?: string; // "Abendliche Dankbarkeit"
   nextChoice?: 'beibehalten' | 'aendern' | 'pausieren'; // Spiegel & Kompass Impuls für morgen
   updatedAt: string;
 }
@@ -200,6 +204,12 @@ export interface ResetSettings {
   lastActiveDate?: string; // Für sanfte Pause-Erkennung ("Schön, dass du wieder da bist...")
   closingLetterSnippet?: string; // Freiwilliger Satz für den Abschlusskreis (Tag 10)
   hasDismissedPauseBanner?: boolean; // Für diesen Besuch ausgeblendet
+  day1Intention?: string; // Tag 1: Intention & erstes Leitbild
+  day1LinkedGoalId?: string; // Tag 1: Verknüpftes Ziel oder Vision
+  day5WorkingWell?: string; // Tag 5: Halbzeit-Spiegel (Was funktioniert)
+  day5SimplifyNote?: string; // Tag 5: Halbzeit-Spiegel (Was darf einfacher sein)
+  day10IdentityVision?: string; // Tag 10: Reset-Abschluss & Vision für das Weitergehen
+  day10AnchoredPractice?: string; // Tag 10: Der eine Anker für die nächsten 30 Tage
 }
 
 export interface RootedState {
