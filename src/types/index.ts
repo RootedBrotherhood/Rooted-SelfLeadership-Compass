@@ -132,6 +132,8 @@ export interface Habit {
   frequency: 'daily' | 'weekdays' | 'weekends';
   category?: 'grounding' | 'body' | 'mind' | 'focus';
   goalId?: string; // Optional verknüpftes Ziel
+  linkedValueIds?: string[]; // Verknüpfte Kernwerte (Identity Core Values)
+  linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (z. B. 'skill-grounding')
   completedDates: string[]; // Liste von Daten (YYYY-MM-DD)
   abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
   cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)
@@ -139,6 +141,17 @@ export interface Habit {
   smallVersion?: string; // 2-Minuten-Version für schwere Tage
   returnPlan?: string; // Sanfter Wiedereinstieg nach Unterbrechung
   createdAt: string;
+}
+
+export interface ValueVitality {
+  value: string;
+  completions7d: number;
+  completions30d: number;
+  totalCompletions: number;
+  lastNourishedDate?: string;
+  linkedHabits: Habit[];
+  vitalityScore: number; // 0 - 100
+  status: 'blooming' | 'growing' | 'resting';
 }
 
 export interface GoogleCalendarSettings {

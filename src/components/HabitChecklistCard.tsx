@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Habit, Goal, Language } from '../types';
-import { Check, Plus, ArrowRight, Briefcase, ShieldCheck } from 'lucide-react';
+import { Habit, Goal, Language, IdentityProfile, SkillNode } from '../types';
+import { Check, Plus, ArrowRight, Briefcase, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface HabitChecklistCardProps {
   date: string;
   habits: Habit[];
   goals: Goal[];
+  identity?: IdentityProfile;
+  skills?: SkillNode[];
   language?: Language;
   onToggleHabit: (habitId: string, date: string) => void;
   onOpenHabitsTab: () => void;
@@ -15,6 +17,8 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   date,
   habits,
   goals,
+  identity: _identity,
+  skills,
   language = 'en',
   onToggleHabit,
   onOpenHabitsTab,
@@ -22,6 +26,25 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   const isEn = language === 'en';
   const isLv = language === 'lv';
   const [filterType, setFilterType] = useState<'all' | 'personal' | 'business' | 'abstinence'>('all');
+  const [recentReward, setRecentReward] = useState<{ habitId: string; text: string } | null>(null);
+
+  const handleToggleWithReward = (habit: Habit) => {
+    const isCompleted = habit.completedDates.includes(date);
+    onToggleHabit(habit.id, date);
+    if (!isCompleted) {
+      let rewardText = isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱';
+      if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
+        rewardText = `${isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱'} · ${habit.linkedValueIds[0]}`;
+      } else if (habit.linkedSkillId) {
+        const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
+        rewardText = `+10 XP 🌿 · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`;
+      }
+      setRecentReward({ habitId: habit.id, text: rewardText });
+      setTimeout(() => {
+        setRecentReward((prev) => (prev?.habitId === habit.id ? null : prev));
+      }, 2400);
+    }
+  };
 
   const dayOfWeek = new Date(date).getDay(); // 0 = So, 6 = Sa
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
@@ -156,8 +179,8 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
             return (
               <div
                 key={habit.id}
-                onClick={() => onToggleHabit(habit.id, date)}
-                className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
+                onClick={() => handleToggleWithReward(habit)}
+                className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer relative overflow-hidden ${
                   isCompleted
                     ? 'bg-[#F2F6F3] border-[#A8C4B0] text-[#1C261F]'
                     : 'bg-white border-[#DDD6C8] hover:border-[#2E4736]/50'
@@ -193,7 +216,44 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                           💼 Business
                         </span>
                       )}
+
+                      {/* Floating Reward Feedback */}
+                      {recentReward?.habitId === habit.id && (
+                        <span className="animate-fade-in inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2E4736] text-white shadow-xs">
+                          <Sparkles className="w-3 h-3 text-amber-300" />
+                          <span>{recentReward.text}</span>
+                        </span>
+                      )}
                     </div>
+
+                    {/* Linked Value and Skill Tags */}
+                    {((habit.linkedValueIds && habit.linkedValueIds.length > 0) || habit.linkedSkillId) && (
+                      <div className="flex items-center gap-1 flex-wrap mt-1">
+                        {habit.linkedValueIds?.map((val) => (
+                          <span
+                            key={val}
+                            className="text-[9px] font-medium text-emerald-800 bg-emerald-50/90 border border-emerald-200 px-1.5 py-0.2 rounded inline-flex items-center gap-0.5"
+                            title={isEn ? `Rooted in value: ${val}` : `Verwurzelt im Wert: ${val}`}
+                          >
+                            <span>🌱</span>
+                            <span>{val}</span>
+                          </span>
+                        ))}
+                        {habit.linkedSkillId && (() => {
+                          const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
+                          return (
+                            <span
+                              className="text-[9px] font-medium text-amber-800 bg-amber-50/90 border border-amber-200 px-1.5 py-0.2 rounded inline-flex items-center gap-0.5"
+                              title={isEn ? `Nourishes skill: ${matchedSkill?.title || habit.linkedSkillId}` : `Stärkt Skill: ${matchedSkill?.title || habit.linkedSkillId}`}
+                            >
+                              <span>🌿</span>
+                              <span>{matchedSkill?.title || habit.linkedSkillId}</span>
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    )}
+
                     {habit.description && (
                       <span className="text-[11px] text-[#556358] block leading-tight mt-0.5">
                         {habit.description}
