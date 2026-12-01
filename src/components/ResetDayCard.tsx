@@ -39,6 +39,7 @@ interface ResetDayCardProps {
   onOpenKickoff?: () => void;
   onOpenGuide?: () => void;
   onOpenGuidelines?: () => void;
+  onOpenTour?: () => void;
 }
 
 export const ResetDayCard: React.FC<ResetDayCardProps> = ({
@@ -51,6 +52,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenKickoff,
   onOpenGuide,
   onOpenGuidelines,
+  onOpenTour,
 }) => {
   const isDe = language === 'de';
   const isLv = language === 'lv';
@@ -191,6 +193,63 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
   return (
     <div className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8] shadow-sm transition-all">
+      {/* 0. GEMEINSAMER KICKOFF & VORBEREITUNGSPHASE BANNER */}
+      {!resetSettings.hasDismissedPreKickoffBanner && (
+        <div className="bg-gradient-to-r from-[#FAF7F2] via-amber-50/60 to-white border-b border-amber-200/80 p-3.5 sm:p-4 text-xs text-[#1C261F] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
+          <div className="flex items-start gap-2.5">
+            <span className="p-1.5 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4 text-amber-700" />
+            </span>
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold text-[#1C261F] font-serif">
+                  {isDe
+                    ? 'Gemeinsamer Kickoff: Nächste Woche Sonntag'
+                    : isLv
+                    ? 'Kopīgais starts: Nākamās nedēļas svētdienā'
+                    : 'Group Kickoff: Next Week Sunday'}
+                </p>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">
+                  {isDe ? '2-Wochen-Container · Vorbereitungsphase' : isLv ? '2 nedēļu konteiners · Sagatavošanās' : '2-Week Container · Prep Phase'}
+                </span>
+              </div>
+              <p className="text-[#556358] text-[11px] leading-relaxed max-w-2xl">
+                {isDe
+                  ? 'Die App ist ab sofort für euch geöffnet. Nutze diese Tage vor dem Start, um dich in Ruhe umzusehen, deine Anker-Routinen vorzubereiten und deine Intention zu setzen. Am Sonntag starten wir gemeinsam als Gruppe!'
+                  : isLv
+                  ? 'Lietotne ir atvērta iepriekšējai sagatavošanai. Iepazīsties ar plūsmu, uzstādi savus enkurus un nodomu. Svētdien startējam kopā!'
+                  : 'The app is now unlocked for you. Use these days before kickoff to explore at your own pace, set your anchor habits, and clarify your intention. We start together on Sunday!'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  onOpenTour();
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+              >
+                <Compass className="w-3.5 h-3.5 text-emerald-200" />
+                <span>{isDe ? 'Vorbereitung & Reset-Tour öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                onUpdateResetSettings({ hasDismissedPreKickoffBanner: true });
+              }}
+              className="px-2.5 py-1.5 text-stone-500 hover:text-stone-700 text-[11px] cursor-pointer"
+            >
+              {isDe ? 'Ausblenden' : isLv ? 'Paslēpt' : 'Dismiss'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 1. SANFTER WIEDEREINSTIEGS-BANNER NACH PAUSE */}
       {isAfterPause && (
         <div className="bg-[#FAF7F2] border-b border-[#BFD4C3] p-4 text-xs text-[#2E4736] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
@@ -253,6 +312,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
           {/* Action Tools & Collapse */}
           <div className="flex items-center gap-1.5">
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="text-[11px] font-medium text-[#2E4736] hover:text-[#1C261F] bg-[#EAF0EB] hover:bg-[#D7E4D9] border border-[#BFD4C3]/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
+                title={isDe ? 'Reset-Tour & Einführung öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}
+              >
+                <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
+                <span className="hidden sm:inline">{isDe ? 'Reset-Tour' : 'Tour'}</span>
+              </button>
+            )}
+
             {onOpenGuidelines && (
               <button
                 type="button"

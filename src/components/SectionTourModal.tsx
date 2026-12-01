@@ -1,0 +1,877 @@
+import React, { useState } from 'react';
+import {
+  Compass,
+  CalendarDays,
+  Flame,
+  Repeat,
+  Target,
+  BookOpen,
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  X,
+  Sparkles,
+} from 'lucide-react';
+import { Language, RootedState } from '../types';
+import { hapticSuccess, hapticSelection } from '../utils/haptics';
+
+export type TourSectionKey = 'today' | 'reset' | 'habits' | 'goals' | 'tree' | 'book';
+
+interface SectionTourModalProps {
+  isOpen: boolean;
+  section: TourSectionKey;
+  language: Language;
+  state: RootedState;
+  onClose: () => void;
+  onSaveStepAction?: (actionData: {
+    section: TourSectionKey;
+    focusStep?: string;
+    resetIntention?: string;
+    resetLevel?: 1 | 2;
+    habitTitle?: string;
+    goalTitle?: string;
+    coreValue?: string;
+    bookMode?: 'essence' | 'full';
+  }) => void;
+}
+
+export const SectionTourModal: React.FC<SectionTourModalProps> = ({
+  isOpen,
+  section,
+  language = 'de',
+  state,
+  onClose,
+  onSaveStepAction,
+}) => {
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+
+  // Interactive Form Inputs for Station 3
+  const [todayFocusInput, setTodayFocusInput] = useState<string>(
+    state.todayFocusStep || ''
+  );
+  const [resetIntentionInput, setResetIntentionInput] = useState<string>(
+    state.resetSettings?.day1Intention || ''
+  );
+  const [resetLevel, setResetLevel] = useState<1 | 2>(
+    state.resetSettings?.level || 1
+  );
+  const [habitTitleInput, setHabitTitleInput] = useState<string>(
+    '5 Minuten Morgen-Stille & Barfuß-Atmung'
+  );
+  const [goalTitleInput, setGoalTitleInput] = useState<string>(
+    state.goals?.[0]?.title || 'Innere Ruhe & Gelassenheit im Alltag'
+  );
+  const [selectedCoreValue, setSelectedCoreValue] = useState<string>(
+    state.identity?.values?.[0] || 'Präsenz & Bodenhaftung'
+  );
+  const [preferredBookMode, setPreferredBookMode] = useState<'essence' | 'full'>('essence');
+
+  if (!isOpen) return null;
+
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+
+  const handleNext = () => {
+    hapticSelection();
+    if (currentStep < 3) {
+      setCurrentStep((prev) => (prev + 1) as 1 | 2 | 3);
+    } else {
+      handleComplete();
+    }
+  };
+
+  const handlePrev = () => {
+    hapticSelection();
+    if (currentStep > 1) {
+      setCurrentStep((prev) => (prev - 1) as 1 | 2 | 3);
+    }
+  };
+
+  const handleComplete = () => {
+    hapticSuccess();
+    if (onSaveStepAction) {
+      onSaveStepAction({
+        section,
+        focusStep: todayFocusInput.trim(),
+        resetIntention: resetIntentionInput.trim(),
+        resetLevel,
+        habitTitle: habitTitleInput.trim(),
+        goalTitle: goalTitleInput.trim(),
+        coreValue: selectedCoreValue,
+        bookMode: preferredBookMode,
+      });
+    }
+    onClose();
+  };
+
+  // Section Specific Content & Metadata
+  const getSectionData = () => {
+    switch (section) {
+      case 'today':
+        return {
+          icon: CalendarDays,
+          badge: isDe ? 'Heute & Tagesführung' : isLv ? 'Šodienas vadība' : 'Today & Daily Rhythm',
+          title: isDe
+            ? 'Dein ruhiger Kompass für den Tag'
+            : isLv
+            ? 'Tavs mierīgais dienas kompass'
+            : 'Your Calm Daily Compass',
+          subtitle: isDe
+            ? 'Kein überfüllter Aufgabenberg, sondern ein machbarer Rhythmus in 3 Zyklen.'
+            : isLv
+            ? 'Trīs vienkārši cikli skaidrībai un reālai rīcībai.'
+            : 'Not an overwhelming to-do mountain, but a doable 3-phase rhythm.',
+          // Step 1: Philosophy
+          philosophyTitle: isDe ? 'Das Prinzip: Weniger, aber wahrhaftig' : isLv ? 'Princips: Mazāk, bet īsti' : 'The Principle: Less, but True',
+          philosophyText: isDe
+            ? 'Rooted will dich nicht antreiben oder mit Notifications überfluten. Die Heute-Seite schenkt dir einen klaren Hafen: Ein 2-Minuten Morgen-Check-in zur Ausrichtung, deine Kern-Routinen als Anker und ein 90-Sekunden Abendspiegel zur Entlastung.'
+            : isLv
+            ? 'Rooted nemēģina tevi steidzināt. Tā dāvā skaidrību: 2 minūšu rīta pārbaude, tavas pamatrutīnas un 90 sekunžu vakara noslēgums.'
+            : 'Rooted is designed not to rush you. The Today view offers a grounded haven: a 2-minute morning alignment, core routine anchors, and a 90-second evening reflection.',
+          // Step 2: Daily Workflow
+          workflowTitle: isDe ? 'Wie du diese Seite im Alltag nutzt' : isLv ? 'Kā to lietot ikdienā' : 'How to Use It Daily',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Morgen (2 Min.):',
+                  desc: 'Öffne den Check-In. Spüre dein Energielevel, formuliere deinen EINEN machbaren Kernschritt.',
+                },
+                {
+                  label: '2. Tagsüber:',
+                  desc: 'Hake Routinen ab. Bei Stress oder Hektik: Nutze den Minimalist-Modus (Pfeilsymbol oben), um alle Reize auszublenden.',
+                },
+                {
+                  label: '3. Abend (90 Sek.):',
+                  desc: 'Kurzer Tagesabschluss: Was hat geholfen? Was darf morgen einfacher sein? Danach ist Feierabend.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Morning (2 min):',
+                  desc: 'Open the check-in. Sense your energy, set your ONE doable key step.',
+                },
+                {
+                  label: '2. During Day:',
+                  desc: 'Check off habits. If overwhelmed, tap Minimalist Mode to mute distractions.',
+                },
+                {
+                  label: '3. Evening (90 sec):',
+                  desc: 'Reflect gently: What helped? What can be simpler tomorrow? Then close the day.',
+                },
+              ],
+          // Step 3: Interactive Field
+          actionTitle: isDe ? 'Dein erster Schritt für heute' : isLv ? 'Tavs pirmais solis šodien' : 'Your First Step Today',
+          actionPrompt: isDe
+            ? 'Welcher einzige, machbare Schritt schenkt dir heute echte Erleichterung oder Klarheit?'
+            : isLv
+            ? 'Kāds viens reāls solis šodien tev dotu patiesu mieru vai skaidrību?'
+            : 'What single doable step would give you genuine relief or clarity today?',
+        };
+
+      case 'reset':
+        return {
+          icon: Flame,
+          badge: isDe ? '10-Tage-Reset · Vorbereitung' : isLv ? '10 Dienu Reset · Sagatavošanās' : '10-Day Reset · Preparation',
+          title: isDe
+            ? 'Gemeinsamer Kickoff: Nächste Woche Sonntag'
+            : isLv
+            ? 'Kopīgs starts: Nākamās nedēļas svētdienā'
+            : 'Collective Kickoff: Next Week Sunday',
+          subtitle: isDe
+            ? '2-Wochen-Container (10 Praxistage mit Wochenende als Integrationspause & Kreis).'
+            : isLv
+            ? '2 nedēļu struktūra ar nedēļas nogales integrāciju un brālības apli.'
+            : '2-week container (10 practice days with weekend integration & brotherhood circle).',
+          philosophyTitle: isDe ? 'Früher Zugang & Vorbereitung' : isLv ? 'Agrā piekļuve & sagatavošanās' : 'Early Access & Preparation',
+          philosophyText: isDe
+            ? 'Die App ist vorab freigeschaltet, damit du dich in aller Ruhe orientieren, deine Routinen vorbereiten und dein Ziel für den Reset definieren kannst. Am Sonntag starten wir alle synchron als Brotherhood.'
+            : isLv
+            ? 'Lietotne ir atvērta iepriekš, lai tu varētu mierīgi orientēties, sagatavot savas rutīnas un noteikt mērķi pirms svētdienas kopīgā starta.'
+            : 'The app is unlocked early so you can explore calmly, set up your anchor routines, and define your reset intention before Sunday’s group kickoff.',
+          workflowTitle: isDe ? 'Struktur der 2 Wochen' : isLv ? '2 nedēļu struktūra' : 'Structure of the 2 Weeks',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: 'Woche 1 (Mo–Fr):',
+                  desc: 'Tage 1 bis 5: Wurzeln schlagen, Klarheit über Ablenkungen, Morgen- & Abend-Praxis.',
+                },
+                {
+                  label: 'Wochenende (Sa & So):',
+                  desc: 'Integrationspause & Reflexionskreis. Kein Leistungsdruck, Zeit zum Durchatmen.',
+                },
+                {
+                  label: 'Woche 2 (Mo–Fr):',
+                  desc: 'Tage 6 bis 10: Standards etablieren, Meilenstein-Abschluss & Vision für das Weitergehen.',
+                },
+              ]
+            : [
+                {
+                  label: 'Week 1 (Mon–Fri):',
+                  desc: 'Days 1 to 5: Grounding roots, clarity on distractions, morning & evening stillness.',
+                },
+                {
+                  label: 'Weekend (Sat & Sun):',
+                  desc: 'Integration pause & reflection circle. No performance pressure, room to breathe.',
+                },
+                {
+                  label: 'Week 2 (Mon–Fri):',
+                  desc: 'Days 6 to 10: Establishing standards, completion milestone & sustainable vision.',
+                },
+              ],
+          actionTitle: isDe ? 'Deine Reset-Intention & Level' : isLv ? 'Tava Reset intencija & līmenis' : 'Your Reset Intention & Level',
+          actionPrompt: isDe
+            ? 'Welche Absicht ruft dich für diesen Reset? Wähle auch dein Intensitäts-Level:'
+            : isLv
+            ? 'Kāds ir tavs nodoms šim Resetam? Izvēlies arī intensitātes līmeni:'
+            : 'What intention calls you for this Reset? Choose your intensity level:',
+        };
+
+      case 'habits':
+        return {
+          icon: Repeat,
+          badge: isDe ? 'Routinen & Gewohnheiten' : isLv ? 'Rutīnas un paradumi' : 'Routines & Habits',
+          title: isDe ? 'Gewohnheiten als Identitätsanker' : isLv ? 'Ieradumi kā identitātes enkurs' : 'Habits as Identity Anchors',
+          subtitle: isDe
+            ? 'Nicht für KPIs oder Selbstoptimierung, sondern um in deine Kraft zu treten.'
+            : isLv
+            ? 'Ne pašoptimizācijai, bet lai sajustu savu patieso spēku.'
+            : 'Not for rigid KPI tracking, but to step into your grounded strength.',
+          philosophyTitle: isDe ? 'Die 2-Minuten-Regel & Schamfreier Wiedereinstieg' : isLv ? '2 minūšu likums' : 'The 2-Minute Rule & Shame-Free Return',
+          philosophyText: isDe
+            ? 'Jede Routine besitzt eine Mini-Version für schwierige Tage (z. B. 2 Minuten ruhige Präsenz statt 30 Minuten Workout). Wenn du einen Tag verpasst, bricht kein Zähler zusammen: Du kehrst einfach am nächsten Tag freundlich zurück.'
+            : isLv
+            ? 'Katram ieradumam ir 2 minūšu mini-versija grūtām dienām. Ja izlaid dienu, nekas nesabrūk — tu vienkārši mierīgi atgriezies nākamajā dienā.'
+            : 'Every routine has a 2-minute micro-version for hard days. If you miss a day, nothing breaks: you simply return with self-compassion the next day.',
+          workflowTitle: isDe ? 'Wie du Routinen im Alltag lebst' : isLv ? 'Kā praktizēt ikdienā' : 'How to Live Routines Daily',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: 'Fokus auf 2–3 Kernanker:',
+                  desc: 'Überlade dich nicht mit 15 Gewohnheiten. 1 körperlicher, 1 geistiger und 1 Arbeits-Anker genügen.',
+                },
+                {
+                  label: 'Werte-Verknüpfung:',
+                  desc: 'Jede Gewohnheit nährt einen deiner Kernwerte im Lebenskompass.',
+                },
+                {
+                  label: 'Sanfter Rhythmus:',
+                  desc: 'Hake die Praxis morgens oder abends mit 1 Fingertipp ab. Du sammelst Vitalität für deinen Baum.',
+                },
+              ]
+            : [
+                {
+                  label: 'Focus on 2–3 core anchors:',
+                  desc: 'Do not overload yourself. 1 physical, 1 mental, and 1 clarity anchor are enough.',
+                },
+                {
+                  label: 'Value alignment:',
+                  desc: 'Each habit nourishes one of your core values in the Life Compass.',
+                },
+                {
+                  label: 'Gentle rhythm:',
+                  desc: 'Check off your practice with 1 tap. You nourish vitality for your tree.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein erster Identitäts-Anker' : isLv ? 'Tavs pirmais enkurs' : 'Your First Anchor Habit',
+          actionPrompt: isDe
+            ? 'Welche grundlegende Routine möchtest du heute verankern?'
+            : isLv
+            ? 'Kādu galveno rutīnu tu vēlies nostiprināt šodien?'
+            : 'Which foundational routine do you want to anchor today?',
+        };
+
+      case 'goals':
+        return {
+          icon: Target,
+          badge: isDe ? 'Ziele & Vision Board' : isLv ? 'Mērķi & vīzijas dēlis' : 'Goals & Vision Board',
+          title: isDe ? 'Klarer Horizont statt Druck' : isLv ? 'Skaidrs horizonts bez spiediena' : 'Clear Horizon without Pressure',
+          subtitle: isDe
+            ? '1–3 Leitsterne für dein Leben, untermalt mit visuellen Ankern und Fotos.'
+            : isLv
+            ? '1–3 vadošās zvaigznes tavai dzīvei un vizuālie enkuri.'
+            : '1–3 guiding stars for your life, accompanied by visual identity photos.',
+          philosophyTitle: isDe ? 'Warum Bilder und Identität zählen' : isLv ? 'Kāpēc bildes un identitāte ir svarīga' : 'Why Images & Identity Matter',
+          philosophyText: isDe
+            ? 'Unser Nervensystem reagiert auf Bilder und Haltung, nicht auf endlose To-Do-Listen. Auf dem Vision Board kannst du eigene Fotos direkt mit der Handykamera aufnehmen oder hochladen, um dein Zukunfts-Ich spürbar zu machen.'
+            : isLv
+            ? 'Mūsu nervu sistēma reaģē uz tēliem un sajūtām. Šeit vari augšupielādēt vai nofotografēt savus personīgos vīzijas attēlus.'
+            : 'Our nervous system responds to imagery and embodiment, not endless task lists. On your Vision Board, upload photos or take camera shots to make your future self tangible.',
+          workflowTitle: isDe ? 'Nutzung im Alltag' : isLv ? 'Lietošana ikdienā' : 'Daily Practice',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Wenige Ziele halten:',
+                  desc: 'Formuliere maximal 3 echte Ziele. Wichtig ist nicht das Was, sondern das „Warum mir das wichtig ist“.',
+                },
+                {
+                  label: '2. Visuelle Anker:',
+                  desc: 'Füge jedem Ziel oder deiner Identität ein bedeutsames Foto oder Symbol hinzu.',
+                },
+                {
+                  label: '3. Morgen-Verankerung:',
+                  desc: 'Wirf morgens 10 Sekunden lang einen ruhigen Blick auf dein Board, bevor du in den Tag startest.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Keep few goals:',
+                  desc: 'Hold at most 3 genuine goals. What matters most is "Why this matters to me".',
+                },
+                {
+                  label: '2. Visual anchors:',
+                  desc: 'Attach a meaningful photo or upload a camera snapshot for each anchor.',
+                },
+                {
+                  label: '3. Morning alignment:',
+                  desc: 'Take 10 seconds every morning to look at your anchors before the world asks for your attention.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein wichtigstes Ziel & Warum' : isLv ? 'Tavs galvenais mērķis' : 'Your Primary Goal & Why',
+          actionPrompt: isDe
+            ? 'Welches Ziel oder Leitbild soll deinen aktuellen Horizont erhellen?'
+            : isLv
+            ? 'Kāds mērķis vai vadmotīvs šobrīd ir vissvarīgākais?'
+            : 'What primary goal or guiding star illuminates your current horizon?',
+        };
+
+      case 'tree':
+        return {
+          icon: Compass,
+          badge: isDe ? 'Selbstführungs-Baum & Kompass' : isLv ? 'Koks un Kompass' : 'Self-Leadership Tree & Compass',
+          title: isDe ? 'Dein lebendiger innerer Kompass' : isLv ? 'Tavs dzīvais iekšējais kompass' : 'Your Living Inner Compass',
+          subtitle: isDe
+            ? 'Die 3 Zonen deines Lebens: Wurzeln, Stamm und Krone.'
+            : isLv
+            ? 'Trīs tavas dzīves zonas: saknes, stumbrs un vainags.'
+            : 'The 3 zones of your life: Roots, Trunk, and Crown.',
+          philosophyTitle: isDe ? 'Qualitative Vitalität statt KPI-Druck' : isLv ? 'Kvalitatīva vitalitāte' : 'Qualitative Vitality over KPI Pressure',
+          philosophyText: isDe
+            ? 'Dein Kompass verzichtet bewusst auf kalte Zähler. Stattdessen siehst du, welche Lebensbereiche blühen, wachsen oder friedlich ruhen. Du kannst jeden Archetyp und jeden Ast frei an dein Leben anpassen.'
+            : isLv
+            ? 'Tavs kompass nerāda aukstus ciparus. Tas rāda, kuras dzīves jomas zied, aug vai mierīgi atpūšas.'
+            : 'Your compass intentionally avoids rigid numeric counters. Instead, you see which life areas are flourishing, growing, or peacefully resting.',
+          workflowTitle: isDe ? 'Die 3 Zonen verstehen' : isLv ? 'Izprast 3 zonas' : 'Understanding the 3 Zones',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '🌱 Wurzeln (Roots):',
+                  desc: 'Deine Werte, Körper-Präsenz, Erdung und Schlaf. Ohne tiefe Wurzeln kippt der Baum im Sturm.',
+                },
+                {
+                  label: '🪵 Stamm (Trunk):',
+                  desc: 'Deine täglichen Standards, Routinen und dein inneres Gesetz. Das, worauf du dich verlassen kannst.',
+                },
+                {
+                  label: '🌿 Krone (Crown):',
+                  desc: 'Deine schöpferische Arbeit, Projekte, Beziehungen und dein Wirken in der Welt.',
+                },
+              ]
+            : [
+                {
+                  label: '🌱 Roots:',
+                  desc: 'Your values, presence, grounding, and rest. Without deep roots, the tree falls in the storm.',
+                },
+                {
+                  label: '🪵 Trunk:',
+                  desc: 'Your daily standards, habits, and inner law. What you can truly rely on.',
+                },
+                {
+                  label: '🌿 Crown:',
+                  desc: 'Your creative craft, projects, relationships, and meaningful impact in the world.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein Kernwert für heute' : isLv ? 'Tava pamatvērtība šodien' : 'Your Core Value Today',
+          actionPrompt: isDe
+            ? 'Welchen Wert möchtest du heute als deine Wurzel nähren?'
+            : isLv
+            ? 'Kuru vērtību tu šodien vēlies barot kā savu sakni?'
+            : 'Which core value do you want to nourish today as your root?',
+        };
+
+      case 'book':
+        return {
+          icon: BookOpen,
+          badge: isDe ? 'Buch & Hörbuch' : isLv ? 'Grāmata & Audio' : 'Book & Audiobook',
+          title: isDe ? 'Die vergessene Beziehung' : isLv ? 'Aizmirstās attiecības' : 'The Forgotten Relationship',
+          subtitle: isDe
+            ? 'Das Handbuch zur Selbstführung von Lasse Laube – als Essenz, Volltext und Audio.'
+            : isLv
+            ? 'Lases Laubes pašvadības rokasgrāmata — kopsavilkums, pilns teksts un audio.'
+            : 'The self-leadership companion by Lasse Laube — in essence, full chapter, and audio.',
+          philosophyTitle: isDe ? 'Essenz oder Vertiefung – du entscheidest' : isLv ? 'Būtība vai pilns teksts' : 'Essence or In-Depth – You Decide',
+          philosophyText: isDe
+            ? 'Unter dem Kapitelkopf kannst du jederzeit umschalten: Wähle „Essenz / Kompakt“ für die Kern-Erkenntnis und 1 machbaren Mikroschritt in 2 Minuten, oder „Vollständiges Kapitel“ für die tiefe Lektüre mit Quests und Hörbuch-Synthese.'
+            : isLv
+            ? 'Zem virsraksta vari pārslēgt: "Kopsavilkums" ātrai izpratnei un 1 solim, vai "Pilna nodaļa" dziļai lasīšanai un audio.'
+            : 'Switch anytime under the chapter title: choose "Essence" for key takeaways and 1 doable micro-step in 2 minutes, or "Full Chapter" for in-depth immersion with quests and voice playback.',
+          workflowTitle: isDe ? 'Wie du das Buch nutzt' : isLv ? 'Kā lietot grāmatu' : 'How to Use the Book',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Essenz für den Alltag:',
+                  desc: 'Ideal am Morgen: Lies die Kern-Erkenntnis und übernimm den Mikroschritt mit 1 Klick als Tagespraxis.',
+                },
+                {
+                  label: '2. Volltext & Hörbuch am Abend:',
+                  desc: 'Nimm dir 15 Minuten Zeit, lausche der Sprachausgabe oder lies in Ruhe mit anpassbarer Schrift.',
+                },
+                {
+                  label: '3. Kapitel-Quests:',
+                  desc: 'Schließe am Ende jedes Kapitels die Aktion ab, um das Gelernte sofort im echten Leben zu verankern.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Essence for daily life:',
+                  desc: 'Perfect in the morning: read the core insight and adopt the micro-step into today’s focus.',
+                },
+                {
+                  label: '2. Full text & Audio in the evening:',
+                  desc: 'Take 15 minutes, listen to the narrated voice, or read with calm typography.',
+                },
+                {
+                  label: '3. Chapter Quests:',
+                  desc: 'Complete the reflection or habit draft at the bottom of each chapter to embody the insight.',
+                },
+              ],
+          actionTitle: isDe ? 'Deine Lese-Präferenz' : isLv ? 'Tava lasīšanas izvēle' : 'Your Reading Preference',
+          actionPrompt: isDe
+            ? 'Wie möchtest du Kapitel standardmäßig öffnen?'
+            : isLv
+            ? 'Kā tu vēlētos atvērt nodaļas pēc noklusējuma?'
+            : 'How would you prefer to open chapters by default?',
+        };
+    }
+  };
+
+  const data = getSectionData();
+  const SectionIcon = data.icon;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-[#FAF7F2] rounded-3xl border-2 border-[#D7CCB8] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        {/* MODAL HEADER */}
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#FAF7F2] via-white to-[#FAF7F2] border-b border-[#DDD6C8]/70 flex items-start justify-between gap-3 shrink-0">
+          <div className="flex items-start gap-3">
+            <span className="p-2.5 rounded-2xl bg-[#2E4736] text-white shrink-0 shadow-sm mt-0.5">
+              <SectionIcon className="w-5 h-5 text-emerald-200" />
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] bg-[#EAF0EB] px-2.5 py-0.5 rounded-full border border-[#BFD4C3]">
+                  {data.badge}
+                </span>
+                <span className="text-[11px] text-stone-500 font-medium">
+                  {isDe ? `Station ${currentStep} von 3` : `Step ${currentStep} of 3`}
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-serif font-bold text-[#1C261F] mt-1">
+                {data.title}
+              </h2>
+              <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                {data.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+            title={isDe ? 'Schließen' : 'Close'}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* STEP PROGRESS INDICATOR */}
+        <div className="px-6 py-2 bg-[#F3EDE2]/70 border-b border-[#DDD6C8]/50 flex items-center justify-between text-xs font-semibold text-stone-600 shrink-0">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setCurrentStep(1)}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                currentStep === 1 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
+              }`}
+            >
+              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
+                currentStep === 1 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
+              }`}>1</span>
+              <span>{isDe ? 'Haltung' : 'Mindset'}</span>
+            </button>
+
+            <span className="text-stone-300">/</span>
+
+            <button
+              type="button"
+              onClick={() => setCurrentStep(2)}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                currentStep === 2 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
+              }`}
+            >
+              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
+                currentStep === 2 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
+              }`}>2</span>
+              <span>{isDe ? 'Alltag' : 'Daily Flow'}</span>
+            </button>
+
+            <span className="text-stone-300">/</span>
+
+            <button
+              type="button"
+              onClick={() => setCurrentStep(3)}
+              className={`flex items-center gap-1.5 cursor-pointer ${
+                currentStep === 3 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
+              }`}
+            >
+              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
+                currentStep === 3 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
+              }`}>3</span>
+              <span>{isDe ? 'Erster Schritt' : 'Action'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* MODAL BODY (SCROLLABLE) */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-[#1C261F]">
+          {/* STATION 1: PHILOSOPHY */}
+          {currentStep === 1 && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2E4736]">
+                  <Sparkles className="w-4 h-4 text-emerald-600" />
+                  <span>{data.philosophyTitle}</span>
+                </div>
+                <p className="text-sm font-serif italic text-stone-700 leading-relaxed">
+                  "{data.philosophyText}"
+                </p>
+              </div>
+
+              {/* Special Pre-Kickoff Box for Reset */}
+              {section === 'reset' && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold text-emerald-900">
+                    <Flame className="w-4 h-4 text-emerald-700" />
+                    <span>{isDe ? 'Offizieller Start: Nächste Woche Sonntag' : 'Official Kickoff: Next Week Sunday'}</span>
+                  </div>
+                  <p className="leading-relaxed">
+                    {isDe
+                      ? 'Nutze die verbleibenden Tage, um deine Routine-Anker auszuprobieren, dein Ziel aufzuschreiben und dich mental einzustimmen. Niemand wird allein gelassen.'
+                      : 'Use the coming days to test your anchor habits, write down your intention, and mentally tune in. We journey together as a brotherhood.'}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 text-xs text-stone-500 pt-2">
+                <Check className="w-4 h-4 text-[#2E4736]" />
+                <span>{isDe ? '100% lokal, werbefrei und ohne Datenweitergabe.' : '100% local, ad-free, completely private.'}</span>
+              </div>
+            </div>
+          )}
+
+          {/* STATION 2: DAILY WORKFLOW */}
+          {currentStep === 2 && (
+            <div className="space-y-4 animate-fade-in">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
+                {data.workflowTitle}
+              </h3>
+
+              <div className="space-y-3">
+                {data.workflowPoints.map((point, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#EAF0EB] text-[#2E4736] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-[#1C261F]">{point.label}</p>
+                      <p className="text-xs text-stone-600 leading-relaxed">{point.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STATION 3: INTERACTIVE FIRST ACTION */}
+          {currentStep === 3 && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="space-y-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2E4736]">
+                  {data.actionTitle}
+                </h3>
+                <p className="text-xs text-stone-600">
+                  {data.actionPrompt}
+                </p>
+              </div>
+
+              {/* SECTION SPECIFIC INPUT FIELDS */}
+              {section === 'today' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Mein machbarer Kernschritt für heute:' : 'My doable key step for today:'}
+                  </label>
+                  <input
+                    type="text"
+                    value={todayFocusInput}
+                    onChange={(e) => setTodayFocusInput(e.target.value)}
+                    placeholder={isDe ? 'z. B. 15 Minuten barfuß spazieren & durchatmen' : 'e.g. 15 min quiet walk in nature'}
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {[
+                      '10 Min. bewusst ohne Handy spazieren',
+                      'Wichtigste Mail des Tages mit voller Präsenz abschicken',
+                      '2 Minuten tiefe Bauchatmung am offenen Fenster',
+                    ].map((sug, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setTodayFocusInput(sug)}
+                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] border border-stone-200 transition-colors cursor-pointer"
+                      >
+                        + {sug}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {section === 'reset' && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      {isDe ? 'Wähle dein Reset-Level:' : 'Choose your reset level:'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setResetLevel(1);
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                          resetLevel === 1
+                            ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">Level 1: Kern</p>
+                        <p className={`text-[11px] mt-0.5 ${resetLevel === 1 ? 'text-emerald-100' : 'text-stone-500'}`}>
+                          Alltagstauglich, 2–3 feste Anker, ideal für den Start.
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setResetLevel(2);
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                          resetLevel === 2
+                            ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">Level 2: Vertieft</p>
+                        <p className={`text-[11px] mt-0.5 ${resetLevel === 2 ? 'text-emerald-100' : 'text-stone-500'}`}>
+                          Volle Tiefe, Kaltwasser, Digital Detox & tiefe Stille.
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      {isDe ? 'Deine persönliche Absicht für die 2 Wochen:' : 'Your personal intention for the 2 weeks:'}
+                    </label>
+                    <input
+                      type="text"
+                      value={resetIntentionInput}
+                      onChange={(e) => setResetIntentionInput(e.target.value)}
+                      placeholder={isDe ? 'z. B. Den Lärm drosseln und meinen Körper wieder spüren' : 'e.g. Quiet the noise and return to my body'}
+                      className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {section === 'habits' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Meine erste verlässliche Gewohnheit:' : 'My first reliable habit:'}
+                  </label>
+                  <input
+                    type="text"
+                    value={habitTitleInput}
+                    onChange={(e) => setHabitTitleInput(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {[
+                      '10 Min. Morgenstille vor dem ersten Bildschirm',
+                      'Abends 60 Min. vor dem Schlafen Handy weg',
+                      'Täglich 20 Minuten Bewegung an frischer Luft',
+                    ].map((sug, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setHabitTitleInput(sug)}
+                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] border border-stone-200 transition-colors cursor-pointer"
+                      >
+                        + {sug}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {section === 'goals' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Mein vorrangiger Leitstern:' : 'My primary guiding star:'}
+                  </label>
+                  <input
+                    type="text"
+                    value={goalTitleInput}
+                    onChange={(e) => setGoalTitleInput(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                  <p className="text-[11px] text-stone-500">
+                    {isDe
+                      ? 'Tipp: Du kannst danach im Vision Board direkt mit der Handykamera ein Bild dafür aufnehmen!'
+                      : 'Tip: You can take a live photo or upload an image for this goal in the Vision Board!'}
+                  </p>
+                </div>
+              )}
+
+              {section === 'tree' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Wähle deinen primären Wurzelwert:' : 'Select your primary root value:'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      'Präsenz & Bodenhaftung',
+                      'Integrität & Eigenverantwortung',
+                      'Klarheit & Wesentlichkeit',
+                      'Gemeinschaft & Verbindung',
+                    ].map((val) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setSelectedCoreValue(val);
+                        }}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-left cursor-pointer transition-colors ${
+                          selectedCoreValue === val
+                            ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        {val}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {section === 'book' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Standard-Leseansicht:' : 'Default reading view:'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticSelection();
+                        setPreferredBookMode('essence');
+                      }}
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                        preferredBookMode === 'essence'
+                          ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                          : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                      }`}
+                    >
+                      <p className="text-xs font-bold">{isDe ? 'Essenz / Kompakt' : 'Essence / Compact'}</p>
+                      <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'essence' ? 'text-emerald-100' : 'text-stone-500'}`}>
+                        {isDe ? '2 Min. Kern-Erkenntnis & 1 Mikroschritt.' : '2 min takeaways & 1 micro-step.'}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticSelection();
+                        setPreferredBookMode('full');
+                      }}
+                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                        preferredBookMode === 'full'
+                          ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                          : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                      }`}
+                    >
+                      <p className="text-xs font-bold">{isDe ? 'Vollständiges Buch' : 'Full Chapter'}</p>
+                      <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'full' ? 'text-emerald-100' : 'text-stone-500'}`}>
+                        {isDe ? 'Tiefer Lesefluss, Quests & Audio.' : 'Deep immersion, quests & audio.'}
+                      </p>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* MODAL FOOTER / ACTIONS */}
+        <div className="p-4 sm:p-5 bg-[#FAF7F2] border-t border-[#DDD6C8] flex items-center justify-between gap-3 shrink-0">
+          <div>
+            {currentStep > 1 ? (
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="px-3.5 py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{isDe ? 'Zurück' : 'Back'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-2 rounded-xl text-stone-400 hover:text-stone-600 text-xs font-medium transition-colors cursor-pointer"
+              >
+                {isDe ? 'Überspringen' : 'Skip'}
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {currentStep < 3 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-[#2E4736]/20 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <span>{isDe ? 'Weiter' : 'Next'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleComplete}
+                className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold inline-flex items-center gap-2 shadow-lg shadow-[#2E4736]/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <Check className="w-4 h-4 text-emerald-300" />
+                <span>{isDe ? 'Übernehmen & Loslegen' : 'Save & Begin'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

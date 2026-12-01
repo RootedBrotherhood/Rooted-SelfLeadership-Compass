@@ -38,6 +38,7 @@ interface TreeIdentityViewProps {
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
   onOpenBook?: (chapterId?: string) => void;
+  onOpenTour?: () => void;
 }
 
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
@@ -51,6 +52,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onSaveCustomSkill,
   onDeleteCustomSkill,
   onOpenBook,
+  onOpenTour,
 }) => {
   const t = getT(language);
   const isDe = language === 'de';
@@ -280,32 +282,46 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
       {/* View Switcher: Kompass (Identität & Kernwerte) vs Skilltree */}
-      <div className="flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
-        <button
-          type="button"
-          onClick={() => setActiveTab('identity')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-            activeTab === 'identity'
-              ? 'bg-white text-[#1C261F] shadow-xs'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <Compass className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Identität & Kernwerte' : isLv ? 'Identitāte un pamatvērtības' : 'Identity & Core Values'}</span>
-        </button>
+      <div className="flex items-center gap-2">
+        <div className="flex-1 flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
+          <button
+            type="button"
+            onClick={() => setActiveTab('identity')}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              activeTab === 'identity'
+                ? 'bg-white text-[#1C261F] shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Compass className="w-4 h-4 text-[#2E4736]" />
+            <span>{isDe ? 'Identität & Kernwerte' : isLv ? 'Identitāte un pamatvērtības' : 'Identity & Core Values'}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('tree')}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-            activeTab === 'tree'
-              ? 'bg-white text-[#1C261F] shadow-xs'
-              : 'text-stone-600 hover:text-stone-900'
-          }`}
-        >
-          <Sprout className="w-4 h-4 text-[#2E4736]" />
-          <span>{isDe ? 'Skilltree' : isLv ? 'Prasmju koks' : 'Skill Tree'}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('tree')}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              activeTab === 'tree'
+                ? 'bg-white text-[#1C261F] shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Sprout className="w-4 h-4 text-[#2E4736]" />
+            <span>{isDe ? 'Skilltree' : isLv ? 'Prasmju koks' : 'Skill Tree'}</span>
+          </button>
+        </div>
+
+        {onOpenTour && (
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="p-3 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
+            title={isDe ? 'Wie funktioniert Identität & Skilltree?' : isLv ? 'Kā darbojas Koks & Identitāte' : 'How Tree & Identity works'}
+          >
+            <Compass className="w-4 h-4 text-[#2E4736]" />
+            <span className="hidden sm:inline">{isDe ? 'Tour' : isLv ? 'Ceļvedis' : 'Tour'}</span>
+          </button>
+        )}
       </div>
 
       {/* ================= TAB 1: SKILL TREE ================= */}

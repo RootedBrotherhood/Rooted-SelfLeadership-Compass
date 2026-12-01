@@ -46,6 +46,7 @@ interface BookReaderViewProps {
   onSeekAudio?: (seconds: number) => void;
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
+  onOpenTour?: () => void;
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -66,6 +67,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onSeekAudio,
   onAddHabit,
   onNavigateToSkillTree,
+  onOpenTour,
 }) => {
   const [selectedChapterId, setSelectedChapterId] = useState<string>(initialChapterId);
   const [settings, setSettings] = useState<ReaderSettings>(() => {
@@ -345,6 +347,19 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             >
               <FileDown className="w-4 h-4" />
             </button>
+
+            {/* Section Tour Guide */}
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                aria-label="Buch & Audio Tour öffnen"
+                className="p-2 rounded-xl text-[#2E4736] hover:text-[#1C261F] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
+                title="Buch & Audio Tour"
+              >
+                <Compass className="w-4 h-4 text-[#2E4736]" />
+              </button>
+            )}
           </div>
         </div>
 

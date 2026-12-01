@@ -204,6 +204,7 @@ export interface ResetSettings {
   lastActiveDate?: string; // Für sanfte Pause-Erkennung ("Schön, dass du wieder da bist...")
   closingLetterSnippet?: string; // Freiwilliger Satz für den Abschlusskreis (Tag 10)
   hasDismissedPauseBanner?: boolean; // Für diesen Besuch ausgeblendet
+  hasDismissedPreKickoffBanner?: boolean; // Pre-Kickoff Banner ausgeblendet
   day1Intention?: string; // Tag 1: Intention & erstes Leitbild
   day1LinkedGoalId?: string; // Tag 1: Verknüpftes Ziel oder Vision
   day5WorkingWell?: string; // Tag 5: Halbzeit-Spiegel (Was funktioniert)
@@ -235,6 +236,7 @@ export interface RootedState {
   customSkills?: SkillNode[];
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
   bookProgress?: Record<string, import('./book').ReadingProgress>; // Fortschritt im Buch & Quests
+  seenGuides?: Record<string, boolean>; // Status der seitenbezogenen Willkommens-Touren (today, reset, habits, goals, tree, book)
 }
 
 export * from './book';

@@ -60,6 +60,7 @@ import { RootedMobileNav } from './components/RootedMobileNav';
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
+import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
 import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
@@ -116,6 +117,7 @@ export const App: React.FC = () => {
     state.hasCompletedOnboarding === false
   );
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
   const t = getT(state.language);
   const isEn = (state.language || 'en') === 'en';
@@ -506,6 +508,110 @@ export const App: React.FC = () => {
       setActiveTab(tab);
     }
   };
+
+  // --- Section Welcome Tour Handlers & Auto-Trigger ---
+  const handleOpenTour = (section: TourSectionKey) => {
+    setActiveTourSection(section);
+  };
+
+  const handleCloseTour = () => {
+    if (activeTourSection) {
+      const section = activeTourSection;
+      setState((prev) => ({
+        ...prev,
+        seenGuides: {
+          ...(prev.seenGuides || {}),
+          [section]: true,
+        },
+      }));
+    }
+    setActiveTourSection(null);
+  };
+
+  const handleSaveTourAction = (actionData: {
+    section: TourSectionKey;
+    focusStep?: string;
+    resetIntention?: string;
+    resetLevel?: 1 | 2;
+    habitTitle?: string;
+    goalTitle?: string;
+    coreValue?: string;
+    bookMode?: 'essence' | 'full';
+  }) => {
+    setState((prev) => {
+      const next = { ...prev };
+      next.seenGuides = {
+        ...(prev.seenGuides || {}),
+        [actionData.section]: true,
+      };
+
+      if (actionData.section === 'today' && actionData.focusStep) {
+        next.todayFocusStep = actionData.focusStep;
+      }
+      if (actionData.section === 'reset') {
+        next.resetSettings = {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          enabled: true,
+          level: actionData.resetLevel || prev.resetSettings?.level || 1,
+          day1Intention: actionData.resetIntention || prev.resetSettings?.day1Intention,
+        };
+      }
+      if (actionData.section === 'habits' && actionData.habitTitle) {
+        const newHabit: Habit = {
+          id: `h-tour-${Date.now()}`,
+          title: actionData.habitTitle,
+          routineType: 'wellbeing',
+          category: 'grounding',
+          frequency: 'daily',
+          smallVersion: '',
+          returnPlan: '',
+          completedDates: [],
+          createdAt: new Date().toISOString(),
+        };
+        next.habits = [newHabit, ...prev.habits];
+      }
+      if (actionData.section === 'goals' && actionData.goalTitle) {
+        const newGoal: Goal = {
+          id: `g-tour-${Date.now()}`,
+          title: actionData.goalTitle,
+          whyItMatters: '',
+          createdAt: new Date().toISOString(),
+        };
+        next.goals = [newGoal, ...prev.goals];
+      }
+      if (actionData.section === 'tree' && actionData.coreValue) {
+        next.identity = {
+          ...(prev.identity || {
+            name: '',
+            values: [],
+            targetIdentity: '',
+            currentIdentity: '',
+            empoweringBeliefs: '',
+            limitingBeliefs: '',
+            longTermVision: '',
+          }),
+          values: Array.from(new Set([...(prev.identity?.values || []), actionData.coreValue])),
+        };
+      }
+      return next;
+    });
+  };
+
+  // Auto-Trigger per section on first visit (after main onboarding is complete)
+  useEffect(() => {
+    if (state.hasCompletedOnboarding === false || isOnboardingOpen) return;
+    const currentSection: TourSectionKey =
+      activeTab === 'vision' ? 'goals' : (activeTab as TourSectionKey);
+
+    if (['today', 'habits', 'goals', 'tree', 'book'].includes(currentSection)) {
+      if (!state.seenGuides?.[currentSection]) {
+        const timer = setTimeout(() => {
+          setActiveTourSection(currentSection);
+        }, 500);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [activeTab, state.hasCompletedOnboarding, isOnboardingOpen, state.seenGuides]);
 
   // --- Audiobook & Book Reader Handler ---
   useEffect(() => {
@@ -1294,6 +1400,7 @@ export const App: React.FC = () => {
             handleToggleAppMode('dashboard');
             setActiveTab('settings');
           }}
+          onOpenTour={(sec) => handleOpenTour(sec)}
         />
 
         {/* Globaler KI-Begleiter Drawer */}
@@ -1414,6 +1521,16 @@ export const App: React.FC = () => {
           onSignOut={handleSignOut}
           onSuccess={handleAuthSuccess}
           onContinueAsGuest={() => setIsAuthModalOpen(false)}
+        />
+
+        {/* Sektions-Willkommens- & Ausrichtungs-Tour */}
+        <SectionTourModal
+          isOpen={!!activeTourSection}
+          section={activeTourSection || 'today'}
+          language={state.language}
+          state={state}
+          onClose={handleCloseTour}
+          onSaveStepAction={handleSaveTourAction}
         />
       </div>
     );
@@ -1562,6 +1679,29 @@ export const App: React.FC = () => {
         {/* Tab 1: Tag & Ablauf (Timeline + Check-in + Review) */}
         {activeTab === 'today' && (
           <div className="space-y-6 animate-fade-in">
+            {/* Today Header with Tour Button */}
+            <div className="flex items-center justify-between pb-1">
+              <div>
+                <h1 className="text-xl font-bold font-serif text-[#1C261F]">
+                  {t.tabToday}
+                </h1>
+                <p className="text-xs text-[#556358]">
+                  {selectedDate === new Date().toISOString().split('T')[0]
+                    ? (isEn ? 'Today’s flow & mindful action' : isLv ? 'Šodienas ritms un apzinātā rīcība' : 'Heutiger Rhythmus & machbare Schritte')
+                    : selectedDate}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleOpenTour('today')}
+                className="px-2.5 py-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-xs font-semibold text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                title={isEn ? 'Open Today Tour & Alignment' : isLv ? 'Atvērt šodienas tūri' : 'Heute-Tour & Ausrichtung öffnen'}
+              >
+                <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>{isEn ? 'Today Tour' : isLv ? 'Tūre' : 'Heute-Tour'}</span>
+              </button>
+            </div>
+
             {/* 10-Tage-Reset & Brotherhood Begleiter in Dashboard */}
             {state.resetSettings?.enabled && (
               <ResetDayCard
@@ -1573,6 +1713,7 @@ export const App: React.FC = () => {
                 onSwitchToFreeMode={() =>
                   handleUpdateResetSettings({ enabled: false })
                 }
+                onOpenTour={() => handleOpenTour('reset')}
               />
             )}
 
@@ -1716,6 +1857,7 @@ export const App: React.FC = () => {
               onDeleteVisionItem={handleDeleteVisionItem}
               onSetDailyAnchor={handleSetDailyAnchor}
               onReorderVisionItems={handleReorderVisionItems}
+              onOpenTour={() => handleOpenTour('goals')}
             />
           </div>
         )}
@@ -1732,6 +1874,7 @@ export const App: React.FC = () => {
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
+              onOpenTour={() => handleOpenTour('habits')}
             />
           </div>
         )}
@@ -1750,6 +1893,7 @@ export const App: React.FC = () => {
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
+            onOpenTour={() => handleOpenTour('tree')}
           />
         )}
 
@@ -1765,6 +1909,7 @@ export const App: React.FC = () => {
               audioCurrentTime={audioCurrentTime}
               isAudioPlaying={isAudioPlaying}
               onSeekAudio={handleSeekAudio}
+              onOpenTour={() => handleOpenTour('book')}
               onAddHabit={(habitDraft) => {
                 const newHabit: Habit = {
                   id: `h-book-${Date.now()}`,
@@ -1956,6 +2101,16 @@ export const App: React.FC = () => {
         onSignOut={handleSignOut}
         onSuccess={handleAuthSuccess}
         onContinueAsGuest={() => setIsAuthModalOpen(false)}
+      />
+
+      {/* Sektions-Willkommens- & Ausrichtungs-Tour */}
+      <SectionTourModal
+        isOpen={!!activeTourSection}
+        section={activeTourSection || 'today'}
+        language={state.language}
+        state={state}
+        onClose={handleCloseTour}
+        onSaveStepAction={handleSaveTourAction}
       />
     </div>
   );

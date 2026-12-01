@@ -76,6 +76,7 @@ interface MinimalisticModeViewProps {
     habits: Habit[],
     commitments: Commitment[]
   ) => void;
+  onOpenTour?: (section: 'today' | 'reset') => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -97,6 +98,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onUpdateResetSettings,
   onOpenSettings,
   onKickoffReset,
+  onOpenTour,
 }) => {
   const lang = state.language || 'en';
   const t = getT(lang);
@@ -272,6 +274,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={() => onOpenTour('today')}
+              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              title={isEn ? 'How this page works' : isLv ? 'Kā darbojas šī lapa' : 'Wie funktioniert diese Seite?'}
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span className="hidden sm:inline">{isEn ? 'Tour' : isLv ? 'Tūre' : 'Tour'}</span>
+            </button>
+          )}
           {onOpenOnboarding && (
             <button
               type="button"
@@ -435,6 +448,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             onOpenKickoff={() => setIsKickoffModalOpen(true)}
             onOpenGuide={() => setIsWorkflowGuideOpen(true)}
             onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
+            onOpenTour={() => onOpenTour?.('reset')}
             onSwitchToFreeMode={() =>
               onUpdateResetSettings?.({ enabled: false })
             }

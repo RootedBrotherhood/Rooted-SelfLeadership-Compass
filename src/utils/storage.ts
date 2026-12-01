@@ -215,6 +215,7 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   activeDays: [getLocalDateString()],
   hasCompletedOnboarding: false,
   resetSettings: DEFAULT_RESET_SETTINGS,
+  seenGuides: {},
 };
 
 export const SAMPLE_GOALS: Goal[] = [
@@ -343,6 +344,7 @@ export function loadRootedState(): RootedState {
               DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
           }
         : DEFAULT_RESET_SETTINGS,
+      seenGuides: parsed.seenGuides || {},
     };
 
     saveRootedState(state);
