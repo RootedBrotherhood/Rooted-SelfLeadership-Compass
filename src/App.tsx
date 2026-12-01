@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   RootedState,
   TimelineItem,
@@ -18,6 +18,11 @@ import {
   SkillNode,
   ResetSettings,
 } from './types';
+import { BookChapter, ReadingProgress } from './types/book';
+import { BOOK_CHAPTERS, getNextChapter, getPrevChapter } from './data/bookChapters';
+import { BookReaderView } from './components/BookReaderView';
+import { AudiobookPlayer } from './components/AudiobookPlayer';
+import { WebSpeechNarrator } from './services/elevenlabs';
 import {
   loadRootedState,
   saveRootedState,
@@ -77,14 +82,30 @@ import {
   Menu,
   UserCheck,
   User,
+  BookOpen,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<RootedState>(() => loadRootedState());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [activeTab, setActiveTab] = useState<
-    'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings'
+    'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
   >('today');
+  const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
+
+  // Global Audiobook Player State
+  const [currentPlayingChapter, setCurrentPlayingChapter] = useState<BookChapter | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
+  const [audioCurrentTime, setAudioCurrentTime] = useState<number>(0);
+  const [audioDuration, setAudioDuration] = useState<number>(0);
+  const [audioPlaybackRate, setAudioPlaybackRate] = useState<number>(1.0);
+  const [isAudioPlayerExpanded, setIsAudioPlayerExpanded] = useState<boolean>(false);
+  const [audioSourceLabel, setAudioSourceLabel] = useState<string>('Web Speech / TTS');
+
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
+  const narratorRef = useRef<WebSpeechNarrator>(new WebSpeechNarrator());
+  const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
@@ -473,7 +494,7 @@ export const App: React.FC = () => {
   };
 
   const handleSelectTabFromBottomBar = (
-    tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings'
+    tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
   ) => {
     if (tab === 'today') {
       setActiveTab('today');
@@ -483,6 +504,199 @@ export const App: React.FC = () => {
       }
       setActiveTab(tab);
     }
+  };
+
+  // --- Audiobook & Book Reader Handler ---
+  useEffect(() => {
+    return () => {
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+      }
+      narratorRef.current.stop();
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    };
+  }, []);
+
+  const fallbackToWebSpeech = (chapter: BookChapter) => {
+    setAudioSourceLabel('Web Speech Vorleser');
+    narratorRef.current.speak(
+      chapter.contentMarkdown,
+      (charIndex) => {
+        const totalChars = chapter.contentMarkdown.length;
+        const ratio = Math.min(1, charIndex / (totalChars || 1));
+        setAudioCurrentTime(Math.round(ratio * chapter.audioDurationSeconds));
+      },
+      () => {
+        setIsAudioPlaying(false);
+        setAudioCurrentTime(chapter.audioDurationSeconds);
+        if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      },
+      audioPlaybackRate
+    );
+
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    timerIntervalRef.current = setInterval(() => {
+      setAudioCurrentTime((prev) => {
+        if (prev >= chapter.audioDurationSeconds) {
+          if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+          return chapter.audioDurationSeconds;
+        }
+        return prev + 1;
+      });
+    }, 1000 / audioPlaybackRate);
+  };
+
+  const handleStartAudiobook = (chapter: BookChapter) => {
+    if (currentPlayingChapter?.id === chapter.id) {
+      handlePlayPauseAudio();
+      return;
+    }
+
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      audioElementRef.current = null;
+    }
+    narratorRef.current.stop();
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+
+    setCurrentPlayingChapter(chapter);
+    setIsAudioPlaying(true);
+    setAudioCurrentTime(0);
+    setAudioDuration(chapter.audioDurationSeconds);
+
+    if (chapter.audioUrl && chapter.audioUrl.trim().length > 0) {
+      setAudioSourceLabel('Audio Track');
+      const audio = new Audio(chapter.audioUrl);
+      audio.playbackRate = audioPlaybackRate;
+      audio.ontimeupdate = () => {
+        setAudioCurrentTime(audio.currentTime);
+      };
+      audio.onloadedmetadata = () => {
+        setAudioDuration(audio.duration || chapter.audioDurationSeconds);
+      };
+      audio.onended = () => {
+        setIsAudioPlaying(false);
+        setAudioCurrentTime(chapter.audioDurationSeconds);
+      };
+      audio.play().catch((err) => {
+        console.warn('Audio playback error, falling back to Web Speech:', err);
+        fallbackToWebSpeech(chapter);
+      });
+      audioElementRef.current = audio;
+    } else {
+      fallbackToWebSpeech(chapter);
+    }
+  };
+
+  const handlePlayPauseAudio = () => {
+    if (!currentPlayingChapter) return;
+
+    if (isAudioPlaying) {
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+      } else {
+        narratorRef.current.pause();
+      }
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      setIsAudioPlaying(false);
+    } else {
+      if (audioElementRef.current) {
+        audioElementRef.current.play();
+      } else {
+        narratorRef.current.resume();
+        if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = setInterval(() => {
+          setAudioCurrentTime((prev) => {
+            if (prev >= (currentPlayingChapter?.audioDurationSeconds || 0)) {
+              if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+              return prev;
+            }
+            return prev + 1;
+          });
+        }, 1000 / audioPlaybackRate);
+      }
+      setIsAudioPlaying(true);
+    }
+  };
+
+  const handleSeekAudio = (seconds: number) => {
+    const maxDur = audioDuration || currentPlayingChapter?.audioDurationSeconds || 0;
+    const clamped = Math.max(0, Math.min(seconds, maxDur));
+    setAudioCurrentTime(clamped);
+    if (audioElementRef.current) {
+      audioElementRef.current.currentTime = clamped;
+    }
+  };
+
+  const handleSkipAudio = (delta: number) => {
+    handleSeekAudio(audioCurrentTime + delta);
+  };
+
+  const handleChangePlaybackRate = (rate: number) => {
+    setAudioPlaybackRate(rate);
+    if (audioElementRef.current) {
+      audioElementRef.current.playbackRate = rate;
+    }
+  };
+
+  const handleCloseAudioPlayer = () => {
+    if (audioElementRef.current) {
+      audioElementRef.current.pause();
+      audioElementRef.current = null;
+    }
+    narratorRef.current.stop();
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    setIsAudioPlaying(false);
+    setCurrentPlayingChapter(null);
+    setIsAudioPlayerExpanded(false);
+  };
+
+  const handleNextAudioChapter = () => {
+    if (!currentPlayingChapter) return;
+    const next = getNextChapter(currentPlayingChapter.id);
+    if (next) {
+      handleStartAudiobook(next);
+    }
+  };
+
+  const handlePrevAudioChapter = () => {
+    if (!currentPlayingChapter) return;
+    const prev = getPrevChapter(currentPlayingChapter.id);
+    if (prev) {
+      handleStartAudiobook(prev);
+    }
+  };
+
+  const handleSaveBookProgress = (chapterId: string, progressUpdates: Partial<ReadingProgress>) => {
+    setState((prev) => {
+      const existing = prev.bookProgress?.[chapterId] || {
+        chapterId,
+        readProgressPercent: 0,
+        isCompleted: false,
+        questCompleted: false,
+        userNotes: '',
+      };
+      return {
+        ...prev,
+        bookProgress: {
+          ...(prev.bookProgress || {}),
+          [chapterId]: {
+            ...existing,
+            ...progressUpdates,
+          },
+        },
+      };
+    });
+  };
+
+  const handleOpenBook = (chapterId?: string) => {
+    if (chapterId) {
+      setSelectedBookChapterId(chapterId);
+    }
+    if (state.appMode === 'minimal') {
+      handleToggleAppMode('dashboard');
+    }
+    setActiveTab('book');
   };
 
   // --- Aktionen für Commitments & Handlungen ---
@@ -1116,6 +1330,35 @@ export const App: React.FC = () => {
           </span>
         </button>
 
+        {/* Global Sticky / Floating Audiobook Player */}
+        {currentPlayingChapter && (
+          <AudiobookPlayer
+            chapter={currentPlayingChapter}
+            isPlaying={isAudioPlaying}
+            currentTime={audioCurrentTime}
+            duration={audioDuration}
+            playbackRate={audioPlaybackRate}
+            isExpanded={isAudioPlayerExpanded}
+            onPlayPause={handlePlayPauseAudio}
+            onSeek={handleSeekAudio}
+            onSkip={handleSkipAudio}
+            onChangePlaybackRate={handleChangePlaybackRate}
+            onToggleExpand={() => setIsAudioPlayerExpanded(!isAudioPlayerExpanded)}
+            onClose={handleCloseAudioPlayer}
+            onSelectSection={(startTime) => handleSeekAudio(startTime)}
+            onOpenReader={() => {
+              setSelectedBookChapterId(currentPlayingChapter.id);
+              handleToggleAppMode('dashboard');
+              setActiveTab('book');
+            }}
+            onNextChapter={handleNextAudioChapter}
+            onPrevChapter={handlePrevAudioChapter}
+            hasNextChapter={!!getNextChapter(currentPlayingChapter.id)}
+            hasPrevChapter={!!getPrevChapter(currentPlayingChapter.id)}
+            audioSourceLabel={audioSourceLabel}
+          />
+        )}
+
         {/* Mobile Bottom Navigation Bar */}
         <RootedBottomBar
           activeTab={activeTab}
@@ -1285,6 +1528,7 @@ export const App: React.FC = () => {
               { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
               { id: 'goals' as const, label: t.tabGoals, icon: Target },
               { id: 'tree' as const, label: t.tabTree, icon: Compass },
+              { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Audio', icon: BookOpen },
               { id: 'commitments' as const, label: 'Commitments', icon: Flame },
               { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
             ].map((item) => {
@@ -1500,7 +1744,44 @@ export const App: React.FC = () => {
             onSaveIdentity={handleSaveIdentity}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
+            onOpenBook={handleOpenBook}
           />
+        )}
+
+        {/* Tab: Buch & Hörbuch (Editorial Reader & Synchronized Audiobook) */}
+        {activeTab === 'book' && (
+          <div className="animate-fade-in">
+            <BookReaderView
+              initialChapterId={selectedBookChapterId}
+              readingProgressRecord={state.bookProgress || {}}
+              onSaveProgress={handleSaveBookProgress}
+              onStartAudiobook={handleStartAudiobook}
+              currentPlayingChapterId={currentPlayingChapter?.id}
+              audioCurrentTime={audioCurrentTime}
+              isAudioPlaying={isAudioPlaying}
+              onSeekAudio={handleSeekAudio}
+              onAddHabit={(habitDraft) => {
+                const newHabit: Habit = {
+                  id: `h-book-${Date.now()}`,
+                  title: habitDraft.title || 'Neue Routine',
+                  routineType: habitDraft.routineType || 'personal',
+                  category: habitDraft.category || 'grounding',
+                  frequency: habitDraft.frequency || 'daily',
+                  smallVersion: habitDraft.smallVersion || '',
+                  returnPlan: habitDraft.returnPlan || '',
+                  completedDates: [],
+                  createdAt: new Date().toISOString(),
+                };
+                setState((prev) => ({
+                  ...prev,
+                  habits: [newHabit, ...prev.habits],
+                }));
+              }}
+              onNavigateToSkillTree={() => {
+                setActiveTab('tree');
+              }}
+            />
+          </div>
         )}
 
         {/* Tab 7: Einstellungen, Kalender & Backup */}
@@ -1587,6 +1868,34 @@ export const App: React.FC = () => {
           {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
         </span>
       </button>
+
+      {/* Global Sticky / Floating Audiobook Player */}
+      {currentPlayingChapter && (
+        <AudiobookPlayer
+          chapter={currentPlayingChapter}
+          isPlaying={isAudioPlaying}
+          currentTime={audioCurrentTime}
+          duration={audioDuration}
+          playbackRate={audioPlaybackRate}
+          isExpanded={isAudioPlayerExpanded}
+          onPlayPause={handlePlayPauseAudio}
+          onSeek={handleSeekAudio}
+          onSkip={handleSkipAudio}
+          onChangePlaybackRate={handleChangePlaybackRate}
+          onToggleExpand={() => setIsAudioPlayerExpanded(!isAudioPlayerExpanded)}
+          onClose={handleCloseAudioPlayer}
+          onSelectSection={(startTime) => handleSeekAudio(startTime)}
+          onOpenReader={() => {
+            setSelectedBookChapterId(currentPlayingChapter.id);
+            setActiveTab('book');
+          }}
+          onNextChapter={handleNextAudioChapter}
+          onPrevChapter={handlePrevAudioChapter}
+          hasNextChapter={!!getNextChapter(currentPlayingChapter.id)}
+          hasPrevChapter={!!getPrevChapter(currentPlayingChapter.id)}
+          audioSourceLabel={audioSourceLabel}
+        />
+      )}
 
       {/* Mobile Bottom Navigation Bar */}
       <RootedBottomBar

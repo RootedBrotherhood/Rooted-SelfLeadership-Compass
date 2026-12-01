@@ -13,6 +13,7 @@ import {
   Maximize2,
   Minimize2,
   Sprout,
+  BookOpen,
 } from 'lucide-react';
 import { Language, AppMode } from '../types';
 import { getT } from '../utils/i18n';
@@ -20,8 +21,8 @@ import { getT } from '../utils/i18n';
 interface RootedMobileNavProps {
   isOpen: boolean;
   onClose: () => void;
-  activeTab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings';
-  onSelectTab: (tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings') => void;
+  activeTab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings';
+  onSelectTab: (tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings') => void;
   appMode: AppMode;
   onToggleAppMode: (mode?: AppMode) => void;
   language: Language;
@@ -63,6 +64,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
     { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
     { id: 'goals' as const, label: t.tabGoals, icon: Target },
     { id: 'tree' as const, label: t.tabTree, icon: Compass },
+    { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Hörbuch', icon: BookOpen },
     { id: 'commitments' as const, label: isEn ? 'Daily Commitments' : isLv ? 'Apņemšanās' : 'Commitments & Fokus', icon: Flame },
     { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
   ];
