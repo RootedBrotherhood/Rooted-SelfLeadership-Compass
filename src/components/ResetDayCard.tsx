@@ -174,40 +174,35 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
       {/* 2. CARD HEADER */}
       <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF7F2] to-white border-b border-[#DDD6C8]/70">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF0EB] text-[#2E4736]">
-                <Flame className="w-3 h-3 text-[#2E4736]" />
-                {isDe ? '10-Tage-Reset · Brotherhood' : isLv ? '10 Dienu Reset · Brotherhood' : '10-Day Reset · Brotherhood'}
+        {/* Top Meta & Action Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Status Badges */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3]/60 shadow-xs">
+              <Flame className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
+              <span>{isDe ? '10-Tage-Reset · Brotherhood' : isLv ? '10 Dienu Reset · Brotherhood' : '10-Day Reset · Brotherhood'}</span>
+            </span>
+            <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200/60">
+              {currentDayData.stageTitle}
+            </span>
+            {isCompleted && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80">
+                <Check className="w-3 h-3 text-emerald-700 shrink-0" />
+                <span>{isDe ? 'Vollendet' : isLv ? 'Pabeigts' : 'Completed'}</span>
               </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">
-                {currentDayData.stageTitle}
-              </span>
-              {isCompleted && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                  <Check className="w-3 h-3" /> {isDe ? 'Vollendet' : isLv ? 'Pabeigts' : 'Completed'}
-                </span>
-              )}
-            </div>
-
-            <h2 className="text-base sm:text-xl font-editorial font-bold text-[#1C261F] leading-tight">
-              {currentDayData.title}
-            </h2>
-            <p className="text-xs text-[#556358] font-medium">
-              {currentDayData.subtitle} — {currentDayData.coreFocus}
-            </p>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+          {/* Action Tools & Collapse */}
+          <div className="flex items-center gap-1.5">
             {onOpenGuidelines && (
               <button
                 type="button"
                 onClick={onOpenGuidelines}
-                className="text-[11px] font-medium text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="text-[11px] font-medium text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
                 title={isDe ? 'Reset verstehen & Richtlinien' : isLv ? 'Izprast Reset & Vadlīnijas' : 'Understanding Reset & Guidelines'}
               >
-                <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
+                <Shield className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                 <span className="hidden sm:inline">{isDe ? 'Richtlinien' : isLv ? 'Vadlīnijas' : 'Guidelines'}</span>
               </button>
             )}
@@ -216,11 +211,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <button
                 type="button"
                 onClick={onOpenGuide}
-                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring"
                 title={isDe ? 'Tages-Workflow Leitfaden' : isLv ? 'Dienas plūsmas ceļvedis' : 'Daily Flow Guide'}
               >
-                <Compass className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{isDe ? 'Workflow' : 'Flow'}</span>
+                <Compass className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                <span className="hidden md:inline">{isDe ? 'Workflow' : 'Flow'}</span>
               </button>
             )}
 
@@ -228,11 +223,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <button
                 type="button"
                 onClick={onOpenKickoff}
-                className="text-[11px] font-medium text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/70 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1"
+                className="text-[11px] font-medium text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
                 title={isDe ? 'Routinen anpassen / Kickoff' : isLv ? 'Rutīnu iestatīšana' : 'Routines Setup'}
               >
-                <Flame className="w-3.5 h-3.5 text-amber-700" />
-                <span className="hidden sm:inline">{isDe ? 'Routinen' : 'Routines'}</span>
+                <Flame className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span className="hidden md:inline">{isDe ? 'Routinen' : 'Routines'}</span>
               </button>
             )}
 
@@ -240,7 +235,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 px-2.5 py-1 rounded-xl transition-colors cursor-pointer"
                 title={isDe ? 'Einstellungen anpassen' : isLv ? 'Mainīt iestatījumus' : 'Adjust settings'}
               >
                 {isDe ? 'Optionen' : isLv ? 'Iestatījumi' : 'Options'}
@@ -251,10 +246,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <button
                 type="button"
                 onClick={onSwitchToFreeMode}
-                className="text-[11px] font-medium text-stone-500 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 px-2.5 py-1 rounded-xl transition-colors cursor-pointer hidden lg:inline"
                 title={isDe ? 'Zurück zur freien Tagesansicht' : isLv ? 'Atpakaļ uz brīvo dienas skatu' : 'Back to free daily view'}
               >
-                {isDe ? 'Frei nutzen' : isLv ? 'Brīvs režīms' : 'Free Mode'}
+                {isDe ? 'Frei' : isLv ? 'Brīvs' : 'Free Mode'}
               </button>
             )}
 
@@ -264,10 +259,12 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 hapticSelection();
                 setIsExpanded(!isExpanded);
               }}
-              className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 text-xs font-semibold interactive-spring"
+              className="p-1.5 sm:px-2.5 sm:py-1 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-stone-600 hover:text-[#2E4736] transition-colors cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold interactive-spring shadow-xs"
               title={isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details öffnen' : isLv ? 'Atvērt detaļas' : 'Open details')}
             >
-              <span>{isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details' : isLv ? 'Detaļas' : 'Details')}</span>
+              <span className="hidden sm:inline">
+                {isExpanded ? (isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse') : (isDe ? 'Details' : isLv ? 'Detaļas' : 'Details')}
+              </span>
               {isExpanded ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -275,6 +272,16 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               )}
             </button>
           </div>
+        </div>
+
+        {/* Title and Subtitle with Full Width */}
+        <div className="mt-3.5 space-y-1">
+          <h2 className="text-xl sm:text-2xl font-editorial font-bold text-[#1C261F] leading-snug">
+            {currentDayData.title}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#556358] font-medium leading-relaxed max-w-3xl">
+            {currentDayData.subtitle} — <span className="text-[#2E4736] font-semibold">{currentDayData.coreFocus}</span>
+          </p>
         </div>
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
