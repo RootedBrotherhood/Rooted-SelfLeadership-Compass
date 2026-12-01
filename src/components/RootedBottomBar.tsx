@@ -9,9 +9,9 @@ import {
 import { Language, AppMode } from '../types';
 
 interface RootedBottomBarProps {
-  activeTab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings';
+  activeTab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings';
   appMode: AppMode;
-  onSelectTab: (tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'settings') => void;
+  onSelectTab: (tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings') => void;
   onOpenMobileNav: () => void;
   language?: Language;
 }

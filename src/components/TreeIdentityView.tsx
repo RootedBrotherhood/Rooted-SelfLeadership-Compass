@@ -35,6 +35,7 @@ interface TreeIdentityViewProps {
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
+  onOpenBook?: (chapterId?: string) => void;
 }
 
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
@@ -47,6 +48,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
+  onOpenBook,
 }) => {
   const t = getT(language);
   const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
@@ -655,7 +657,33 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             )}
 
-            <div className="text-center pt-2">
+            <div className="text-center pt-2 space-y-2">
+              {onOpenBook && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const skillMap: Record<string, string> = {
+                      'skill-grounding': 'kapitel-1-die-wurzeln',
+                      'skill-values': 'kapitel-2-das-innere-gesetz',
+                      'skill-return': 'kapitel-3-die-schamfreie-rueckkehr',
+                      'skill-book': 'kapitel-1-die-wurzeln',
+                    };
+                    const chapterId = skillMap[selectedSkill.id] || 'kapitel-1-die-wurzeln';
+                    setSelectedSkill(null);
+                    onOpenBook(chapterId);
+                  }}
+                  className="w-full py-2.5 px-3 bg-[#EAF0EB] hover:bg-[#D7E4D9] text-[#2E4736] text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>
+                    {isDe
+                      ? 'Passendes Buchkapitel lesen & anhören'
+                      : isLv
+                      ? 'Lasīt un klausīties nodaļu'
+                      : 'Read & Listen to Book Chapter'}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setSelectedSkill(null)}
