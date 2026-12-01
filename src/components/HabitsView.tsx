@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Habit, Goal, Language, RoutineType } from '../types';
+import { Habit, Goal, Language, RoutineType, IdentityProfile, SkillNode } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
 import {
@@ -15,11 +15,14 @@ import {
   Briefcase,
   ShieldCheck,
   RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 
 interface HabitsViewProps {
   habits: Habit[];
   goals: Goal[];
+  identity?: IdentityProfile;
+  skills?: SkillNode[];
   language?: Language;
   onSaveHabit: (habit: Partial<Habit>) => void;
   onDeleteHabit: (habitId: string) => void;
@@ -29,6 +32,8 @@ interface HabitsViewProps {
 export const HabitsView: React.FC<HabitsViewProps> = ({
   habits,
   goals,
+  identity,
+  skills,
   language = 'en',
   onSaveHabit,
   onDeleteHabit,
@@ -42,6 +47,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
+  const [recentReward, setRecentReward] = useState<{ habitId: string; date: string; text: string } | null>(null);
 
   // Form State
   const [title, setTitle] = useState('');
@@ -50,11 +56,31 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [frequency, setFrequency] = useState<'daily' | 'weekdays' | 'weekends'>('daily');
   const [category, setCategory] = useState<'grounding' | 'body' | 'mind' | 'focus'>('grounding');
   const [goalId, setGoalId] = useState<string>('');
+  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>('');
   const [abstinenceStartDate, setAbstinenceStartDate] = useState(getLocalDateString());
   const [cleanDaysTarget, setCleanDaysTarget] = useState<string>('30');
   const [reasonWhy, setReasonWhy] = useState('');
 
   const today = getLocalDateString();
+
+  const handleToggleDateWithReward = (habit: Habit, dateStr: string) => {
+    const isCompleted = habit.completedDates.includes(dateStr);
+    onToggleHabitDate(habit.id, dateStr);
+    if (!isCompleted) {
+      let rewardText = isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱';
+      if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
+        rewardText = `${isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱'} · ${habit.linkedValueIds[0]}`;
+      } else if (habit.linkedSkillId) {
+        const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
+        rewardText = `+10 XP 🌿 · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`;
+      }
+      setRecentReward({ habitId: habit.id, date: dateStr, text: rewardText });
+      setTimeout(() => {
+        setRecentReward((prev) => (prev?.habitId === habit.id && prev?.date === dateStr ? null : prev));
+      }, 2400);
+    }
+  };
 
   // Die letzten 7 Tage berechnen für die Konsistenz-Historie
   const past7Days = Array.from({ length: 7 }, (_, i) => {
@@ -90,6 +116,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setFrequency('daily');
     setCategory(initialType === 'work' ? 'focus' : 'grounding');
     setGoalId('');
+    setSelectedValues([]);
+    setSelectedSkillId('');
     setAbstinenceStartDate(today);
     setCleanDaysTarget('30');
     setReasonWhy('');
@@ -104,6 +132,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setFrequency(h.frequency);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
+    setSelectedValues(h.linkedValueIds || []);
+    setSelectedSkillId(h.linkedSkillId || '');
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
     setReasonWhy(h.reasonWhy || '');
@@ -139,6 +169,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       frequency,
       category,
       goalId: goalId || undefined,
+      linkedValueIds: selectedValues.length > 0 ? selectedValues : undefined,
+      linkedSkillId: selectedSkillId || undefined,
       abstinenceStartDate: routineType === 'abstinence' ? abstinenceStartDate : undefined,
       cleanDaysTarget:
         routineType === 'abstinence' && cleanDaysTarget ? parseInt(cleanDaysTarget, 10) : undefined,
@@ -371,6 +403,34 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       )}
                     </div>
 
+                    {/* Linked Values and Skill Badges */}
+                    {((habit.linkedValueIds && habit.linkedValueIds.length > 0) || habit.linkedSkillId) && (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                        {habit.linkedValueIds?.map((val) => (
+                          <span
+                            key={val}
+                            className="text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-1"
+                            title={isEn ? `Rooted in value: ${val}` : `Verwurzelt im Wert: ${val}`}
+                          >
+                            <span>🌱</span>
+                            <span>{val}</span>
+                          </span>
+                        ))}
+                        {habit.linkedSkillId && (() => {
+                          const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
+                          return (
+                            <span
+                              className="text-[10px] font-medium text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-1"
+                              title={isEn ? `Nourishes skill: ${matchedSkill?.title || habit.linkedSkillId}` : `Stärkt Skill: ${matchedSkill?.title || habit.linkedSkillId}`}
+                            >
+                              <span>🌿</span>
+                              <span>{matchedSkill?.title || habit.linkedSkillId}</span>
+                            </span>
+                          );
+                        })()}
+                      </div>
+                    )}
+
                     {habit.description && (
                       <p className="text-xs text-[#556358]">{habit.description}</p>
                     )}
@@ -400,11 +460,19 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
                   {/* Right Side: Buttons */}
                   <div className="flex items-center gap-2 self-end sm:self-auto flex-shrink-0">
+                    {/* Floating Reward Feedback */}
+                    {recentReward?.habitId === habit.id && (
+                      <span className="animate-fade-in inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#2E4736] text-white shadow-xs">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                        <span>{recentReward.text}</span>
+                      </span>
+                    )}
+
                     {isAbstinence ? (
                       <>
                         <button
                           type="button"
-                          onClick={() => onToggleHabitDate(habit.id, today)}
+                          onClick={() => handleToggleDateWithReward(habit, today)}
                           className={`px-3 py-1.5 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                             isCompletedToday
                               ? 'bg-[#2E4736] text-white shadow-sm'
@@ -432,7 +500,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     ) : (
                       <button
                         type="button"
-                        onClick={() => onToggleHabitDate(habit.id, today)}
+                        onClick={() => handleToggleDateWithReward(habit, today)}
                         className={`px-3 py-1.5 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                           isCompletedToday
                             ? 'bg-[#2E4736] text-white shadow-sm'
@@ -521,7 +589,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             <button
                               key={dateStr}
                               type="button"
-                              onClick={() => onToggleHabitDate(habit.id, dateStr)}
+                              onClick={() => handleToggleDateWithReward(habit, dateStr)}
                               className={`w-6 h-6 rounded-md flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer ${
                                 done
                                   ? 'bg-[#2E4736] text-white shadow-xs'
@@ -542,7 +610,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             <button
                               key={dateStr}
                               type="button"
-                              onClick={() => onToggleHabitDate(habit.id, dateStr)}
+                              onClick={() => handleToggleDateWithReward(habit, dateStr)}
                               className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] transition-all cursor-pointer ${
                                 done
                                   ? 'bg-[#2E4736] text-white font-bold shadow-2xs'
@@ -783,6 +851,101 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         {g.title}
                       </option>
                     ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Core Values Connection */}
+              {identity?.values && identity.values.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
+                    {isEn ? 'Embodied Core Values (Vitality 🌱)' : isLv ? 'Iemiesotās pamatvērtības (Vitalitāte 🌱)' : 'Verkörperte Kernwerte (Vitalität 🌱)'}
+                  </label>
+                  <p className="text-[11px] text-[#556358] mb-1.5">
+                    {isEn
+                      ? 'Every completed day nourishes the vitality of these values in your identity tree.'
+                      : isLv
+                      ? 'Katra izpildītā diena stiprina šo vērtību vitalitāti tavā identitātes kokā.'
+                      : 'Jeder erledigte Tag stärkt die Vitalität dieser Werte in deinem Identitäts-Baum.'}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {identity.values.map((val) => {
+                      const isSelected = selectedValues.includes(val);
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedValues(selectedValues.filter((v) => v !== val));
+                            } else {
+                              setSelectedValues([...selectedValues, val]);
+                            }
+                          }}
+                          className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                            isSelected
+                              ? 'bg-[#2E4736] text-white border-[#2E4736] font-medium shadow-xs'
+                              : 'bg-white text-[#556358] border-[#DDD6C8] hover:border-[#2E4736]/40'
+                          }`}
+                        >
+                          <span>🌱</span>
+                          <span>{val}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Skill Tree Connection */}
+              {skills && skills.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
+                    {isEn ? 'Skill Tree Node (Bonus XP 🌿)' : isLv ? 'Prasmju koka mezgls (Bonusa XP 🌿)' : 'Skill-Tree Knoten (Bonus-XP 🌿)'}
+                  </label>
+                  <p className="text-[11px] text-[#556358] mb-1.5">
+                    {isEn
+                      ? 'Link this routine to a skill node to earn mastery XP on completion.'
+                      : isLv
+                      ? 'Piesaisti šo rutīnu prasmju mezglam, lai nopelnītu meistarības XP.'
+                      : 'Verknüpfe diese Routine mit einer Fähigkeit, um Meisterschafts-XP zu sammeln.'}
+                  </p>
+                  <select
+                    value={selectedSkillId}
+                    onChange={(e) => setSelectedSkillId(e.target.value)}
+                    className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
+                  >
+                    <option value="">{isEn ? 'No skill linked' : isLv ? 'Nav piesaistīta prasme' : 'Kein Skill verknüpft'}</option>
+                    <optgroup label={isEn ? 'Roots (Identity & Values)' : isLv ? 'Saknes (Identitāte)' : 'Wurzeln (Identität & Werte)'}>
+                      {skills.filter((s) => s.category === 'roots').map((s) => (
+                        <option key={s.id} value={s.id}>
+                          🌱 {s.title} (Lvl {s.level})
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={isEn ? 'Trunk (Focus & Habits)' : isLv ? 'Stumbrs (Fokuss)' : 'Stamm (Fokus & Gewohnheiten)'}>
+                      {skills.filter((s) => s.category === 'trunk').map((s) => (
+                        <option key={s.id} value={s.id}>
+                          🪵 {s.title} (Lvl {s.level})
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label={isEn ? 'Crown (Outreach & Expression)' : isLv ? 'Vainags (Meistarība)' : 'Krone (Ausdruck & Meisterschaft)'}>
+                      {skills.filter((s) => s.category === 'crown').map((s) => (
+                        <option key={s.id} value={s.id}>
+                          🌿 {s.title} (Lvl {s.level})
+                        </option>
+                      ))}
+                    </optgroup>
+                    {skills.filter((s) => s.category === 'custom').length > 0 && (
+                      <optgroup label={isEn ? 'Custom Skills' : isLv ? 'Pielāgotas prasmes' : 'Eigene Skills'}>
+                        {skills.filter((s) => s.category === 'custom').map((s) => (
+                          <option key={s.id} value={s.id}>
+                            ✨ {s.title} (Lvl {s.level})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                 </div>
               )}

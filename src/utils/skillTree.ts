@@ -1,4 +1,4 @@
-import { RootedState, SkillNode, Language } from '../types';
+import { RootedState, SkillNode, Language, ValueVitality, TreeZone } from '../types';
 
 /**
  * Errechnet dynamisch alle Skill-Tree-Knoten basierend auf dem echten Fortschritt des Nutzers
@@ -10,6 +10,23 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   const totalHabitCompletions = habits.reduce((acc, h) => acc + (h.completedDates?.length || 0), 0);
   const totalReviews = Object.keys(reviews || {}).length;
   const totalCheckIns = Object.keys(checkIns || {}).length;
+
+  // Habit Completions nach verknüpften Skills aufschlüsseln
+  const completionsBySkillId: Record<string, number> = {};
+  habits.forEach((h) => {
+    if (h.linkedSkillId) {
+      completionsBySkillId[h.linkedSkillId] =
+        (completionsBySkillId[h.linkedSkillId] || 0) + (h.completedDates?.length || 0);
+    }
+  });
+
+  // Habit Completions mit verknüpften Kernwerten (Identity Values)
+  const valueHabitCompletions = habits.reduce((acc, h) => {
+    if (h.linkedValueIds && h.linkedValueIds.length > 0) {
+      return acc + (h.completedDates?.length || 0);
+    }
+    return acc;
+  }, 0);
 
   // Commitment Logs zählen
   const bookCommitment = commitments.find((c) => c.category === 'book' || c.id === 'c-book');
@@ -33,42 +50,53 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
     return { level, progress };
   };
 
-  // Wurzel 1: Werte-Klarheit
+  // Wurzel 1: Werte-Klarheit (wächst durch hinterlegte Werte + tägliche habit-Verstärkung)
   const valuesCount = identity.values?.length || 0;
-  const valStats = calcLevelAndProgress(valuesCount * 2, 4);
+  const valueBonus = Math.floor(valueHabitCompletions / 2) + (completionsBySkillId['skill-values'] || 0);
+  const valStats = calcLevelAndProgress(valuesCount * 2 + valueBonus, 4);
 
   // Wurzel 2: Innere Ausrichtung & Glaubenssätze
-  const beliefPoints = (identity.empoweringBeliefs ? 3 : 0) + (identity.targetIdentity ? 2 : 0);
+  const groundingBonus = completionsBySkillId['skill-grounding'] || 0;
+  const beliefPoints = (identity.empoweringBeliefs ? 3 : 0) + (identity.targetIdentity ? 2 : 0) + Math.floor(groundingBonus / 2);
   const beliefStats = calcLevelAndProgress(beliefPoints, 3);
 
   // Wurzel 3: Schamfreie Rückkehr
-  const returnStats = calcLevelAndProgress(totalActiveDays, 4);
+  const returnBonus = completionsBySkillId['skill-return'] || 0;
+  const returnStats = calcLevelAndProgress(totalActiveDays + Math.floor(returnBonus / 2), 4);
 
   // Stamm 1: Morgen-Klarheit
-  const morningHabitsCount = habits.filter((h) => h.category === 'grounding' || h.routineType === 'personal').length;
-  const morningStats = calcLevelAndProgress(totalCheckIns * 2 + morningHabitsCount, 4);
+  const morningHabitsCount = habits.filter((h) => h.category === 'grounding' || h.routineType === 'personal' || h.linkedSkillId === 'skill-morning').length;
+  const morningBonus = completionsBySkillId['skill-morning'] || 0;
+  const morningStats = calcLevelAndProgress(totalCheckIns * 2 + morningHabitsCount + morningBonus, 4);
 
   // Stamm 2: Beständigkeit im Alltag
-  const habitStats = calcLevelAndProgress(totalHabitCompletions, 6);
+  const consistencyBonus = completionsBySkillId['skill-consistency'] || 0;
+  const habitStats = calcLevelAndProgress(totalHabitCompletions + consistencyBonus, 6);
 
   // Stamm 3: Abend-Frieden & Loslassen
-  const eveningStats = calcLevelAndProgress(totalReviews * 3, 5);
-
-  // Krone 1: Buch & Philosophie
-  const bookStats = calcLevelAndProgress(bookLogs * 2 + 1, 4);
-
-  // Krone 2: Rooted Brotherhood
-  const brotherStats = calcLevelAndProgress(brotherhoodLogs * 2 + 1, 4);
-
-  // Krone 3: Authentische Stimme & YouTube
-  const youtubeStats = calcLevelAndProgress(youtubeLogs * 2 + 1, 4);
+  const eveningBonus = completionsBySkillId['skill-evening'] || 0;
+  const eveningStats = calcLevelAndProgress(totalReviews * 3 + eveningBonus, 5);
 
   // Krone 0 (Universal Reset): Fokus & Grenzen
   const focusCount = Object.values(checkIns || {}).filter((c) => c.keyStep).length;
-  const focusStats = calcLevelAndProgress(focusCount * 2 + 1, 4);
+  const focusBonus = completionsBySkillId['skill-focus-action'] || 0;
+  const focusStats = calcLevelAndProgress(focusCount * 2 + 1 + focusBonus, 4);
+
+  // Krone 1: Buch & Philosophie
+  const bookBonus = completionsBySkillId['skill-book'] || 0;
+  const bookStats = calcLevelAndProgress(bookLogs * 2 + 1 + bookBonus, 4);
+
+  // Krone 2: Rooted Brotherhood
+  const brotherBonus = completionsBySkillId['skill-brotherhood'] || 0;
+  const brotherStats = calcLevelAndProgress(brotherhoodLogs * 2 + 1 + brotherBonus, 4);
+
+  // Krone 3: Authentische Stimme & YouTube
+  const youtubeBonus = completionsBySkillId['skill-youtube'] || 0;
+  const youtubeStats = calcLevelAndProgress(youtubeLogs * 2 + 1 + youtubeBonus, 4);
 
   // Krone 4: Echte Selbstfürsorge
-  const selfcareStats = calcLevelAndProgress(selfcareLogs * 2 + 1, 4);
+  const selfcareBonus = completionsBySkillId['skill-selfcare'] || 0;
+  const selfcareStats = calcLevelAndProgress(selfcareLogs * 2 + 1 + selfcareBonus, 4);
 
   const defaultSkills: SkillNode[] = [
     // --- WURZELN (Roots: Wer bin ich? & Innere Haltung) ---
@@ -232,12 +260,18 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
     },
   ];
 
-  // Benutzerdefinierte Skills mergen
+  // Benutzerdefinierte Skills mergen (inkl. Habit-Bonus XP)
   const merged = [...defaultSkills];
   for (const custom of customSkills) {
     const existingIdx = merged.findIndex((s) => s.id === custom.id);
+    const customBonus = completionsBySkillId[custom.id] || 0;
+    const basePts = (custom.level - 1) * 3 + Math.round(((custom.progress || 0) / 100) * 3);
+    const customStats = customBonus > 0 ? calcLevelAndProgress(basePts + customBonus, 3) : { level: custom.level, progress: custom.progress };
+
     const customWithScope: SkillNode = {
       ...custom,
+      level: customStats.level,
+      progress: customStats.progress,
       scope: custom.scope || 'personal',
     };
     if (existingIdx >= 0) {
@@ -248,6 +282,90 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   }
 
   return merged;
+};
+
+/**
+ * Berechnet Vitalitäts- und Nourishment-Statistiken der Kernwerte basierend auf echten Habit-Ausführungen
+ * (letzte 7 Tage, 30 Tage, Gesamt)
+ */
+export const calculateValueVitality = (state: RootedState, referenceDate?: string): ValueVitality[] => {
+  const { identity, habits } = state;
+  const values = identity.values || [];
+  const ref = referenceDate || new Date().toISOString().split('T')[0];
+
+  const refDateObj = new Date(ref);
+
+  const d7 = new Date(refDateObj);
+  d7.setDate(d7.getDate() - 6);
+  const cutoff7d = d7.toISOString().split('T')[0];
+
+  const d30 = new Date(refDateObj);
+  d30.setDate(d30.getDate() - 29);
+  const cutoff30d = d30.toISOString().split('T')[0];
+
+  return values.map((val) => {
+    // Finde Gewohnheiten, die diesen Kernwert explizit verkörpern
+    const linkedHabits = (habits || []).filter(
+      (h) => h.linkedValueIds && h.linkedValueIds.includes(val)
+    );
+
+    let completions7d = 0;
+    let completions30d = 0;
+    let totalCompletions = 0;
+    let lastNourishedDate: string | undefined;
+
+    linkedHabits.forEach((h) => {
+      const dates = h.completedDates || [];
+      dates.forEach((dateStr) => {
+        totalCompletions++;
+        if (dateStr >= cutoff7d && dateStr <= ref) {
+          completions7d++;
+        }
+        if (dateStr >= cutoff30d && dateStr <= ref) {
+          completions30d++;
+        }
+        if (!lastNourishedDate || dateStr > lastNourishedDate) {
+          lastNourishedDate = dateStr;
+        }
+      });
+    });
+
+    // Vitalitäts-Score (0-100%): Orientiert an Beständigkeit der letzten 7 Tage
+    const target7d = Math.max(1, linkedHabits.length * 3);
+    const vitalityScore = linkedHabits.length === 0
+      ? 0
+      : Math.min(100, Math.round((completions7d / target7d) * 100));
+
+    let status: 'blooming' | 'growing' | 'resting' = 'resting';
+    if (completions7d >= 3 || (completions7d >= 1 && lastNourishedDate === ref)) {
+      status = 'blooming';
+    } else if (completions7d >= 1 || completions30d >= 2) {
+      status = 'growing';
+    }
+
+    return {
+      value: val,
+      completions7d,
+      completions30d,
+      totalCompletions,
+      lastNourishedDate,
+      linkedHabits,
+      vitalityScore,
+      status,
+    };
+  });
+};
+
+/**
+ * Gibt eine sortierte Liste aller verfügbaren Skill-Tree-Knoten für Dropdowns/Auswahl zurück
+ */
+export const getAvailableSkillNodes = (state: RootedState): { id: string; title: string; zone: TreeZone }[] => {
+  const skills = calculateSkillTree(state);
+  return skills.map((s) => ({
+    id: s.id,
+    title: s.title,
+    zone: s.zone,
+  }));
 };
 
 export const getSkillLevelLabel = (level: number, language: Language = 'de'): string => {

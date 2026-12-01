@@ -33,6 +33,7 @@ import {
 } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
 import { getT } from './utils/i18n';
+import { calculateSkillTree } from './utils/skillTree';
 import { TreeMetaphor } from './components/TreeMetaphor';
 import { TreeIdentityView } from './components/TreeIdentityView';
 import { TimelineView } from './components/TimelineView';
@@ -105,6 +106,9 @@ export const App: React.FC = () => {
   // Einklappbare Sektionen im Tagesbereich
   const [isCheckInOpen, setIsCheckInOpen] = useState(true);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
+
+  // Skill-Tree und Wachstumsberechnung
+  const skills = React.useMemo(() => calculateSkillTree(state), [state]);
 
   // Immer in LocalStorage persistieren bei State-Änderungen
   useEffect(() => {
@@ -1366,6 +1370,8 @@ export const App: React.FC = () => {
               date={selectedDate}
               habits={state.habits}
               goals={state.goals}
+              identity={state.identity}
+              skills={skills}
               language={state.language}
               onToggleHabit={handleToggleHabitForDate}
               onOpenHabitsTab={() => setActiveTab('habits')}
@@ -1471,6 +1477,8 @@ export const App: React.FC = () => {
             <HabitsView
               habits={state.habits}
               goals={state.goals}
+              identity={state.identity}
+              skills={skills}
               language={state.language}
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}

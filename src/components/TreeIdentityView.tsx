@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
-import { calculateSkillTree, getSkillLevelLabel } from '../utils/skillTree';
+import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getT } from '../utils/i18n';
 import {
   Shield,
@@ -81,6 +81,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     const matchesScope = selectedScope === 'all' || itemScope === selectedScope;
     return matchesZone && matchesScope;
   });
+
+  // Dynamische Vitalitäts- und Verwurzelungsberechnung für Kernwerte
+  const valueVitalities = calculateValueVitality(state);
 
   const isDe = language === 'de';
   const isLv = language === 'lv';
@@ -473,6 +476,148 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             </div>
 
+            {/* Wurzeln gestärkt durch deine Routinen (Value Vitality & Habit Reinforcement) */}
+            {valueVitalities.length > 0 && (
+              <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[#1C261F]">
+                    <span className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736]">
+                      <Sprout className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider">
+                        {isDe
+                          ? 'Wurzeln gestärkt durch deine Routinen'
+                          : isLv
+                          ? 'Saknes, ko stiprina tavas rutīnas'
+                          : 'Roots Nourished by Your Routines'}
+                      </h4>
+                      <p className="text-[11px] text-stone-500">
+                        {isDe
+                          ? 'Vitalität deiner Werte basierend auf deinen täglichen Gewohnheiten der letzten 7 & 30 Tage.'
+                          : isLv
+                          ? 'Vērtību vitalitāte balstoties uz taviem ikdienas ieradumiem.'
+                          : 'Vitality of your core values nurtured through daily habit completions.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {valueVitalities.map((item) => {
+                    const statusMeta =
+                      item.status === 'blooming'
+                        ? {
+                            label: isDe ? 'In Blüte 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                            bar: 'bg-emerald-600',
+                          }
+                        : item.status === 'growing'
+                        ? {
+                            label: isDe ? 'Im Wachstum 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            badge: 'bg-amber-100 text-amber-800 border-amber-200',
+                            bar: 'bg-amber-600',
+                          }
+                        : {
+                            label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
+                            badge: 'bg-stone-100 text-stone-600 border-stone-200',
+                            bar: 'bg-stone-400',
+                          };
+
+                    return (
+                      <div
+                        key={item.value}
+                        className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
+                            <span>🌱</span>
+                            <span>{item.value}</span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusMeta.badge}`}
+                          >
+                            {statusMeta.label}
+                          </span>
+                        </div>
+
+                        {/* Vitality Progress Bar */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] text-stone-500 font-medium">
+                            <span>{isDe ? 'Vitalitäts-Grad' : 'Vitality Score'}</span>
+                            <span className="font-bold text-[#1C261F]">{item.vitalityScore}%</span>
+                          </div>
+                          <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${statusMeta.bar} rounded-full transition-all duration-500`}
+                              style={{ width: `${item.vitalityScore}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Stats Breakdown */}
+                        <div className="grid grid-cols-3 gap-1.5 pt-1 text-center">
+                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
+                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
+                              {isDe ? '7 Tage' : '7 Days'}
+                            </span>
+                            <span className="text-xs font-bold text-[#1C261F]">
+                              {item.completions7d}
+                            </span>
+                          </div>
+                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
+                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
+                              {isDe ? '30 Tage' : '30 Days'}
+                            </span>
+                            <span className="text-xs font-bold text-[#1C261F]">
+                              {item.completions30d}
+                            </span>
+                          </div>
+                          <div className="bg-white/80 p-1.5 rounded-lg border border-[#DDD6C8]/60">
+                            <span className="text-[9px] text-stone-500 block uppercase tracking-wider">
+                              {isDe ? 'Gesamt' : 'Total'}
+                            </span>
+                            <span className="text-xs font-bold text-[#2E4736]">
+                              {item.totalCompletions}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Linked Habits */}
+                        <div className="pt-1">
+                          <span className="text-[10px] text-stone-500 block mb-1">
+                            {isDe ? 'Nährende Routinen:' : 'Nourishing Routines:'}
+                          </span>
+                          {item.linkedHabits.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {item.linkedHabits.map((h) => (
+                                <span
+                                  key={h.id}
+                                  className="text-[10px] font-medium bg-white px-2 py-0.5 rounded-md border border-[#DDD6C8] text-[#1C261F] inline-flex items-center gap-1"
+                                >
+                                  <span>✓</span>
+                                  <span>{h.title}</span>
+                                  <span className="text-[9px] text-emerald-700 font-bold">
+                                    ({h.completedDates.length}x)
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-[10px] italic text-stone-400">
+                              {isDe
+                                ? 'Noch keine Routine verknüpft (im Gewohnheiten-Tab zuweisen)'
+                                : 'No routine linked yet (assign in Habits tab)'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Identity Shift: Aktueller Zustand vs Ziel-Identität */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
@@ -654,6 +799,58 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 </p>
               </div>
             )}
+
+            {/* If skill-values is selected, show Core Value Vitality Overview */}
+            {selectedSkill.id === 'skill-values' && valueVitalities.length > 0 && (
+              <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
+                  {isDe ? '🌱 Vitalität der Kernwerte' : isLv ? '🌱 Pamatvērtību vitalitāte' : '🌱 Core Value Vitality'}
+                </span>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  {valueVitalities.map((vv) => (
+                    <div
+                      key={vv.value}
+                      className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span>{vv.status === 'blooming' ? '🌺' : vv.status === 'growing' ? '🌱' : '🍂'}</span>
+                        <span className="font-semibold text-[#1C261F]">{vv.value}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px]">
+                        <span className="text-stone-500">{vv.completions7d}x / 7d</span>
+                        <span className="font-bold text-[#2E4736]">{vv.vitalityScore}%</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* If habits are linked directly to this skill */}
+            {(() => {
+              const linkedHabits = state.habits.filter((h) => h.linkedSkillId === selectedSkill.id);
+              if (linkedHabits.length === 0) return null;
+              return (
+                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
+                    {isDe ? '🌿 Nährende Routinen für diese Fähigkeit' : isLv ? '🌿 Rutīnas šai prasmei' : '🌿 Routines Nourishing this Skill'}
+                  </span>
+                  <div className="space-y-1">
+                    {linkedHabits.map((lh) => (
+                      <div
+                        key={lh.id}
+                        className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
+                      >
+                        <span className="font-medium text-[#1C261F]">✓ {lh.title}</span>
+                        <span className="text-[10px] text-[#2E4736] font-bold">
+                          {lh.completedDates.length} {isDe ? 'Abschlüsse' : isLv ? 'pabeigti' : 'completions'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="text-center pt-2">
               <button
