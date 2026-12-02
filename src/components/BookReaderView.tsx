@@ -268,8 +268,8 @@ function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
 const CHAPTER_GROUPS = [
   {
     id: 'einstieg',
-    label: 'Einstieg',
-    chapters: BOOK_CHAPTERS.filter((ch) => ch.id === 'prolog'),
+    label: 'Einstieg & Teil I',
+    chapters: BOOK_CHAPTERS.filter((ch) => ch.id === 'prolog' || ch.id === 'teil-1-einleitung'),
   },
   {
     id: 'hauptteil',
@@ -287,6 +287,7 @@ const CHAPTER_GROUPS = [
 
 function getShortChapterTag(ch: BookChapter): string {
   if (ch.id === 'prolog') return 'Prolog';
+  if (ch.id === 'teil-1-einleitung') return 'Teil I';
   if (ch.id === 'epilog') return 'Epilog';
   if (ch.id === 'meine-geschichte') return 'Bio';
   if (ch.id === 'anhang-30-tage') return 'Anhang';
@@ -950,6 +951,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <span className="text-[11px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full bg-[#EAF0EB] text-[#2E4736]">
                 {chapter.id === 'prolog'
                   ? 'Prolog'
+                  : chapter.id === 'teil-1-einleitung'
+                  ? 'Teil I'
                   : chapter.id === 'epilog'
                   ? 'Epilog'
                   : chapter.id === 'meine-geschichte'
