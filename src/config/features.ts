@@ -200,20 +200,13 @@ export const resetFeatureFlag = (featureName: FeatureKey): void => {
 
 /**
  * Resets all feature flag overrides back to pristine defaults.
+ * Note: Client-side feature flags control UI visibility only and do NOT replace server-side access control.
  */
 export const resetAllFeatureFlags = (): void => {
   if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(PILOT_STORAGE_KEY);
-    const keys: FeatureKey[] = [
-      'pilotMode',
-      'enableAudiobook',
-      'enableBookReader',
-      'enableAiChat',
-      'enableCommunityTab',
-      'enableVisionBoard',
-      'enableTreeIdentity',
-    ];
+    const keys = Object.keys(DEFAULT_FEATURES) as FeatureKey[];
     keys.forEach((k) => localStorage.removeItem(`${STORAGE_PREFIX}${k}`));
   } catch {
     // Ignore storage errors
@@ -222,6 +215,7 @@ export const resetAllFeatureFlags = (): void => {
 
 /**
  * Returns a snapshot of all resolved feature flags.
+ * Note: Client-side flags can be overridden via localStorage/URL params and are not a security boundary.
  */
 export const getFeatureFlags = (): FeatureFlags => {
   return {
@@ -232,5 +226,7 @@ export const getFeatureFlags = (): FeatureFlags => {
     enableCommunityTab: isFeatureEnabled('enableCommunityTab'),
     enableVisionBoard: isFeatureEnabled('enableVisionBoard'),
     enableTreeIdentity: isFeatureEnabled('enableTreeIdentity'),
+    enableNotionExport: isFeatureEnabled('enableNotionExport'),
+    enableDeveloperSettings: isFeatureEnabled('enableDeveloperSettings'),
   };
 };

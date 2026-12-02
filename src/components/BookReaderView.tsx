@@ -758,7 +758,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
       )}
 
       {/* TOP BAR / NAVIGATION */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-opacity-90 border-b border-[#DDD6C8]/60 transition-colors">
+      <header className={`sticky top-14 sm:top-16 z-20 ${modeTheme.bg} backdrop-blur-md bg-opacity-95 border-b border-[#DDD6C8]/60 transition-colors`}>
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           {/* Chapter Drawer Trigger Button */}
           <button
@@ -771,14 +771,14 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <List className="w-4 h-4" />
             </div>
             <div className="min-w-0 text-left">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block leading-none mb-0.5">
+              <span className={`text-[10px] font-bold uppercase tracking-wider block leading-none mb-0.5 ${modeTheme.subtext}`}>
                 Inhaltsverzeichnis
               </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#1C261F] truncate block max-w-[170px] sm:max-w-xs">
+              <span className={`text-xs sm:text-sm font-semibold truncate block max-w-[160px] sm:max-w-xs ${modeTheme.heading}`}>
                 {chapter.title}
               </span>
             </div>
-            <ChevronDown className="w-4 h-4 text-stone-500 group-hover:text-stone-900 shrink-0 transition-transform" />
+            <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${modeTheme.subtext}`} />
           </button>
 
           {/* Action Buttons */}
