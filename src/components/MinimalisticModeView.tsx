@@ -98,7 +98,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onSwitchToDashboard,
   onOpenTodayTimeline,
   onCopyNotion,
-  onOpenOnboarding,
   onUpdateResetSettings,
   onOpenSettings,
   onKickoffReset,
@@ -352,43 +351,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           >
             <span>Dashboard</span>
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Ruhige Orientierungs-Aktionen in einer eigenen sauberen Zeile */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {onOpenTour && (
-            <button
-              type="button"
-              onClick={() => onOpenTour('today')}
-              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-              title={isEn ? 'How this page works' : isLv ? 'Kā darbojas šī lapa' : 'Wie funktioniert diese Seite?'}
-            >
-              <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-              <span>{isEn ? 'Tour' : isLv ? 'Tūre' : 'Tour'}</span>
-            </button>
-          )}
-          {onOpenOnboarding && (
-            <button
-              type="button"
-              onClick={onOpenOnboarding}
-              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-              title={isEn ? 'Open Mirror & Compass introduction' : isLv ? 'Atvērt Spoguļa un Kompasa ievadu' : 'Spiegel & Kompass Einführung öffnen'}
-            >
-              <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-              <span>{isEn ? 'Mirror & Compass' : isLv ? 'Spogulis un Kompass' : 'Spiegel & Kompass'}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setIsWorkflowGuideOpen(true)}
-            className="text-xs font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
-            title={state.language === 'de' ? 'Tages-Workflow Leitfaden' : state.language === 'lv' ? 'Dienas plūsmas ceļvedis' : 'Daily Flow Guide'}
-          >
-            <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-            <span>
-              {state.language === 'de' ? 'Tagesablauf' : state.language === 'lv' ? 'Plūsma' : 'Flow Guide'}
-            </span>
           </button>
         </div>
       </div>
