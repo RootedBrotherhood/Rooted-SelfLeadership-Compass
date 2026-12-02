@@ -296,95 +296,99 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   return (
     <div className="max-w-2xl mx-auto px-4 py-4 sm:py-8 space-y-6 sm:space-y-8 animate-fade-in text-[#1C261F]">
       {/* 1. Header Toolbar & Datumsnavigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD6C8]/70 pb-4">
-        {/* Datumswechsler */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              hapticTap();
-              onSelectDate(shiftDateString(selectedDate, -1));
-            }}
-            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring"
-            title={isEn ? 'Previous day' : isLv ? 'Iepriekšējā diena' : 'Vorheriger Tag'}
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-[#2E4736]" />
-            <span className="font-serif font-bold text-sm sm:text-base text-[#1C261F] tracking-tight">
-              {formatHumanDate(selectedDate, lang)}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              hapticTap();
-              onSelectDate(shiftDateString(selectedDate, 1));
-            }}
-            className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring"
-            title={isEn ? 'Next day' : isLv ? 'Nākamā diena' : 'Nächster Tag'}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
-          {!isViewingToday && (
+      <div className="flex flex-col gap-3 border-b border-[#DDD6C8]/70 pb-4">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          {/* Datumswechsler */}
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => {
                 hapticTap();
-                onSelectDate(todayStr);
+                onSelectDate(shiftDateString(selectedDate, -1));
               }}
-              className="text-[11px] font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-2 py-0.5 rounded-full transition-colors cursor-pointer interactive-spring font-tabular"
+              className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring shrink-0"
+              title={isEn ? 'Previous day' : isLv ? 'Iepriekšējā diena' : 'Vorheriger Tag'}
             >
-              {t.toToday}
+              <ChevronLeft className="w-4 h-4" />
             </button>
-          )}
+
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Calendar className="w-4 h-4 text-[#2E4736] shrink-0" />
+              <span className="font-serif font-bold text-sm sm:text-base text-[#1C261F] tracking-tight whitespace-nowrap">
+                {formatHumanDate(selectedDate, lang)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                onSelectDate(shiftDateString(selectedDate, 1));
+              }}
+              className="p-1.5 rounded-lg border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#556358] transition-colors cursor-pointer interactive-spring shrink-0"
+              title={isEn ? 'Next day' : isLv ? 'Nākamā diena' : 'Nächster Tag'}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {!isViewingToday && (
+              <button
+                type="button"
+                onClick={() => {
+                  hapticTap();
+                  onSelectDate(todayStr);
+                }}
+                className="text-[11px] font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-2.5 py-1 rounded-full transition-colors cursor-pointer interactive-spring font-tabular whitespace-nowrap shrink-0"
+              >
+                {t.toToday}
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onSwitchToDashboard}
+            className="text-xs font-medium text-[#556358] hover:text-[#1C261F] bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs whitespace-nowrap shrink-0"
+          >
+            <span>Dashboard</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Ruhige Orientierungs-Aktionen in einer eigenen sauberen Zeile */}
+        <div className="flex items-center gap-2 flex-wrap">
           {onOpenTour && (
             <button
               type="button"
               onClick={() => onOpenTour('today')}
-              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
               title={isEn ? 'How this page works' : isLv ? 'Kā darbojas šī lapa' : 'Wie funktioniert diese Seite?'}
             >
-              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span className="hidden sm:inline">{isEn ? 'Tour' : isLv ? 'Tūre' : 'Tour'}</span>
+              <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
+              <span>{isEn ? 'Tour' : isLv ? 'Tūre' : 'Tour'}</span>
             </button>
           )}
           {onOpenOnboarding && (
             <button
               type="button"
               onClick={onOpenOnboarding}
-              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              className="text-xs font-semibold text-[#2E4736] bg-[#EDE8DE] hover:bg-[#DDD6C8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
               title={isEn ? 'Open Mirror & Compass introduction' : isLv ? 'Atvērt Spoguļa un Kompasa ievadu' : 'Spiegel & Kompass Einführung öffnen'}
             >
-              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span className="hidden sm:inline">{isEn ? 'Mirror & Compass' : isLv ? 'Spogulis un Kompass' : 'Spiegel & Kompass'}</span>
+              <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
+              <span>{isEn ? 'Mirror & Compass' : isLv ? 'Spogulis un Kompass' : 'Spiegel & Kompass'}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setIsWorkflowGuideOpen(true)}
-            className="text-xs font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            className="text-xs font-semibold text-[#2E4736] bg-[#EAF0EB] hover:bg-[#D5E3D8] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
             title={state.language === 'de' ? 'Tages-Workflow Leitfaden' : state.language === 'lv' ? 'Dienas plūsmas ceļvedis' : 'Daily Flow Guide'}
           >
-            <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-            <span className="hidden sm:inline">
-              {state.language === 'de' ? 'Tages-Ablauf' : state.language === 'lv' ? 'Plūsma' : 'Flow Guide'}
+            <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
+            <span>
+              {state.language === 'de' ? 'Tagesablauf' : state.language === 'lv' ? 'Plūsma' : 'Flow Guide'}
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={onSwitchToDashboard}
-            className="text-xs font-medium text-[#556358] hover:text-[#1C261F] bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] px-3 py-1.5 rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
-          >
-            <span>Dashboard</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
