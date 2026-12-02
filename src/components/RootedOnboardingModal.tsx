@@ -87,6 +87,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   }, [initialMode]);
 
   useEffect(() => {
+    if (isOpen) {
+      setStep(1);
+      setTreeZoneFilter('all');
+      setAuthError(null);
+      setAuthInfo(null);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onClose) {
         onClose();

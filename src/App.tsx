@@ -47,7 +47,6 @@ import { DailyCheckInCard } from './components/DailyCheckInCard';
 import { DailyReviewCard } from './components/DailyReviewCard';
 import { HabitsView } from './components/HabitsView';
 import { HabitChecklistCard } from './components/HabitChecklistCard';
-import { CommitmentsView } from './components/CommitmentsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
 import { SettingsBackupView } from './components/SettingsBackupView';
@@ -77,7 +76,6 @@ import {
   Copy,
   Minimize2,
   Maximize2,
-  Flame,
   Cloud,
   Calendar,
   Bot,
@@ -1379,6 +1377,7 @@ export const App: React.FC = () => {
           state={state}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
+          onToggleHabit={handleToggleHabitForDate}
           onToggleCommitmentAction={handleToggleCommitmentAction}
           onToggleCompleteItem={handleToggleComplete}
           onDeleteItem={handleDeleteItem}
@@ -1651,7 +1650,6 @@ export const App: React.FC = () => {
               { id: 'goals' as const, label: t.tabGoals, icon: Target },
               { id: 'tree' as const, label: t.tabTree, icon: Compass },
               { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Audio', icon: BookOpen },
-              { id: 'commitments' as const, label: 'Commitments', icon: Flame },
               { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
             ].map((item) => {
               const Icon = item.icon;
@@ -1826,33 +1824,26 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: Commitments & Actions */}
-        {activeTab === 'commitments' && (
-          <div className="animate-fade-in">
-            <CommitmentsView
-              commitments={state.commitments}
-              selectedDate={selectedDate}
-              language={state.language}
-              onToggleCommitmentAction={handleToggleCommitmentAction}
-              onSaveCommitment={handleSaveCommitment}
-              onDeleteCommitment={handleDeleteCommitment}
-            />
-          </div>
-        )}
-
-        {/* Tab 3 & 5: Ziele & Vision Board (vereint) */}
-        {(activeTab === 'goals' || activeTab === 'vision') && (
+        {/* Tab 3 & 5: Ziele, Commitments & Vision Board (vereint) */}
+        {(activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
           <div className="animate-fade-in">
             <GoalsVisionView
               goals={state.goals}
               items={state.items}
               visionItems={state.visionItems}
+              habits={state.habits}
+              commitments={state.commitments}
+              identityValues={state.identity.values}
               language={state.language}
               initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
               onSaveGoal={handleSaveGoal}
               onDeleteGoal={handleDeleteGoal}
               onCreateStepForGoal={handleCreateStepForGoal}
               onToggleCompleteItem={handleToggleComplete}
+              onAddHabit={handleSaveHabit}
+              onSaveCommitment={handleSaveCommitment}
+              onDeleteCommitment={handleDeleteCommitment}
+              onToggleCommitmentAction={handleToggleCommitmentAction}
               onSaveVisionItem={handleSaveVisionItem}
               onDeleteVisionItem={handleDeleteVisionItem}
               onSetDailyAnchor={handleSetDailyAnchor}

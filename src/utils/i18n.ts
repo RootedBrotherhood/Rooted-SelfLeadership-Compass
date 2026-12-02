@@ -110,12 +110,12 @@ export const translations = {
     
     // Habits & Routines
     habitsTitle: 'Rituals, Routines & Life Pillars',
-    habitsSubtitle: 'Your daily anchors across Wellbeing, Work & Focus, Grounding, Connection, and Clarity — always without pressure or guilt.',
+    habitsSubtitle: 'Your daily anchors across Selfcare, Work & Focus, Body & Grounding, and Connection — always without pressure or guilt.',
     addHabitBtn: 'Add routine',
-    catGrounding: 'Grounding & Home',
-    catBody: 'Body & Vitality',
-    catMind: 'Mind & Clarity',
-    catFocus: 'Focus & Execution',
+    catGrounding: 'Body & Grounding',
+    catBody: 'Body & Grounding',
+    catMind: 'Selfcare',
+    catFocus: 'Work & Focus',
     
     // Commitments
     commitmentsTitle: 'Commitments & Daily Actions',
@@ -292,12 +292,12 @@ export const translations = {
     
     // Habits & Routines
     habitsTitle: 'Rituale, Routinen & Lebensbereiche',
-    habitsSubtitle: 'Deine Gewohnheiten geben dir Halt. Aufgeteilt in Wellbeing, Work & Fokus, Erdung, Connection und achtsame Tage in Klarheit – stets ohne Versagensdruck oder Schuldgefühle.',
+    habitsSubtitle: 'Deine Routinen geben dir Halt – aufgeteilt in Selbstfürsorge, Arbeit & Fokus, Körper & Erdung sowie Beziehung & Umfeld, stets ohne Versagensdruck oder Schuldgefühle.',
     addHabitBtn: 'Eintrag hinzufügen',
-    catGrounding: 'Erdung & Zuhause',
-    catBody: 'Körper & Vitalität',
-    catMind: 'Geist & Seele',
-    catFocus: 'Fokus & Tun',
+    catGrounding: 'Körper & Erdung',
+    catBody: 'Körper & Erdung',
+    catMind: 'Selbstfürsorge',
+    catFocus: 'Arbeit & Fokus',
     
     // Commitments
     commitmentsTitle: 'Commitments & Tägliche Handlungen',
@@ -473,13 +473,13 @@ export const translations = {
     deleteGoalNotice: 'Piesaistītie uzdevumi tiks saglabāti, bet zaudēs saikni ar šo mērķi.',
     
     // Habits & Routines
-    habitsTitle: 'Rituali, rutīnas un dzīves jomas',
-    habitsSubtitle: 'Tavi ikdienas enkuri veselībai, darbam, mieram un skaidrībai – vienmēr bez vainas sajūtas.',
+    habitsTitle: 'Rituāli, rutīnas un dzīves jomas',
+    habitsSubtitle: 'Tavi ikdienas enkuri rūpēm par sevi, darbam un fokusam, ķermenim un sazemēšanai, kā arī attiecībām – vienmēr bez spiediena vai vainas apziņas.',
     addHabitBtn: 'Pievienot rutīnu',
-    catGrounding: 'Iezemēšanās & Mājas',
-    catBody: 'Ķermenis & Vitalitāte',
-    catMind: 'Prāts & Skaidrība',
-    catFocus: 'Fokuss & Darbība',
+    catGrounding: 'Ķermenis un sazemēšanās',
+    catBody: 'Ķermenis un sazemēšanās',
+    catMind: 'Rūpes par sevi',
+    catFocus: 'Darbs un fokuss',
     
     // Commitments
     commitmentsTitle: 'Apņemšanās un ikdienas rīcība',

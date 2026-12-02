@@ -12,8 +12,14 @@ import {
   SkipBack,
   SkipForward,
   Headphones,
+  Settings2,
 } from 'lucide-react';
 import { BookChapter } from '../types/book';
+import {
+  TtsProvider,
+  getStoredTtsProvider,
+  setStoredTtsProvider,
+} from '../services/openaiTts';
 
 interface AudiobookPlayerProps {
   chapter: BookChapter;
@@ -36,15 +42,33 @@ interface AudiobookPlayerProps {
   hasNextChapter?: boolean;
   hasPrevChapter?: boolean;
   audioSourceLabel?: string;
+  ttsProvider?: TtsProvider;
+  onChangeTtsProvider?: (provider: TtsProvider) => void;
+  onOpenAudioSettings?: () => void;
+  chunkProgress?: { current: number; total: number };
 }
 
 const PLAYBACK_RATES = [1.0, 1.25, 1.5, 2.0];
+
+const TTS_PROVIDER_OPTIONS: { id: TtsProvider; label: string; badge?: string }[] = [
+  { id: 'openai', label: 'OpenAI TTS', badge: 'Empfohlen' },
+  { id: 'elevenlabs', label: 'ElevenLabs' },
+  { id: 'webspeech', label: 'WebSpeech', badge: 'Fallback' },
+];
 
 export const formatDuration = (seconds: number): string => {
   if (isNaN(seconds) || seconds < 0) return '0:00';
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+};
+
+const getChapterBadgeLabel = (chapter: BookChapter): string => {
+  if (chapter.id === 'prolog') return 'Prolog';
+  if (chapter.id === 'epilog') return 'Epilog';
+  if (chapter.id === 'meine-geschichte') return 'Biografie';
+  if (chapter.id === 'anhang-30-tage') return 'Anhang';
+  return `Kapitel ${chapter.number} von 23`;
 };
 
 export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
@@ -68,7 +92,22 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
   hasNextChapter = false,
   hasPrevChapter = false,
   audioSourceLabel,
+  ttsProvider,
+  onChangeTtsProvider,
+  onOpenAudioSettings,
+  chunkProgress,
 }) => {
+  const [localProvider, setLocalProvider] = React.useState<TtsProvider>(getStoredTtsProvider);
+  const activeProvider = ttsProvider ?? localProvider;
+
+  const handleSelectProvider = (provider: TtsProvider) => {
+    setLocalProvider(provider);
+    setStoredTtsProvider(provider);
+    if (onChangeTtsProvider) {
+      onChangeTtsProvider(provider);
+    }
+  };
+
   const effectiveDuration = duration > 0 ? duration : chapter.audioDurationSeconds;
   const progressPercent = effectiveDuration > 0 ? Math.min(100, (currentTime / effectiveDuration) * 100) : 0;
   const timeRemaining = Math.max(0, effectiveDuration - currentTime);
@@ -98,8 +137,24 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                     {audioSourceLabel}
                   </span>
                 )}
+                {chunkProgress && chunkProgress.total > 1 && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EAF0EB] text-[#2E4736] font-mono">
+                    Teil {chunkProgress.current + 1}/{chunkProgress.total}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1">
+                {onOpenAudioSettings && (
+                  <button
+                    type="button"
+                    onClick={onOpenAudioSettings}
+                    aria-label="Audio & Stimme einstellen"
+                    title="Audio & Stimme einstellen"
+                    className="p-2 rounded-xl text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors"
+                  >
+                    <Settings2 className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onToggleExpand}
@@ -126,7 +181,7 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                 <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-white/5 rounded-full blur-2xl pointer-events-none" />
                 <div className="flex items-center justify-between z-10">
                   <span className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium tracking-wide">
-                    Kapitel {chapter.number} von 3
+                    {getChapterBadgeLabel(chapter)}
                   </span>
                   <span className="text-xs text-white/70">
                     ~{chapter.readingTimeMinutes} Min.
@@ -281,6 +336,52 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                     <span>Im Text mitlesen</span>
                   </button>
                 )}
+              </div>
+
+              {/* TTS Engine Selector */}
+              <div className="p-3 rounded-2xl bg-white/70 border border-[#DDD6C8]/60 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
+                    Vorlese-Engine
+                  </span>
+                  {onOpenAudioSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenAudioSettings}
+                      className="text-[11px] font-medium text-[#2E4736] hover:underline"
+                    >
+                      Stimme & API-Key
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {TTS_PROVIDER_OPTIONS.map((opt) => {
+                    const isSelected = activeProvider === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleSelectProvider(opt.id)}
+                        className={`px-2 py-1.5 rounded-xl text-[11px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#2E4736] text-white shadow-xs'
+                            : 'bg-stone-100/80 text-stone-700 hover:bg-stone-200/70'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {opt.badge && (
+                          <span
+                            className={`text-[9px] font-medium ${
+                              isSelected ? 'text-emerald-200' : 'text-stone-500'
+                            }`}
+                          >
+                            {opt.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Audio Chapter Sections Accordion/List */}

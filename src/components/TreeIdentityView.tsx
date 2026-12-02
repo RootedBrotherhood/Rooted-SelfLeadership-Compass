@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
+import React, { useState, useEffect, useRef } from 'react';
+import { Habit, IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
+import { VisionBoardView } from './VisionBoardView';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getT } from '../utils/i18n';
 import {
@@ -25,7 +26,119 @@ import {
   Layers,
   Edit2,
   RotateCcw,
+  Camera,
+  User,
+  Image as ImageIcon,
+  ChevronDown,
+  ChevronUp,
+  Anchor,
+  Zap,
 } from 'lucide-react';
+
+const HIGHER_SELF_AVATAR_KEY = 'rooted_higher_self_avatar';
+
+interface EnrichedSkillNode extends SkillNode {
+  matchedHabits: Habit[];
+  totalHabitCompletions: number;
+  goalBoostCount: number;
+}
+
+const SKILL_KEYWORD_MAP: Record<string, string[]> = {
+  'skill-values': ['wert', 'value', 'integrit', 'wahrheit', 'truth', 'kompass', 'compass'],
+  'skill-grounding': ['atem', 'breath', 'medit', 'ruh', 'still', 'erdung', 'ground', 'natur', 'nature', 'spazier', 'walk', 'achtsam', 'mindful'],
+  'skill-return': ['rückkehr', 'return', 'neustart', 'reset', 'vergeb', 'klarheit', 'clean', 'abstinen'],
+  'skill-morning': ['morgen', 'morning', 'aufsteh', 'wake', 'sonne', 'sun', 'früh', 'early'],
+  'skill-evening': ['abend', 'evening', 'schlaf', 'sleep', 'dankbar', 'gratitude', 'reflexion', 'review', 'journal', 'nacht', 'night'],
+  'skill-focus-action': ['fokus', 'focus', 'deep', 'arbeit', 'work', 'priorit', 'grenz', 'boundar', 'lern', 'learn'],
+  'skill-book': ['buch', 'book', 'schreib', 'writ', 'les', 'read', 'stud', 'philosoph', 'gedank', 'thought'],
+  'skill-brotherhood': ['freund', 'friend', 'famili', 'family', 'gespräch', 'talk', 'gemeinschaft', 'community', 'menschen', 'people', 'verbind', 'connect', 'kreis', 'circle', 'bruder', 'brother'],
+  'skill-youtube': ['video', 'youtube', 'stimm', 'voice', 'ausdruck', 'express', 'teil', 'share', 'post', 'podcast', 'kreativ', 'creativ', 'sprech', 'speak'],
+  'skill-selfcare': ['sport', 'gym', 'lauf', 'run', 'yoga', 'dehn', 'stretch', 'wasser', 'water', 'gesund', 'health', 'körper', 'body', 'ernähr', 'nutrition', 'selbstfürsorge', 'selfcare', 'pause', 'rest'],
+};
+
+function matchesSkillDomain(habit: Habit, skill: SkillNode): boolean {
+  if (habit.linkedSkillId === skill.id) return true;
+
+  const text = `${habit.title} ${habit.description || ''}`.toLowerCase();
+  const keywords = SKILL_KEYWORD_MAP[skill.id];
+  if (keywords && keywords.some((kw) => text.includes(kw))) return true;
+
+  switch (skill.id) {
+    case 'skill-values':
+      return Boolean(habit.linkedValueIds && habit.linkedValueIds.length > 0) || habit.routineType === 'clarity';
+    case 'skill-grounding':
+      return habit.category === 'grounding' || habit.routineType === 'grounding';
+    case 'skill-return':
+      return habit.routineType === 'abstinence' || Boolean(habit.abstinenceStartDate);
+    case 'skill-morning':
+      return habit.category === 'grounding';
+    case 'skill-consistency':
+      return (habit.completedDates?.length || 0) > 0;
+    case 'skill-focus-action':
+      return habit.category === 'focus' || habit.routineType === 'business' || habit.routineType === 'work';
+    case 'skill-book':
+      return habit.category === 'mind';
+    case 'skill-brotherhood':
+      return habit.routineType === 'connection';
+    case 'skill-selfcare':
+      return habit.category === 'body' || habit.routineType === 'wellbeing' || habit.routineType === 'personal';
+    default: {
+      // Custom skills: match by significant words in skill title or category
+      const skillWords = `${skill.title} ${skill.category}`
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length > 3);
+      return skillWords.some((w) => text.includes(w));
+    }
+  }
+}
+
+function enrichSkillWithAutomatedProgress(skill: SkillNode, state: RootedState): EnrichedSkillNode {
+  const habits = state.habits || [];
+  const goals = state.goals || [];
+  const items = state.items || [];
+
+  const matchedHabits = habits.filter((h) => matchesSkillDomain(h, skill));
+  const totalHabitCompletions = matchedHabits.reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
+
+  // Only add XP for auto-mapped habits not already counted via explicit linkedSkillId
+  const autoMappedCompletions = matchedHabits
+    .filter((h) => h.linkedSkillId !== skill.id)
+    .reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
+
+  // Completed timeline tasks linked to goals boost action/crown skills or matching custom skills
+  const completedGoalItems = items.filter((item) => item.isCompleted && item.goalId);
+  let goalBoostCount = 0;
+  if (skill.id === 'skill-focus-action' || skill.id === 'skill-consistency') {
+    goalBoostCount = completedGoalItems.length;
+  } else {
+    const skillWords = `${skill.title} ${skill.category}`
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
+    const matchingGoalIds = new Set(
+      goals
+        .filter((g) => skillWords.some((w) => `${g.title} ${g.whyItMatters}`.toLowerCase().includes(w)))
+        .map((g) => g.id)
+    );
+    goalBoostCount = completedGoalItems.filter((item) => item.goalId && matchingGoalIds.has(item.goalId)).length;
+  }
+
+  const baseXp = (skill.level - 1) * 100 + skill.progress;
+  const autoXp = autoMappedCompletions * 12 + goalBoostCount * 15;
+  const totalXp = baseXp + autoXp;
+  const level = Math.min(5, Math.max(1, Math.floor(totalXp / 100) + 1));
+  const progress = level >= 5 ? 100 : totalXp % 100;
+
+  return {
+    ...skill,
+    level,
+    progress,
+    matchedHabits,
+    totalHabitCompletions,
+    goalBoostCount,
+  };
+}
 
 interface TreeIdentityViewProps {
   state: RootedState;
@@ -61,7 +174,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
-  const [selectedSkill, setSelectedSkill] = useState<SkillNode | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
 
   useEffect(() => {
     if (initialSubTab) {
@@ -74,6 +187,21 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [justSaved, setJustSaved] = useState(false);
   const [newValInput, setNewValInput] = useState('');
 
+  // Higher-Self Avatar State (localStorage persisted, max 400x400 JPEG)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(HIGHER_SELF_AVATAR_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [isAvatarUploading, setIsAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Vision Board Toggle State (consolidated in Identity tab)
+  const [showVisionBoard, setShowVisionBoard] = useState(false);
+
   // Add / Edit Skill Modal State
   const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
   const [editingSkill, setEditingSkill] = useState<SkillNode | null>(null);
@@ -83,6 +211,85 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [newSkillZone, setNewSkillZone] = useState<TreeZone>('crown');
   const [newSkillPrompt, setNewSkillPrompt] = useState('');
   const [newSkillScope, setNewSkillScope] = useState<'reset' | 'expansion' | 'personal'>('expansion');
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setAvatarError(
+        isDe
+          ? 'Bitte wähle eine gültige Bilddatei (JPG, PNG, WebP).'
+          : isLv
+          ? 'Lūdzu, izvēlieties derīgu attēla failu.'
+          : 'Please select a valid image file (JPG, PNG, WebP).'
+      );
+      return;
+    }
+
+    setAvatarError(null);
+    setIsAvatarUploading(true);
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setIsAvatarUploading(false);
+      setAvatarError(isDe ? 'Bild konnte nicht gelesen werden.' : 'Failed to read image.');
+    };
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => {
+        setIsAvatarUploading(false);
+        setAvatarError(isDe ? 'Bild konnte nicht geladen werden.' : 'Failed to load image.');
+      };
+      img.onload = () => {
+        try {
+          const MAX_DIM = 400;
+          let { width, height } = img;
+          if (width > height) {
+            if (width > MAX_DIM) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            }
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas unavailable');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          localStorage.setItem(HIGHER_SELF_AVATAR_KEY, dataUrl);
+          setAvatarUrl(dataUrl);
+        } catch {
+          setAvatarError(
+            isDe
+              ? 'Bild konnte nicht gespeichert werden (Speicherlimit).'
+              : 'Could not save image (storage limit).'
+          );
+        } finally {
+          setIsAvatarUploading(false);
+        }
+      };
+      img.src = ev.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveAvatar = () => {
+    try {
+      localStorage.removeItem(HIGHER_SELF_AVATAR_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setAvatarUrl(null);
+    setAvatarError(null);
+  };
 
   // De-personalize default skills into universal, neutral archetypes
   const sanitizeSkill = (s: SkillNode): SkillNode => {
@@ -142,9 +349,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     return s;
   };
 
-  // Dynamischer Skill-Tree mit neutralisierten Basisskills und vollem Customizing
+  // Dynamischer Skill-Tree mit neutralisierten Basisskills, automatischer Routine-XP & Customizing
   const rawSkills = calculateSkillTree(state);
-  const allSkills = rawSkills.map(sanitizeSkill);
+  const allSkills: EnrichedSkillNode[] = rawSkills
+    .map(sanitizeSkill)
+    .map((skill) => enrichSkillWithAutomatedProgress(skill, state));
   const filteredSkills = allSkills.filter((s) => {
     const matchesZone = selectedZone === 'all' || s.zone === selectedZone;
     const itemScope = s.scope || (s.custom ? 'personal' : 'reset');
@@ -224,7 +433,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       };
       onSaveCustomSkill(updated);
       if (selectedSkill?.id === editingSkill.id) {
-        setSelectedSkill(updated);
+        setSelectedSkill(enrichSkillWithAutomatedProgress(updated, state));
       }
     } else {
       const newSkill: SkillNode = {
@@ -499,6 +708,24 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                           style={{ width: `${skill.progress}%` }}
                         />
                       </div>
+                      {(skill.matchedHabits.length > 0 || skill.goalBoostCount > 0) && (
+                        <div className="flex items-center gap-1.5 text-[10px] text-[#2E4736] font-medium pt-0.5">
+                          <Zap className="w-3 h-3 text-emerald-700 shrink-0" />
+                          <span className="truncate">
+                            {skill.matchedHabits.length > 0
+                              ? isDe
+                                ? `Automatisch gestärkt durch ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'Routine' : 'Routinen'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
+                                : isLv
+                                ? `Automātiski stiprināts ar ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'rutīnu' : 'rutīnām'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
+                                : `Auto-strengthened by ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'routine' : 'routines'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
+                              : isDe
+                              ? `Gestärkt durch ${skill.goalBoostCount} Ziel-Schritte`
+                              : isLv
+                              ? `Stiprināts ar ${skill.goalBoostCount} mērķa soļiem`
+                              : `Boosted by ${skill.goalBoostCount} goal steps`}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -550,10 +777,84 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           </div>
 
           <form onSubmit={handleSaveIdentitySubmit} className="space-y-6">
-            {/* Name & Kernwerte */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+            {/* Higher-Self Avatar & Name */}
+            <div className="p-4 sm:p-5 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  <div className="w-20 h-20 rounded-full overflow-hidden bg-white border-2 border-[#BFD4C3] shadow-xs flex items-center justify-center">
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt={profile.name || 'Higher Self'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User className="w-8 h-8 text-[#2E4736]/50" />
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={isAvatarUploading}
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white flex items-center justify-center shadow-sm cursor-pointer transition-colors"
+                    title={isDe ? 'Höheres-Selbst-Bild wählen' : isLv ? 'Izvēlēties attēlu' : 'Choose Higher-Self photo'}
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                  </button>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F] block">
+                    {isDe ? 'Höheres Selbst Avatar' : isLv ? 'Augstākā Es avatars' : 'Higher-Self Avatar'}
+                  </span>
+                  <p className="text-[11px] text-stone-500 max-w-xs">
+                    {isDe
+                      ? 'Ein ruhiges Bild deiner besten, geerdeten Version (lokal gespeichert).'
+                      : isLv
+                      ? 'Mierīgs attēls tavai labākajai versijai (saglabāts lokāli).'
+                      : 'A calm visual anchor of your grounded, highest self (stored locally).'}
+                  </p>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      disabled={isAvatarUploading}
+                      className="text-[11px] font-semibold text-[#2E4736] hover:underline cursor-pointer"
+                    >
+                      {isAvatarUploading
+                        ? (isDe ? 'Wird optimiert…' : isLv ? 'Apstrādā…' : 'Optimizing…')
+                        : avatarUrl
+                        ? (isDe ? 'Bild ändern' : isLv ? 'Mainīt attēlu' : 'Change photo')
+                        : (isDe ? 'Bild hochladen' : isLv ? 'Augšupielādēt attēlu' : 'Upload photo')}
+                    </button>
+                    {avatarUrl && (
+                      <>
+                        <span className="text-stone-300">·</span>
+                        <button
+                          type="button"
+                          onClick={handleRemoveAvatar}
+                          className="text-[11px] font-medium text-stone-500 hover:text-red-600 cursor-pointer"
+                        >
+                          {isDe ? 'Entfernen' : isLv ? 'Noņemt' : 'Remove'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {avatarError && (
+                    <p className="text-[11px] text-red-600 font-medium">{avatarError}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex-1 sm:border-l sm:border-[#DDD6C8] sm:pl-5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
                   {t.nameLabel}
                 </label>
                 <input
@@ -564,185 +865,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   className="w-full text-xs px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] font-medium focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
-                  {t.valuesLabel}
-                </label>
-                <div className="flex gap-2 mb-2">
-                  <input
-                    type="text"
-                    value={newValInput}
-                    onChange={(e) => setNewValInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddValue();
-                      }
-                    }}
-                    placeholder={isDe ? 'Wert hinzufügen (z.B. Präsenz, Wahrhaftigkeit)' : isLv ? 'Pievienot vērtību' : 'Add value (e.g. Presence, Integrity)'}
-                    className="flex-1 text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddValue}
-                    className="px-3.5 py-2 text-xs font-bold bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#1C261F] rounded-xl cursor-pointer transition-colors"
-                  >
-                    +
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-1.5 min-h-[28px]">
-                  {profile.values.map((v) => (
-                    <span
-                      key={v}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold bg-[#EAF0EB] text-[#2E4736] px-2.5 py-0.5 rounded-full border border-[#BFD4C3]"
-                    >
-                      {v}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveValue(v)}
-                        className="text-stone-400 hover:text-red-600 font-bold ml-1 cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
-
-            {/* Living Values Compass (Calm qualitative states: Blühend / Wachsend / Ruhend) */}
-            {valueVitalities.length > 0 && (
-              <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[#1C261F]">
-                    <span className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736]">
-                      <Sprout className="w-4 h-4" />
-                    </span>
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider">
-                        {isDe
-                          ? 'Lebendiger Werte-Kompass'
-                          : isLv
-                          ? 'Dzīvais vērtību kompass'
-                          : 'Living Values Compass'}
-                      </h4>
-                      <p className="text-[11px] text-stone-500">
-                        {isDe
-                          ? 'Sanfte Vitalität deiner Kernwerte, genährt durch deine täglichen Gewohnheiten – ohne Leistungsdruck.'
-                          : isLv
-                          ? 'Tavu pamatvērtību vitalitāte, ko baro ikdienas ieradumi bez spiediena.'
-                          : 'Gentle vitality of your core values, nourished by your daily rhythms — free of pressure.'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {valueVitalities.map((item) => {
-                    const statusMeta =
-                      item.status === 'blooming'
-                        ? {
-                            label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
-                            sublabel: isDe ? 'Vital & tief im Alltag verankert' : isLv ? 'Dzīvs un dziļi iesakņojies' : 'Vital & deeply lived in daily flow',
-                            badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                            bar: 'bg-emerald-600',
-                          }
-                        : item.status === 'growing'
-                        ? {
-                            label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
-                            sublabel: isDe ? 'Im aktiven Entfalten & sanften Aufbau' : isLv ? 'Aktīvi veidojas un attīstās' : 'Active momentum & gentle roots',
-                            badge: 'bg-amber-100 text-amber-800 border-amber-200',
-                            bar: 'bg-amber-600',
-                          }
-                        : {
-                            label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
-                            sublabel: isDe ? 'In friedlicher Pause – wartet ohne Druck' : isLv ? 'Mierīgā atpūtā bez spiediena' : 'In peaceful pause — ready without rush',
-                            badge: 'bg-stone-100 text-stone-600 border-stone-200',
-                            bar: 'bg-stone-400',
-                          };
-
-                    return (
-                      <div
-                        key={item.value}
-                        className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                            <span>🌱</span>
-                            <span>{item.value}</span>
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusMeta.badge}`}
-                          >
-                            {statusMeta.label}
-                          </span>
-                        </div>
-
-                        {/* Qualitative Description */}
-                        <p className="text-[11px] text-stone-600 font-medium">
-                          {statusMeta.sublabel}
-                        </p>
-
-                        {/* Living Resonance Bar */}
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-stone-500 font-medium">
-                            <span>{isDe ? 'Lebendige Resonanz' : isLv ? 'Dzīvā rezonanse' : 'Living Resonance'}</span>
-                            <span className="font-bold text-[#1C261F]">{item.vitalityScore}%</span>
-                          </div>
-                          <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
-                            <div
-                              className={`h-full ${statusMeta.bar} rounded-full transition-all duration-500`}
-                              style={{ width: `${item.vitalityScore}%` }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Linked Habits */}
-                        <div className="pt-1">
-                          <span className="text-[10px] text-stone-500 block mb-1">
-                            {isDe ? 'Nährende Routinen:' : isLv ? 'Barojošas rutīnas:' : 'Nourishing Routines:'}
-                          </span>
-                          {item.linkedHabits.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {item.linkedHabits.map((h) => (
-                                <span
-                                  key={h.id}
-                                  className="text-[10px] font-medium bg-white px-2 py-0.5 rounded-md border border-[#DDD6C8] text-[#1C261F] inline-flex items-center gap-1"
-                                >
-                                  <span>✓</span>
-                                  <span>{h.title}</span>
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-[10px] italic text-stone-400">
-                              {isDe
-                                ? 'Noch keine Routine verknüpft (im Gewohnheiten-Tab zuweisen)'
-                                : isLv
-                                ? 'Vēl nav piesaistīta rutīna (pievienot ieradumu sadaļā)'
-                                : 'No routine linked yet (assign in Habits tab)'}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Soft rhythm indicator (calm living state instead of KPI counters) */}
-                        {item.lastNourishedDate && (
-                          <div className="text-[10px] text-stone-400 pt-0.5 flex items-center justify-between">
-                            <span>{isDe ? 'Zuletzt genährt:' : isLv ? 'Pēdējoreiz barots:' : 'Last nourished:'}</span>
-                            <span className="font-medium text-stone-600">
-                              {item.lastNourishedDate === new Date().toISOString().split('T')[0]
-                                ? (isDe ? 'Heute' : isLv ? 'Šodien' : 'Today')
-                                : item.lastNourishedDate}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             {/* Identity Shift: Aktueller Zustand vs Ziel-Identität */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
@@ -828,6 +951,193 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             </div>
 
+            {/* Unified Core Values & Living Values Compass (Single source of truth, no duplicate pills) */}
+            <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#1C261F]">
+                  <span className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736]">
+                    <Sprout className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider">
+                      {isDe
+                        ? 'Kernwerte & Lebendiger Kompass'
+                        : isLv
+                        ? 'Pamatvērtības un dzīvais kompass'
+                        : 'Core Values & Living Compass'}
+                    </h4>
+                    <p className="text-[11px] text-stone-500">
+                      {isDe
+                        ? 'Deine Kernwerte und ihre sanfte Vitalität, genährt durch deine täglichen Gewohnheiten.'
+                        : isLv
+                        ? 'Tavas pamatvērtības un to vitalitāte, ko baro ikdienas ieradumi.'
+                        : 'Your core values and their gentle vitality, nourished by your daily rhythms.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 w-full sm:w-auto sm:min-w-[260px]">
+                  <input
+                    type="text"
+                    value={newValInput}
+                    onChange={(e) => setNewValInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddValue();
+                      }
+                    }}
+                    placeholder={isDe ? 'Wert hinzufügen (z.B. Präsenz)' : isLv ? 'Pievienot vērtību' : 'Add value (e.g. Presence)'}
+                    className="flex-1 text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddValue}
+                    className="px-3.5 py-2 text-xs font-bold bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#1C261F] rounded-xl cursor-pointer transition-colors"
+                    title={isDe ? 'Kernwert hinzufügen' : 'Add core value'}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {profile.values.length === 0 ? (
+                <p className="text-xs text-stone-400 italic py-2">
+                  {isDe
+                    ? 'Noch keine Kernwerte hinterlegt. Füge oben deinen ersten Wert hinzu.'
+                    : isLv
+                    ? 'Vēl nav pievienotu pamatvērtību.'
+                    : 'No core values added yet. Add your first value above.'}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {profile.values.map((valName) => {
+                    const item = valueVitalities.find(
+                      (v) => v.value.toLowerCase() === valName.toLowerCase()
+                    ) || {
+                      value: valName,
+                      completions7d: 0,
+                      completions30d: 0,
+                      totalCompletions: 0,
+                      linkedHabits: [],
+                      vitalityScore: 0,
+                      status: 'resting' as const,
+                    };
+
+                    const statusMeta =
+                      item.status === 'blooming'
+                        ? {
+                            label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            sublabel: isDe ? 'Vital & tief im Alltag verankert' : isLv ? 'Dzīvs un dziļi iesakņojies' : 'Vital & deeply lived in daily flow',
+                            badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                            bar: 'bg-emerald-600',
+                          }
+                        : item.status === 'growing'
+                        ? {
+                            label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            sublabel: isDe ? 'Im aktiven Entfalten & sanften Aufbau' : isLv ? 'Aktīvi veidojas un attīstās' : 'Active momentum & gentle roots',
+                            badge: 'bg-amber-100 text-amber-800 border-amber-200',
+                            bar: 'bg-amber-600',
+                          }
+                        : {
+                            label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
+                            sublabel: isDe ? 'In friedlicher Pause – wartet ohne Druck' : isLv ? 'Mierīgā atpūtā bez spiediena' : 'In peaceful pause — ready without rush',
+                            badge: 'bg-stone-100 text-stone-600 border-stone-200',
+                            bar: 'bg-stone-400',
+                          };
+
+                    return (
+                      <div
+                        key={valName}
+                        className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
+                            <span>🌱</span>
+                            <span>{valName}</span>
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${statusMeta.badge}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveValue(valName)}
+                              className="text-stone-400 hover:text-red-600 p-0.5 rounded transition-colors cursor-pointer"
+                              title={isDe ? 'Wert entfernen' : isLv ? 'Noņemt vērtību' : 'Remove value'}
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Qualitative Description */}
+                        <p className="text-[11px] text-stone-600 font-medium">
+                          {statusMeta.sublabel}
+                        </p>
+
+                        {/* Living Resonance Bar */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] text-stone-500 font-medium">
+                            <span>{isDe ? 'Lebendige Resonanz' : isLv ? 'Dzīvā rezonanse' : 'Living Resonance'}</span>
+                            <span className="font-bold text-[#1C261F]">{item.vitalityScore}%</span>
+                          </div>
+                          <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${statusMeta.bar} rounded-full transition-all duration-500`}
+                              style={{ width: `${item.vitalityScore}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Linked Habits */}
+                        <div className="pt-1">
+                          <span className="text-[10px] text-stone-500 block mb-1">
+                            {isDe ? 'Nährende Routinen:' : isLv ? 'Barojošas rutīnas:' : 'Nourishing Routines:'}
+                          </span>
+                          {item.linkedHabits.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {item.linkedHabits.map((h) => (
+                                <span
+                                  key={h.id}
+                                  className="text-[10px] font-medium bg-white px-2 py-0.5 rounded-md border border-[#DDD6C8] text-[#1C261F] inline-flex items-center gap-1"
+                                >
+                                  <span>✓</span>
+                                  <span>{h.title}</span>
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-[10px] italic text-stone-400">
+                              {isDe
+                                ? 'Noch keine Routine verknüpft (im Gewohnheiten-Tab zuweisen)'
+                                : isLv
+                                ? 'Vēl nav piesaistīta rutīna (pievienot ieradumu sadaļā)'
+                                : 'No routine linked yet (assign in Habits tab)'}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Soft rhythm indicator (calm living state instead of KPI counters) */}
+                        {item.lastNourishedDate && (
+                          <div className="text-[10px] text-stone-400 pt-0.5 flex items-center justify-between">
+                            <span>{isDe ? 'Zuletzt genährt:' : isLv ? 'Pēdējoreiz barots:' : 'Last nourished:'}</span>
+                            <span className="font-medium text-stone-600">
+                              {item.lastNourishedDate === new Date().toISOString().split('T')[0]
+                                ? (isDe ? 'Heute' : isLv ? 'Šodien' : 'Today')
+                                : item.lastNourishedDate}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Langfristige Vision */}
             <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
@@ -862,6 +1172,90 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </button>
             </div>
           </form>
+
+          {/* Consolidated Vision Board Preview & Toggle */}
+          {(() => {
+            const visionItems = state.visionItems || [];
+            const activeAnchor = visionItems.find((v) => v.isDailyAnchor);
+            return (
+              <div className="pt-4 border-t border-[#DDD6C8] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8]">
+                  <div className="flex items-center gap-3">
+                    {activeAnchor ? (
+                      <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#BFD4C3] shrink-0 bg-white">
+                        <img
+                          src={activeAnchor.imageUrl}
+                          alt={activeAnchor.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-11 h-11 rounded-xl bg-[#EAF0EB] border border-[#BFD4C3] flex items-center justify-center text-[#2E4736] shrink-0">
+                        <ImageIcon className="w-5 h-5" />
+                      </div>
+                    )}
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
+                          {isDe ? 'Vision & Identitäts-Board' : isLv ? 'Vīzijas un identitātes dēlis' : 'Vision & Identity Board'}
+                        </h4>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#DDD6C8] text-stone-600">
+                          {visionItems.length}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-stone-600 mt-0.5 flex items-center gap-1">
+                        {activeAnchor ? (
+                          <>
+                            <Anchor className="w-3 h-3 text-emerald-700 shrink-0" />
+                            <span className="truncate">
+                              {isDe ? 'Tages-Anker:' : isLv ? 'Dienas enkurs:' : 'Daily Anchor:'} <strong>{activeAnchor.title}</strong>
+                            </span>
+                          </>
+                        ) : (
+                          <span>
+                            {isDe
+                              ? 'Deine visuellen Zukunftsbilder und dein Tages-Anker auf einen Blick.'
+                              : isLv
+                              ? 'Tavi vizuālie nākotnes attēli un dienas enkurs vienuviet.'
+                              : 'Your visual future anchors and daily compass at a glance.'}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowVisionBoard((prev) => !prev)}
+                    className="px-3.5 py-2 bg-white hover:bg-[#EDE8DE]/50 border border-[#DDD6C8] text-[#1C261F] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+                  >
+                    {showVisionBoard ? (
+                      <>
+                        <ChevronUp className="w-3.5 h-3.5 text-[#2E4736]" />
+                        <span>{isDe ? 'Vision Board ausblenden' : isLv ? 'Paslēpt vīzijas dēli' : 'Hide Vision Board'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="w-3.5 h-3.5 text-[#2E4736]" />
+                        <span>{isDe ? 'Vision Board anzeigen' : isLv ? 'Rādīt vīzijas dēli' : 'Show Vision Board'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {showVisionBoard && (
+                  <div className="p-4 bg-[#FAF7F2]/60 rounded-2xl border border-[#DDD6C8]/80">
+                    <VisionBoardView
+                      embedded
+                      visionItems={visionItems}
+                      goals={state.goals || []}
+                      language={language}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -960,17 +1354,39 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             )}
 
-            {/* If habits are linked directly to this skill */}
-            {(() => {
-              const linkedHabits = state.habits.filter((h) => h.linkedSkillId === selectedSkill.id);
-              if (linkedHabits.length === 0) return null;
-              return (
-                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
-                    {isDe ? '🌿 Nährende Routinen für diese Fähigkeit' : isLv ? '🌿 Rutīnas šai prasmei' : '🌿 Routines Nourishing this Skill'}
+            {/* Automatically mapped + explicitly linked habits & goal steps nourishing this skill */}
+            {(selectedSkill.matchedHabits.length > 0 || selectedSkill.goalBoostCount > 0) && (
+              <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] flex items-center gap-1">
+                    <Zap className="w-3 h-3 text-emerald-700" />
+                    <span>
+                      {isDe
+                        ? 'Automatisch gestärkt durch'
+                        : isLv
+                        ? 'Automātiski stiprināts ar'
+                        : 'Automatically strengthened by'}
+                    </span>
                   </span>
-                  <div className="space-y-1">
-                    {linkedHabits.map((lh) => (
+                  <span className="text-[10px] font-semibold text-stone-500">
+                    {selectedSkill.matchedHabits.length > 0 &&
+                      `${selectedSkill.matchedHabits.length} ${
+                        isDe
+                          ? selectedSkill.matchedHabits.length === 1 ? 'Routine' : 'Routinen'
+                          : isLv
+                          ? selectedSkill.matchedHabits.length === 1 ? 'rutīna' : 'rutīnas'
+                          : selectedSkill.matchedHabits.length === 1 ? 'routine' : 'routines'
+                      }`}
+                    {selectedSkill.matchedHabits.length > 0 && selectedSkill.goalBoostCount > 0 && ' · '}
+                    {selectedSkill.goalBoostCount > 0 &&
+                      `${selectedSkill.goalBoostCount} ${
+                        isDe ? 'Ziel-Schritte' : isLv ? 'mērķa soļi' : 'goal steps'
+                      }`}
+                  </span>
+                </div>
+                {selectedSkill.matchedHabits.length > 0 && (
+                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {selectedSkill.matchedHabits.map((lh) => (
                       <div
                         key={lh.id}
                         className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
@@ -982,9 +1398,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       </div>
                     ))}
                   </div>
-                </div>
-              );
-            })()}
+                )}
+              </div>
+            )}
 
             <div className="space-y-2 pt-2">
               <div className="flex items-center gap-2">

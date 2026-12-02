@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   CalendarDays,
-  Flame,
   CheckCircle2,
   Target,
   Calendar,
@@ -65,7 +64,6 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
     { id: 'goals' as const, label: t.tabGoals, icon: Target },
     { id: 'tree' as const, label: t.tabTree, icon: Compass },
     { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Hörbuch', icon: BookOpen },
-    { id: 'commitments' as const, label: isEn ? 'Daily Commitments' : isLv ? 'Apņemšanās' : 'Commitments & Fokus', icon: Flame },
     { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
   ];
 

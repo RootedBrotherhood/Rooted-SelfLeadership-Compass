@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Goal, TimelineItem, VisionItem, Language } from '../types';
+import { Goal, TimelineItem, VisionItem, Language, Habit, Commitment } from '../types';
 import { GoalsView } from './GoalsView';
 import { VisionBoardView } from './VisionBoardView';
 import { Target, Image as ImageIcon, Compass } from 'lucide-react';
@@ -8,12 +8,23 @@ interface GoalsVisionViewProps {
   goals: Goal[];
   items: TimelineItem[];
   visionItems: VisionItem[];
+  habits?: Habit[];
+  commitments?: Commitment[];
+  identityValues?: string[];
   language?: Language;
   initialSubTab?: 'goals' | 'vision';
   onSaveGoal: (goal: Partial<Goal>) => void;
   onDeleteGoal: (goalId: string) => void;
   onCreateStepForGoal: (goalId: string, stepTitle: string, date: string) => void;
   onToggleCompleteItem: (itemId: string) => void;
+  onAddHabit?: (habit: Partial<Habit>) => void;
+  onSaveCommitment?: (commitment: Partial<Commitment>) => void;
+  onDeleteCommitment?: (id: string) => void;
+  onToggleCommitmentAction?: (
+    commitmentId: string,
+    date: string,
+    action: 'recorded' | 'published' | 'completedSmallVersion'
+  ) => void;
   onSaveVisionItem: (item: Partial<VisionItem>) => void;
   onDeleteVisionItem: (id: string) => void;
   onSetDailyAnchor: (id: string) => void;
@@ -25,12 +36,19 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
   goals,
   items,
   visionItems,
+  habits,
+  commitments,
+  identityValues,
   language = 'de',
   initialSubTab = 'goals',
   onSaveGoal,
   onDeleteGoal,
   onCreateStepForGoal,
   onToggleCompleteItem,
+  onAddHabit,
+  onSaveCommitment,
+  onDeleteCommitment,
+  onToggleCommitmentAction,
   onSaveVisionItem,
   onDeleteVisionItem,
   onSetDailyAnchor,
@@ -44,7 +62,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
-      {/* Sub-Tab Navigation: Ziele vs Vision Board */}
+      {/* Sub-Tab Navigation: Ziele & Commitments vs Vision Board */}
       <div className="flex items-center gap-2">
         <div className="flex-1 flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
           <button
@@ -58,7 +76,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
           >
             <Target className="w-4 h-4 text-[#2E4736]" />
             <span>
-              {isEn ? 'Goals & Milestones' : isLv ? 'Mērķi & Posmi' : 'Ziele & Meilensteine'}
+              {isEn ? 'Goals & Commitments' : isLv ? 'Mērķi & Apņemšanās' : 'Ziele & Commitments'}
             </span>
             {goals.length > 0 && (
               <span className="text-[10px] bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded-full font-semibold">
@@ -101,16 +119,23 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
         )}
       </div>
 
-      {/* Ansicht 1: Ziele & Meilensteine */}
+      {/* Ansicht 1: Ziele & Commitments (vereint) */}
       {subTab === 'goals' && (
         <GoalsView
           goals={goals}
           items={items}
+          habits={habits}
+          commitments={commitments}
+          identityValues={identityValues}
           language={language}
           onSaveGoal={onSaveGoal}
           onDeleteGoal={onDeleteGoal}
           onCreateStepForGoal={onCreateStepForGoal}
           onToggleCompleteItem={onToggleCompleteItem}
+          onAddHabit={onAddHabit}
+          onSaveCommitment={onSaveCommitment}
+          onDeleteCommitment={onDeleteCommitment}
+          onToggleCommitmentAction={onToggleCommitmentAction}
         />
       )}
 

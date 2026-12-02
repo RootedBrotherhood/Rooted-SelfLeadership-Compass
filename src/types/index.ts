@@ -8,6 +8,8 @@ export interface Goal {
   whyItMatters: string; // Was mir daran wichtig ist
   color?: string;
   imageUrl?: string; // Bild-URL oder Base64 Daten
+  linkedValueIds?: string[]; // Verknüpfte Kernwerte
+  linkedSkillId?: string; // Verknüpfter Skill im Skill Tree
   createdAt: string;
 }
 

@@ -16,6 +16,11 @@ import {
   Type,
   Volume2,
   Check,
+  ChevronDown,
+  X,
+  List,
+  Clock,
+  KeyRound,
 } from 'lucide-react';
 import {
   BookChapter,
@@ -32,8 +37,26 @@ import {
   getStoredElevenLabsVoiceId,
   setStoredElevenLabsVoiceId,
   fetchVoices,
+  generateSpeech,
   ElevenLabsVoice,
 } from '../services/elevenlabs';
+import {
+  OpenAITtsPlayer,
+  OPENAI_VOICES,
+  OPENAI_MODELS,
+  OpenAITtsVoice,
+  OpenAITtsModel,
+  TtsProvider,
+  getStoredOpenAIKey,
+  setStoredOpenAIKey,
+  getStoredOpenAIVoice,
+  setStoredOpenAIVoice,
+  getStoredOpenAIModel,
+  setStoredOpenAIModel,
+  getStoredTtsProvider,
+  setStoredTtsProvider,
+} from '../services/openaiTts';
+import { AudiobookPlayer } from './AudiobookPlayer';
 
 interface BookReaderViewProps {
   initialChapterId?: string;
@@ -47,6 +70,228 @@ interface BookReaderViewProps {
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
   onOpenTour?: () => void;
+}
+
+type MarkdownBlock =
+  | { type: 'heading'; level: 2 | 3 | 4; text: string }
+  | { type: 'blockquote'; text: string }
+  | { type: 'hr' }
+  | { type: 'ul'; items: string[] }
+  | { type: 'ol'; items: string[] }
+  | { type: 'table'; rows: string[][] }
+  | { type: 'paragraph'; text: string };
+
+function normalizeSpaces(text: string): string {
+  return text.replace(/[ \t]{2,}/g, ' ').trim();
+}
+
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      parts.push(
+        <strong key={`b-${keyIdx++}`} className="font-semibold">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      parts.push(
+        <em key={`i-${keyIdx++}`} className="italic">
+          {token.slice(1, -1)}
+        </em>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      parts.push(
+        <code key={`c-${keyIdx++}`} className="px-1.5 py-0.5 rounded bg-black/5 font-mono text-[0.9em]">
+          {token.slice(1, -1)}
+        </code>
+      );
+    } else if (token.startsWith('[')) {
+      const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+      if (linkMatch) {
+        parts.push(
+          <a
+            key={`l-${keyIdx++}`}
+            href={linkMatch[2]}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-[#2E4736]/40 hover:decoration-[#2E4736] text-[#2E4736] break-all"
+          >
+            {linkMatch[1]}
+          </a>
+        );
+      } else {
+        parts.push(token);
+      }
+    } else if (token.startsWith('http://') || token.startsWith('https://')) {
+      parts.push(
+        <a
+          key={`u-${keyIdx++}`}
+          href={token}
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-[#2E4736]/40 hover:decoration-[#2E4736] text-[#2E4736] break-all"
+        >
+          {token}
+        </a>
+      );
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : [text];
+}
+
+function parseMarkdownBlocks(markdown: string): MarkdownBlock[] {
+  const normalized = markdown.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const lines = normalized.split('\n');
+  const blocks: MarkdownBlock[] = [];
+
+  let i = 0;
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const line = rawLine.trim();
+
+    if (!line) {
+      i++;
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(-{3,}|\*{3,})$/.test(line)) {
+      blocks.push({ type: 'hr' });
+      i++;
+      continue;
+    }
+
+    // Headings (#, ##, ###, ####)
+    const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      const hashes = headingMatch[1].length;
+      const level: 2 | 3 | 4 = hashes <= 2 ? 2 : hashes === 3 ? 3 : 4;
+      blocks.push({ type: 'heading', level, text: normalizeSpaces(headingMatch[2]) });
+      i++;
+      continue;
+    }
+
+    // Blockquote
+    if (line.startsWith('> ')) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('> ')) {
+        quoteLines.push(lines[i].trim().replace(/^>\s*/, ''));
+        i++;
+      }
+      const joined = normalizeSpaces(quoteLines.join(' '))
+        .replace(/^"/, '')
+        .replace(/"$/, '');
+      blocks.push({ type: 'blockquote', text: joined });
+      continue;
+    }
+
+    // Unordered list (- , * , • )
+    if (/^([-*•])\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^([-*•])\s+/.test(lines[i].trim())) {
+        items.push(normalizeSpaces(lines[i].trim().replace(/^([-*•])\s+/, '')));
+        i++;
+      }
+      blocks.push({ type: 'ul', items });
+      continue;
+    }
+
+    // Ordered list (1. , 2. )
+    if (/^\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(normalizeSpaces(lines[i].trim().replace(/^\d+\.\s+/, '')));
+        i++;
+      }
+      blocks.push({ type: 'ol', items });
+      continue;
+    }
+
+    // Table
+    if (line.includes('|') && lines[i + 1]?.trim().includes('|')) {
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().includes('|')) {
+        const rowLine = lines[i].trim();
+        if (!/^[\s|:-]+$/.test(rowLine)) {
+          const cols = rowLine
+            .split('|')
+            .map((c) => normalizeSpaces(c))
+            .filter((c) => c.length > 0);
+          if (cols.length > 0) rows.push(cols);
+        }
+        i++;
+      }
+      if (rows.length > 0) {
+        blocks.push({ type: 'table', rows });
+      }
+      continue;
+    }
+
+    // Standard paragraph (collect consecutive non-empty, non-special lines)
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^(#{1,4})\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith('> ') &&
+      !/^([-*•])\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !/^(-{3,}|\*{3,})$/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    if (paraLines.length > 0) {
+      blocks.push({ type: 'paragraph', text: normalizeSpaces(paraLines.join(' ')) });
+    }
+  }
+
+  return blocks;
+}
+
+const CHAPTER_GROUPS = [
+  {
+    id: 'einstieg',
+    label: 'Einstieg',
+    chapters: BOOK_CHAPTERS.filter((ch) => ch.id === 'prolog'),
+  },
+  {
+    id: 'hauptteil',
+    label: 'Teil I–IV (Kapitel 1–23)',
+    chapters: BOOK_CHAPTERS.filter((ch) => ch.id.startsWith('kapitel-')),
+  },
+  {
+    id: 'abschluss',
+    label: 'Abschluss & Anhang',
+    chapters: BOOK_CHAPTERS.filter((ch) =>
+      ['epilog', 'meine-geschichte', 'anhang-30-tage'].includes(ch.id)
+    ),
+  },
+];
+
+function getShortChapterTag(ch: BookChapter): string {
+  if (ch.id === 'prolog') return 'Prolog';
+  if (ch.id === 'epilog') return 'Epilog';
+  if (ch.id === 'meine-geschichte') return 'Bio';
+  if (ch.id === 'anhang-30-tage') return 'Anhang';
+  if (ch.id === 'kapitel-7b') return 'K7b';
+  return `K${ch.number}`;
 }
 
 const DEFAULT_SETTINGS: ReaderSettings = {
@@ -79,10 +324,30 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
   });
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isElevenLabsModalOpen, setIsElevenLabsModalOpen] = useState(false);
+  const [isChapterDrawerOpen, setIsChapterDrawerOpen] = useState(false);
+  const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
+  const [ttsProvider, setTtsProvider] = useState<TtsProvider>(getStoredTtsProvider);
+  const [openAIKey, setOpenAIKey] = useState(getStoredOpenAIKey);
+  const [openAIVoice, setOpenAIVoice] = useState<OpenAITtsVoice>(getStoredOpenAIVoice);
+  const [openAIModel, setOpenAIModel] = useState<OpenAITtsModel>(getStoredOpenAIModel);
   const [elevenLabsKey, setElevenLabsKey] = useState(getStoredElevenLabsKey());
   const [elevenLabsVoiceId, setElevenLabsVoiceId] = useState(getStoredElevenLabsVoiceId());
   const [availableVoices, setAvailableVoices] = useState<ElevenLabsVoice[]>([]);
+
+  // Local cloud TTS player state (used for OpenAI TTS & ElevenLabs)
+  const [localAudioChapter, setLocalAudioChapter] = useState<BookChapter | null>(null);
+  const [localIsPlaying, setLocalIsPlaying] = useState(false);
+  const [localIsGenerating, setLocalIsGenerating] = useState(false);
+  const [localCurrentTime, setLocalCurrentTime] = useState(0);
+  const [localDuration, setLocalDuration] = useState(0);
+  const [localPlaybackRate, setLocalPlaybackRate] = useState(1.0);
+  const [localIsExpanded, setLocalIsExpanded] = useState(false);
+  const [localSourceLabel, setLocalSourceLabel] = useState<string>('');
+  const [localChunkProgress, setLocalChunkProgress] = useState<{ current: number; total: number } | undefined>(undefined);
+  const openAIPlayerRef = useRef<OpenAITtsPlayer | null>(null);
+  const elevenLabsAudioRef = useRef<HTMLAudioElement | null>(null);
+  const elevenLabsUrlRef = useRef<string | null>(null);
+
   const [notesInput, setNotesInput] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [readingContentMode, setReadingContentMode] = useState<'essence' | 'full'>(() => {
@@ -131,14 +396,227 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
   // Load ElevenLabs voices when modal opens
   useEffect(() => {
-    if (isElevenLabsModalOpen) {
+    if (isAudioSettingsOpen) {
       fetchVoices(elevenLabsKey).then(setAvailableVoices);
     }
-  }, [isElevenLabsModalOpen, elevenLabsKey]);
+  }, [isAudioSettingsOpen, elevenLabsKey]);
+
+  // Close chapter drawer on Escape
+  useEffect(() => {
+    if (!isChapterDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsChapterDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isChapterDrawerOpen]);
+
+  const stopLocalAudio = () => {
+    if (openAIPlayerRef.current) {
+      openAIPlayerRef.current.stop();
+      openAIPlayerRef.current = null;
+    }
+    if (elevenLabsAudioRef.current) {
+      elevenLabsAudioRef.current.pause();
+      elevenLabsAudioRef.current = null;
+    }
+    if (elevenLabsUrlRef.current) {
+      URL.revokeObjectURL(elevenLabsUrlRef.current);
+      elevenLabsUrlRef.current = null;
+    }
+    setLocalIsPlaying(false);
+    setLocalIsGenerating(false);
+    setLocalChunkProgress(undefined);
+  };
+
+  // Cleanup local audio on unmount
+  useEffect(() => {
+    return () => {
+      stopLocalAudio();
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleSelectChapter = (chapterId: string) => {
+    setSelectedChapterId(chapterId);
+    setIsChapterDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const startCloudAudiobook = async (targetChapter: BookChapter, providerOverride?: TtsProvider) => {
+    const provider = providerOverride ?? ttsProvider;
+
+    if (provider === 'openai') {
+      const key = openAIKey.trim() || getStoredOpenAIKey();
+      if (!key) {
+        showToast('Bitte OpenAI API-Key in den Audio-Einstellungen hinterlegen — nutze WebSpeech-Fallback.');
+        if (onStartAudiobook) onStartAudiobook(targetChapter);
+        return;
+      }
+
+      stopLocalAudio();
+      const player = new OpenAITtsPlayer();
+      openAIPlayerRef.current = player;
+      const voiceLabel = OPENAI_VOICES.find((v) => v.id === openAIVoice)?.id || openAIVoice;
+      setLocalAudioChapter(targetChapter);
+      setLocalDuration(targetChapter.audioDurationSeconds);
+      setLocalCurrentTime(0);
+      setLocalIsGenerating(true);
+      setLocalSourceLabel(`OpenAI TTS · ${voiceLabel}`);
+
+      try {
+        await player.start({
+          text: `${targetChapter.title}. ${targetChapter.subtitle}. ${targetChapter.contentMarkdown}`,
+          estimatedDurationSeconds: targetChapter.audioDurationSeconds,
+          playbackRate: localPlaybackRate,
+          voice: openAIVoice,
+          model: openAIModel,
+          apiKey: key,
+          onStateChange: (st) => {
+            setLocalIsPlaying(st.isPlaying);
+            setLocalIsGenerating(st.isGenerating);
+            setLocalCurrentTime(st.currentTime);
+            setLocalDuration(st.duration);
+            setLocalChunkProgress(
+              st.totalChunks > 1 ? { current: st.chunkIndex, total: st.totalChunks } : undefined
+            );
+            if (st.error) {
+              showToast(`⚠️ ${st.error}`);
+            }
+          },
+          onEnd: () => {
+            setLocalIsPlaying(false);
+          },
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'OpenAI TTS fehlgeschlagen';
+        showToast(`⚠️ ${msg}`);
+        stopLocalAudio();
+        setLocalAudioChapter(null);
+      }
+      return;
+    }
+
+    if (provider === 'elevenlabs') {
+      const key = elevenLabsKey.trim() || getStoredElevenLabsKey();
+      if (!key) {
+        showToast('Bitte ElevenLabs API-Key hinterlegen — nutze WebSpeech-Fallback.');
+        if (onStartAudiobook) onStartAudiobook(targetChapter);
+        return;
+      }
+
+      stopLocalAudio();
+      setLocalAudioChapter(targetChapter);
+      setLocalDuration(targetChapter.audioDurationSeconds);
+      setLocalCurrentTime(0);
+      setLocalIsGenerating(true);
+      setLocalSourceLabel('ElevenLabs');
+
+      try {
+        const { audioUrl } = await generateSpeech({
+          text: `${targetChapter.title}. ${targetChapter.contentMarkdown}`,
+          voiceId: elevenLabsVoiceId,
+          apiKey: key,
+        });
+        elevenLabsUrlRef.current = audioUrl;
+        const audio = new Audio(audioUrl);
+        audio.playbackRate = localPlaybackRate;
+        elevenLabsAudioRef.current = audio;
+
+        audio.onloadedmetadata = () => {
+          if (audio.duration && isFinite(audio.duration)) {
+            setLocalDuration(audio.duration);
+          }
+          setLocalIsGenerating(false);
+        };
+        audio.ontimeupdate = () => {
+          setLocalCurrentTime(audio.currentTime);
+        };
+        audio.onended = () => {
+          setLocalIsPlaying(false);
+        };
+        await audio.play();
+        setLocalIsGenerating(false);
+        setLocalIsPlaying(true);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'ElevenLabs Fehler';
+        showToast(`⚠️ ${msg}`);
+        stopLocalAudio();
+        setLocalAudioChapter(null);
+      }
+      return;
+    }
+
+    // Browser WebSpeech fallback
+    stopLocalAudio();
+    setLocalAudioChapter(null);
+    if (onStartAudiobook) {
+      onStartAudiobook(targetChapter);
+    }
+  };
+
+  const handleListenButtonClick = () => {
+    if (localAudioChapter?.id === chapter.id) {
+      handleLocalPlayPause();
+      return;
+    }
+    void startCloudAudiobook(chapter);
+  };
+
+  const handleLocalPlayPause = () => {
+    if (openAIPlayerRef.current) {
+      if (localIsPlaying) {
+        openAIPlayerRef.current.pause();
+      } else {
+        void openAIPlayerRef.current.resume();
+      }
+      return;
+    }
+    if (elevenLabsAudioRef.current) {
+      if (localIsPlaying) {
+        elevenLabsAudioRef.current.pause();
+        setLocalIsPlaying(false);
+      } else {
+        void elevenLabsAudioRef.current.play();
+        setLocalIsPlaying(true);
+      }
+    }
+  };
+
+  const handleLocalSeek = (seconds: number) => {
+    if (openAIPlayerRef.current) {
+      void openAIPlayerRef.current.seek(seconds);
+      return;
+    }
+    if (elevenLabsAudioRef.current) {
+      const clamped = Math.max(0, Math.min(seconds, localDuration || elevenLabsAudioRef.current.duration || 0));
+      elevenLabsAudioRef.current.currentTime = clamped;
+      setLocalCurrentTime(clamped);
+    }
+  };
+
+  const handleLocalSkip = (delta: number) => {
+    handleLocalSeek(localCurrentTime + delta);
+  };
+
+  const handleLocalPlaybackRate = (rate: number) => {
+    setLocalPlaybackRate(rate);
+    if (openAIPlayerRef.current) {
+      openAIPlayerRef.current.setPlaybackRate(rate);
+    }
+    if (elevenLabsAudioRef.current) {
+      elevenLabsAudioRef.current.playbackRate = rate;
+    }
+  };
+
+  const handleLocalClose = () => {
+    stopLocalAudio();
+    setLocalAudioChapter(null);
+    setLocalIsExpanded(false);
   };
 
   const handleToggleComplete = () => {
@@ -260,10 +738,13 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   const nextChapter = getNextChapter(chapter.id);
   const prevChapter = getPrevChapter(chapter.id);
 
-  // Active playing section
-  const isThisChapterPlaying = currentPlayingChapterId === chapter.id && isAudioPlaying;
+  // Active playing section (either App-level WebSpeech/Audio or local OpenAI/ElevenLabs player)
+  const isLocalPlaying = localAudioChapter?.id === chapter.id && localIsPlaying;
+  const isThisChapterPlaying =
+    isLocalPlaying || (currentPlayingChapterId === chapter.id && isAudioPlaying);
+  const activeTime = localAudioChapter?.id === chapter.id ? localCurrentTime : audioCurrentTime;
   const currentSection = chapter.audioSections?.find(
-    (sec) => audioCurrentTime >= sec.startTime && audioCurrentTime < sec.endTime
+    (sec) => activeTime >= sec.startTime && activeTime < sec.endTime
   );
 
   return (
@@ -279,40 +760,47 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
       {/* TOP BAR / NAVIGATION */}
       <header className="sticky top-0 z-30 backdrop-blur-md bg-opacity-90 border-b border-[#DDD6C8]/60 transition-colors">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          {/* Chapter Selector */}
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-[#2E4736] text-white">
-              <BookOpen className="w-4 h-4" />
+          {/* Chapter Drawer Trigger Button */}
+          <button
+            type="button"
+            onClick={() => setIsChapterDrawerOpen(true)}
+            aria-label="Kapitelübersicht öffnen"
+            className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-black/5 transition-colors min-w-0 cursor-pointer group"
+          >
+            <div className="p-1.5 rounded-xl bg-[#2E4736] text-white shrink-0 shadow-xs">
+              <List className="w-4 h-4" />
             </div>
-            <select
-              aria-label="Kapitel auswählen"
-              value={selectedChapterId}
-              onChange={(e) => setSelectedChapterId(e.target.value)}
-              className="bg-transparent text-xs sm:text-sm font-semibold text-[#1C261F] cursor-pointer focus:outline-hidden py-1 pr-6"
-            >
-              {BOOK_CHAPTERS.map((ch) => (
-                <option key={ch.id} value={ch.id} className="text-stone-900 bg-white">
-                  K{ch.number}: {ch.title.split('–')[0]}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="min-w-0 text-left">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block leading-none mb-0.5">
+                Inhaltsverzeichnis
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-[#1C261F] truncate block max-w-[170px] sm:max-w-xs">
+                {chapter.title}
+              </span>
+            </div>
+            <ChevronDown className="w-4 h-4 text-stone-500 group-hover:text-stone-900 shrink-0 transition-transform" />
+          </button>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Audio Listen Button */}
             <button
               type="button"
-              onClick={() => onStartAudiobook && onStartAudiobook(chapter)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+              onClick={handleListenButtonClick}
+              disabled={localIsGenerating}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 isThisChapterPlaying
                   ? 'bg-[#2E4736] text-white shadow-xs'
                   : 'bg-[#EAF0EB] text-[#2E4736] hover:bg-[#D7E4D9]'
-              }`}
+              } disabled:opacity-60`}
             >
-              <Headphones className="w-3.5 h-3.5" />
+              {localIsGenerating ? (
+                <Sparkles className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Headphones className="w-3.5 h-3.5" />
+              )}
               <span className="hidden sm:inline">
-                {isThisChapterPlaying ? 'Läuft...' : 'Anhören'}
+                {localIsGenerating ? 'Lädt...' : isThisChapterPlaying ? 'Läuft...' : 'Anhören'}
               </span>
             </button>
 
@@ -321,18 +809,18 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               type="button"
               onClick={() => setIsSettingsOpen(!isSettingsOpen)}
               aria-label="Leseansicht anpassen"
-              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors"
+              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors cursor-pointer"
             >
               <Type className="w-4 h-4" />
             </button>
 
-            {/* Voice / ElevenLabs Configuration */}
+            {/* Voice / Audio TTS Configuration */}
             <button
               type="button"
-              onClick={() => setIsElevenLabsModalOpen(true)}
-              aria-label="ElevenLabs Einstellungen"
-              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors"
-              title="ElevenLabs Voice Cloning & TTS"
+              onClick={() => setIsAudioSettingsOpen(true)}
+              aria-label="Hörbuch & Stimme einstellen"
+              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors cursor-pointer"
+              title="Hörbuch & Stimme (OpenAI TTS / ElevenLabs / WebSpeech)"
             >
               <Settings2 className="w-4 h-4" />
             </button>
@@ -460,7 +948,15 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full bg-[#EAF0EB] text-[#2E4736]">
-                Kapitel {chapter.number} von {BOOK_CHAPTERS.length}
+                {chapter.id === 'prolog'
+                  ? 'Prolog'
+                  : chapter.id === 'epilog'
+                  ? 'Epilog'
+                  : chapter.id === 'meine-geschichte'
+                  ? 'Biografie'
+                  : chapter.id === 'anhang-30-tage'
+                  ? 'Anhang'
+                  : `Kapitel ${chapter.number} von 23`}
               </span>
               <span className={`text-xs ${modeTheme.subtext}`}>
                 ~{chapter.readingTimeMinutes} Min. Lesezeit
@@ -705,6 +1201,14 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     key={sec.id}
                     type="button"
                     onClick={() => {
+                      if (localAudioChapter?.id === chapter.id) {
+                        handleLocalSeek(sec.startTime);
+                        return;
+                      }
+                      if (ttsProvider !== 'webspeech' && !isThisChapterPlaying) {
+                        void startCloudAudiobook(chapter).then(() => handleLocalSeek(sec.startTime));
+                        return;
+                      }
                       if (onStartAudiobook && !isThisChapterPlaying) {
                         onStartAudiobook(chapter);
                       }
@@ -712,7 +1216,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                         onSeekAudio(sec.startTime);
                       }
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium"
+                    className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium cursor-pointer"
                   >
                     {sec.title}
                   </button>
@@ -725,98 +1229,109 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               ref={contentRef}
               className={`${fontClass} ${sizeClass} ${modeTheme.text} space-y-6 prose-stone`}
             >
-          {chapter.contentMarkdown.split('\n\n').map((paragraph, index) => {
-            const trimmed = paragraph.trim();
+              {parseMarkdownBlocks(chapter.contentMarkdown).map((block, index) => {
+                if (block.type === 'heading') {
+                  if (block.level === 2) {
+                    return (
+                      <h2
+                        key={index}
+                        className={`font-serif text-2xl sm:text-3xl font-bold pt-6 pb-2 border-b border-[#DDD6C8]/40 ${modeTheme.heading}`}
+                      >
+                        {renderInlineMarkdown(block.text)}
+                      </h2>
+                    );
+                  }
+                  if (block.level === 3) {
+                    return (
+                      <h3
+                        key={index}
+                        className={`font-serif text-xl sm:text-2xl font-bold pt-4 pb-1 ${modeTheme.heading}`}
+                      >
+                        {renderInlineMarkdown(block.text)}
+                      </h3>
+                    );
+                  }
+                  return (
+                    <h4
+                      key={index}
+                      className={`font-serif text-lg sm:text-xl font-semibold pt-3 ${modeTheme.heading}`}
+                    >
+                      {renderInlineMarkdown(block.text)}
+                    </h4>
+                  );
+                }
 
-            // Headings
-            if (trimmed.startsWith('## ')) {
-              return (
-                <h2
-                  key={index}
-                  className={`font-serif text-2xl sm:text-3xl font-bold pt-6 pb-2 border-b border-[#DDD6C8]/40 ${modeTheme.heading}`}
-                >
-                  {trimmed.replace('## ', '')}
-                </h2>
-              );
-            }
+                if (block.type === 'blockquote') {
+                  return (
+                    <blockquote
+                      key={index}
+                      className={`my-6 p-5 border-l-4 rounded-r-2xl italic font-serif text-base sm:text-lg shadow-xs ${modeTheme.quote}`}
+                    >
+                      {renderInlineMarkdown(block.text)}
+                    </blockquote>
+                  );
+                }
 
-            if (trimmed.startsWith('### ')) {
-              return (
-                <h3
-                  key={index}
-                  className={`font-serif text-xl sm:text-2xl font-bold pt-4 pb-1 ${modeTheme.heading}`}
-                >
-                  {trimmed.replace('### ', '')}
-                </h3>
-              );
-            }
+                if (block.type === 'hr') {
+                  return <hr key={index} className="my-8 border-[#DDD6C8]/60" />;
+                }
 
-            // Blockquotes
-            if (trimmed.startsWith('> ')) {
-              return (
-                <blockquote
-                  key={index}
-                  className={`my-6 p-5 border-l-4 rounded-r-2xl italic font-serif text-base sm:text-lg shadow-xs ${modeTheme.quote}`}
-                >
-                  {trimmed.replace(/^>\s*"?/, '').replace(/"?\s*$/, '')}
-                </blockquote>
-              );
-            }
+                if (block.type === 'ul') {
+                  return (
+                    <ul key={index} className="space-y-2.5 pl-5 list-disc marker:text-[#2E4736]">
+                      {block.items.map((item, i) => (
+                        <li key={i} className="leading-relaxed">
+                          {renderInlineMarkdown(item)}
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
 
-            // Horizontal Rules
-            if (trimmed === '---') {
-              return <hr key={index} className="my-8 border-[#DDD6C8]/60" />;
-            }
+                if (block.type === 'ol') {
+                  return (
+                    <ol key={index} className="space-y-2.5 pl-5 list-decimal marker:text-[#2E4736] marker:font-semibold">
+                      {block.items.map((item, i) => (
+                        <li key={i} className="leading-relaxed">
+                          {renderInlineMarkdown(item)}
+                        </li>
+                      ))}
+                    </ol>
+                  );
+                }
 
-            // Lists
-            if (trimmed.startsWith('- ') || trimmed.startsWith('1. ')) {
-              const items = trimmed.split('\n');
-              return (
-                <ul key={index} className="space-y-2 pl-4 list-disc">
-                  {items.map((it, i) => (
-                    <li key={i} className="leading-relaxed">
-                      {it.replace(/^[-*]\s+/, '').replace(/^\d+\.\s+/, '')}
-                    </li>
-                  ))}
-                </ul>
-              );
-            }
+                if (block.type === 'table') {
+                  return (
+                    <div key={index} className="my-6 overflow-x-auto">
+                      <table className="w-full text-left text-sm border-collapse border border-[#DDD6C8]">
+                        <tbody>
+                          {block.rows.map((cols, rIdx) => (
+                            <tr
+                              key={rIdx}
+                              className={rIdx === 0 ? 'bg-stone-200/60 font-bold' : 'border-t border-[#DDD6C8]'}
+                            >
+                              {cols.map((col, cIdx) => (
+                                <td key={cIdx} className="p-3 border-r border-[#DDD6C8]">
+                                  {renderInlineMarkdown(col)}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                }
 
-            // Tables
-            if (trimmed.includes('|')) {
-              const rows = trimmed.split('\n').filter((r) => !r.includes(':---'));
-              return (
-                <div key={index} className="my-6 overflow-x-auto">
-                  <table className="w-full text-left text-sm border-collapse border border-[#DDD6C8]">
-                    <tbody>
-                      {rows.map((row, rIdx) => {
-                        const cols = row.split('|').filter((c) => c.trim().length > 0);
-                        return (
-                          <tr key={rIdx} className={rIdx === 0 ? 'bg-stone-200/60 font-bold' : 'border-t border-[#DDD6C8]'}>
-                            {cols.map((col, cIdx) => (
-                              <td key={cIdx} className="p-3 border-r border-[#DDD6C8]">
-                                {col.trim()}
-                              </td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              );
-            }
-
-            // Standard Paragraph
-            return (
-              <p key={index} className="leading-relaxed sm:leading-loose">
-                {trimmed}
-              </p>
-            );
-          })}
-        </article>
-      </>
-    )}
+                return (
+                  <p key={index} className="leading-relaxed sm:leading-loose">
+                    {renderInlineMarkdown(block.text)}
+                  </p>
+                );
+              })}
+            </article>
+          </>
+        )}
 
         {/* CHAPTER QUEST & GAMIFIED ACTION CARD */}
         <section className="mt-14 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FAF7F2] to-[#EFE8DC] border-2 border-[#D7CCB8] shadow-md space-y-6">
@@ -971,109 +1486,457 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         </footer>
       </main>
 
-      {/* ELEVENLABS SETTINGS MODAL */}
-      {isElevenLabsModalOpen && (
+      {/* CHAPTER NAVIGATION SLIDE-OVER DRAWER */}
+      {isChapterDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Inhaltsverzeichnis"
+        >
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs"
+            onClick={() => setIsChapterDrawerOpen(false)}
+          />
+
+          {/* Slide-over Panel */}
+          <aside className="relative z-10 w-full max-w-sm bg-[#FAF7F2] border-r border-[#DDD6C8] shadow-2xl flex flex-col h-full">
+            {/* Drawer Header */}
+            <div className="px-5 py-4 border-b border-[#DDD6C8] bg-white/70 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 rounded-xl bg-[#2E4736] text-white">
+                  <BookOpen className="w-4 h-4" />
+                </span>
+                <div>
+                  <h2 className="font-serif text-base font-bold text-[#1C261F]">
+                    Inhaltsverzeichnis
+                  </h2>
+                  <p className="text-[11px] text-stone-500">
+                    {Object.values(readingProgressRecord).filter((p) => p.isCompleted).length} von{' '}
+                    {BOOK_CHAPTERS.length} Abschnitten gelesen
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsChapterDrawerOpen(false)}
+                aria-label="Inhaltsverzeichnis schließen"
+                className="p-2 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Grouped Chapter List */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-6">
+              {CHAPTER_GROUPS.map((group) => (
+                <div key={group.id} className="space-y-2">
+                  <h3 className="px-2 text-[11px] font-bold uppercase tracking-widest text-[#2E4736]/80">
+                    {group.label}
+                  </h3>
+                  <div className="space-y-1">
+                    {group.chapters.map((ch) => {
+                      const isActive = ch.id === chapter.id;
+                      const isRead = !!readingProgressRecord[ch.id]?.isCompleted;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => handleSelectChapter(ch.id)}
+                          className={`w-full px-3 py-2.5 rounded-2xl text-left transition-all flex items-center gap-3 cursor-pointer ${
+                            isActive
+                              ? 'bg-[#2E4736] text-white shadow-sm'
+                              : 'bg-white/70 hover:bg-white text-[#1C261F] border border-[#DDD6C8]/50'
+                          }`}
+                        >
+                          <span
+                            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${
+                              isActive
+                                ? 'bg-white/20 text-white'
+                                : 'bg-[#EAF0EB] text-[#2E4736]'
+                            }`}
+                          >
+                            {getShortChapterTag(ch)}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold truncate">{ch.title}</p>
+                            <div
+                              className={`flex items-center gap-2 text-[10px] mt-0.5 ${
+                                isActive ? 'text-white/75' : 'text-stone-500'
+                              }`}
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                ~{ch.readingTimeMinutes} Min.
+                              </span>
+                            </div>
+                          </div>
+                          {isRead && (
+                            <CheckCircle2
+                              className={`w-4 h-4 shrink-0 ${
+                                isActive ? 'text-emerald-300' : 'text-emerald-600'
+                              }`}
+                              aria-label="Gelesen"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* UNIFIED AUDIO & TTS SETTINGS MODAL */}
+      {isAudioSettingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-md bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl p-6 shadow-2xl space-y-5">
+          <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDD6C8]/60 pb-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span className="p-2 rounded-xl bg-[#2E4736] text-white">
                   <Volume2 className="w-5 h-5" />
                 </span>
                 <div>
                   <h3 className="font-serif text-lg font-bold text-[#1C261F]">
-                    ElevenLabs Audio Pipeline
+                    Hörbuch & Vorlese-Stimme
                   </h3>
                   <p className="text-xs text-stone-500">
-                    Voice Cloning & Text-to-Speech Integration
+                    Wähle deine Audio-Engine für natürliche deutsche Vertonung
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setIsAudioSettingsOpen(false)}
+                aria-label="Schließen"
+                className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="space-y-4 text-xs text-stone-700">
-              <div>
-                <label htmlFor="elevenlabs-api-key-input" className="block font-semibold mb-1">
-                  ElevenLabs API Key
-                </label>
-                <input
-                  id="elevenlabs-api-key-input"
-                  aria-label="ElevenLabs API Key"
-                  type="password"
-                  value={elevenLabsKey}
-                  onChange={(e) => setElevenLabsKey(e.target.value)}
-                  placeholder="xi-..."
-                  className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
-                />
-                <p className="text-[10px] text-stone-500 mt-1">
-                  Dein Schlüssel bleibt ausschließlich lokal in deinem Browser gesichert.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="elevenlabs-voice-id-input" className="block font-semibold mb-1">
-                  Voice ID (oder Voice-Clone ID)
-                </label>
-                <input
-                  id="elevenlabs-voice-id-input"
-                  aria-label="ElevenLabs Voice ID"
-                  type="text"
-                  value={elevenLabsVoiceId}
-                  onChange={(e) => setElevenLabsVoiceId(e.target.value)}
-                  placeholder="pNInz6obpgDQGcFmaJgB"
-                  className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
-                />
-              </div>
-
-              {availableVoices.length > 0 && (
-                <div>
-                  <span className="block font-semibold mb-1">
-                    Verfügbare Stimmen auswählen
-                  </span>
-                  <div className="max-h-32 overflow-y-auto space-y-1">
-                    {availableVoices.map((v) => (
-                      <button
-                        key={v.voice_id}
-                        type="button"
-                        onClick={() => setElevenLabsVoiceId(v.voice_id)}
-                        className={`w-full p-2 rounded-lg text-left text-xs flex items-center justify-between ${
-                          elevenLabsVoiceId === v.voice_id
-                            ? 'bg-[#2E4736] text-white font-medium'
-                            : 'bg-white border border-[#DDD6C8]/60 hover:bg-stone-50'
+            {/* Provider Selection */}
+            <div className="space-y-2">
+              <span className="block text-xs font-semibold text-stone-700">
+                Audio-Engine auswählen
+              </span>
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTtsProvider('openai')}
+                  className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                    ttsProvider === 'openai'
+                      ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                      : 'bg-white border-[#DDD6C8] text-stone-800 hover:bg-stone-50'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold">OpenAI TTS</span>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                          ttsProvider === 'openai'
+                            ? 'bg-emerald-400/20 text-emerald-200'
+                            : 'bg-[#EAF0EB] text-[#2E4736]'
                         }`}
                       >
-                        <span className="truncate">{v.name}</span>
-                        <span className="text-[10px] opacity-70 ml-2">{v.category || 'voice'}</span>
+                        Empfohlen – sehr natürliche Stimme
+                      </span>
+                    </div>
+                    <p
+                      className={`text-[11px] mt-0.5 ${
+                        ttsProvider === 'openai' ? 'text-white/80' : 'text-stone-500'
+                      }`}
+                    >
+                      Flüssiges Deutsch, automatisches Kapitel-Chunking (tts-1 / tts-1-hd)
+                    </p>
+                  </div>
+                  {ttsProvider === 'openai' && <Check className="w-4 h-4 shrink-0" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTtsProvider('elevenlabs')}
+                  className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                    ttsProvider === 'elevenlabs'
+                      ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                      : 'bg-white border-[#DDD6C8] text-stone-800 hover:bg-stone-50'
+                  }`}
+                >
+                  <div>
+                    <span className="text-xs font-bold block">ElevenLabs</span>
+                    <p
+                      className={`text-[11px] mt-0.5 ${
+                        ttsProvider === 'elevenlabs' ? 'text-white/80' : 'text-stone-500'
+                      }`}
+                    >
+                      Voice Cloning & Custom Voices mit eigenem ElevenLabs Key
+                    </p>
+                  </div>
+                  {ttsProvider === 'elevenlabs' && <Check className="w-4 h-4 shrink-0" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTtsProvider('webspeech')}
+                  className={`p-3 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                    ttsProvider === 'webspeech'
+                      ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                      : 'bg-white border-[#DDD6C8] text-stone-800 hover:bg-stone-50'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold">Browser WebSpeech</span>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                          ttsProvider === 'webspeech'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-stone-100 text-stone-600'
+                        }`}
+                      >
+                        Fallback
+                      </span>
+                    </div>
+                    <p
+                      className={`text-[11px] mt-0.5 ${
+                        ttsProvider === 'webspeech' ? 'text-white/80' : 'text-stone-500'
+                      }`}
+                    >
+                      Kostenlose Systemstimme deines Browsers (ohne API-Key)
+                    </p>
+                  </div>
+                  {ttsProvider === 'webspeech' && <Check className="w-4 h-4 shrink-0" />}
+                </button>
+              </div>
+            </div>
+
+            {/* OpenAI TTS Configuration */}
+            {ttsProvider === 'openai' && (
+              <div className="space-y-4 text-xs text-stone-700 pt-2 border-t border-[#DDD6C8]/60">
+                <div>
+                  <label htmlFor="openai-api-key-input" className="block font-semibold mb-1">
+                    OpenAI API Key
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="openai-api-key-input"
+                      aria-label="OpenAI API Key"
+                      type="password"
+                      value={openAIKey}
+                      onChange={(e) => setOpenAIKey(e.target.value)}
+                      placeholder="sk-..."
+                      className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
+                    />
+                  </div>
+                  <p className="text-[10px] text-stone-500 mt-1">
+                    Bleibt ausschließlich lokal in deinem Browser (<code className="font-mono">rooted_openai_key</code>).
+                  </p>
+                </div>
+
+                <div>
+                  <span className="block font-semibold mb-1.5">Modell</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {OPENAI_MODELS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setOpenAIModel(m.id)}
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          openAIModel === m.id
+                            ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                            : 'bg-white border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        <span className="font-semibold block">{m.label}</span>
+                        <span
+                          className={`text-[10px] ${
+                            openAIModel === m.id ? 'text-white/80' : 'text-stone-500'
+                          }`}
+                        >
+                          {m.description}
+                        </span>
                       </button>
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
+
+                <div>
+                  <span className="block font-semibold mb-1.5">Stimme auswählen</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {OPENAI_VOICES.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setOpenAIVoice(v.id)}
+                        className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                          openAIVoice === v.id
+                            ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                            : 'bg-white border-[#DDD6C8]/80 hover:bg-stone-50'
+                        }`}
+                      >
+                        <span className="font-semibold block text-xs">{v.name}</span>
+                        <span
+                          className={`text-[10px] line-clamp-1 ${
+                            openAIVoice === v.id ? 'text-white/80' : 'text-stone-500'
+                          }`}
+                        >
+                          {v.description}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ElevenLabs Configuration */}
+            {ttsProvider === 'elevenlabs' && (
+              <div className="space-y-4 text-xs text-stone-700 pt-2 border-t border-[#DDD6C8]/60">
+                <div>
+                  <label htmlFor="elevenlabs-api-key-input" className="block font-semibold mb-1">
+                    ElevenLabs API Key
+                  </label>
+                  <input
+                    id="elevenlabs-api-key-input"
+                    aria-label="ElevenLabs API Key"
+                    type="password"
+                    value={elevenLabsKey}
+                    onChange={(e) => setElevenLabsKey(e.target.value)}
+                    placeholder="xi-..."
+                    className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
+                  />
+                  <p className="text-[10px] text-stone-500 mt-1">
+                    Dein Schlüssel bleibt ausschließlich lokal in deinem Browser gesichert.
+                  </p>
+                </div>
+
+                <div>
+                  <label htmlFor="elevenlabs-voice-id-input" className="block font-semibold mb-1">
+                    Voice ID (oder Voice-Clone ID)
+                  </label>
+                  <input
+                    id="elevenlabs-voice-id-input"
+                    aria-label="ElevenLabs Voice ID"
+                    type="text"
+                    value={elevenLabsVoiceId}
+                    onChange={(e) => setElevenLabsVoiceId(e.target.value)}
+                    placeholder="pNInz6obpgDQGcFmaJgB"
+                    className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
+                  />
+                </div>
+
+                {availableVoices.length > 0 && (
+                  <div>
+                    <span className="block font-semibold mb-1">
+                      Verfügbare Stimmen auswählen
+                    </span>
+                    <div className="max-h-32 overflow-y-auto space-y-1">
+                      {availableVoices.map((v) => (
+                        <button
+                          key={v.voice_id}
+                          type="button"
+                          onClick={() => setElevenLabsVoiceId(v.voice_id)}
+                          className={`w-full p-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                            elevenLabsVoiceId === v.voice_id
+                              ? 'bg-[#2E4736] text-white font-medium'
+                              : 'bg-white border border-[#DDD6C8]/60 hover:bg-stone-50'
+                          }`}
+                        >
+                          <span className="truncate">{v.name}</span>
+                          <span className="text-[10px] opacity-70 ml-2">{v.category || 'voice'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* WebSpeech Info */}
+            {ttsProvider === 'webspeech' && (
+              <div className="p-3.5 rounded-2xl bg-white/80 border border-[#DDD6C8] text-xs text-stone-600 leading-relaxed">
+                Die Browser-Sprachausgabe nutzt die lokal auf deinem Gerät installierte deutsche Stimme (<code className="font-mono">de-DE</code>). Für deutlich natürlichere Studio-Qualität empfehlen wir oben <strong>OpenAI TTS</strong>.
+              </div>
+            )}
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDD6C8]/60">
               <button
                 type="button"
-                onClick={() => setIsElevenLabsModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-stone-600 hover:text-stone-900 text-xs font-semibold"
+                onClick={() => setIsAudioSettingsOpen(false)}
+                className="px-4 py-2 rounded-xl text-stone-600 hover:text-stone-900 text-xs font-semibold cursor-pointer"
               >
                 Abbrechen
               </button>
               <button
                 type="button"
                 onClick={() => {
+                  setStoredTtsProvider(ttsProvider);
+                  setStoredOpenAIKey(openAIKey);
+                  setStoredOpenAIVoice(openAIVoice);
+                  setStoredOpenAIModel(openAIModel);
                   setStoredElevenLabsKey(elevenLabsKey);
                   setStoredElevenLabsVoiceId(elevenLabsVoiceId);
-                  setIsElevenLabsModalOpen(false);
-                  showToast('ElevenLabs Einstellungen gespeichert');
+                  setIsAudioSettingsOpen(false);
+                  showToast('Audio-Einstellungen gespeichert');
                 }}
-                className="px-4 py-2 bg-[#2E4736] text-white rounded-xl text-xs font-semibold hover:bg-[#203626]"
+                className="px-4 py-2 bg-[#2E4736] text-white rounded-xl text-xs font-semibold hover:bg-[#203626] cursor-pointer"
               >
                 Speichern
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* INTEGRATED CLOUD TTS PLAYER (OpenAI TTS / ElevenLabs) */}
+      {localAudioChapter && (
+        <AudiobookPlayer
+          chapter={localAudioChapter}
+          isPlaying={localIsPlaying}
+          currentTime={localCurrentTime}
+          duration={localDuration}
+          playbackRate={localPlaybackRate}
+          isExpanded={localIsExpanded}
+          isGenerating={localIsGenerating}
+          onPlayPause={handleLocalPlayPause}
+          onSeek={handleLocalSeek}
+          onSkip={handleLocalSkip}
+          onChangePlaybackRate={handleLocalPlaybackRate}
+          onToggleExpand={() => setLocalIsExpanded((prev) => !prev)}
+          onClose={handleLocalClose}
+          onSelectSection={(startTime) => handleLocalSeek(startTime)}
+          onNextChapter={() => {
+            const next = getNextChapter(localAudioChapter.id);
+            if (next) {
+              setSelectedChapterId(next.id);
+              void startCloudAudiobook(next);
+            }
+          }}
+          onPrevChapter={() => {
+            const prev = getPrevChapter(localAudioChapter.id);
+            if (prev) {
+              setSelectedChapterId(prev.id);
+              void startCloudAudiobook(prev);
+            }
+          }}
+          hasNextChapter={!!getNextChapter(localAudioChapter.id)}
+          hasPrevChapter={!!getPrevChapter(localAudioChapter.id)}
+          audioSourceLabel={localSourceLabel}
+          ttsProvider={ttsProvider}
+          onChangeTtsProvider={(nextProvider) => {
+            setTtsProvider(nextProvider);
+            setStoredTtsProvider(nextProvider);
+            void startCloudAudiobook(localAudioChapter, nextProvider);
+          }}
+          onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
+          chunkProgress={localChunkProgress}
+        />
       )}
     </div>
   );

@@ -20,16 +20,18 @@ interface VisionBoardViewProps {
   visionItems: VisionItem[];
   goals: Goal[];
   language?: Language;
-  onSaveVisionItem: (item: Partial<VisionItem>) => void;
-  onDeleteVisionItem: (id: string) => void;
-  onSetDailyAnchor: (id: string) => void;
-  onReorderVisionItems: (items: VisionItem[]) => void;
+  embedded?: boolean;
+  onSaveVisionItem?: (item: Partial<VisionItem>) => void;
+  onDeleteVisionItem?: (id: string) => void;
+  onSetDailyAnchor?: (id: string) => void;
+  onReorderVisionItems?: (items: VisionItem[]) => void;
 }
 
 export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   visionItems,
   goals,
   language = 'en',
+  embedded = false,
   onSaveVisionItem,
   onDeleteVisionItem,
   onSetDailyAnchor,
@@ -197,7 +199,7 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
       return;
     }
 
-    onSaveVisionItem({
+    onSaveVisionItem?.({
       id: editingItem?.id,
       title: title.trim(),
       description: description.trim() || undefined,
@@ -212,6 +214,7 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   };
 
   const handleMoveOrder = (index: number, direction: 'up' | 'down') => {
+    if (!onReorderVisionItems) return;
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= visionItems.length) return;
 
@@ -228,45 +231,49 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
   const activeAnchor = visionItems.find((v) => v.isDailyAnchor);
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Intro Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD6C8] pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-emerald-700" />
-            <h2 className="text-xl font-serif font-bold text-[#1C261F]">
-              Vision & Identity Board
-            </h2>
+    <div className={embedded ? 'space-y-5' : 'space-y-8 animate-fade-in'}>
+      {/* Intro Header (hidden in embedded mode to avoid duplicate headers) */}
+      {!embedded && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD6C8] pb-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-emerald-700" />
+              <h2 className="text-xl font-serif font-bold text-[#1C261F]">
+                Vision & Identity Board
+              </h2>
+            </div>
+            <p className="text-xs text-[#556358] mt-1 max-w-xl">
+              {isEn ? (
+                <>
+                  Anchor visual images for your future, your identity, and your values. Choose one central image as your{' '}
+                  <strong>daily anchor</strong> to guide you in Minimalistic Mode.
+                </>
+              ) : isLv ? (
+                <>
+                  Nostipriniet vizuālus attēlus savai nākotnei, identitātei un vērtībām. Izvēlieties vienu galveno attēlu kā savu{' '}
+                  <strong>dienas enkuru</strong> minimālistiskajā režīmā.
+                </>
+              ) : (
+                <>
+                  Verankere visuelle Bilder für deine Zukunft, deine Identität und deine Werte. Wähle ein zentrales Bild als deinen{' '}
+                  <strong>täglichen Anker</strong>, der dich im Minimalistic Mode leitet.
+                </>
+              )}
+            </p>
           </div>
-          <p className="text-xs text-[#556358] mt-1 max-w-xl">
-            {isEn ? (
-              <>
-                Anchor visual images for your future, your identity, and your values. Choose one central image as your{' '}
-                <strong>daily anchor</strong> to guide you in Minimalistic Mode.
-              </>
-            ) : isLv ? (
-              <>
-                Nostipriniet vizuālus attēlus savai nākotnei, identitātei un vērtībām. Izvēlieties vienu galveno attēlu kā savu{' '}
-                <strong>dienas enkuru</strong> minimālistiskajā režīmā.
-              </>
-            ) : (
-              <>
-                Verankere visuelle Bilder für deine Zukunft, deine Identität und deine Werte. Wähle ein zentrales Bild als deinen{' '}
-                <strong>täglichen Anker</strong>, der dich im Minimalistic Mode leitet.
-              </>
-            )}
-          </p>
-        </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-2xl inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{isEn ? 'Add Image / Identity' : isLv ? 'Pievienot attēlu / identitāti' : 'Bild / Identität hinzufügen'}</span>
-        </button>
-      </div>
+          {onSaveVisionItem && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-2xl inline-flex items-center gap-2 cursor-pointer self-start sm:self-auto shadow-sm"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{isEn ? 'Add Image / Identity' : isLv ? 'Pievienot attēlu / identitāti' : 'Bild / Identität hinzufügen'}</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Active Daily Anchor Teaser */}
       {activeAnchor && (
@@ -305,26 +312,28 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
 
       {/* Grid of Vision Items */}
       {visionItems.length === 0 ? (
-        <div className="text-center py-12 rooted-card space-y-3">
-          <ImageIcon className="w-12 h-12 text-[#8E644D]/50 mx-auto" />
+        <div className="text-center py-10 rooted-card space-y-3">
+          <ImageIcon className="w-10 h-10 text-[#8E644D]/50 mx-auto" />
           <h3 className="text-sm font-bold text-[#1C261F]">
             {isEn ? 'No vision images anchored yet' : isLv ? 'Vēl nav pievienotu vīzijas attēlu' : 'Noch keine Vision-Bilder verankert'}
           </h3>
           <p className="text-xs text-[#556358] max-w-md mx-auto">
             {isEn
-              ? 'Upload your own images or paste image URLs to bring your identity and most important goals visually to life.'
+              ? 'Upload your own images or paste image URLs in Goals & Vision to bring your identity and most important goals visually to life.'
               : isLv
-              ? 'Augšupielādējiet savus attēlus vai ievietojiet attēlu saites, lai vizuāli iedzīvinātu savu identitāti un mērķus.'
-              : 'Lade eigene Bilder hoch oder füge Bild-Links ein, um deine Identität und deine wichtigsten Ziele visuell lebendig zu machen.'}
+              ? 'Augšupielādējiet savus attēlus sadaļā Mērķi un Vīzija, lai vizuāli iedzīvinātu savu identitāti un mērķus.'
+              : 'Lade eigene Bilder hoch oder füge Bild-Links im Ziele & Vision Tab hinzu, um deine Identität und deine wichtigsten Ziele visuell lebendig zu machen.'}
           </p>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-2 cursor-pointer mt-2"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{isEn ? 'Add first image' : isLv ? 'Pievienot pirmo attēlu' : 'Erstes Bild anlegen'}</span>
-          </button>
+          {onSaveVisionItem && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-2 cursor-pointer mt-2"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{isEn ? 'Add first image' : isLv ? 'Pievienot pirmo attēlu' : 'Erstes Bild anlegen'}</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -392,73 +401,83 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                 </div>
 
                 {/* Footer with Reorder & Actions */}
-                <div className="p-4 pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs text-[#556358]">
-                  {/* Order Buttons */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => handleMoveOrder(index, 'up')}
-                      className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
-                      title={isEn ? 'Move up' : isLv ? 'Pārvietot augšup' : 'Nach oben verschieben'}
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === visionItems.length - 1}
-                      onClick={() => handleMoveOrder(index, 'down')}
-                      className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
-                      title={isEn ? 'Move down' : isLv ? 'Pārvietot lejup' : 'Nach unten verschieben'}
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2">
-                    {!item.isDailyAnchor && (
-                      <button
-                        type="button"
-                        onClick={() => onSetDailyAnchor(item.id)}
-                        className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 hover:underline cursor-pointer"
-                        title={isEn ? "Select as today's vision anchor" : isLv ? 'Izvēlēties par šodienas enkuru' : 'Als heutigen Vision-Anker auswählen'}
-                      >
-                        <Anchor className="w-3 h-3" />
-                        <span>{isEn ? 'Set Anchor' : isLv ? 'Kā enkuru' : 'Als Anker'}</span>
-                      </button>
+                {(onReorderVisionItems || onSetDailyAnchor || onSaveVisionItem || onDeleteVisionItem) && (
+                  <div className="p-4 pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs text-[#556358]">
+                    {/* Order Buttons */}
+                    {onReorderVisionItems ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => handleMoveOrder(index, 'up')}
+                          className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
+                          title={isEn ? 'Move up' : isLv ? 'Pārvietot augšup' : 'Nach oben verschieben'}
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === visionItems.length - 1}
+                          onClick={() => handleMoveOrder(index, 'down')}
+                          className="p-1 hover:bg-[#EDE8DE] rounded disabled:opacity-30 cursor-pointer"
+                          title={isEn ? 'Move down' : isLv ? 'Pārvietot lejup' : 'Nach unten verschieben'}
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div />
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(item)}
-                      className="text-[11px] font-medium hover:text-[#1C261F] cursor-pointer"
-                    >
-                      {isEn ? 'Edit' : isLv ? 'Rediģēt' : 'Bearbeiten'}
-                    </button>
+                    {/* Actions */}
+                    <div className="flex items-center gap-2">
+                      {!item.isDailyAnchor && onSetDailyAnchor && (
+                        <button
+                          type="button"
+                          onClick={() => onSetDailyAnchor(item.id)}
+                          className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 hover:underline cursor-pointer"
+                          title={isEn ? "Select as today's vision anchor" : isLv ? 'Izvēlēties par šodienas enkuru' : 'Als heutigen Vision-Anker auswählen'}
+                        >
+                          <Anchor className="w-3 h-3" />
+                          <span>{isEn ? 'Set Anchor' : isLv ? 'Kā enkuru' : 'Als Anker'}</span>
+                        </button>
+                      )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (
-                          confirm(
-                            isEn
-                              ? `Really delete "${item.title}" from the Vision Board?`
-                              : isLv
-                              ? `Vai tiešām dzēst „${item.title}“ no Vīzijas dēļa?`
-                              : `„${item.title}“ wirklich vom Vision Board löschen?`
-                          )
-                        ) {
-                          onDeleteVisionItem(item.id);
-                        }
-                      }}
-                      className="text-stone-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer"
-                      title={isEn ? 'Delete' : isLv ? 'Dzēst' : 'Löschen'}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      {onSaveVisionItem && (
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item)}
+                          className="text-[11px] font-medium hover:text-[#1C261F] cursor-pointer"
+                        >
+                          {isEn ? 'Edit' : isLv ? 'Rediģēt' : 'Bearbeiten'}
+                        </button>
+                      )}
+
+                      {onDeleteVisionItem && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                isEn
+                                  ? `Really delete "${item.title}" from the Vision Board?`
+                                  : isLv
+                                  ? `Vai tiešām dzēst „${item.title}“ no Vīzijas dēļa?`
+                                  : `„${item.title}“ wirklich vom Vision Board löschen?`
+                              )
+                            ) {
+                              onDeleteVisionItem(item.id);
+                            }
+                          }}
+                          className="text-stone-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer"
+                          title={isEn ? 'Delete' : isLv ? 'Dzēst' : 'Löschen'}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             );
           })}
