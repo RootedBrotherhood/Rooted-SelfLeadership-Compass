@@ -68,7 +68,7 @@ const ALL_BOOK_CHAPTERS: BookChapter[] = [
     "subtitle": "Warum so viele Menschen den Kontakt zu sich selbst verlieren – und warum das kein persönliches Versagen ist",
     "readingTimeMinutes": 5,
     "audioDurationSeconds": 402,
-    "audioUrl": "",
+    "audioUrl": "/audio/teil-1-einleitung.mp3",
     "pdfUrl": "/downloads/die-vergessene-beziehung.pdf",
     "linkedSkillId": "skill-grounding",
     "linkedValueId": "Selbstkontakt",

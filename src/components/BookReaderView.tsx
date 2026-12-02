@@ -449,6 +449,33 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   };
 
   const startCloudAudiobook = async (targetChapter: BookChapter, providerOverride?: TtsProvider) => {
+    // Vorproduzierte MP3 direkt abspielen, wenn vorhanden und kein Provider-Wechsel erzwungen wurde
+    if (!providerOverride && targetChapter.audioUrl) {
+      stopLocalAudio();
+      setLocalAudioChapter(targetChapter);
+      setLocalDuration(targetChapter.audioDurationSeconds);
+      setLocalCurrentTime(0);
+      setLocalIsGenerating(false);
+      setLocalSourceLabel('Hörbuch (MP3)');
+      const audio = new Audio(targetChapter.audioUrl);
+      audio.playbackRate = localPlaybackRate;
+      elevenLabsAudioRef.current = audio;
+      audio.onloadedmetadata = () => {
+        if (audio.duration && isFinite(audio.duration)) {
+          setLocalDuration(audio.duration);
+        }
+      };
+      audio.ontimeupdate = () => setLocalCurrentTime(audio.currentTime);
+      audio.onended = () => setLocalIsPlaying(false);
+      try {
+        await audio.play();
+        setLocalIsPlaying(true);
+      } catch {
+        showToast('Audio konnte nicht gestartet werden.');
+      }
+      return;
+    }
+
     const provider = providerOverride ?? ttsProvider;
 
     if (provider === 'openai') {
