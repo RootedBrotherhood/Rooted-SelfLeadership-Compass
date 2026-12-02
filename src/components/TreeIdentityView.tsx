@@ -531,7 +531,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               }`}
             >
               <Sparkles className="w-4 h-4 text-[#2E4736]" />
-              <span>{isDe ? 'Ziele & Vision' : isLv ? 'Mērķi un vīzija' : 'Goals & Vision'}</span>
+              <span>{isDe ? 'Ziele' : isLv ? 'Mērķi' : 'Goals'}</span>
             </button>
           )}
 
