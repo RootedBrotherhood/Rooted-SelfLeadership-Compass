@@ -15,6 +15,7 @@ import {
   Settings2,
 } from 'lucide-react';
 import { BookChapter } from '../types/book';
+import { isFeatureEnabled } from '../config/features';
 import {
   TtsProvider,
   getStoredTtsProvider,
@@ -338,7 +339,8 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                 )}
               </div>
 
-              {/* TTS Engine Selector */}
+              {/* TTS Engine Selector (hidden when pre-rendered MP3 is active or developer settings are off) */}
+              {isFeatureEnabled('enableDeveloperSettings') && !chapter.audioUrl && (
               <div className="p-3 rounded-2xl bg-white/70 border border-[#DDD6C8]/60 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
@@ -383,6 +385,7 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                   })}
                 </div>
               </div>
+              )}
 
               {/* Audio Chapter Sections Accordion/List */}
               {chapter.audioSections && chapter.audioSections.length > 0 && (

@@ -31,6 +31,7 @@ import {
 } from '../types/book';
 import { Habit } from '../types';
 import { BOOK_CHAPTERS, getChapterById, getNextChapter, getPrevChapter } from '../data/bookChapters';
+import { isFeatureEnabled } from '../config/features';
 import {
   getStoredElevenLabsKey,
   setStoredElevenLabsKey,
@@ -842,16 +843,18 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <Type className="w-4 h-4" />
             </button>
 
-            {/* Voice / Audio TTS Configuration */}
-            <button
-              type="button"
-              onClick={() => setIsAudioSettingsOpen(true)}
-              aria-label="Hörbuch & Stimme einstellen"
-              className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors cursor-pointer"
-              title="Hörbuch & Stimme (OpenAI TTS / ElevenLabs / WebSpeech)"
-            >
-              <Settings2 className="w-4 h-4" />
-            </button>
+            {/* Voice / Audio TTS Configuration (Developer / Testing only when pre-rendered MP3s exist) */}
+            {isFeatureEnabled('enableDeveloperSettings') && (
+              <button
+                type="button"
+                onClick={() => setIsAudioSettingsOpen(true)}
+                aria-label="Hörbuch & Stimme einstellen"
+                className="p-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-black/5 transition-colors cursor-pointer"
+                title="Hörbuch & Stimme (OpenAI TTS / ElevenLabs / WebSpeech)"
+              >
+                <Settings2 className="w-4 h-4" />
+              </button>
+            )}
 
             {/* PDF / Export */}
             <button
@@ -1964,7 +1967,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             setStoredTtsProvider(nextProvider);
             void startCloudAudiobook(localAudioChapter, nextProvider);
           }}
-          onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
+          onOpenAudioSettings={isFeatureEnabled('enableDeveloperSettings') ? () => setIsAudioSettingsOpen(true) : undefined}
           chunkProgress={localChunkProgress}
         />
       )}
