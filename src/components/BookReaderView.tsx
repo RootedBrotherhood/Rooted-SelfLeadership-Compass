@@ -370,8 +370,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       mode === 'essence'
-        ? '⚡ Essenz-Modus: Kern-Erkenntnis, Reflexion & Schritt'
-        : '📖 Vollständiges Buchkapitel aktiviert'
+        ? 'Essenz-Modus: Kern-Erkenntnis, Reflexion & Schritt'
+        : 'Vollständiges Buchkapitel aktiviert'
     );
   };
 
@@ -514,7 +514,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               st.totalChunks > 1 ? { current: st.chunkIndex, total: st.totalChunks } : undefined
             );
             if (st.error) {
-              showToast(`⚠️ ${st.error}`);
+              showToast(`${st.error}`);
             }
           },
           onEnd: () => {
@@ -523,7 +523,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'OpenAI TTS fehlgeschlagen';
-        showToast(`⚠️ ${msg}`);
+        showToast(`${msg}`);
         stopLocalAudio();
         setLocalAudioChapter(null);
       }
@@ -573,7 +573,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         setLocalIsPlaying(true);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'ElevenLabs Fehler';
-        showToast(`⚠️ ${msg}`);
+        showToast(`${msg}`);
         stopLocalAudio();
         setLocalAudioChapter(null);
       }
@@ -659,7 +659,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       nextCompleted
-        ? `🎉 Kapitel ${chapter.number} als gelesen markiert! +50 XP`
+        ? `Kapitel ${chapter.number} als gelesen markiert! +50 XP`
         : 'Status aktualisiert'
     );
   };
@@ -682,7 +682,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       nextQuestDone
-        ? '⚔️ Quest erfolgreich gemeistert! Dein Baum wächst.'
+        ? 'Quest erfolgreich gemeistert! Dein Baum wächst.'
         : 'Quest-Status zurückgesetzt'
     );
   };
@@ -702,7 +702,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
       if (onSaveProgress) {
         onSaveProgress(chapter.id, { questCompleted: true });
       }
-      showToast('🌱 Routine wurde zu deinen täglichen Gewohnheiten hinzugefügt!');
+      showToast('Routine wurde zu deinen täglichen Gewohnheiten hinzugefügt!');
     }
   };
 
@@ -717,7 +717,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     a.download = `Rooted-Kapitel-${chapter.number}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('📖 Kapitel als Text heruntergeladen');
+    showToast('Kapitel als Text heruntergeladen');
   };
 
   // Typography styling classes
@@ -1452,7 +1452,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           {chapter.questAction.reflectionPrompt && (
             <div className="space-y-2 pt-2">
               <label htmlFor="reflection-notes-input" className="block text-xs font-semibold text-stone-700">
-                💭 {chapter.questAction.reflectionPrompt}
+                {chapter.questAction.reflectionPrompt}
               </label>
               <textarea
                 id="reflection-notes-input"

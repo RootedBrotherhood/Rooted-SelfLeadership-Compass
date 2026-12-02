@@ -988,13 +988,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🎯 Täglicher Kernschritt' : isLv ? '🎯 Galvenais solis' : '🎯 Daily Key Step'}
+                          {isDe ? 'Täglicher Kernschritt' : isLv ? 'Galvenais solis' : 'Daily Key Step'}
                         </span>
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🛡️ Klare Grenzen' : isLv ? '🛡️ Skaidras robežas' : '🛡️ Clear Boundaries'}
+                          {isDe ? 'Klare Grenzen' : isLv ? 'Skaidras robežas' : 'Clear Boundaries'}
                         </span>
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '✨ Schöpferkraft & Vision' : isLv ? '✨ Vīzija & meistarība' : '✨ Creative Sovereignty'}
+                          {isDe ? 'Schöpferkraft & Vision' : isLv ? 'Vīzija & meistarība' : 'Creative Sovereignty'}
                         </span>
                       </div>
                     </div>
@@ -1036,16 +1036,16 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '☕ Morgen-Stille' : isLv ? '☕ Rīta miers' : '☕ Morning Stillness'}
+                          {isDe ? 'Morgen-Stille' : isLv ? 'Rīta miers' : 'Morning Stillness'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🏃 Körperliche Vitalität' : isLv ? '🏃 Fiziskā kustība' : '🏃 Physical Vitality'}
+                          {isDe ? 'Körperliche Vitalität' : isLv ? 'Fiziskā kustība' : 'Physical Vitality'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🛡️ Sauberer Schild (Abstinenz)' : isLv ? '🛡️ Tīrs vairogs' : '🛡️ Clean Shield'}
+                          {isDe ? 'Sauberer Schild (Abstinenz)' : isLv ? 'Tīrs vairogs' : 'Clean Shield'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🌙 90-Sek. Abendreflexion' : isLv ? '🌙 Vakara pārskats' : '🌙 90-Sec Evening Review'}
+                          {isDe ? '90-Sek. Abendreflexion' : isLv ? 'Vakara pārskats' : '90-Sec Evening Review'}
                         </span>
                       </div>
                     </div>
@@ -1087,13 +1087,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🌱 Geerdete Präsenz' : isLv ? '🌱 Klātbūtne' : '🌱 Grounded Presence'}
+                          {isDe ? 'Geerdete Präsenz' : isLv ? 'Klātbūtne' : 'Grounded Presence'}
                         </span>
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '💎 Echte Werte' : isLv ? '💎 Pamatvērtības' : '💎 Core Values'}
+                          {isDe ? 'Echte Werte' : isLv ? 'Pamatvērtības' : 'Core Values'}
                         </span>
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🔄 Schamfreie Rückkehr' : isLv ? '🔄 Atgriešanās bez kauna' : '🔄 Guilt-Free Return'}
+                          {isDe ? 'Schamfreie Rückkehr' : isLv ? 'Atgriešanās bez kauna' : 'Guilt-Free Return'}
                         </span>
                       </div>
                     </div>
@@ -1318,10 +1318,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                         {isDe ? '4. Impuls für morgen:' : isLv ? '4. Impulss rītdienai:' : '4. Direction for tomorrow:'}
                       </strong>{' '}
                       {isDe
-                        ? '🌱 Beibehalten · 🔄 Anpassen · ☕ Bewusst pausieren'
+                        ? 'Beibehalten · Anpassen · Bewusst pausieren'
                         : isLv
-                        ? '🌱 Saglabāt · 🔄 Pielāgot · ☕ Apzināti iepauzēt'
-                        : '🌱 Keep · 🔄 Adapt · ☕ Consciously pause'}
+                        ? 'Saglabāt · Pielāgot · Apzināti iepauzēt'
+                        : 'Keep · Adapt · Consciously pause'}
                     </span>
                   </li>
                 </ul>
@@ -1655,10 +1655,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
                     <div className="text-[10px] text-stone-500 text-center pt-0.5">
                       {isDe
-                        ? '🛡️ Ohne Account bleiben alle Daten zu 100% lokal auf deinem Gerät.'
+                        ? 'Ohne Account bleiben alle Daten zu 100% lokal auf deinem Gerät.'
                         : isLv
-                        ? '🛡️ Bez konta visi dati paliek 100% lokāli tavā ierīcē.'
-                        : '🛡️ Without an account, all data remains 100% locally on your device.'}
+                        ? 'Bez konta visi dati paliek 100% lokāli tavā ierīcē.'
+                        : 'Without an account, all data remains 100% locally on your device.'}
                     </div>
                   </div>
                 )}

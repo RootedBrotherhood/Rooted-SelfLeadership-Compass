@@ -614,7 +614,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
                               title={`${dateStr} - ${done ? (isEn ? 'Practice done' : isLv ? 'Prakse izpildīta' : 'Praxis getan') : (isEn ? 'Quiet day (guilt-free)' : isLv ? 'Mierīga diena (bez vainas)' : 'Ruhiger Tag (schamfrei)')}`}
                             >
-                              {done ? '✓' : dayNum}
+                              {done ? '' : dayNum}
                             </button>
                           );
                         })}

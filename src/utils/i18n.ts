@@ -47,7 +47,7 @@ export const translations = {
     gratitudePlaceholder: 'A warm tea, a supportive word, a quiet moment...',
     transferToTimeline: 'Add to today',
     transferredActive: 'Active in timeline',
-    aiAdviceBtn: '💡 Daily AI Insight',
+    aiAdviceBtn: 'Daily AI Insight',
     aiAdviceLoading: 'Crafting your personalized grounded insight...',
     aiAdviceTitle: 'Your personalized companion insight:',
     
@@ -87,11 +87,11 @@ export const translations = {
     eveningGratitudePlaceholder: 'Moments of peace, connection, an honest effort...',
     reviewImpulseTitle: 'Mirror & Compass: Impulse for Tomorrow',
     reviewImpulseSub: 'Would you like to keep your focus, adjust your step, or pause consciously tomorrow?',
-    keepCourseTitle: '🌱 Keep Course',
+    keepCourseTitle: 'Keep Course',
     keepCourseSub: 'Stay grounded',
-    adjustStepTitle: '🔄 Adjust Step',
+    adjustStepTitle: 'Adjust Step',
     adjustStepSub: 'Adapt action',
-    pauseRestTitle: '☕ Conscious Pause',
+    pauseRestTitle: 'Conscious Pause',
     pauseRestSub: 'Rest mindfully',
     
     // Goals
@@ -229,7 +229,7 @@ export const translations = {
     gratitudePlaceholder: 'Ein warmer Tee, ein stärkendes Wort, ein ruhiger Moment...',
     transferToTimeline: 'In Tag übernehmen',
     transferredActive: 'In Timeline aktiv',
-    aiAdviceBtn: '💡 AI-Impuls für heute',
+    aiAdviceBtn: 'AI-Impuls für heute',
     aiAdviceLoading: 'Einen Moment, dein Impuls wird geformt...',
     aiAdviceTitle: 'Dein persönlicher Begleit-Impuls:',
     
@@ -269,11 +269,11 @@ export const translations = {
     eveningGratitudePlaceholder: 'Momente der Ruhe, Verbindung, ein ehrlicher Schritt...',
     reviewImpulseTitle: 'Spiegel & Kompass: Impuls für morgen',
     reviewImpulseSub: 'Möchtest du deinen Fokus und deine Routinen morgen beibehalten, bewusst anpassen oder pausieren?',
-    keepCourseTitle: '🌱 Beibehalten',
+    keepCourseTitle: 'Beibehalten',
     keepCourseSub: 'Kurs halten',
-    adjustStepTitle: '🔄 Ändern',
+    adjustStepTitle: 'Ändern',
     adjustStepSub: 'Schritt anpassen',
-    pauseRestTitle: '☕ Pausieren',
+    pauseRestTitle: 'Pausieren',
     pauseRestSub: 'Bewusst ruhen',
     
     // Goals
@@ -411,7 +411,7 @@ export const translations = {
     gratitudePlaceholder: 'Silta tēja, spēcinošs vārds, mierīgs brīdis...',
     transferToTimeline: 'Pievienot šodienai',
     transferredActive: 'Aktīvs plānā',
-    aiAdviceBtn: '💡 AI dienas padoms',
+    aiAdviceBtn: 'AI dienas padoms',
     aiAdviceLoading: 'Gatavo personalizētu padomu...',
     aiAdviceTitle: 'Tavs personīgais rīta ieteikums:',
     
@@ -451,11 +451,11 @@ export const translations = {
     eveningGratitudePlaceholder: 'Miera mirkļi, tuvība, patiess solis...',
     reviewImpulseTitle: 'Spogulis un kompass: rītdienas impulss',
     reviewImpulseSub: 'Vai vēlies saglabāt savu fokusu, pielāgot soli vai apzināti atpūsties?',
-    keepCourseTitle: '🌱 Saglabāt kursu',
+    keepCourseTitle: 'Saglabāt kursu',
     keepCourseSub: 'Turpināt mierā',
-    adjustStepTitle: '🔄 Pielāgot soli',
+    adjustStepTitle: 'Pielāgot soli',
     adjustStepSub: 'Mainīt darbību',
-    pauseRestTitle: '☕ Apzināta atpūta',
+    pauseRestTitle: 'Apzināta atpūta',
     pauseRestSub: 'Atpūsties',
     
     // Goals

@@ -615,10 +615,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             {/* Scope Filter Tabs: Alle, Reset-Basisskills, Erweiterte Meisterschaft, Eigene */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               {[
-                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '🌐' },
-                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '🛡️' },
-                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '🌟' },
-                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '✨' },
+                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '' },
+                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '' },
+                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '' },
+                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '' },
               ].map((pill) => {
                 const isActive = selectedScope === pill.id;
                 return (
@@ -1082,20 +1082,20 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     const statusMeta =
                       item.status === 'blooming'
                         ? {
-                            label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            label: isDe ? 'Blühend ' : isLv ? 'Zied ' : 'Blooming ',
                             sublabel: isDe ? 'Vital & tief im Alltag verankert' : isLv ? 'Dzīvs un dziļi iesakņojies' : 'Vital & deeply lived in daily flow',
                             badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
                             bar: 'bg-emerald-600',
                           }
                         : item.status === 'growing'
                         ? {
-                            label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            label: isDe ? 'Wachsend ' : isLv ? 'Aug ' : 'Growing ',
                             sublabel: isDe ? 'Im aktiven Entfalten & sanften Aufbau' : isLv ? 'Aktīvi veidojas un attīstās' : 'Active momentum & gentle roots',
                             badge: 'bg-amber-100 text-amber-800 border-amber-200',
                             bar: 'bg-amber-600',
                           }
                         : {
-                            label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
+                            label: isDe ? 'Ruhend ' : isLv ? 'Miera stāvoklī ' : 'Resting ',
                             sublabel: isDe ? 'In friedlicher Pause – wartet ohne Druck' : isLv ? 'Mierīgā atpūtā bez spiediena' : 'In peaceful pause — ready without rush',
                             badge: 'bg-stone-100 text-stone-600 border-stone-200',
                             bar: 'bg-stone-400',
@@ -1108,7 +1108,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                            <span>🌱</span>
+                            <span></span>
                             <span>{valName}</span>
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -1159,7 +1159,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                                   key={h.id}
                                   className="text-[10px] font-medium bg-white px-2 py-0.5 rounded-md border border-[#DDD6C8] text-[#1C261F] inline-flex items-center gap-1"
                                 >
-                                  <span>✓</span>
+                                  <span></span>
                                   <span>{h.title}</span>
                                 </span>
                               ))}
@@ -1367,7 +1367,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             {selectedSkill.reflectionPrompt && (
               <div className="p-4 bg-[#EAF0EB] rounded-2xl border border-[#BFD4C3] space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
-                  {isDe ? '🌱 Tägliche Reflexionsfrage' : isLv ? '🌱 Ikdienas refleksijas jautājums' : '🌱 Daily Reflection Question'}
+                  {isDe ? 'Tägliche Reflexionsfrage' : isLv ? 'Ikdienas refleksijas jautājums' : 'Daily Reflection Question'}
                 </span>
                 <p className="text-xs font-serif font-semibold text-[#1C261F] leading-snug">
                   {isDe ? `„${selectedSkill.reflectionPrompt}“` : `"${selectedSkill.reflectionPrompt}"`}
@@ -1394,10 +1394,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   {relevantVitalities.map((vv) => {
                     const vvStatus =
                       vv.status === 'blooming'
-                        ? { label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                        ? { label: isDe ? 'Blühend ' : isLv ? 'Zied ' : 'Blooming ', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
                         : vv.status === 'growing'
-                        ? { label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
-                        : { label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂', badge: 'bg-stone-100 text-stone-600 border-stone-200' };
+                        ? { label: isDe ? 'Wachsend ' : isLv ? 'Aug ' : 'Growing ', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
+                        : { label: isDe ? 'Ruhend ' : isLv ? 'Miera stāvoklī ' : 'Resting ', badge: 'bg-stone-100 text-stone-600 border-stone-200' };
 
                     return (
                       <div
@@ -1405,7 +1405,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
                       >
                         <div className="flex items-center gap-1.5">
-                          <span>🌱</span>
+                          <span></span>
                           <span className="font-semibold text-[#1C261F]">{vv.value}</span>
                         </div>
                         <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${vvStatus.badge}`}>
@@ -1456,7 +1456,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         key={lh.id}
                         className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
                       >
-                        <span className="font-medium text-[#1C261F]">✓ {lh.title}</span>
+                        <span className="font-medium text-[#1C261F]">{lh.title}</span>
                         <span className="text-[10px] text-[#2E4736] font-bold">
                           {lh.completedDates.length} {isDe ? 'Abschlüsse' : isLv ? 'pabeigti' : 'completions'}
                         </span>
@@ -1566,9 +1566,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'roots' as const, label: isDe ? '🌱 Wurzeln' : isLv ? '🌱 Saknes' : '🌱 Roots' },
-                    { id: 'trunk' as const, label: isDe ? '🪵 Stamm' : isLv ? '🪵 Stumbrs' : '🪵 Trunk' },
-                    { id: 'crown' as const, label: isDe ? '🍃 Krone' : isLv ? '🍃 Vainags' : '🍃 Crown' },
+                    { id: 'roots' as const, label: isDe ? 'Wurzeln' : isLv ? 'Saknes' : 'Roots' },
+                    { id: 'trunk' as const, label: isDe ? 'Stamm' : isLv ? 'Stumbrs' : 'Trunk' },
+                    { id: 'crown' as const, label: isDe ? 'Krone' : isLv ? 'Vainags' : 'Crown' },
                   ].map((z) => (
                     <button
                       key={z.id}

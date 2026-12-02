@@ -703,7 +703,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                         className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] shadow-2xs"
                       />
                       <p className="text-[11px] text-[#556358] italic">
-                        💡 {currentMilestone.goalVisionDescription}
+                        {currentMilestone.goalVisionDescription}
                       </p>
                     </div>
                   </>
@@ -737,7 +737,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                         className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] leading-relaxed shadow-2xs resize-none"
                       />
                       <p className="text-[11px] text-[#556358] italic">
-                        💡 {currentMilestone.goalVisionDescription}
+                        {currentMilestone.goalVisionDescription}
                       </p>
                     </div>
                   </>
@@ -771,7 +771,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                         className="w-full px-3.5 py-2.5 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] shadow-2xs"
                       />
                       <p className="text-[11px] text-[#556358] italic">
-                        💡 {currentMilestone.goalVisionDescription}
+                        {currentMilestone.goalVisionDescription}
                       </p>
                     </div>
                   </>

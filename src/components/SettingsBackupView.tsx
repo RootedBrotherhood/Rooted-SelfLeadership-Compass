@@ -234,9 +234,9 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           lastSyncedAt: res.timestamp,
         });
       }
-      setStatusMsg(isEn ? '✅ All data successfully saved to Supabase.' : isLv ? '✅ Dati veiksmīgi saglabāti Supabase.' : '✅ Alle Daten erfolgreich in Supabase gesichert.');
+      setStatusMsg(isEn ? 'All data successfully saved to Supabase.' : isLv ? 'Dati veiksmīgi saglabāti Supabase.' : 'Alle Daten erfolgreich in Supabase gesichert.');
     } else {
-      setStatusMsg(`❌ ${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
+      setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
     setTimeout(() => setStatusMsg(null), 4000);
   };
@@ -258,9 +258,9 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
     setSupabaseSyncing(false);
     if (res.success && res.state) {
       onRestoreState(res.state);
-      setStatusMsg(isEn ? '✅ Data successfully restored from Supabase Cloud!' : isLv ? '✅ Dati veiksmīgi atjaunoti no Supabase!' : '✅ Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
+      setStatusMsg(isEn ? 'Data successfully restored from Supabase Cloud!' : isLv ? 'Dati veiksmīgi atjaunoti no Supabase!' : 'Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
     } else {
-      setStatusMsg(`❌ ${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
+      setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
     setTimeout(() => setStatusMsg(null), 4000);
   };
@@ -1293,10 +1293,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
               <Database className="w-3.5 h-3.5 text-[#2E4736]" />
               <span>
                 {isEn
-                  ? '⚙️ Developer / Custom Supabase Database & SQL Setup (Optional)'
+                  ? 'Developer / Custom Supabase Database & SQL Setup (Optional)'
                   : isLv
-                  ? '⚙️ Izstrādātājs / Pielāgota Supabase datubāze un SQL (neobl.)'
-                  : '⚙️ Entwickler / Eigene Supabase-Datenbank & SQL-Setup (Optional)'}
+                  ? 'Izstrādātājs / Pielāgota Supabase datubāze un SQL (neobl.)'
+                  : 'Entwickler / Eigene Supabase-Datenbank & SQL-Setup (Optional)'}
               </span>
             </span>
             {showAdvancedDb ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -1306,9 +1306,9 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             <div className="mt-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8] space-y-4 animate-fade-in">
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-[#203626] leading-relaxed">
                 {isEn ? (
-                  <>💡 <strong>Pre-configured Central Database:</strong> Your Rooted installation connects by default to your hosted Supabase instance. Users do <strong>not</strong> need to register at Supabase — they simply create their account in the app.</>
+                  <><strong>Pre-configured Central Database:</strong> Your Rooted installation connects by default to your hosted Supabase instance. Users do <strong>not</strong> need to register at Supabase — they simply create their account in the app.</>
                 ) : (
-                  <>💡 <strong>Vorkonfigurierte Zentral-Datenbank:</strong> Deine Rooted-Installation verbindet sich standardmäßig mit deiner gehosteten Supabase-Instanz. Deine Nutzer müssen sich <strong>nicht</strong> bei Supabase registrieren, sondern erstellen einfach ihr Benutzerkonto in der App.</>
+                  <><strong>Vorkonfigurierte Zentral-Datenbank:</strong> Deine Rooted-Installation verbindet sich standardmäßig mit deiner gehosteten Supabase-Instanz. Deine Nutzer müssen sich <strong>nicht</strong> bei Supabase registrieren, sondern erstellen einfach ihr Benutzerkonto in der App.</>
                 )}
               </div>
 
@@ -1395,8 +1395,8 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                     <Database className="w-3.5 h-3.5" />
                     <span>
                       {isEn
-                        ? '🛠️ SQL Setup for Supabase (Fixes Error 42501 Permission Denied)'
-                        : '🛠️ SQL-Setup für Supabase (Behebt Fehler 42501 Permission Denied)'}
+                        ? 'SQL Setup for Supabase (Fixes Error 42501 Permission Denied)'
+                        : 'SQL-Setup für Supabase (Behebt Fehler 42501 Permission Denied)'}
                     </span>
                   </span>
                   {showSqlGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}

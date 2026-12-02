@@ -652,7 +652,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                           </span>
                           {habit.linkedValueIds && habit.linkedValueIds.length > 0 && (
                             <span className="text-[10px] text-emerald-800 font-medium">
-                              🌱 {habit.linkedValueIds.join(' · ')}
+                              {habit.linkedValueIds.join(' · ')}
                             </span>
                           )}
                         </div>
@@ -750,10 +750,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     <span className="text-[10px] text-stone-500 font-normal lowercase">
                       {keyStepItem.isCompleted
                         ? isEn
-                          ? '✓ done'
+                          ? 'done'
                           : isLv
-                          ? '✓ izpildīts'
-                          : '✓ erledigt'
+                          ? 'izpildīts'
+                          : 'erledigt'
                         : isEn
                         ? 'open'
                         : isLv
@@ -1067,14 +1067,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                               </span>
                               {habit.linkedValueIds && habit.linkedValueIds.length > 0 && (
                                 <span className="text-[10px] text-emerald-800 font-medium">
-                                  🌱 {habit.linkedValueIds.join(' · ')}
+                                  {habit.linkedValueIds.join(' · ')}
                                 </span>
                               )}
                             </div>
                           </div>
                           <span className="text-[10px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full shrink-0">
                             {habit.routineType === 'business'
-                              ? '💼 Business'
+                              ? 'Business'
                               : isEn
                               ? 'Routine'
                               : isLv
@@ -1205,7 +1205,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
                                 {item.isKeyFocus && (
                                   <span className="text-[10px] font-semibold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded-md">
-                                    ★ {isEn ? 'Focus' : isLv ? 'Fokuss' : 'Fokus'}
+                                    {isEn ? 'Focus' : isLv ? 'Fokuss' : 'Fokus'}
                                   </span>
                                 )}
                               </div>

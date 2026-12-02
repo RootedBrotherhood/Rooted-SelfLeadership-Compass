@@ -69,12 +69,12 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
       } else {
         hapticSuccess();
       }
-      let rewardText = isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱';
+      let rewardText = isEn ? '+10 Vitality ' : isLv ? '+10 Vitalitāte ' : '+10 Vitalität ';
       if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
-        rewardText = `${isEn ? '+10 Vitality 🌱' : isLv ? '+10 Vitalitāte 🌱' : '+10 Vitalität 🌱'} · ${habit.linkedValueIds[0]}`;
+        rewardText = `${isEn ? '+10 Vitality ' : isLv ? '+10 Vitalitāte ' : '+10 Vitalität '} · ${habit.linkedValueIds[0]}`;
       } else if (habit.linkedSkillId) {
         const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
-        rewardText = `+10 XP 🌿 · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`;
+        rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`;
       }
       setRecentReward({ habitId: habit.id, text: rewardText });
       setTimeout(() => {
@@ -92,7 +92,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-[#EDE8DE] text-[#2E4736] flex items-center justify-center font-bold text-xs shadow-2xs border border-[#DDD6C8]/60">
-            🌱
+            
           </div>
           <div>
             <h3 className="font-editorial text-base sm:text-lg font-bold text-[#1C261F] tracking-tight">
@@ -110,7 +110,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
               {completedCount} / {totalCount}
             </span>
             {completedCount === totalCount && (
-              <span title={isEn ? "All today's rituals completed!" : isLv ? 'Visi šodienas rituāli izpildīti!' : 'Alle heutigen Rituale erfüllt!'}>✨</span>
+              <span title={isEn ? "All today's rituals completed!" : isLv ? 'Visi šodienas rituāli izpildīti!' : 'Alle heutigen Rituale erfüllt!'}></span>
             )}
           </div>
         )}
@@ -138,7 +138,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
               : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
-          <span>🌱</span>
+          <span></span>
           <span>Self-Care</span>
         </button>
         <button
@@ -220,12 +220,12 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                       </span>
                       {isAbstinence && (
                         <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded border border-[#DDD6C8]/40">
-                          🕊️ {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
+                          {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
                         </span>
                       )}
                       {isBusiness && (
                         <span className="text-[10px] font-semibold text-[#8E644D] bg-[#EDE8DE] px-1.5 py-0.2 rounded border border-[#DDD6C8]/40">
-                          💼 Business
+                          Business
                         </span>
                       )}
 
@@ -247,7 +247,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                             className="text-[9px] font-medium text-emerald-800 bg-emerald-50/90 border border-emerald-200 px-1.5 py-0.2 rounded inline-flex items-center gap-0.5"
                             title={isEn ? `Rooted in value: ${val}` : `Verwurzelt im Wert: ${val}`}
                           >
-                            <span>🌱</span>
+                            <span></span>
                             <span>{val}</span>
                           </span>
                         ))}
@@ -258,7 +258,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                               className="text-[9px] font-medium text-amber-800 bg-amber-50/90 border border-amber-200 px-1.5 py-0.2 rounded inline-flex items-center gap-0.5"
                               title={isEn ? `Nourishes skill: ${matchedSkill?.title || habit.linkedSkillId}` : `Stärkt Skill: ${matchedSkill?.title || habit.linkedSkillId}`}
                             >
-                              <span>🌿</span>
+                              <span></span>
                               <span>{matchedSkill?.title || habit.linkedSkillId}</span>
                             </span>
                           );

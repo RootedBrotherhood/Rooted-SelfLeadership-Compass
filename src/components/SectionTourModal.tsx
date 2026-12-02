@@ -354,29 +354,29 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
           workflowPoints: isDe
             ? [
                 {
-                  label: '🌱 Wurzeln (Roots):',
+                  label: 'Wurzeln (Roots):',
                   desc: 'Deine Werte, Körper-Präsenz, Erdung und Schlaf. Ohne tiefe Wurzeln kippt der Baum im Sturm.',
                 },
                 {
-                  label: '🪵 Stamm (Trunk):',
+                  label: 'Stamm (Trunk):',
                   desc: 'Deine täglichen Standards, Routinen und dein inneres Gesetz. Das, worauf du dich verlassen kannst.',
                 },
                 {
-                  label: '🌿 Krone (Crown):',
+                  label: 'Krone (Crown):',
                   desc: 'Deine schöpferische Arbeit, Projekte, Beziehungen und dein Wirken in der Welt.',
                 },
               ]
             : [
                 {
-                  label: '🌱 Roots:',
+                  label: 'Roots:',
                   desc: 'Your values, presence, grounding, and rest. Without deep roots, the tree falls in the storm.',
                 },
                 {
-                  label: '🪵 Trunk:',
+                  label: 'Trunk:',
                   desc: 'Your daily standards, habits, and inner law. What you can truly rely on.',
                 },
                 {
-                  label: '🌿 Crown:',
+                  label: 'Crown:',
                   desc: 'Your creative craft, projects, relationships, and meaningful impact in the world.',
                 },
               ],

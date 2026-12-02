@@ -178,7 +178,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-                      🌱 {isEn ? 'Active Commitment' : isLv ? 'Apņemšanās' : 'Verbindliches Commitment'}
+                      {isEn ? 'Active Commitment' : isLv ? 'Apņemšanās' : 'Verbindliches Commitment'}
                     </span>
                     <span className="text-[11px] text-[#556358] font-medium">
                       {isEn ? 'Frequency:' : isLv ? 'Biežums:' : 'Frequenz:'}{' '}
@@ -394,7 +394,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                             : 'bg-stone-200 text-stone-400'
                         }`}
                       >
-                        {rec ? '✓' : '·'}
+                        {rec ? '' : '·'}
                       </div>
                     );
                   })}

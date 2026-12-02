@@ -1694,7 +1694,7 @@ export const App: React.FC = () => {
       {/* Notion Copied Toast Banner */}
       {copiedToast && (
         <div className="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2E4736] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-fade-in border border-[#A8C4B0]">
-          <span>✨</span>
+          <span></span>
           <span>
             {isEn
               ? 'Daily alignment copied to clipboard for Notion!'

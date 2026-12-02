@@ -231,7 +231,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 {syncStatus === 'syncing'
                   ? isEn ? 'Syncing...' : isLv ? 'Sinhronizē...' : 'Syncing...'
                   : syncStatus === 'error'
-                  ? isEn ? 'Setup needed ⚠️' : isLv ? 'Nepieciešama iestatīšana ⚠️' : 'Setup nötig ⚠️'
+                  ? isEn ? 'Setup needed ' : isLv ? 'Nepieciešama iestatīšana ' : 'Setup nötig '
                   : isEn ? 'Active' : isLv ? 'Aktīvs' : 'Aktiv'}
               </button>
             </div>
@@ -262,7 +262,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
             {userEmail ? (
               <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/60 text-[11px] text-[#203626]">
                 <div className="font-semibold text-emerald-900 truncate">
-                  👤 {userEmail}
+                  {userEmail}
                 </div>
                 <div className="text-[10px] text-emerald-700 font-mono mt-0.5 truncate">
                   Key: {syncKey}
