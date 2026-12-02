@@ -273,7 +273,7 @@ const CHAPTER_GROUPS = [
   },
   {
     id: 'hauptteil',
-    label: 'Teil I–IV (Kapitel 1–23)',
+    label: 'Kapitel 1–5',
     chapters: BOOK_CHAPTERS.filter((ch) => ch.id.startsWith('kapitel-')),
   },
   {
@@ -283,7 +283,7 @@ const CHAPTER_GROUPS = [
       ['epilog', 'meine-geschichte', 'anhang-30-tage'].includes(ch.id)
     ),
   },
-];
+].filter((group) => group.chapters.length > 0);
 
 function getShortChapterTag(ch: BookChapter): string {
   if (ch.id === 'prolog') return 'Prolog';
@@ -956,7 +956,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                   ? 'Biografie'
                   : chapter.id === 'anhang-30-tage'
                   ? 'Anhang'
-                  : `Kapitel ${chapter.number} von 23`}
+                  : `Kapitel ${chapter.number} von ${BOOK_CHAPTERS.filter((c) => c.number > 0).length}`}
               </span>
               <span className={`text-xs ${modeTheme.subtext}`}>
                 ~{chapter.readingTimeMinutes} Min. Lesezeit

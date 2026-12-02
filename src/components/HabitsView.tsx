@@ -44,7 +44,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const t = getT(language);
   const isEn = language === 'en';
   const isLv = language === 'lv';
-  type HabitTab = 'all' | 'selfcare' | 'work' | 'grounding' | 'connection';
+  type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -67,15 +67,13 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const today = getLocalDateString();
 
   const pillarLabels = {
-    selfcare: isEn ? 'Selfcare' : isLv ? 'Rūpes par sevi' : 'Selbstfürsorge',
+    selfcare: isEn ? 'Selfcare & Body' : isLv ? 'Rūpes par sevi un ķermeni' : 'Selbstfürsorge & Körper',
     work: isEn ? 'Work & Focus' : isLv ? 'Darbs un fokuss' : 'Arbeit & Fokus',
-    grounding: isEn ? 'Body & Grounding' : isLv ? 'Ķermenis un sazemēšanās' : 'Körper & Erdung',
     connection: isEn ? 'Connection' : isLv ? 'Attiecības un vide' : 'Beziehung & Umfeld',
   };
 
   const tabToRoutineType = (tab: HabitTab): RoutineType => {
     if (tab === 'work') return 'work';
-    if (tab === 'grounding') return 'grounding';
     if (tab === 'connection') return 'connection';
     return 'wellbeing';
   };
@@ -210,20 +208,17 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   > = {
     selfcare: { label: pillarLabels.selfcare, icon: <Heart className="w-3.5 h-3.5" />, color: '#2E4736' },
     work: { label: pillarLabels.work, icon: <Briefcase className="w-3.5 h-3.5" />, color: '#8E644D' },
-    grounding: { label: pillarLabels.grounding, icon: <Compass className="w-3.5 h-3.5" />, color: '#4A6B82' },
     connection: { label: pillarLabels.connection, icon: <Users className="w-3.5 h-3.5" />, color: '#5A7D65' },
   };
 
-  // Backward-compatible mapping from legacy routineType/category keys to the 4 clear categories
+  // Backward-compatible mapping from legacy routineType/category keys to the 3 clear categories
   const getNormalizedPillar = (h: Habit): Exclude<HabitTab, 'all'> => {
     const type = h.routineType;
     if (type === 'work' || type === 'business') return 'work';
     if (type === 'connection') return 'connection';
-    if (type === 'grounding') return 'grounding';
-    if (type === 'clarity' || type === 'abstinence') return 'selfcare';
+    if (type === 'grounding' || type === 'clarity' || type === 'abstinence') return 'selfcare';
     // Legacy 'wellbeing' / 'personal' / undefined: check category fallback
     if (h.category === 'focus') return 'work';
-    if (h.category === 'grounding' || h.category === 'body') return 'grounding';
     return 'selfcare';
   };
 
@@ -305,18 +300,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         >
           <Briefcase className="w-3.5 h-3.5" />
           <span>{pillarLabels.work}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('grounding')}
-          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'grounding'
-              ? 'bg-[#2E4736] text-white shadow-sm'
-              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" />
-          <span>{pillarLabels.grounding}</span>
         </button>
         <button
           type="button"
@@ -677,7 +660,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
                   {isEn ? 'Life Pillar' : isLv ? 'Dzīves joma' : 'Lebensbereich'}
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -685,7 +668,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       setCategory('mind');
                     }}
                     className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border inline-flex items-center justify-center gap-1.5 ${
-                      routineType === 'wellbeing' || routineType === 'personal' || routineType === 'clarity'
+                      routineType === 'wellbeing' || routineType === 'personal' || routineType === 'clarity' || routineType === 'grounding'
                         ? 'bg-[#2E4736] text-white border-[#2E4736]'
                         : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
                     }`}
@@ -707,21 +690,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   >
                     <Briefcase className="w-3.5 h-3.5" />
                     <span>{pillarLabels.work}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRoutineType('grounding');
-                      setCategory('grounding');
-                    }}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold text-center transition-all cursor-pointer border inline-flex items-center justify-center gap-1.5 ${
-                      routineType === 'grounding'
-                        ? 'bg-[#4A6B82] text-white border-[#4A6B82]'
-                        : 'bg-white text-[#556358] border-[#DDD6C8] hover:bg-[#FAF7F2]'
-                    }`}
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>{pillarLabels.grounding}</span>
                   </button>
                   <button
                     type="button"
@@ -847,8 +815,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     >
                       <option value="mind">{pillarLabels.selfcare}</option>
                       <option value="focus">{pillarLabels.work}</option>
-                      <option value="grounding">{pillarLabels.grounding}</option>
-                      {category === 'body' && <option value="body">{pillarLabels.grounding}</option>}
+                      {category === 'grounding' && <option value="grounding">{pillarLabels.selfcare}</option>}
+                      {category === 'body' && <option value="body">{pillarLabels.selfcare}</option>}
                     </select>
                   </div>
 
