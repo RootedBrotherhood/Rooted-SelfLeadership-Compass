@@ -1602,15 +1602,17 @@ export const App: React.FC = () => {
             </button>
 
             {/* Quick Action: Copy for Notion (Desktop) */}
-            <button
-              type="button"
-              onClick={handleCopyNotion}
-              className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] items-center gap-1 transition-colors cursor-pointer"
-              title={isEn ? "Format & copy today's day for Notion" : isLv ? 'Formatēt un kopēt šodienu priekš Notion' : 'Heutigen Tag für Notion formatieren & kopieren'}
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>Notion</span>
-            </button>
+            {isFeatureEnabled('enableNotionExport') && (
+              <button
+                type="button"
+                onClick={handleCopyNotion}
+                className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] items-center gap-1 transition-colors cursor-pointer"
+                title={isEn ? "Format & copy today's day for Notion" : isLv ? 'Formatēt un kopēt šodienu priekš Notion' : 'Heutigen Tag für Notion formatieren & kopieren'}
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Notion</span>
+              </button>
+            )}
 
             {/* Tree Badge */}
             <button

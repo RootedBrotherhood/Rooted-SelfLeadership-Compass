@@ -45,21 +45,33 @@ export interface FeatureFlags {
    * Self-Leadership Tree & Identity profile view.
    */
   enableTreeIdentity: boolean;
+
+  /**
+   * 1-Click Notion Markdown export & Notion architecture info card.
+   */
+  enableNotionExport: boolean;
+
+  /**
+   * Developer / Custom Supabase Database & SQL Setup accordion in Settings.
+   */
+  enableDeveloperSettings: boolean;
 }
 
 export type FeatureKey = keyof FeatureFlags;
 
 /**
- * Base default configuration (Standard Mode).
+ * Base default configuration (Calm Pilot Release).
  */
 export const DEFAULT_FEATURES: FeatureFlags = {
   pilotMode: false,
   enableAudiobook: true,
   enableBookReader: true,
-  enableAiChat: true, // will be overridden to false if pilotMode is active
+  enableAiChat: false, // hidden until AI companion is fully polished
   enableCommunityTab: false, // pending deeper community integration
   enableVisionBoard: true,
   enableTreeIdentity: true,
+  enableNotionExport: false, // hidden for calm pilot release
+  enableDeveloperSettings: false, // hidden for calm pilot release
 };
 
 const STORAGE_PREFIX = 'rooted_feature_';

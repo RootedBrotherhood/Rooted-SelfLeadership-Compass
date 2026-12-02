@@ -17,6 +17,7 @@ import {
   DEFAULT_RESET_SETTINGS,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
+import { isFeatureEnabled } from '../config/features';
 import { RESET_CURRICULUM } from '../data/resetCurriculum';
 import {
   requestGoogleCalendarToken,
@@ -925,6 +926,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
       </div>
 
       {/* Notion & Knowledge Management */}
+      {isFeatureEnabled('enableNotionExport') && (
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-[#2E4736]" />
@@ -978,8 +980,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           </div>
         </div>
       </div>
+      )}
 
       {/* 2. KI-Begleiter (Optional) */}
+      {isFeatureEnabled('enableAiChat') && (
       <div className="rooted-card p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -1127,6 +1131,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
           </div>
         </form>
       </div>
+      )}
 
       {/* 3. Supabase Cloud Synchronization (Multi-Device) */}
       <div className="rooted-card p-6 space-y-4">
@@ -1277,6 +1282,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         </div>
 
         {/* Developer & Custom Database Accordion */}
+        {isFeatureEnabled('enableDeveloperSettings') && (
         <div className="pt-2 border-t border-[#DDD6C8]/60">
           <button
             type="button"
@@ -1433,6 +1439,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* 4. Datensicherung & Export */}

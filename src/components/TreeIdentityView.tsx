@@ -1320,14 +1320,23 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </div>
             )}
 
-            {/* If skill-values is selected, show Core Value Vitality Overview */}
-            {selectedSkill.id === 'skill-values' && valueVitalities.length > 0 && (
+            {/* Show Core Value Vitality for skill-values or any skill nourished by value-linked routines */}
+            {(() => {
+              const skillLinkedValueNames = new Set(
+                selectedSkill.matchedHabits.flatMap((h) => h.linkedValueIds || [])
+              );
+              const relevantVitalities =
+                selectedSkill.id === 'skill-values'
+                  ? valueVitalities
+                  : valueVitalities.filter((vv) => skillLinkedValueNames.has(vv.value));
+              if (relevantVitalities.length === 0) return null;
+              return (
               <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
-                  {isDe ? '🌱 Vitalität der Kernwerte' : isLv ? '🌱 Pamatvērtību vitalitāte' : '🌱 Core Value Vitality'}
+                  {isDe ? 'Verknüpfte Kernwerte' : isLv ? 'Saistītās pamatvērtības' : 'Connected Core Values'}
                 </span>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                  {valueVitalities.map((vv) => {
+                  {relevantVitalities.map((vv) => {
                     const vvStatus =
                       vv.status === 'blooming'
                         ? { label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
@@ -1352,7 +1361,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   })}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* Automatically mapped + explicitly linked habits & goal steps nourishing this skill */}
             {(selectedSkill.matchedHabits.length > 0 || selectedSkill.goalBoostCount > 0) && (
@@ -1439,12 +1449,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   type="button"
                   onClick={() => {
                     const skillMap: Record<string, string> = {
-                      'skill-grounding': 'kapitel-1-die-wurzeln',
-                      'skill-values': 'kapitel-2-das-innere-gesetz',
-                      'skill-return': 'kapitel-3-die-schamfreie-rueckkehr',
-                      'skill-book': 'kapitel-1-die-wurzeln',
+                      'skill-grounding': 'kapitel-1',
+                      'skill-values': 'kapitel-2',
+                      'skill-return': 'kapitel-3',
+                      'skill-book': 'kapitel-5',
                     };
-                    const chapterId = skillMap[selectedSkill.id] || 'kapitel-1-die-wurzeln';
+                    const chapterId = skillMap[selectedSkill.id] || 'kapitel-1';
                     setSelectedSkill(null);
                     onOpenBook(chapterId);
                   }}
