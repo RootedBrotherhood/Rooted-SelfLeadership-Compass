@@ -119,6 +119,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
   const [isWorkflowGuideOpen, setIsWorkflowGuideOpen] = useState(false);
   const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
+  const [isResetExpanded, setIsResetExpanded] = useState(false);
+  const [showExtraTodayItems, setShowExtraTodayItems] = useState(false);
   const [optimisticHabits, setOptimisticHabits] = useState<Record<string, boolean>>({});
 
   // Schnelleingabe für neue Aufgabe / Termin
@@ -473,11 +475,58 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         )}
       </section>
 
-      {/* 10-TAGE-RESET & BROTHERHOOD COMPANION */}
-      {state.resetSettings?.enabled ? (
-        <section className="space-y-2">
-          <ResetDayCard
-            resetSettings={state.resetSettings}
+      {/* 10-TAGE-RESET (Standardmäßig eingeklappt für ruhige Heute-Seite) */}
+      <section className="rooted-card p-3.5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              hapticTap();
+              setIsResetExpanded((prev) => !prev);
+            }}
+            aria-expanded={isResetExpanded}
+            aria-controls="reset-section-panel"
+            className="flex items-center gap-2 text-left text-xs font-semibold cursor-pointer"
+            style={{ color: 'var(--text-main)' }}
+          >
+            {isResetExpanded ? (
+              <ChevronUp className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            ) : (
+              <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--accent)' }} />
+            )}
+            <span>
+              {state.resetSettings?.enabled
+                ? isEn
+                  ? `10-Day Reset · Day ${state.resetSettings.currentDay} of 10`
+                  : isLv
+                  ? `10 dienu Reset · ${state.resetSettings.currentDay}. diena`
+                  : `10-Tage-Reset · Tag ${state.resetSettings.currentDay} von 10`
+                : isEn
+                ? '10-Day Reset (optional)'
+                : isLv
+                ? '10 dienu Reset (neobligāti)'
+                : '10-Tage-Reset (optional)'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              hapticTap();
+              setIsGuidelinesModalOpen(true);
+            }}
+            className="text-[11px] font-medium underline underline-offset-2 cursor-pointer shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {isEn ? 'Understand Reset' : isLv ? 'Izprast Reset' : 'Reset verstehen'}
+          </button>
+        </div>
+
+        {isResetExpanded && (
+          <div id="reset-section-panel" className="pt-1">
+            {state.resetSettings?.enabled ? (
+              <ResetDayCard
+                resetSettings={state.resetSettings}
             language={state.language}
             onUpdateResetSettings={onUpdateResetSettings || (() => {})}
             onSetKeyStep={onSaveCheckInKeyStep}
@@ -490,7 +539,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               onUpdateResetSettings?.({ enabled: false })
             }
           />
-        </section>
       ) : (
         <div className="rooted-card-premium p-4 bg-gradient-to-r from-[#FAF7F2] to-[#EAF0EB] border border-[#BFD4C3]/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
@@ -542,6 +590,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </div>
         </div>
       )}
+          </div>
+        )}
+      </section>
 
       {/* UNIFIED TODAY FLOW: MORNING RITUALS -> DAY TIMELINE -> EVENING RITUALS */}
       <div className="space-y-6">
@@ -1060,17 +1111,17 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     <div className="space-y-1">
                       <h4 className="text-sm font-semibold text-[#1C261F]">
                         {isEn
-                          ? 'No tasks scheduled for this day yet'
+                          ? 'Space for what matters today'
                           : isLv
-                          ? 'Šai dienai vēl nav ieplānotu uzdevumu'
-                          : 'Noch keine Aufgaben für diesen Tag angelegt'}
+                          ? 'Vieta tam, kas šodien svarīgs'
+                          : 'Für heute ist genug getan. Der Rest darf warten.'}
                       </h4>
                       <p className="text-xs text-[#556358] max-w-sm mx-auto">
                         {isEn
-                          ? 'Would you like to add a new task or load your usual daily structure as a template?'
+                          ? 'If you want to add one gentle step, you can do so below — no pressure.'
                           : isLv
-                          ? 'Vai vēlaties pievienot jaunu uzdevumu vai ielādēt parasto dienas struktūru kā veidni?'
-                          : 'Möchtest du eine neue Aufgabe eintragen oder deine gewohnte Tagesstruktur als Vorlage laden?'}
+                          ? 'Ja vēlies pievienot vienu mierīgu soli, vari to izdarīt zemāk – bez spiediena.'
+                          : 'Wenn du noch einen ruhigen Schritt hinzufügen möchtest, kannst du ihn hier eintragen.'}
                       </p>
                     </div>
 
@@ -1104,7 +1155,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {sortedTodayItems.map((item) => {
+                    {(showExtraTodayItems ? sortedTodayItems : sortedTodayItems.slice(0, 3)).map((item) => {
                       const goal = getGoalForItem(item.goalId);
                       const tomorrowDate = shiftDateString(selectedDate, 1);
 
@@ -1238,6 +1289,37 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                         </div>
                       );
                     })}
+                    {sortedTodayItems.length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticTap();
+                          setShowExtraTodayItems((prev) => !prev);
+                        }}
+                        aria-expanded={showExtraTodayItems}
+                        className="w-full py-2 px-3 rounded-xl border border-dashed border-[#DDD6C8] text-xs font-medium text-[#556358] hover:text-[#1C261F] hover:bg-[#FAF7F2] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        {showExtraTodayItems ? (
+                          <>
+                            <ChevronUp className="w-3.5 h-3.5" />
+                            <span>
+                              {isEn ? 'Show fewer' : isLv ? 'Rādīt mazāk' : 'Weniger anzeigen'}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="w-3.5 h-3.5" />
+                            <span>
+                              {isEn
+                                ? `When there is still room (${sortedTodayItems.length - 3})`
+                                : isLv
+                                ? `Ja vēl ir vieta (${sortedTodayItems.length - 3})`
+                                : `Wenn noch Raum ist (${sortedTodayItems.length - 3})`}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 )}
 

@@ -148,7 +148,8 @@ interface TreeIdentityViewProps {
   activeDays: string[];
   identity: IdentityProfile;
   language?: Language;
-  initialSubTab?: 'identity' | 'tree';
+  initialSubTab?: 'identity' | 'goals' | 'tree';
+  goalsVisionNode?: React.ReactNode;
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
@@ -168,6 +169,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   identity,
   language = 'en',
   initialSubTab = 'identity',
+  goalsVisionNode,
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
@@ -183,7 +185,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const isDe = language === 'de';
   const isLv = language === 'lv';
 
-  const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
+  const [activeTab, setActiveTab] = useState<'identity' | 'goals' | 'tree'>(initialSubTab);
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
@@ -508,27 +510,42 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('identity')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'identity'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Identität & Kernwerte' : isLv ? 'Identitāte un pamatvērtības' : 'Identity & Core Values'}</span>
+            <span>{isDe ? 'Identität & Werte' : isLv ? 'Identitāte un vērtības' : 'Identity & Values'}</span>
           </button>
+
+          {goalsVisionNode && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('goals')}
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                activeTab === 'goals'
+                  ? 'bg-white text-[#1C261F] shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-[#2E4736]" />
+              <span>{isDe ? 'Ziele & Vision' : isLv ? 'Mērķi un vīzija' : 'Goals & Vision'}</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => setActiveTab('tree')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'tree'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <Sprout className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Skilltree' : isLv ? 'Prasmju koks' : 'Skill Tree'}</span>
+            <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
           </button>
         </div>
 
@@ -537,13 +554,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             type="button"
             onClick={onOpenTour}
             className="p-3 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
-            title={isDe ? 'Wie funktioniert Identität & Skilltree?' : isLv ? 'Kā darbojas Koks & Identitāte' : 'How Tree & Identity works'}
+            title={isDe ? 'Wie funktioniert der Kompass?' : isLv ? 'Kā darbojas Kompass?' : 'How Compass works'}
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
             <span className="hidden sm:inline">{isDe ? 'Tour' : isLv ? 'Ceļvedis' : 'Tour'}</span>
           </button>
         )}
       </div>
+
+      {activeTab === 'goals' && goalsVisionNode && (
+        <div className="animate-fade-in">{goalsVisionNode}</div>
+      )}
 
       {/* ================= TAB 1: SKILL TREE ================= */}
       {activeTab === 'tree' && (
