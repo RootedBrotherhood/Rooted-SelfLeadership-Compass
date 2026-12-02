@@ -215,6 +215,35 @@ export interface ResetSettings {
   day10AnchoredPractice?: string; // Tag 10: Der eine Anker für die nächsten 30 Tage
 }
 
+export interface ShadowPattern {
+  id: string;
+  title: string;
+  signs?: string;
+  direction?: string;
+  situations?: string;
+  helpfulFunction?: string;
+  beliefHypothesis?: string;
+  supportNeed?: string;
+  reviewNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShadowObservation {
+  id: string;
+  patternId: string;
+  date: string; // YYYY-MM-DD
+  situation?: string;
+  noticedExperience?: string;
+  helpfulFunctionOrCost?: string;
+  beliefHypothesis?: string;
+  nextStep?: string;
+  reflection?: string;
+  transferredToTodayDate?: string; // YYYY-MM-DD
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RootedState {
   version: number;
   theme: AppTheme;
@@ -239,6 +268,8 @@ export interface RootedState {
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
   bookProgress?: Record<string, import('./book').ReadingProgress>; // Fortschritt im Buch & Quests
   seenGuides?: Record<string, boolean>; // Status der seitenbezogenen Willkommens-Touren (today, reset, habits, goals, tree, book)
+  shadowPatterns?: ShadowPattern[];
+  shadowObservations?: ShadowObservation[];
 }
 
 export * from './book';

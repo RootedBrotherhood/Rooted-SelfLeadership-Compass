@@ -17,6 +17,8 @@ import {
   ChatMessage,
   SkillNode,
   ResetSettings,
+  ShadowPattern,
+  ShadowObservation,
 } from './types';
 import { BookChapter, ReadingProgress } from './types/book';
 import { BOOK_CHAPTERS, getNextChapter, getPrevChapter } from './data/bookChapters';
@@ -485,6 +487,72 @@ export const App: React.FC = () => {
       ...prev,
       customSkills: (prev.customSkills || []).filter((s) => s.id !== skillId),
     }));
+  };
+
+  const handleSaveShadowPattern = (pattern: ShadowPattern) => {
+    setState((prev) => {
+      const existing = prev.shadowPatterns || [];
+      const idx = existing.findIndex((p) => p.id === pattern.id);
+      const updated =
+        idx >= 0 ? existing.map((p) => (p.id === pattern.id ? pattern : p)) : [pattern, ...existing];
+      return { ...prev, shadowPatterns: updated };
+    });
+  };
+
+  const handleDeleteShadowPattern = (patternId: string) => {
+    setState((prev) => ({
+      ...prev,
+      shadowPatterns: (prev.shadowPatterns || []).filter((p) => p.id !== patternId),
+      shadowObservations: (prev.shadowObservations || []).filter((o) => o.patternId !== patternId),
+    }));
+  };
+
+  const handleSaveShadowObservation = (observation: ShadowObservation) => {
+    setState((prev) => {
+      const existing = prev.shadowObservations || [];
+      const idx = existing.findIndex((o) => o.id === observation.id);
+      const updated =
+        idx >= 0
+          ? existing.map((o) => (o.id === observation.id ? observation : o))
+          : [observation, ...existing];
+      return { ...prev, shadowObservations: updated };
+    });
+  };
+
+  const handleDeleteShadowObservation = (observationId: string) => {
+    setState((prev) => ({
+      ...prev,
+      shadowObservations: (prev.shadowObservations || []).filter((o) => o.id !== observationId),
+    }));
+  };
+
+  const handleTransferPatternStepToToday = (stepText: string, observationId: string): boolean => {
+    const cleanStep = stepText.trim();
+    if (!cleanStep) return false;
+    const today = getLocalDateString();
+
+    const alreadyExists = state.items.some(
+      (it) => it.date === today && !it.isCompleted && it.title.trim().toLowerCase() === cleanStep.toLowerCase()
+    );
+    if (alreadyExists) return false;
+
+    const newItem: TimelineItem = {
+      id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: cleanStep,
+      type: 'task',
+      date: today,
+      isCompleted: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    setState((prev) => ({
+      ...prev,
+      items: [newItem, ...prev.items],
+      shadowObservations: (prev.shadowObservations || []).map((o) =>
+        o.id === observationId ? { ...o, transferredToTodayDate: today } : o
+      ),
+    }));
+    return true;
   };
 
   const handleToggleAppMode = (targetMode?: AppMode) => {
@@ -1887,6 +1955,11 @@ export const App: React.FC = () => {
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
             onOpenTour={() => handleOpenTour('tree')}
+            onSaveShadowPattern={handleSaveShadowPattern}
+            onDeleteShadowPattern={handleDeleteShadowPattern}
+            onSaveShadowObservation={handleSaveShadowObservation}
+            onDeleteShadowObservation={handleDeleteShadowObservation}
+            onTransferPatternStepToToday={handleTransferPatternStepToToday}
           />
         )}
 

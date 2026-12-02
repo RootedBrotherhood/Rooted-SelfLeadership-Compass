@@ -216,6 +216,8 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   hasCompletedOnboarding: false,
   resetSettings: DEFAULT_RESET_SETTINGS,
   seenGuides: {},
+  shadowPatterns: [],
+  shadowObservations: [],
 };
 
 export const SAMPLE_GOALS: Goal[] = [
@@ -345,6 +347,12 @@ export function loadRootedState(): RootedState {
           }
         : DEFAULT_RESET_SETTINGS,
       seenGuides: parsed.seenGuides || {},
+      shadowPatterns: Array.isArray(parsed.shadowPatterns)
+        ? parsed.shadowPatterns.filter((p) => p && typeof p.id === 'string' && typeof p.title === 'string')
+        : [],
+      shadowObservations: Array.isArray(parsed.shadowObservations)
+        ? parsed.shadowObservations.filter((o) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
+        : [],
     };
 
     saveRootedState(state);
@@ -402,6 +410,8 @@ export function getSampleState(): RootedState {
       },
     },
     activeDays: [today],
+    shadowPatterns: [],
+    shadowObservations: [],
   };
 }
 
@@ -462,6 +472,12 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         checkIns: data.checkIns,
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
+        shadowPatterns: Array.isArray(data.shadowPatterns)
+          ? data.shadowPatterns.filter((p: any) => p && typeof p.id === 'string' && typeof p.title === 'string')
+          : [],
+        shadowObservations: Array.isArray(data.shadowObservations)
+          ? data.shadowObservations.filter((o: any) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
+          : [],
       };
     }
     return null;

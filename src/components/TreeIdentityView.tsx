@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Habit, IdentityProfile, Language, RootedState, SkillNode, TreeZone } from '../types';
+import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
 import { VisionBoardView } from './VisionBoardView';
+import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
+import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
 import {
   Shield,
@@ -152,6 +154,11 @@ interface TreeIdentityViewProps {
   onDeleteCustomSkill?: (skillId: string) => void;
   onOpenBook?: (chapterId?: string) => void;
   onOpenTour?: () => void;
+  onSaveShadowPattern?: (pattern: ShadowPattern) => void;
+  onDeleteShadowPattern?: (patternId: string) => void;
+  onSaveShadowObservation?: (observation: ShadowObservation) => void;
+  onDeleteShadowObservation?: (observationId: string) => void;
+  onTransferPatternStepToToday?: (stepText: string, observationId: string) => boolean;
 }
 
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
@@ -166,6 +173,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onDeleteCustomSkill,
   onOpenBook,
   onOpenTour,
+  onSaveShadowPattern,
+  onDeleteShadowPattern,
+  onSaveShadowObservation,
+  onDeleteShadowObservation,
+  onTransferPatternStepToToday,
 }) => {
   const t = getT(language);
   const isDe = language === 'de';
@@ -950,6 +962,28 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 />
               </div>
             </div>
+
+            {onSaveShadowPattern && onDeleteShadowPattern && onSaveShadowObservation && onDeleteShadowObservation && (
+              <ShadowPatternTracker
+                patterns={state.shadowPatterns || []}
+                observations={state.shadowObservations || []}
+                language={language}
+                isCloudConnected={Boolean(state.supabaseSettings?.connected)}
+                isGuestSync={Boolean(
+                  state.supabaseSettings?.connected &&
+                    state.supabaseSettings?.syncKey &&
+                    !state.supabaseSettings.syncKey.startsWith('user_')
+                )}
+                existingTodayTaskTitles={(state.items || [])
+                  .filter((it) => it.date === getLocalDateString() && !it.isCompleted)
+                  .map((it) => it.title)}
+                onSavePattern={onSaveShadowPattern}
+                onDeletePattern={onDeleteShadowPattern}
+                onSaveObservation={onSaveShadowObservation}
+                onDeleteObservation={onDeleteShadowObservation}
+                onTransferStepToToday={onTransferPatternStepToToday}
+              />
+            )}
 
             {/* Unified Core Values & Living Values Compass (Single source of truth, no duplicate pills) */}
             <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
