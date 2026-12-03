@@ -27,10 +27,10 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Rīta klusums & meditācija (15 min)'
         : 'Morning Stillness & Meditation (15 min)',
       description: isDe
-        ? '2x täglich 15 Minuten Stille oder Meditation. Verwurzelt den Tag in innerer Ruhe.'
+        ? 'Verankert deinen Tag in zentrierter Klarheit. Wie du deinen Tag beginnst, gibt den Ton für alles Weitere an.'
         : isLv
-        ? 'Divas reizes dienā 15 minūtes klusuma vai meditācijas. Iekšējs miers un klātbūtne.'
-        : 'Twice daily 15 minutes of silence or stillness. Anchors your day in centered clarity.',
+        ? 'Noenkuro tavu dienu centrētā skaidrībā. Tas, kā tu sāc savu dienu, ir ļoti svarīgi.'
+        : 'Anchors your day in centered clarity. How you start your day sets the tone for everything that follows.',
       routineType: 'grounding',
       category: 'grounding',
       frequency: 'daily',
@@ -41,20 +41,20 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
     {
       id: 'reset-habit-reflection',
       title: isDe
-        ? 'Tagesimpuls & 90-Sekunden Reflexion'
+        ? 'Abend-Check-in & Meditation (15 Min)'
         : isLv
-        ? 'Dienas impulss & 90 sekunžu refleksija'
-        : 'Daily Reset Impulse & 90s Review',
+        ? 'Vakara pārskats & meditācija (15 min)'
+        : 'Evening Check-In & Meditation (15 min)',
       description: isDe
-        ? 'Morgens den Reset-Impuls lesen und abends die 4 kurzen Fragen beantworten.'
+        ? 'Schließe den Tag mit 15 Minuten Stille und deiner kurzen Abend-Reflexion ab, um das Nervensystem vor dem Schlaf zu beruhigen.'
         : isLv
-        ? 'No rīta izlasi dienas impulsu, vakarā atbildi uz 4 īsiem jautājumiem.'
-        : 'Read the daily reset impulse in the morning and close the loop with the 4 evening prompts.',
+        ? 'Noslēdz dienu ar 15 minūšu klusumu un īsu vakara refleksiju mierīgam miegam.'
+        : 'Close your day with 15 minutes of evening meditation and your brief check-in to let go of the day in calm clarity.',
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
-      smallVersion: isDe ? '1 ehrlicher Satz im Abend-Check' : isLv ? '1 godīgs teikums vakara pārskatā' : '1 honest sentence in the evening check-in',
-      returnPlan: isDe ? 'Einfach heute Abend wieder den Haken setzen' : isLv ? 'Vienkārši šovakar atkal atzīmēt' : 'Simply re-engage tonight with one reflection note',
+      smallVersion: isDe ? '2 Minuten ruhiges Ausatmen & 1 ehrlicher Satz im Abend-Check-in' : isLv ? '2 minūtes mierīgas elpas & 1 godīgs teikums vakara pārskatā' : '2 minutes of calm breathing & 1 honest sentence in the evening check-in',
+      returnPlan: isDe ? 'Einfach heute Abend vor dem Schlafen kurz innehalten und den Haken setzen' : isLv ? 'Vienkārši šovakar pirms miega īsi apstāties un atzīmēt' : 'Simply pause tonight before sleep for a brief check-in and breath',
       minLevel: 1,
     },
     {
@@ -258,7 +258,20 @@ export const mergeResetHabitsAndCommitments = (
   newHabits: Habit[],
   newCommitments: Commitment[]
 ): { habits: Habit[]; commitments: Commitment[] } => {
-  // Non-destructive: Preserve existing habits, append only missing reset habits
+  // Non-destructive: Preserve existing habits (and their completedDates), refresh reset template copy, and append missing reset habits
+  const newHabitMap = new Map(newHabits.map((h) => [h.id, h]));
+  const updatedExistingHabits = existingHabits.map((h) => {
+    const template = newHabitMap.get(h.id);
+    if (!template) return h;
+    return {
+      ...h,
+      title: template.title,
+      description: template.description,
+      reasonWhy: template.reasonWhy,
+      smallVersion: template.smallVersion,
+      returnPlan: template.returnPlan,
+    };
+  });
   const existingHabitIds = new Set(existingHabits.map((h) => h.id));
   const habitsToAdd = newHabits.filter((h) => !existingHabitIds.has(h.id));
 
@@ -266,7 +279,7 @@ export const mergeResetHabitsAndCommitments = (
   const commitmentsToAdd = newCommitments.filter((c) => !existingCommitmentIds.has(c.id));
 
   return {
-    habits: [...habitsToAdd, ...existingHabits],
+    habits: [...habitsToAdd, ...updatedExistingHabits],
     commitments: [...commitmentsToAdd, ...existingCommitments],
   };
 };

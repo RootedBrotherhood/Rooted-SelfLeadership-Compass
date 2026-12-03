@@ -56,6 +56,7 @@ import { SectionTourModal, TourSectionKey } from './components/SectionTourModal'
 import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
+  getResetHabitTemplates,
   getResetCommitments,
   mergeResetGoal,
 } from './utils/resetKickoff';
@@ -150,16 +151,45 @@ export const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, [state]);
 
-  // Tagesbesuch registrieren (für Baum-Wachstum)
+  // Tagesbesuch registrieren (für Baum-Wachstum) & Legacy-Reset-Routinen-Texte aktualisieren
   useEffect(() => {
     const today = getLocalDateString();
-    if (!state.activeDays.includes(today)) {
-      setState((prev) => ({
+    setState((prev) => {
+      const needsActiveDay = !prev.activeDays.includes(today);
+      const templates = getResetHabitTemplates(prev.language || 'de');
+      const templateMap = new Map(templates.map((t) => [t.id, t]));
+      let habitsChanged = false;
+      const updatedHabits = (prev.habits || []).map((h) => {
+        const tpl = templateMap.get(h.id);
+        if (!tpl) return h;
+        const isLegacyStillness =
+          h.id === 'reset-habit-stillness' &&
+          (h.description?.includes('Twice daily') || h.description?.includes('2x täglich') || h.description?.includes('Divas reizes'));
+        const isLegacyReflection =
+          h.id === 'reset-habit-reflection' &&
+          (h.title?.includes('Daily Reset Impulse') || h.title?.includes('Tagesimpuls') || h.title?.includes('Dienas impulss'));
+        if (isLegacyStillness || isLegacyReflection) {
+          habitsChanged = true;
+          return {
+            ...h,
+            title: tpl.title,
+            description: tpl.description,
+            reasonWhy: tpl.description,
+            smallVersion: tpl.smallVersion,
+            returnPlan: tpl.returnPlan,
+          };
+        }
+        return h;
+      });
+
+      if (!needsActiveDay && !habitsChanged) return prev;
+      return {
         ...prev,
-        activeDays: [...prev.activeDays, today],
-      }));
-    }
-  }, [state.activeDays]);
+        activeDays: needsActiveDay ? [...prev.activeDays, today] : prev.activeDays,
+        habits: habitsChanged ? updatedHabits : prev.habits,
+      };
+    });
+  }, [state.activeDays, state.language]);
 
   // Supabase Nutzer-Session beim Start abfragen & auf OAuth-Redirect (z. B. Google SSO) reagieren
   useEffect(() => {
