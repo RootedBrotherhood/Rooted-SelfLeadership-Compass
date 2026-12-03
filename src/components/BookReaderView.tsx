@@ -1006,7 +1006,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           </div>
 
           <h1 className={`font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight ${modeTheme.heading}`}>
-            {chapter.title}
+            {chapter.title.replace(/^Kapitel\s+\d+\s*[:–—-]\s*/i, '')}
           </h1>
 
           <p className={`text-base sm:text-lg italic font-serif leading-relaxed ${modeTheme.subtext}`}>
@@ -1019,14 +1019,14 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateToSkillTree && onNavigateToSkillTree(chapter.linkedSkillId)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 border border-[#DDD6C8] text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors"
               >
                 <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
                 <span>Verknüpft: {chapter.linkedSkillId.replace('skill-', '').toUpperCase()}</span>
               </button>
             )}
             {chapter.linkedValueId && (
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 border border-[#DDD6C8] text-xs font-medium text-stone-700">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]">
                 <Shield className="w-3.5 h-3.5 text-[#8E644D]" />
                 <span>Wert: {chapter.linkedValueId}</span>
               </span>
@@ -1225,8 +1225,11 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           <>
             {/* Audio Sections Quick Jump Bar */}
             {chapter.audioSections && chapter.audioSections.length > 0 && (
-              <nav aria-label="Audio Abschnitte" className="mb-8 p-3 rounded-2xl bg-white/60 border border-[#DDD6C8]/60 flex items-center gap-2 overflow-x-auto text-xs">
-                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 mr-1">
+              <nav
+                aria-label="Audio Abschnitte"
+                className="mb-8 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center gap-2 overflow-x-auto text-xs shadow-2xs"
+              >
+                <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider shrink-0 mr-1">
                   Sprungmarken:
                 </span>
                 {chapter.audioSections.map((sec) => (
@@ -1249,7 +1252,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                         onSeekAudio(sec.startTime);
                       }
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--bg-muted)] hover:bg-[var(--bg-accent-soft)] text-[var(--text-primary)] hover:text-[var(--accent)] border border-[var(--border-subtle)] transition-colors whitespace-nowrap text-xs font-semibold cursor-pointer"
                   >
                     {sec.title}
                   </button>

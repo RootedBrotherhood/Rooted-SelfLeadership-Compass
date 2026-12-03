@@ -15,7 +15,9 @@
   --border-strong: #D0CBC1;
 
   --text-main: #1A1A19;
+  --text-primary: #1A1A19;
   --text-muted: #6F6B64;
+  --text-secondary: #6F6B64;
   --text-soft: #969188;
 
   --accent: #56705A;
@@ -40,22 +42,24 @@
   --bg-surface: #252320;
   --bg-card: #252320;
   --bg-muted: #302D29;
-  --bg-accent-soft: #2C382D;
+  --bg-accent-soft: rgba(212, 175, 106, 0.16);
   --rest: #767067;
 
   --border-subtle: #38342E;
   --border-strong: #4D473F;
 
   --text-main: #F2EFE9;
+  --text-primary: #F2EFE9;
   --text-muted: #B5AFA5;
+  --text-secondary: #B5AFA5;
   --text-soft: #8D877E;
 
-  --accent: #9DB89F;
-  --accent-hover: #B0C7B2;
-  --accent-text: #1C1B19;
+  --accent: #D4AF6A;
+  --accent-hover: #E2C180;
+  --accent-text: #181510;
 
   --input-bg: #1C1B19;
-  --focus-ring: #9DB89F;
+  --focus-ring: #D4AF6A;
 
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.2);
   --shadow-nav: 0 -1px 0 #38342E;
@@ -70,7 +74,9 @@
   --border-subtle: #8C8678;
   --border-strong: #4A463E;
   --text-main: #111412;
+  --text-primary: #111412;
   --text-muted: #2E3430;
+  --text-secondary: #2E3430;
   --text-soft: #4A524C;
   --accent: #1E3625;
   --accent-hover: #142619;
@@ -111,46 +117,88 @@
   }
 }
 
-/* Theme-aware utility bridge for existing hardcoded warm-sand classes in dark mode */
+/* Theme-aware utility bridge for existing hardcoded warm-sand & forest-green classes in dark mode */
 :root[data-theme="dark"] .bg-\[\#FAF7F2\],
 :root[data-theme="dark"] .bg-\[\#FAF7F2\]\/90,
 :root[data-theme="dark"] .bg-\[\#FAF7F2\]\/95,
 :root[data-theme="dark"] .bg-\[\#FAF7F2\]\/80,
 :root[data-theme="dark"] .bg-\[\#FAF7F2\]\/70,
 :root[data-theme="dark"] .bg-\[\#FAF7F2\]\/60,
-:root[data-theme="dark"] .bg-\[\#F5F2EB\] {
+:root[data-theme="dark"] .bg-\[\#F5F2EB\],
+:root[data-theme="dark"] .bg-\[\#F4EFE4\] {
   background-color: var(--bg-app) !important;
 }
 
 :root[data-theme="dark"] .bg-white,
 :root[data-theme="dark"] .bg-white\/90,
 :root[data-theme="dark"] .bg-white\/80,
-:root[data-theme="dark"] .bg-white\/70 {
+:root[data-theme="dark"] .bg-white\/70,
+:root[data-theme="dark"] .bg-white\/60,
+:root[data-theme="dark"] .bg-stone-50 {
   background-color: var(--bg-card) !important;
 }
 
 :root[data-theme="dark"] .bg-\[\#EDE8DE\],
-:root[data-theme="dark"] .bg-\[\#EAF0EB\] {
+:root[data-theme="dark"] .bg-\[\#EDE8DE\]\/80,
+:root[data-theme="dark"] .bg-stone-100 {
   background-color: var(--bg-muted) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#EAF0EB\],
+:root[data-theme="dark"] .bg-\[\#EAF0EB\]\/90 {
+  background-color: var(--bg-accent-soft) !important;
+}
+
+:root[data-theme="dark"] .bg-\[\#2E4736\],
+:root[data-theme="dark"] .bg-\[\#203626\],
+:root[data-theme="dark"] .bg-\[\#56705A\] {
+  background-color: var(--accent) !important;
+  color: var(--accent-text) !important;
 }
 
 :root[data-theme="dark"] .border-\[\#DDD6C8\],
 :root[data-theme="dark"] .border-\[\#DDD6C8\]\/70,
 :root[data-theme="dark"] .border-\[\#DDD6C8\]\/80,
-:root[data-theme="dark"] .border-\[\#EDE8DE\] {
+:root[data-theme="dark"] .border-\[\#DDD6C8\]\/60,
+:root[data-theme="dark"] .border-\[\#EDE8DE\],
+:root[data-theme="dark"] .border-\[\#C6D6C8\],
+:root[data-theme="dark"] .border-stone-200 {
   border-color: var(--border-subtle) !important;
+}
+
+:root[data-theme="dark"] .border-\[\#2E4736\],
+:root[data-theme="dark"] .border-\[\#56705A\] {
+  border-color: var(--accent) !important;
 }
 
 :root[data-theme="dark"] .text-\[\#1C261F\],
 :root[data-theme="dark"] .text-stone-900,
-:root[data-theme="dark"] .text-stone-800 {
+:root[data-theme="dark"] .text-stone-800,
+:root[data-theme="dark"] .text-stone-700 {
   color: var(--text-main) !important;
 }
 
 :root[data-theme="dark"] .text-\[\#556358\],
+:root[data-theme="dark"] .text-\[\#435347\],
 :root[data-theme="dark"] .text-stone-600,
 :root[data-theme="dark"] .text-stone-500 {
   color: var(--text-muted) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#2E4736\],
+:root[data-theme="dark"] .text-\[\#203626\],
+:root[data-theme="dark"] .text-\[\#56705A\],
+:root[data-theme="dark"] .text-emerald-700,
+:root[data-theme="dark"] .text-emerald-800 {
+  color: var(--accent) !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background-color: var(--input-bg);
+  color: var(--text-main);
+  border-color: var(--border-subtle);
 }
 
 .rooted-card {
