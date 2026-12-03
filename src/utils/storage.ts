@@ -175,13 +175,26 @@ export const SAMPLE_HABITS: Habit[] = [
   },
 ];
 
+/** guest_ + 43 Zeichen Base64url (32 Byte). Muss zur RLS-Prüfung in supabase/schema.sql passen. */
+export const GUEST_SYNC_KEY_PATTERN = /^guest_[A-Za-z0-9_-]{43}$/;
+
+export function isGuestSyncKey(value: string): boolean {
+  return GUEST_SYNC_KEY_PATTERN.test(value);
+}
+
 export function generateRandomSyncKey(): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let id = '';
-  for (let i = 0; i < 7; i++) {
-    id += chars.charAt(Math.floor(Math.random() * chars.length));
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
   }
-  return `user-${id}`;
+  const token = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  const key = `guest_${token}`;
+  if (!isGuestSyncKey(key)) {
+    throw new Error('Generated guest sync key did not match the required pattern');
+  }
+  return key;
 }
 
 export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {

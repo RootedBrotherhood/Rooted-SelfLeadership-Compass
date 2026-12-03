@@ -172,7 +172,7 @@ export interface GoogleCalendarSettings {
 export interface SupabaseSettings {
   url?: string;
   anonKey?: string;
-  syncKey?: string; // z. B. persönlicher Sync-Schlüssel (z. B. "lasse-rooted")
+  syncKey?: string; // Konto: "user_<auth.uid>". Gast: "guest_" + 43 Zeichen (Geheimnis, keine freie Kurz-ID)
   connected: boolean;
   lastSyncedAt?: string;
   autoSync?: boolean;

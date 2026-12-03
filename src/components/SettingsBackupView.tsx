@@ -32,6 +32,7 @@ import {
   DEFAULT_SUPABASE_URL,
 } from '../utils/supabaseClient';
 import { getLocalDateString } from '../utils/date';
+import rootedSyncSchemaSql from '../../supabase/schema.sql?raw';
 import {
   Download,
   Upload,
@@ -154,32 +155,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [showSqlGuide, setShowSqlGuide] = useState(false);
   const [showAdvancedDb, setShowAdvancedDb] = useState(false);
 
-  const SQL_SNIPPET = `-- Rooted — Game of Life: Supabase Sync-Tabelle mit Nutzer-Isolation (RLS)
-CREATE TABLE IF NOT EXISTS public.rooted_sync (
-    id TEXT PRIMARY KEY,
-    state_data JSONB NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Index für Performance
-CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);
-
--- Row Level Security (RLS) aktivieren
-ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
-DROP POLICY IF EXISTS "Allow sync operations" ON public.rooted_sync;
-DROP POLICY IF EXISTS "Allow individual user sync" ON public.rooted_sync;
-
--- Regel: Jeder authentifizierte Nutzer hat ausschließlich Zugriff auf seine eigene ID
-CREATE POLICY "Allow individual user sync"
-ON public.rooted_sync
-FOR ALL
-TO authenticated
-USING (id = auth.uid()::text OR id = ('user_' || auth.uid()::text))
-WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
-
   const handleCopySql = () => {
-    navigator.clipboard.writeText(SQL_SNIPPET);
+    navigator.clipboard.writeText(rootedSyncSchemaSql);
     setSqlCopied(true);
     setTimeout(() => setSqlCopied(false), 2500);
   };
@@ -1364,9 +1341,16 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                     type="text"
                     value={supabaseSyncKey}
                     onChange={(e) => setSupabaseSyncKey(e.target.value)}
-                    placeholder={isEn ? 'e.g. user_abc123' : 'z. B. user_abc123'}
+                    placeholder={isEn ? 'guest_… (roll a new ID)' : isLv ? 'guest_…' : 'guest_… (neue ID würfeln)'}
                     className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
                   />
+                  <p className="mt-1 text-[10px] leading-relaxed text-[#7A7468]">
+                    {isEn
+                      ? 'This ID is the secret for one guest save. Roll it here and paste the same value on your other device. For the pilot, an account is the better sync.'
+                      : isLv
+                      ? 'Šī ID ir noslēpums vienam viesa saglabājumam. Izveidojiet to šeit un ielīmējiet to pašu vērtību otrā ierīcē.'
+                      : 'Diese ID ist das Geheimnis für einen Gast-Spielstand. Hier würfeln und denselben Wert auf dem anderen Gerät einfügen. Für den Pilot ist ein Konto der bessere Sync.'}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -1427,7 +1411,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
                     <div className="relative mt-2">
                       <pre className="p-2.5 bg-[#1C261F] text-[#EDE8DE] rounded-lg text-[10px] font-mono overflow-x-auto leading-relaxed max-h-36">
-                        {SQL_SNIPPET}
+                        {rootedSyncSchemaSql}
                       </pre>
                       <button
                         type="button"
