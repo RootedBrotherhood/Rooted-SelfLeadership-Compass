@@ -258,20 +258,7 @@ export const mergeResetHabitsAndCommitments = (
   newHabits: Habit[],
   newCommitments: Commitment[]
 ): { habits: Habit[]; commitments: Commitment[] } => {
-  // Non-destructive: Preserve existing habits (and their completedDates), refresh reset template copy, and append missing reset habits
-  const newHabitMap = new Map(newHabits.map((h) => [h.id, h]));
-  const updatedExistingHabits = existingHabits.map((h) => {
-    const template = newHabitMap.get(h.id);
-    if (!template) return h;
-    return {
-      ...h,
-      title: template.title,
-      description: template.description,
-      reasonWhy: template.reasonWhy,
-      smallVersion: template.smallVersion,
-      returnPlan: template.returnPlan,
-    };
-  });
+  // Non-destructive: Preserve existing habits, append only missing reset habits
   const existingHabitIds = new Set(existingHabits.map((h) => h.id));
   const habitsToAdd = newHabits.filter((h) => !existingHabitIds.has(h.id));
 
@@ -279,7 +266,7 @@ export const mergeResetHabitsAndCommitments = (
   const commitmentsToAdd = newCommitments.filter((c) => !existingCommitmentIds.has(c.id));
 
   return {
-    habits: [...habitsToAdd, ...updatedExistingHabits],
+    habits: [...habitsToAdd, ...existingHabits],
     commitments: [...commitmentsToAdd, ...existingCommitments],
   };
 };
