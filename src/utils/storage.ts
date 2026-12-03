@@ -11,6 +11,7 @@ import {
   ResetSettings,
 } from '../types';
 import { getLocalDateString } from './date';
+import { resolveLanguage } from './i18n';
 
 const STORAGE_KEY = 'rooted_state_v1';
 
@@ -332,7 +333,7 @@ export function loadRootedState(): RootedState {
     const state: RootedState = {
       version: 1,
       theme: parsed.theme || 'natural',
-      language: parsed.language || 'de',
+      language: resolveLanguage(parsed.language),
       appMode: parsed.appMode || 'minimal',
       items: Array.isArray(parsed.items) ? parsed.items : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
@@ -472,7 +473,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
       return {
         version: 1,
         theme: data.theme || 'natural',
-        language: data.language || 'en',
+        language: resolveLanguage(data.language),
         appMode: data.appMode || 'dashboard',
         items: data.items,
         goals: data.goals,

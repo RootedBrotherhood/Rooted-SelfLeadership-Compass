@@ -66,10 +66,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
   );
   const [preferredBookMode, setPreferredBookMode] = useState<'essence' | 'full'>('essence');
 
-  if (!isOpen) return null;
-
   const isDe = language === 'de';
   const isLv = language === 'lv';
+
+  if (!isOpen) return null;
 
   const handleNext = () => {
     hapticSelection();
@@ -145,6 +145,21 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                   desc: 'Kurzer Tagesabschluss: Was hat geholfen? Was darf morgen einfacher sein? Danach ist Feierabend.',
                 },
               ]
+            : isLv
+            ? [
+                {
+                  label: '1. Rīts (2 min):',
+                  desc: 'Atver čekinu. Sajūti enerģiju un noformulē VIENU veicamu galveno soli.',
+                },
+                {
+                  label: '2. Dienas gaitā:',
+                  desc: 'Atzīmē rutīnas. Ja ir stress, ieslēdz minimālistisko režīmu, lai slāpētu stimulus.',
+                },
+                {
+                  label: '3. Vakars (90 sek):',
+                  desc: 'Īss noslēgums: kas palīdzēja? Kam rīt jābūt vienkāršākam? Tad diena ir galā.',
+                },
+              ]
             : [
                 {
                   label: '1. Morning (2 min):',
@@ -173,7 +188,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
           icon: Flame,
           badge: isDe ? '10-Tage-Reset · Vorbereitung' : isLv ? '10 Dienu Reset · Sagatavošanās' : '10-Day Reset · Preparation',
           title: isDe
-            ? 'Gemeinsamer Kickoff: Nächste Woche Sonntag'
+            ? 'Gemeinsamer Auftakt: nächsten Sonntag'
             : isLv
             ? 'Kopīgs starts: Nākamās nedēļas svētdienā'
             : 'Collective Kickoff: Next Week Sunday',
@@ -201,7 +216,22 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 },
                 {
                   label: 'Woche 2 (Mo–Fr):',
-                  desc: 'Tage 6 bis 10: Standards etablieren, Meilenstein-Abschluss & Vision für das Weitergehen.',
+                  desc: 'Tage 6 bis 10: Standards etablieren, Meilenstein-Abschluss und Vision für das Weitergehen.',
+                },
+              ]
+            : isLv
+            ? [
+                {
+                  label: '1. nedēļa (Pr–Pk):',
+                  desc: '1. līdz 5. diena: saknes, skaidrība par novirzēm, rīta un vakara prakse.',
+                },
+                {
+                  label: 'Nedēļas nogale (Se un Sv):',
+                  desc: 'Integrācijas pauze un refleksijas aplis. Bez snieguma spiediena.',
+                },
+                {
+                  label: '2. nedēļa (Pr–Pk):',
+                  desc: '6. līdz 10. diena: standarti, noslēguma pietura un skats uz turpinājumu.',
                 },
               ]
             : [
@@ -462,7 +492,11 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                   {data.badge}
                 </span>
                 <span className="text-[11px] text-stone-500 font-medium">
-                  {isDe ? `Station ${currentStep} von 3` : `Step ${currentStep} of 3`}
+                  {isDe
+                    ? `Station ${currentStep} von 3`
+                    : isLv
+                    ? `${currentStep}. solis no 3`
+                    : `Step ${currentStep} of 3`}
                 </span>
               </div>
               <h2 className="text-lg sm:text-xl font-serif font-bold text-[#1C261F] mt-1">
@@ -478,7 +512,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
-            title={isDe ? 'Schließen' : 'Close'}
+            title={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -497,7 +531,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
                 currentStep === 1 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
               }`}>1</span>
-              <span>{isDe ? 'Haltung' : 'Mindset'}</span>
+              <span>{isDe ? 'Haltung' : isLv ? 'Turēšanās' : 'Mindset'}</span>
             </button>
 
             <span className="text-stone-300">/</span>
@@ -512,7 +546,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
                 currentStep === 2 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
               }`}>2</span>
-              <span>{isDe ? 'Alltag' : 'Daily Flow'}</span>
+              <span>{isDe ? 'Alltag' : isLv ? 'Ikdiena' : 'Daily Flow'}</span>
             </button>
 
             <span className="text-stone-300">/</span>
@@ -527,7 +561,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
                 currentStep === 3 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
               }`}>3</span>
-              <span>{isDe ? 'Erster Schritt' : 'Action'}</span>
+              <span>{isDe ? 'Erster Schritt' : isLv ? 'Pirmais solis' : 'Action'}</span>
             </button>
           </div>
         </div>
@@ -552,11 +586,19 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
                   <div className="flex items-center gap-2 font-bold text-emerald-900">
                     <Flame className="w-4 h-4 text-emerald-700" />
-                    <span>{isDe ? 'Offizieller Start: Nächste Woche Sonntag' : 'Official Kickoff: Next Week Sunday'}</span>
+                    <span>
+                      {isDe
+                        ? 'Offizieller Start: nächsten Sonntag'
+                        : isLv
+                        ? 'Oficiālais starts: nākamo svētdien'
+                        : 'Official start: next Sunday'}
+                    </span>
                   </div>
                   <p className="leading-relaxed">
                     {isDe
                       ? 'Nutze die verbleibenden Tage, um deine Routine-Anker auszuprobieren, dein Ziel aufzuschreiben und dich mental einzustimmen. Niemand wird allein gelassen.'
+                      : isLv
+                      ? 'Izmanto atlikušās dienas, lai izmēģinātu enkurus, pierakstītu nodomu un noskaņotos. Neviens nepaliek viens.'
                       : 'Use the coming days to test your anchor habits, write down your intention, and mentally tune in. We journey together as a brotherhood.'}
                   </p>
                 </div>
@@ -617,21 +659,44 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               {section === 'today' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Mein machbarer Kernschritt für heute:' : 'My doable key step for today:'}
+                    {isDe
+                      ? 'Mein machbarer Kernschritt für heute:'
+                      : isLv
+                      ? 'Mans veicamais galvenais solis šodien:'
+                      : 'My doable key step for today:'}
                   </label>
                   <input
                     type="text"
                     value={todayFocusInput}
                     onChange={(e) => setTodayFocusInput(e.target.value)}
-                    placeholder={isDe ? 'z. B. 15 Minuten barfuß spazieren & durchatmen' : 'e.g. 15 min quiet walk in nature'}
+                    placeholder={
+                      isDe
+                        ? 'z. B. 15 Minuten barfuß spazieren und durchatmen'
+                        : isLv
+                        ? 'piem., 15 minūtes klusa pastaiga'
+                        : 'e.g. 15 min quiet walk in nature'
+                    }
                     className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                   />
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {[
-                      '10 Min. bewusst ohne Handy spazieren',
-                      'Wichtigste Mail des Tages mit voller Präsenz abschicken',
-                      '2 Minuten tiefe Bauchatmung am offenen Fenster',
-                    ].map((sug, i) => (
+                    {(isDe
+                      ? [
+                          '10 Min. bewusst ohne Handy spazieren',
+                          'Die wichtigste Nachricht des Tages in Ruhe schreiben',
+                          '2 Minuten tiefe Bauchatmung am offenen Fenster',
+                        ]
+                      : isLv
+                      ? [
+                          '10 min apzināta pastaiga bez telefona',
+                          'Dienas svarīgāko ziņu uzrakstīt mierā',
+                          '2 minūtes dziļas elpošanas pie loga',
+                        ]
+                      : [
+                          '10 min walk without the phone',
+                          'Write today’s most important message with full attention',
+                          '2 minutes of deep breathing at an open window',
+                        ]
+                    ).map((sug, i) => (
                       <button
                         key={i}
                         type="button"
@@ -649,7 +714,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="space-y-3">
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      {isDe ? 'Wähle dein Reset-Level:' : 'Choose your reset level:'}
+                      {isDe ? 'Wähle deine Reset-Stufe:' : isLv ? 'Izvēlies reset līmeni:' : 'Choose your reset level:'}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -664,9 +729,15 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                             : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
                         }`}
                       >
-                        <p className="text-xs font-bold">Level 1: Kern</p>
+                        <p className="text-xs font-bold">
+                          {isDe ? 'Stufe 1: Kern' : isLv ? '1. līmenis: pamats' : 'Level 1: Core'}
+                        </p>
                         <p className={`text-[11px] mt-0.5 ${resetLevel === 1 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                          Alltagstauglich, 2–3 feste Anker, ideal für den Start.
+                          {isDe
+                            ? 'Alltagstauglich, 2–3 feste Anker, ideal für den Start.'
+                            : isLv
+                            ? 'Ikdienai piemēroti 2–3 enkuri, labs sākums.'
+                            : 'Doable in daily life, 2–3 anchors, a good place to start.'}
                         </p>
                       </button>
                       <button
@@ -681,9 +752,15 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                             : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
                         }`}
                       >
-                        <p className="text-xs font-bold">Level 2: Vertieft</p>
+                        <p className="text-xs font-bold">
+                          {isDe ? 'Stufe 2: Vertieft' : isLv ? '2. līmenis: dziļāks' : 'Level 2: Deepened'}
+                        </p>
                         <p className={`text-[11px] mt-0.5 ${resetLevel === 2 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                          Volle Tiefe, Kaltwasser, Digital Detox & tiefe Stille.
+                          {isDe
+                            ? 'Mehr Tiefe: kaltes Wasser, weniger Bildschirm, längere Stille.'
+                            : isLv
+                            ? 'Vairāk dziļuma: auksts ūdens, mazāk ekrāna, ilgāks klusums.'
+                            : 'More depth: cold water, fewer screens, longer stillness.'}
                         </p>
                       </button>
                     </div>
@@ -691,13 +768,23 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
 
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      {isDe ? 'Deine persönliche Absicht für die 2 Wochen:' : 'Your personal intention for the 2 weeks:'}
+                      {isDe
+                        ? 'Deine persönliche Absicht für die 2 Wochen:'
+                        : isLv
+                        ? 'Tavs personīgais nodoms šīm 2 nedēļām:'
+                        : 'Your personal intention for the 2 weeks:'}
                     </label>
                     <input
                       type="text"
                       value={resetIntentionInput}
                       onChange={(e) => setResetIntentionInput(e.target.value)}
-                      placeholder={isDe ? 'z. B. Den Lärm drosseln und meinen Körper wieder spüren' : 'e.g. Quiet the noise and return to my body'}
+                      placeholder={
+                        isDe
+                          ? 'z. B. Den Lärm drosseln und meinen Körper wieder spüren'
+                          : isLv
+                          ? 'piem., mazināt troksni un atkal sajust ķermeni'
+                          : 'e.g. Quiet the noise and return to my body'
+                      }
                       className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                     />
                   </div>
@@ -707,7 +794,11 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               {section === 'habits' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Meine erste verlässliche Gewohnheit:' : 'My first reliable habit:'}
+                    {isDe
+                      ? 'Meine erste verlässliche Gewohnheit:'
+                      : isLv
+                      ? 'Mans pirmais uzticamais ieradums:'
+                      : 'My first reliable habit:'}
                   </label>
                   <input
                     type="text"
@@ -716,11 +807,24 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                     className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                   />
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {[
-                      '10 Min. Morgenstille vor dem ersten Bildschirm',
-                      'Abends 60 Min. vor dem Schlafen Handy weg',
-                      'Täglich 20 Minuten Bewegung an frischer Luft',
-                    ].map((sug, i) => (
+                    {(isDe
+                      ? [
+                          '10 Min. Morgenstille vor dem ersten Bildschirm',
+                          'Abends 60 Min. vor dem Schlafen das Handy weglegen',
+                          'Täglich 20 Minuten Bewegung an frischer Luft',
+                        ]
+                      : isLv
+                      ? [
+                          '10 min rīta klusuma pirms pirmā ekrāna',
+                          'Vakarā 60 min pirms miega nolikt telefonu',
+                          'Katru dienu 20 minūtes kustības svaigā gaisā',
+                        ]
+                      : [
+                          '10 min of morning stillness before the first screen',
+                          'Put the phone away 60 min before sleep',
+                          '20 minutes of movement outdoors each day',
+                        ]
+                    ).map((sug, i) => (
                       <button
                         key={i}
                         type="button"
@@ -737,7 +841,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               {section === 'goals' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Mein vorrangiger Leitstern:' : 'My primary guiding star:'}
+                    {isDe ? 'Mein vorrangiger Leitstern:' : isLv ? 'Mana galvenā vadošā zvaigzne:' : 'My primary guiding star:'}
                   </label>
                   <input
                     type="text"
@@ -748,6 +852,8 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                   <p className="text-[11px] text-stone-500">
                     {isDe
                       ? 'Tipp: Du kannst danach im Vision Board direkt mit der Handykamera ein Bild dafür aufnehmen!'
+                      : isLv
+                      ? 'Padoms: pēc tam vīzijas dēlī vari uzņemt bildi ar telefona kameru.'
                       : 'Tip: You can take a live photo or upload an image for this goal in the Vision Board!'}
                   </p>
                 </div>
@@ -756,15 +862,34 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               {section === 'tree' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Wähle deinen primären Wurzelwert:' : 'Select your primary root value:'}
+                    {isDe
+                      ? 'Wähle deinen primären Wurzelwert:'
+                      : isLv
+                      ? 'Izvēlies savu galveno saknes vērtību:'
+                      : 'Select your primary root value:'}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
-                    {[
-                      'Präsenz & Bodenhaftung',
-                      'Integrität & Eigenverantwortung',
-                      'Klarheit & Wesentlichkeit',
-                      'Gemeinschaft & Verbindung',
-                    ].map((val) => (
+                    {(isDe
+                      ? [
+                          'Präsenz & Bodenhaftung',
+                          'Integrität & Eigenverantwortung',
+                          'Klarheit & Wesentlichkeit',
+                          'Gemeinschaft & Verbindung',
+                        ]
+                      : isLv
+                      ? [
+                          'Klātbūtne un sazemēšanās',
+                          'Godīgums un atbildība',
+                          'Skaidrība un būtiskais',
+                          'Kopiena un saikne',
+                        ]
+                      : [
+                          'Presence & groundedness',
+                          'Integrity & ownership',
+                          'Clarity & what matters',
+                          'Community & connection',
+                        ]
+                    ).map((val) => (
                       <button
                         key={val}
                         type="button"
@@ -788,7 +913,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               {section === 'book' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Standard-Leseansicht:' : 'Default reading view:'}
+                    {isDe ? 'Standard-Leseansicht:' : isLv ? 'Noklusējuma lasīšanas skats:' : 'Default reading view:'}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -803,9 +928,15 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                           : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
                       }`}
                     >
-                      <p className="text-xs font-bold">{isDe ? 'Essenz / Kompakt' : 'Essence / Compact'}</p>
+                      <p className="text-xs font-bold">
+                        {isDe ? 'Essenz / Kompakt' : isLv ? 'Būtība / īsi' : 'Essence / Compact'}
+                      </p>
                       <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'essence' ? 'text-emerald-100' : 'text-stone-500'}`}>
-                        {isDe ? '2 Min. Kern-Erkenntnis & 1 Mikroschritt.' : '2 min takeaways & 1 micro-step.'}
+                        {isDe
+                          ? '2 Min. Kern-Erkenntnis und 1 Mikroschritt.'
+                          : isLv
+                          ? '2 min būtība un 1 mikrosolis.'
+                          : '2 min takeaways and 1 micro-step.'}
                       </p>
                     </button>
                     <button
@@ -820,9 +951,15 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                           : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
                       }`}
                     >
-                      <p className="text-xs font-bold">{isDe ? 'Vollständiges Buch' : 'Full Chapter'}</p>
+                      <p className="text-xs font-bold">
+                        {isDe ? 'Vollständiges Buch' : isLv ? 'Pilna nodaļa' : 'Full Chapter'}
+                      </p>
                       <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'full' ? 'text-emerald-100' : 'text-stone-500'}`}>
-                        {isDe ? 'Tiefer Lesefluss, Quests & Audio.' : 'Deep immersion, quests & audio.'}
+                        {isDe
+                          ? 'Tiefer Lesefluss, Aufgaben und Audio.'
+                          : isLv
+                          ? 'Dziļa lasīšana, uzdevumi un audio.'
+                          : 'Deep immersion, quests and audio.'}
                       </p>
                     </button>
                   </div>
@@ -842,7 +979,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 className="px-3.5 py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>{isDe ? 'Zurück' : 'Back'}</span>
+                <span>{isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back'}</span>
               </button>
             ) : (
               <button
@@ -850,7 +987,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 onClick={onClose}
                 className="px-3 py-2 rounded-xl text-stone-400 hover:text-stone-600 text-xs font-medium transition-colors cursor-pointer"
               >
-                {isDe ? 'Überspringen' : 'Skip'}
+                {isDe ? 'Überspringen' : isLv ? 'Izlaist' : 'Skip'}
               </button>
             )}
           </div>
@@ -862,7 +999,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 onClick={handleNext}
                 className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-[#2E4736]/20 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
-                <span>{isDe ? 'Weiter' : 'Next'}</span>
+                <span>{isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -872,7 +1009,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold inline-flex items-center gap-2 shadow-lg shadow-[#2E4736]/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
                 <Check className="w-4 h-4 text-emerald-300" />
-                <span>{isDe ? 'Übernehmen & Loslegen' : 'Save & Begin'}</span>
+                <span>{isDe ? 'Übernehmen und loslegen' : isLv ? 'Saglabāt un sākt' : 'Save & Begin'}</span>
               </button>
             )}
           </div>

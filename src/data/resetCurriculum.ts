@@ -364,23 +364,23 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
   {
     dayNumber: 0,
     stage: 'roots',
-    stageTitle: 'Phase 1: Wurzeln & State (Tag 0–3)',
-    title: 'Tag 0: Ankommen, Ausrichten & Commitment',
+    stageTitle: 'Phase 1: Wurzeln & Zustand (Tag 0–3)',
+    title: 'Tag 0: Ankommen, Ausrichten & Selbstverpflichtung',
     subtitle: 'Vorbereitung auf den 10-Tage-Reset',
     coreFocus: 'Absicht klären, Buddy kontaktieren und den geschützten Raum betreten.',
     originalStandards: {
       level1: [
-        'Commitment zu 10 Tagen radikaler Ehrlichkeit & Abstinenz festlegen',
+        'Selbstverpflichtung zu 10 Tagen radikaler Ehrlichkeit & Abstinenz festlegen',
         'Feste Zeiten für Morgen- & Abendpraxis reservieren (2x 15 Min Stille/Meditation)',
-        'Notizbuch für Morning Pages bereitstellen',
+        'Notizbuch für die Morgenseiten bereitstellen',
         'Kontakt zum persönlichen Reset-Buddy aufnehmen & Check-in-Zeiten vereinbaren',
       ],
       level2: [
-        'Digital Detox vorbereiten: Benachrichtigungen deaktivieren, Social Apps auslagern',
+        'Bildschirmruhe vorbereiten: Benachrichtigungen deaktivieren, Social-Apps vom Startbildschirm nehmen',
         'Küche klären: Zucker, Alkohol und verarbeitete Nahrungsmittel entfernen',
         'Kaltwasserdusche / Kältepraxis für die kommenden Tage vorbereiten',
       ],
-      note: 'Die Original-Standards sind das erprobte Gerüst des 10-Tage-Resets. Wähle bewusst Level 1 oder Level 2.',
+      note: 'Die Original-Standards sind das erprobte Gerüst des 10-Tage-Resets. Wähle bewusst Stufe 1 oder Stufe 2.',
     },
     compassCompanion: {
       impulse: 'Ein Reset beginnt nicht mit Hektik, sondern mit einer klaren, lautlosen Entscheidung.',
@@ -389,33 +389,33 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     },
     communityTopic: 'Vorstellungsrunde im Skool-Classroom: Dein Warum teilen & Buddy grüßen.',
     hasVideoAudioMaterial: false,
-    materialStatusText: 'Kick-off Call Aufzeichnung folgt nach Live-Termin',
+    materialStatusText: 'Aufzeichnung des Auftakts folgt nach dem Live-Termin',
   },
   {
     dayNumber: 1,
     stage: 'roots',
-    stageTitle: 'Phase 1: Wurzeln & State (Tag 0–3)',
-    title: 'Tag 1: Baseline & Ehrliche Bestandsaufnahme',
+    stageTitle: 'Phase 1: Wurzeln & Zustand (Tag 0–3)',
+    title: 'Tag 1: Ausgangslage & ehrliche Bestandsaufnahme',
     subtitle: 'Wo stehe ich wirklich?',
     coreFocus: 'Wahrnehmen ohne Beschönigung und ohne Verurteilung.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Meditation / stilles Sitzen',
-        'Morning Pages (3 handschriftliche Seiten ungefilterte Gedanken)',
+        'Morgenseiten (3 handschriftliche Seiten ungefilterte Gedanken)',
         'Abendlicher Check-in mit sich selbst',
         'Kurze Nachricht an den Buddy: „Tag 1 vollendet“',
         'Vollständige Einhaltung der vereinbarten Abstinenz',
       ],
       level2: [
         'Kaltes Wasser am Morgen (mind. 60 Sek. kalt duschen)',
-        'Ernährung: Clean Eating, kein raffinierter Zucker',
-        'Digital Detox: Kein Social Media, Bildschirme nur für Arbeitsfokus',
+        'Ernährung: einfach und ohne raffinierten Zucker',
+        'Bildschirmruhe: Kein soziale Medien, Bildschirme nur für Arbeitsfokus',
       ],
     },
     compassCompanion: {
       impulse: 'Du musst heute nichts beweisen oder reparieren. Sieh den Wald deines Lebens einfach an, wie er ist.',
       reflectionPrompt: 'Wo stehe ich in meinen drei Ebenen – Wurzeln (Energie & Werte), Stamm (Rhythmus) und Krone (Projekte)?',
-      microAction: 'Erfasse deine Baseline heute im Check-in, ohne dich dafür zu verurteilen.',
+      microAction: 'Erfasse deine Ausgangslage heute im Check-in, ohne dich dafür zu verurteilen.',
     },
     communityTopic: 'Tagesimpuls im Skool-Klassenzimmer: Radikale Ehrlichkeit mit sich selbst.',
     hasVideoAudioMaterial: false,
@@ -424,20 +424,20 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
   {
     dayNumber: 2,
     stage: 'roots',
-    stageTitle: 'Phase 1: Wurzeln & State (Tag 0–3)',
+    stageTitle: 'Phase 1: Wurzeln & Zustand (Tag 0–3)',
     title: 'Tag 2: Reizreduktion & Stille',
-    subtitle: 'Dopamin-Reset & Reizentzug',
+    subtitle: 'Reiz-Reset & Reizentzug',
     coreFocus: 'Reizüberflutung erkennen und lernen, Stille auszuhalten.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Stille / Meditation',
-        'Morning Pages am Morgen',
+        'Morgenseiten am Morgen',
         'Bewusster Medienverzicht während Mahlzeiten und Übergängen',
         'Buddy-Check-in am Abend',
         'Abstinenz halten',
       ],
       level2: [
-        'Strikter Digital Detox: Smartphone nur für elementare Anrufe, Graustufenmodus',
+        'Strikter Bildschirmruhe: Smartphone nur für elementare Anrufe, Graustufenmodus',
         'Kein Audio-Input beim Gehen oder Autofahren (keine Podcasts, keine Musik)',
         'Kaltes Wasser am Morgen',
       ],
@@ -454,14 +454,14 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
   {
     dayNumber: 3,
     stage: 'roots',
-    stageTitle: 'Phase 1: Wurzeln & State (Tag 0–3)',
+    stageTitle: 'Phase 1: Wurzeln & Zustand (Tag 0–3)',
     title: 'Tag 3: Körper-Wertschätzung & konkrete Fürsorge',
     subtitle: 'Der Körper als Fundament, nicht als Werkzeug',
     coreFocus: 'Konkrete physische Fürsorge statt rein sensorischer Übungen.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Meditation',
-        'Morning Pages',
+        'Morgenseiten',
         'Mindestens 20 Minuten bewusste Bewegung an der frischen Luft',
         'Buddy-Kontakt & Abend-Check-in',
         'Abstinenz wahren',
@@ -485,30 +485,30 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     dayNumber: 4,
     stage: 'trunk',
     stageTitle: 'Phase 2: Stamm & Muster (Tag 4–7)',
-    title: 'Tag 4: Craving, Widerstand & Somatische Achtsamkeit',
-    subtitle: 'Body-Scan als Hauptpraxis',
+    title: 'Tag 4: Verlangen, Widerstand & Körperwahrnehmung',
+    subtitle: 'Körperscan als Hauptpraxis',
     coreFocus: 'Verlangen und Fluchtimpulse als Signale des Nervensystems verstehen.',
     originalStandards: {
       level1: [
-        '2x 15 Minuten Meditation (Schwerpunkt: Geführter Body-Scan)',
-        'Morning Pages: Beobachtung von Cravings und Widerständen',
+        '2x 15 Minuten Meditation (Schwerpunkt: geführter Körperscan)',
+        'Morgenseiten: Beobachtung von Verlangen und Widerständen',
         'Abend-Check-in & Buddy-Meldung',
         'Abstinenz halten – Fluchtimpulse somatisch beobachten statt auszuagieren',
       ],
       level2: [
         'Kaltes Wasser am Morgen',
         'Verstärkte Achtsamkeitspausen: Bei jedem Widerstand 3 Atemzüge im Körper verweilen',
-        'Digital Detox & Clean Eating weiterführen',
+        'Bildschirmruhe & klare Ernährung weiterführen',
       ],
     },
     compassCompanion: {
-      impulse: 'Cravings sind keine Feinde, sondern Rufe nach Beruhigung. Widerstand zeigt dir genau, wo das Wachstum beginnt.',
+      impulse: 'Verlangen ist kein Feind, sondern ein Ruf nach Beruhigung. Widerstand zeigt dir genau, wo das Wachstum beginnt.',
       reflectionPrompt: 'Wo im Körper spüre ich den Impuls wegzulaufen oder mich abzulenken? Kann ich 3 Minuten lang damit atmen, ohne zu handeln?',
-      microAction: 'Mache heute einen 5-minütigen Body-Scan von den Fußsohlen bis zum Scheitel.',
+      microAction: 'Mache heute einen 5-minütigen Körperscan von den Fußsohlen bis zum Scheitel.',
     },
-    communityTopic: 'Live-Q&A / Somatic Check-in im Zoom/Skool-Raum: Mit Widerständen sein.',
+    communityTopic: 'Live-Q&A / Körper-Check im Zoom/Skool-Raum: Mit Widerständen sein.',
     hasVideoAudioMaterial: false,
-    materialStatusText: 'Geführter Audio-Body-Scan folgt in Kürze',
+    materialStatusText: 'Geführter Audio-Körperscan folgt in Kürze',
   },
   {
     dayNumber: 5,
@@ -516,11 +516,11 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     stageTitle: 'Phase 2: Stamm & Muster (Tag 4–7)',
     title: 'Tag 5: Vorbereitung Schattenarbeit & Projektionen',
     subtitle: 'Vorbereitung auf den geschützten Kreis',
-    coreFocus: 'Reflexion im Vorfeld der geführten Session – kein Solo-Zwang, kein Offenbarungsdruck.',
+    coreFocus: 'Reflexion im Vorfeld der geführten Sitzung – kein Solo-Zwang, kein Offenbarungsdruck.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Stille / Kontemplation',
-        'Morning Pages: Notizen zur Vorbereitung auf den geführten Brotherhood-Call',
+        'Morgenseiten: Notizen zur Vorbereitung auf den geführten Brotherhood-Call',
         'Abendlicher Check-in & Austausch mit dem Buddy',
         'Abstinenz wahren',
       ],
@@ -534,7 +534,7 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
       impulse: 'Was uns an anderen am stärksten triggert, trägt oft einen verdrängten Teil von uns selbst in sich.',
       reflectionPrompt: 'Welche Verhaltensweise bei anderen Menschen bringt mich sofort in Aufruhr? Was davon kenne oder fürchte ich in mir?',
       microAction: 'Notiere dir privat eine Projektion, ohne dich dafür zu schämen. Dieser Zettel gehört nur dir.',
-      safeAlternative: 'Sichere Alternative: Falls du an der Live-Session nicht teilnehmen kannst oder dich emotional überfordert fühlst: Mache stattdessen einen ruhigen Spaziergang in der Natur und reflektiere über deine persönlichen gesunden Grenzen. Niemand wird zu Offenbarungen gezwungen.',
+      safeAlternative: 'Sichere Alternative: Falls du an der Live-Sitzung nicht teilnehmen kannst oder dich emotional überfordert fühlst: Mache stattdessen einen ruhigen Spaziergang in der Natur und reflektiere über deine persönlichen gesunden Grenzen. Niemand wird zu Offenbarungen gezwungen.',
     },
     communityTopic: 'Geführter Brotherhood Live-Call (Geschützter Raum ohne Aufzeichnung privater Bekenntnisse).',
     hasVideoAudioMaterial: false,
@@ -544,20 +544,20 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     dayNumber: 6,
     stage: 'trunk',
     stageTitle: 'Phase 2: Stamm & Muster (Tag 4–7)',
-    title: 'Tag 6: Inner Leadership — Die 4 Archetypen',
+    title: 'Tag 6: Innere Führung — Die 4 Archetypen',
     subtitle: 'Symbolische Perspektiven: König, Krieger, Magier & Liebhaber',
     coreFocus: 'Innere Führung und Tatkraft als symbolische Landkarte – keine Persönlichkeitsdiagnose, keine zusätzlichen Pflichtaufgaben.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Meditation / stilles Sitzen',
-        'Morning Pages',
+        'Morgenseiten',
         'Tägliche Basisstandards beibehalten (keine zusätzlichen Pflichtaufgaben)',
         'Abend-Check-in & kurze Nachricht an den Buddy',
         'Abstinenz wahren',
       ],
       level2: [
         'Kaltes Wasser am Morgen',
-        'Ernährung & Detox weiterführen',
+        'Ernährung & Reizreduktion weiterführen',
       ],
       note: 'Die vier Archetypen dienen als symbolische Orientierung, nicht als psychologische Diagnose oder Leistungsprüfung.',
     },
@@ -574,19 +574,19 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     dayNumber: 7,
     stage: 'trunk',
     stageTitle: 'Phase 2: Stamm & Muster (Tag 4–7)',
-    title: 'Tag 7: The Architecture of the Self — Die Architektur des Selbst',
+    title: 'Tag 7: Die Architektur des Selbst',
     subtitle: 'Körper, Emotion, Gedanke & wahrnehmende Aufmerksamkeit',
     coreFocus: 'Die vier Ebenen des Erlebens als Reflexionskarte – keine zusätzliche Pflichtübung, sondern Brücke zu Tag 8.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Stille',
-        'Morning Pages',
+        'Morgenseiten',
         'Abendlicher Check-in & Buddy-Meldung',
         'Abstinenz wahren',
       ],
       level2: [
         'Kaltes Wasser am Morgen',
-        'Detox & Clean Eating weiterführen',
+        'Reizreduktion & klare Ernährung weiterführen',
       ],
       note: 'Auch heute gelten deine Basisstandards ohne Zusatzdruck. Nutze die vier Ebenen als Landkarte des Innehaltens.',
     },
@@ -603,20 +603,20 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     dayNumber: 8,
     stage: 'direction',
     stageTitle: 'Phase 3: Richtung & Integration (Tag 8–10)',
-    title: 'Tag 8: Sterblichkeit, Neuausrichtung & Vital Breathing',
-    subtitle: 'Memento Mori & Atem der Erneuerung',
+    title: 'Tag 8: Sterblichkeit, Neuausrichtung & lebendiger Atem',
+    subtitle: 'Vergänglichkeit & Atem der Erneuerung',
     coreFocus: 'Ausrichtung auf das Wesentliche durch die Endlichkeit des Lebens.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Meditation',
-        'Morning Pages: Schreiben über Endlichkeit und Prioritäten',
+        'Morgenseiten: Schreiben über Endlichkeit und Prioritäten',
         'Atemübung (Vital Breathing nur wenn gesundheitlich passend)',
         'Buddy-Gespräch & Abend-Check-in',
         'Abstinenz halten',
       ],
       level2: [
         'Kaltes Wasser am Morgen',
-        'Intensive Atem-Session oder bewusstes Fastenfenster',
+        'Intensive Atem-Sitzung oder bewusstes Fastenfenster',
       ],
       note: 'Wichtiger Sicherheitshinweis: Vital Breathing ist eine Selbsterfahrungspraxis, keine medizinische Maßnahme.',
     },
@@ -626,7 +626,7 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
       microAction: 'Atme 5 Minuten tief und ruhig in deinen Brust- und Bauchraum. Fühle das Wunder des lebendigen Atems.',
       safeAlternative: 'Sanfte sichere Alternative: Bei Schwindel, Unwohlsein, Schwangerschaft oder Herz-Kreislauf-Themen Vital Breathing sofort beenden. Nutze stattdessen die sanfte 4-4 Kastenatmung (4 Sek. ein, 4 Sek. halten, 4 Sek. aus, 4 Sek. halten) oder liege entspannt mit einer Hand auf dem Herz.',
     },
-    communityTopic: 'Live Breathwork Session / Video-Anleitung im Skool-Klassenzimmer.',
+    communityTopic: 'Live-Atemarbeit / Video-Anleitung im Skool-Klassenzimmer.',
     hasVideoAudioMaterial: false,
     materialStatusText: 'Atem-Audiotrack wird im Skool-Classroom bereitgestellt',
   },
@@ -640,14 +640,14 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     originalStandards: {
       level1: [
         '2x 15 Minuten Stille / Meditation',
-        'Morning Pages: Definition des 30-Tage-Schritts',
+        'Morgenseiten: Definition des 30-Tage-Schritts',
         'Buddy-Austausch: Den 30-Tage-Anker gegenseitig spiegeln',
         'Abend-Check-in',
         'Abstinenz bis zum feierlichen Abschluss wahren',
       ],
       level2: [
         'Kaltes Wasser am Morgen',
-        'Planung der Post-Reset-Routinen (Clean Eating & Detox im Alltag)',
+        'Planung der Routinen nach dem Reset (klare Ernährung und Reizreduktion im Alltag)',
       ],
     },
     compassCompanion: {
@@ -664,12 +664,12 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     stage: 'direction',
     stageTitle: 'Phase 3: Richtung & Integration (Tag 8–10)',
     title: 'Tag 10: Abschluss, Privater Brief & Bruderschaft',
-    subtitle: 'Feierlicher Kreis & Commitment an dich selbst',
+    subtitle: 'Feierlicher Kreis & Selbstverpflichtung an dich selbst',
     coreFocus: 'Privater Brief an das zukünftige Ich – Schutz der Intimsphäre im Kreis.',
     originalStandards: {
       level1: [
         '2x 15 Minuten Stille / Dankbarkeit',
-        'Schreiben des privaten Commitment-Briefs an dich selbst (versiegeln oder wegschließen)',
+        'Schreibe den privaten Brief an dich selbst (versiegeln oder wegschließen)',
         'Teilnahme am feierlichen Abschlusskreis (Live-Call)',
         'Abschluss-Gespräch & ehrliches Feedback mit dem Buddy',
         'Bewusstes und feierliches Beenden der 10-Tage-Abstinenz',
@@ -692,11 +692,11 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
   },
 ];
 
-export function getResetCurriculum(lang: Language = 'en'): ResetDayCurriculum[] {
+export function getResetCurriculum(lang: Language = 'de'): ResetDayCurriculum[] {
   if (lang === 'de') {
     return RESET_CURRICULUM_DE;
   }
   return RESET_CURRICULUM_EN;
 }
 
-export const RESET_CURRICULUM: ResetDayCurriculum[] = RESET_CURRICULUM_EN;
+export const RESET_CURRICULUM: ResetDayCurriculum[] = RESET_CURRICULUM_DE;

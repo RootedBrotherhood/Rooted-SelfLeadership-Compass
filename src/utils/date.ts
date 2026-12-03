@@ -20,7 +20,7 @@ export function shiftDateString(dateStr: string, daysDelta: number): string {
   return getLocalDateString(d);
 }
 
-export function formatHumanDate(dateStr: string, language: Language = 'en'): string {
+export function formatHumanDate(dateStr: string, language: Language = 'de'): string {
   const today = getLocalDateString();
   const yesterday = shiftDateString(today, -1);
   const tomorrow = shiftDateString(today, 1);
@@ -45,7 +45,7 @@ export function formatHumanDate(dateStr: string, language: Language = 'en'): str
   return `${weekday}, ${dayAndMonth} ${dateObj.getFullYear()}`;
 }
 
-export function formatShortDate(dateStr: string, language: Language = 'en'): string {
+export function formatShortDate(dateStr: string, language: Language = 'de'): string {
   const locale = language === 'de' ? 'de-DE' : language === 'lv' ? 'lv-LV' : 'en-US';
   const dateObj = parseLocalDate(dateStr);
   return dateObj.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });

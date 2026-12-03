@@ -106,7 +106,7 @@ export const App: React.FC = () => {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
-  const isEn = (state.language || 'en') === 'en';
+  const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
 
   // Modal State für Timeline Items
@@ -131,6 +131,10 @@ export const App: React.FC = () => {
         : 'light';
     document.documentElement.dataset.theme = themeAttr;
   }, [state.theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = state.language || 'de';
+  }, [state.language]);
 
   // Auto-Sync zu Supabase Cloud mit Debounce (2.5 Sekunden nach Änderungen)
   useEffect(() => {
@@ -1894,6 +1898,7 @@ export const App: React.FC = () => {
         initialLanguage={state.language}
         initialMode={state.appMode || 'minimal'}
         supabaseSettings={state.supabaseSettings}
+        onLanguageChange={handleUpdateLanguage}
         onAuthSuccess={handleAuthSuccess}
         onComplete={handleCompleteOnboarding}
         onClose={() => setIsOnboardingOpen(false)}
