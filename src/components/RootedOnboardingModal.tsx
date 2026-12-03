@@ -397,25 +397,46 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   <Sprout className="w-3.5 h-3.5" />
                   <span>
                     {isDe
-                      ? 'Station 1 — Willkommen im Sanctuary'
+                      ? 'Station 1 — Willkommen bei Rooted'
                       : isLv
-                      ? '1. stacija — Laipni lūgti Sanctuary'
-                      : 'Station 1 — Welcome to the Sanctuary'}
+                      ? '1. stacija — Laipni lūgti Rooted'
+                      : 'Station 1 — Welcome to Rooted'}
                   </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Rooted Self-Leadership Compass'
+                    ? 'Rooted – Dein persönlicher Raum für Klarheit und Ausrichtung'
                     : isLv
-                    ? 'Rooted Pašvadības Kompass'
-                    : 'Rooted Self-Leadership Compass'}
+                    ? 'Rooted – Tava personīgā telpa skaidrībai un virzienam'
+                    : 'Rooted – Your Personal Space for Clarity and Alignment'}
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed max-w-md mx-auto">
                   {isDe
-                    ? 'Ein geschützter Raum für Männer. Kein Leistungsdruck, kein Selbstoptimierungs-Wahn – sondern echte Verwurzelung, tägliche Ausrichtung und souveränes Handeln im echten Leben.'
+                    ? 'Kein Leistungsdruck, kein Selbstoptimierungs-Wahn – sondern echte Verwurzelung, tägliche Ausrichtung und souveränes Handeln im echten Leben.'
                     : isLv
-                    ? 'Aizsargāta telpa vīriešiem. Bez spiediena un liekas skriešanas – tikai sakņota skaidrība, ikdienas fokuss un patiesa pašvadība.'
-                    : 'A grounded sanctuary for men. No toxic hustle, no guilt – pure alignment, daily clarity, and sovereign action in real life.'}
+                    ? 'Bez spiediena un liekas skriešanas – tikai sakņota skaidrība, ikdienas fokuss un patiesa pašvadība.'
+                    : 'No toxic hustle, no guilt – pure grounding, daily clarity, and sovereign action in real life.'}
+                </p>
+              </div>
+
+              {/* Game of Life Prinzip */}
+              <div className="p-3.5 rounded-2xl bg-[#EAF0EB]/70 border border-[#BFD4C3]/80 space-y-1.5 text-left">
+                <div className="text-xs font-bold text-[#2E4736] flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>
+                    {isDe
+                      ? 'Das „Game of Life“-Prinzip: Spieler statt Spielball'
+                      : isLv
+                      ? '„Game of Life“ princips: Apzināts spēlētājs savā dzīvē'
+                      : 'The "Game of Life" Principle: Conscious Player, Not a Pawn'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-700 leading-relaxed">
+                  {isDe
+                    ? 'Statt im Autopiloten nur auf den Alltag zu reagieren, gestaltest du dein Leben wie ein bewusstes Spiel: Deine Werte und deine Identität bilden das Fundament, deine Vision zeigt die Richtung und jede tägliche Routine lässt deinen persönlichen Wurzel-Baum im echten Leben wachsen.'
+                    : isLv
+                    ? 'Tā vietā, lai dzīvotu autopilotā, tu veido savu dzīvi apzināti: tavas vērtības un identitāte ir pamats, vīzija rāda virzienu, un ikdienas paradumi audzē tavu Dzīves koku.'
+                    : 'Instead of reacting on autopilot, you design your life consciously: your values and identity form the roots, your vision sets the direction, and every daily routine grows your personal Skill Tree in real life.'}
                 </p>
               </div>
 
