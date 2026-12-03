@@ -564,7 +564,13 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
 
               <div className="flex items-center gap-2 text-xs text-stone-500 pt-2">
                 <Check className="w-4 h-4 text-[#2E4736]" />
-                <span>{isDe ? '100% lokal, werbefrei und ohne Datenweitergabe.' : '100% local, ad-free, completely private.'}</span>
+                <span>
+                  {isDe
+                    ? 'Werbefrei. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert.'
+                    : isLv
+                    ? 'Bez reklāmām. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte).'
+                    : 'Ad-free. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt).'}
+                </span>
               </div>
             </div>
           )}

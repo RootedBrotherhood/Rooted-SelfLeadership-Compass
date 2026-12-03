@@ -846,10 +846,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   </span>
                   <p className="text-[11px] text-stone-500 max-w-xs">
                     {isDe
-                      ? 'Ein ruhiges Bild deiner besten, geerdeten Version (lokal gespeichert).'
+                      ? 'Ein ruhiges Bild deiner besten, geerdeten Version. Es bleibt nur auf diesem Gerät und wandert nicht mit auf den Server.'
                       : isLv
-                      ? 'Mierīgs attēls tavai labākajai versijai (saglabāts lokāli).'
-                      : 'A calm visual anchor of your grounded, highest self (stored locally).'}
+                      ? 'Mierīgs attēls tavai labākajai versijai. Tas paliek tikai šajā ierīcē un netiek sūtīts uz serveri.'
+                      : 'A calm picture of your grounded, highest self. It stays on this device and is not sent to the server.'}
                   </p>
                   <div className="flex items-center gap-2 pt-0.5">
                     <button

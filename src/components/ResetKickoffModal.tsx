@@ -566,15 +566,23 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-emerald-950 font-bold uppercase tracking-wider text-[10px]">
                   <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
-                  <span>{isDe ? 'Garantierter Daten- & Routine-Schutz' : 'Guaranteed Data & Routine Protection'}</span>
+                  <span>
+                    {isDe
+                      ? 'Deine Routinen bleiben'
+                      : isLv
+                      ? 'Tavas rutīnas paliek'
+                      : 'Your routines stay'}
+                  </span>
                 </div>
                 <ul className="space-y-1 text-[11px] text-stone-700 leading-snug">
                   <li className="flex items-start gap-1.5">
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? `Deine ${existingHabitsCount} bestehenden Gewohnheiten bleiben zu 100% erhalten. Keine Überschreibungen.`
-                        : `Your ${existingHabitsCount} existing routines remain 100% untouched. Zero overwrites.`}
+                        ? `Deine ${existingHabitsCount} bestehenden Gewohnheiten bleiben beim Start des Resets erhalten. Sie werden nicht überschrieben.`
+                        : isLv
+                        ? `Tavi ${existingHabitsCount} esošie ieradumi, sākot resetu, paliek. Tie netiek pārrakstīti.`
+                        : `Your ${existingHabitsCount} existing habits stay when the reset starts. They are not overwritten.`}
                     </span>
                   </li>
                   <li className="flex items-start gap-1.5">
@@ -589,8 +597,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Privatsphäre: Keine automatischen Posts; kein Videozwang in der Brotherhood.'
-                        : 'Privacy: Zero automatic external posting; no video pressure.'}
+                        ? 'Keine automatischen Posts an Skool und kein Videozwang. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert.'
+                        : isLv
+                        ? 'Nav automātisku ierakstu Skool un nav video spiediena. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte).'
+                        : 'No automatic posts to Skool, and no pressure to be on video. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt).'}
                     </span>
                   </li>
                 </ul>

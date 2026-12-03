@@ -346,7 +346,7 @@ export const RESET_CURRICULUM_EN: ResetDayCurriculum[] = [
         'Ceremonial cold plunge or cold water jump as a rite of passage',
         'Conscious break of fast with whole, nourishing foods',
       ],
-      note: 'Your letter to yourself remains 100% private. In the circle, you share only one single voluntary sentence.',
+      note: 'The letter to yourself is not saved in the app. In the circle, you share only one single voluntary sentence.',
     },
     compassCompanion: {
       impulse: 'You stayed the course for 10 days, looked honestly, and created space for clarity. Honor this path.',
@@ -678,7 +678,7 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
         'Feierliches Kaltbad oder Sprung ins kalte Wasser als Übergangsritual',
         'Bewusstes Fastenbrechen mit vollwertigen Lebensmitteln',
       ],
-      note: 'Dein Brief an dich selbst bleibt zu 100% privat. Im Kreis teilst du nur einen einzigen freiwilligen Satz.',
+      note: 'Dein Brief an dich selbst wird in der App nicht gespeichert. Im Kreis teilst du nur einen einzigen freiwilligen Satz.',
     },
     compassCompanion: {
       impulse: 'Du hast 10 Tage durchgehalten, hingeschaut und Raum für Klarheit geschaffen. Ehre diesen Weg.',

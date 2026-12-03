@@ -891,16 +891,25 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-[#2E4736]" />
                   <h3 className="text-xs font-bold text-[#1C261F]">
-                    Dein privater Brief & das Snippet für die Brüder
+                    {isDe
+                      ? 'Dein Brief und der Satz für den Kreis'
+                      : isLv
+                      ? 'Tava vēstule un teikums lokam'
+                      : 'Your letter and the sentence for the circle'}
                   </h3>
                 </div>
                 <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> 100% Privat
+                  <Lock className="w-3 h-3" />
+                  {isDe ? 'Brief bleibt bei dir' : isLv ? 'Vēstule paliek pie tevis' : 'The letter stays with you'}
                 </span>
               </div>
 
               <p className="text-xs text-[#556358] leading-relaxed">
-                Der Brief an dein zukünftiges Ich bleibt vollständig dein Geheimnis. Für den Abschlusskreis wählst du nur einen einzigen prägnanten Satz (Snippet).
+                {isDe
+                  ? 'Der Brief an dein zukünftiges Ich wird hier nicht gespeichert. Er bleibt bei dir. Für den Kreis wählst du einen Satz. Dieser Satz gehört zum App-Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'
+                  : isLv
+                  ? 'Vēstule tavam nākotnes es šeit netiek saglabāta. Tā paliek pie tevis. Lokam tu izvēlies vienu teikumu. Šis teikums ir daļa no lietotnes stāvokļa: bez konta šajā ierīcē, ar kontu Supabase serverī.'
+                  : 'The letter to your future self is not saved here. It stays with you. For the circle you choose one sentence. That sentence is part of the app state: on this device until you sign in, then on the Supabase server.'}
               </p>
 
               <div className="space-y-2">

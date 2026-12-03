@@ -195,6 +195,11 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                   <p className="text-xs text-white/80 line-clamp-2">
                     {chapter.subtitle}
                   </p>
+                  {chapter.audioUrl && (
+                    <p className="text-[11px] text-white/70 leading-snug pt-1">
+                      Diese Aufnahme liegt im Supabase-Speicher (EU, Frankfurt) und wird zum Hören geladen. Sie ist das Kapitel, nicht deine Einträge.
+                    </p>
+                  )}
                 </div>
               </div>
 
