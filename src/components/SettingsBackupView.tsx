@@ -17,8 +17,8 @@ import {
   DEFAULT_RESET_SETTINGS,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
+import { getResetCurriculum } from '../data/resetCurriculum';
 import { isFeatureEnabled } from '../config/features';
-import { RESET_CURRICULUM } from '../data/resetCurriculum';
 import {
   requestGoogleCalendarToken,
   fetchGoogleCalendarEvents,
@@ -89,8 +89,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateResetSettings,
 }) => {
   const t = getT(state.language);
-  const isEn = (state.language || 'en') === 'en';
+  const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
+  const resetCurriculum = getResetCurriculum(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const icsFileInputRef = useRef<HTMLInputElement>(null);
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -666,7 +667,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 }
                 className="rooted-input w-full text-xs px-3 py-2"
               >
-                {RESET_CURRICULUM.map((day) => (
+                {resetCurriculum.map((day) => (
                   <option key={day.dayNumber} value={day.dayNumber}>
                     {isEn ? `Day ${day.dayNumber}` : isLv ? `${day.dayNumber}. diena` : `Tag ${day.dayNumber}`}: {day.subtitle}
                   </option>

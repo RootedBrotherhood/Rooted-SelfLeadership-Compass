@@ -133,10 +133,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       ? '10 dienu pašvadības resets'
       : '10-Day Self-Leadership Reset',
     kickoffSubtitle: isDe
-      ? 'Kickoff & Bestätigtes Setup'
+      ? 'Auftakt & bestätigte Einrichtung'
       : isLv
-      ? 'Starts & Apstiprinātā struktūra'
-      : 'Kickoff & Verified Setup',
+      ? 'Starts un apstiprinātā struktūra'
+      : 'Kickoff & verified setup',
     step1Title: isDe
       ? '1. Der gemeinsame Rahmen'
       : isLv
@@ -196,7 +196,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   {t.modalTitle}
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                  Evergreen
+                  {isDe ? 'Dauerhaft' : isLv ? 'Pastāvīgi' : 'Evergreen'}
                 </span>
               </div>
               <p className="text-[11px] text-[#556358]">{t.kickoffSubtitle}</p>
@@ -263,15 +263,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Mo–Fr: 10 aktive Tage' : 'Mon–Fri: 10 Active Days'}
+                        {isDe ? 'Mo–Fr: 10 aktive Tage' : isLv ? 'Pr–Pk: 10 aktīvas dienas' : 'Mon–Fri: 10 Active Days'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#2E4736]">
-                        Fokus
+                        {isDe ? 'Fokus' : isLv ? 'Fokuss' : 'Focus'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
                         ? '10 aktive Tage verteilt auf 2 Arbeitswochen. Täglicher Check-in in der Gruppe (Text, Audio oder Video frei wählbar; kein Zwang zu intimen Details).'
+                        : isLv
+                        ? '10 aktīvas dienas divās darba nedēļās. Ikdienas čekins grupā (teksts, audio vai video pēc izvēles; nekādas intīmas detaļas nav obligātas).'
                         : '10 active days across two work weeks. Daily brotherhood check-in (text, audio, or video at your choice; zero obligation for intimate details).'}
                     </p>
                   </div>
@@ -285,15 +287,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Samstag: Bewusste Lockerung' : 'Saturday: Conscious Loosening'}
+                        {isDe ? 'Samstag: Bewusste Lockerung' : isLv ? 'Sestdiena: Apzināta atslodze' : 'Saturday: Conscious Loosening'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">
-                        Balance
+                        {isDe ? 'Balance' : isLv ? 'Līdzsvars' : 'Balance'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
                         ? 'Morgens darf jeder eine persönliche Verzichtsregel wählen und für Samstag bewusst lockern. Die Wahl wird vertraulich in der Brotherhood geteilt.'
+                        : isLv
+                        ? 'No rīta katrs drīkst izvēlēties vienu atturības noteikumu un to sestdienai apzināti atslābināt. Izvēle paliek konfidenciāla Brotherhood iekšienē.'
                         : 'In the morning, choose one personal fasting rule to consciously loosen for Saturday. Shared confidentially within brotherhood.'}
                     </p>
                   </div>
@@ -307,15 +311,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Sonntag: Ruhe & Männerkreis' : 'Sunday: Stillness & Men’s Circle'}
+                        {isDe ? 'Sonntag: Ruhe & Männerkreis' : isLv ? 'Svētdiena: Miers un vīru aplis' : 'Sunday: Stillness & Men’s Circle'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800">
-                        Kreis
+                        {isDe ? 'Kreis' : isLv ? 'Aplis' : 'Circle'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
                         ? 'Verzichtsregeln gelten wieder; Rituale sind freiwillig. Sonntagabend findet der Online-Männerkreis statt.'
+                        : isLv
+                        ? 'Atturības noteikumi atkal ir spēkā; rituāli ir brīvprātīgi. Svētdienas vakarā notiek tiešsaistes vīru aplis.'
                         : 'Abstinence rules apply again; daily rituals voluntary. Sunday evening hosts the online men’s circle.'}
                     </p>
                   </div>
@@ -331,7 +337,13 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     className="text-xs font-semibold text-[#2E4736] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen ansehen' : 'View full reset guidelines & safety boundaries'}</span>
+                    <span>
+                      {isDe
+                        ? 'Vollständige Reset-Richtlinien & Schutzgrenzen ansehen'
+                        : isLv
+                        ? 'Skatīt pilnās reset vadlīnijas un drošības robežas'
+                        : 'View full reset guidelines & safety boundaries'}
+                    </span>
                   </button>
                 </div>
               )}
@@ -349,6 +361,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
                     ? 'Wie möchtest du starten?'
+                    : isLv
+                    ? 'Kā vēlies sākt?'
                     : 'How do you want to start?'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
@@ -371,18 +385,20 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <div className="flex items-center gap-1.5">
                       <Flame className="w-4 h-4 text-amber-700" />
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Lasses Standards' : 'Lasse’s Standards'}
+                        {isDe ? 'Lasses Standards' : isLv ? 'Lasses standarti' : 'Lasse’s Standards'}
                       </span>
                     </div>
                     {planType === 'lasse' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
                   </div>
                   <span className="text-[9px] uppercase font-bold tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded inline-block mb-1">
-                    {isDe ? 'Bewährte Vorlage' : 'Proven Template'}
+                    {isDe ? 'Bewährte Vorlage' : isLv ? 'Pārbaudīta sagatave' : 'Proven Template'}
                   </span>
                   <p className="text-[10px] text-stone-600 leading-tight">
                     {isDe
-                      ? '2x15m Stille, Morning Pages, Clean Shield & Tagesimpuls direkt übernommen.'
-                      : '2x15m stillness, morning pages, Clean Shield & daily impulse pre-selected.'}
+                      ? '2×15 Min. Stille, Morgenseiten, bewusste Abstinenz und Tagesimpuls direkt übernommen.'
+                      : isLv
+                      ? '2×15 min klusums, rīta lappuses, apzināta atturība un dienas impulss jau atlasīti.'
+                      : '2×15 min stillness, morning pages, Clean Shield and daily impulse pre-selected.'}
                   </p>
                 </button>
 
@@ -399,17 +415,19 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <div className="flex items-center gap-1.5">
                       <HeartHandshake className="w-4 h-4 text-[#2E4736]" />
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Persönlicher Plan' : 'Personal Plan'}
+                        {isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal Plan'}
                       </span>
                     </div>
                     {planType === 'custom' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
                   </div>
                   <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded inline-block mb-1">
-                    {isDe ? 'Volle Freiheit' : 'Full Autonomy'}
+                    {isDe ? 'Volle Freiheit' : isLv ? 'Pilna brīvība' : 'Full Autonomy'}
                   </span>
                   <p className="text-[10px] text-stone-600 leading-tight">
                     {isDe
                       ? 'Wähle im nächsten Schritt deine eigenen Gewohnheiten passend zu deinem Alltag.'
+                      : isLv
+                      ? 'Nākamajā solī izvēlies ieradumus, kas der tavai ikdienai.'
                       : 'Freely pick and customize habits in the next step to match your rhythm.'}
                   </p>
                 </button>
@@ -418,7 +436,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               {/* Level-Wahl (Level 1 vs Level 2) */}
               <div className="space-y-2 pt-2">
                 <div className="text-xs font-bold text-stone-700">
-                  {isDe ? 'Intensitätsstufe:' : 'Intensity Level:'}
+                  {isDe ? 'Intensitätsstufe:' : isLv ? 'Intensitātes līmenis:' : 'Intensity Level:'}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
@@ -432,12 +450,16 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-xs font-bold text-[#1C261F]">
-                        Level 1 (Kern)
+                        {isDe ? 'Stufe 1 (Kern)' : isLv ? '1. līmenis (pamats)' : 'Level 1 (Core)'}
                       </span>
                       {selectedLevel === 1 && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
                     </div>
                     <p className="text-[10px] text-stone-600 leading-tight">
-                      {isDe ? 'Fundament: Stille, Morning Pages, Clean Shield.' : 'Foundation: stillness, morning pages, clean shield.'}
+                      {isDe
+                        ? 'Fundament: Stille, Morgenseiten, bewusste Abstinenz.'
+                        : isLv
+                        ? 'Pamats: klusums, rīta lappuses, apzināta atturība.'
+                        : 'Foundation: stillness, morning pages, clean shield.'}
                     </p>
                   </button>
 
@@ -452,12 +474,16 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-xs font-bold text-[#1C261F]">
-                        Level 2 (Vertieft)
+                        {isDe ? 'Stufe 2 (Vertieft)' : isLv ? '2. līmenis (dziļāks)' : 'Level 2 (Deepened)'}
                       </span>
                       {selectedLevel === 2 && <Check className="w-3.5 h-3.5 text-[#8E644D]" />}
                     </div>
                     <p className="text-[10px] text-stone-600 leading-tight">
-                      {isDe ? '+ Kaltes Wasser, Digital Sunset, Ernährung.' : '+ Cold water, digital sunset, clean fuel.'}
+                      {isDe
+                        ? '+ Kaltes Wasser, bildschirmfreier Abend, Ernährung.'
+                        : isLv
+                        ? '+ Auksts ūdens, vakars bez ekrāna, uzturs.'
+                        : '+ Cold water, screen-free evening, clean fuel.'}
                     </p>
                   </button>
                 </div>
@@ -475,7 +501,9 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Setup prüfen & bestätigen'
+                    ? 'Einrichtung prüfen & bestätigen'
+                    : isLv
+                    ? 'Pārbaudīt un apstiprināt'
                     : 'Review & Confirm Setup'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
@@ -486,9 +514,15 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               {/* Routine Checklist */}
               <div className="space-y-2 pt-1">
                 <div className="text-xs font-bold text-stone-700 flex items-center justify-between">
-                  <span>{isDe ? 'Ausgewählte Reset-Gewohnheiten:' : 'Selected Reset Habits:'}</span>
+                  <span>
+                    {isDe
+                      ? 'Ausgewählte Reset-Gewohnheiten:'
+                      : isLv
+                      ? 'Izvēlētie reset ieradumi:'
+                      : 'Selected Reset Habits:'}
+                  </span>
                   <span className="text-[10px] text-stone-500 font-normal">
-                    {selectedHabitIds.size} {isDe ? 'ausgewählt' : 'selected'}
+                    {selectedHabitIds.size} {isDe ? 'ausgewählt' : isLv ? 'izvēlēti' : 'selected'}
                   </span>
                 </div>
 
@@ -521,7 +555,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                             </h4>
                             {template.minLevel === 2 && (
                               <span className="text-[8px] font-semibold px-1 py-0.2 rounded bg-amber-100 text-amber-800">
-                                L2
+                                {isDe ? 'Stufe 2' : isLv ? '2. līm.' : 'L2'}
                               </span>
                             )}
                           </div>
@@ -556,7 +590,9 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   </span>
                   <div className="text-xs font-bold text-[#1C261F] flex-1">
                     {isDe
-                      ? 'Kern-Commitment: 10 Tage radikale Ehrlichkeit'
+                      ? 'Kernversprechen: 10 Tage radikale Ehrlichkeit'
+                      : isLv
+                      ? 'Galvenā apņemšanās: 10 dienas radikāla godīguma'
                       : 'Core Commitment: 10 Days Radical Honesty'}
                   </div>
                 </div>
@@ -566,7 +602,13 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-emerald-950 font-bold uppercase tracking-wider text-[10px]">
                   <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
-                  <span>{isDe ? 'Garantierter Daten- & Routine-Schutz' : 'Guaranteed Data & Routine Protection'}</span>
+                  <span>
+                    {isDe
+                      ? 'Garantierter Daten- & Routine-Schutz'
+                      : isLv
+                      ? 'Garantēta datu un rutīnu aizsardzība'
+                      : 'Guaranteed Data & Routine Protection'}
+                  </span>
                 </div>
                 <ul className="space-y-1 text-[11px] text-stone-700 leading-snug">
                   <li className="flex items-start gap-1.5">
@@ -574,6 +616,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <span>
                       {isDe
                         ? `Deine ${existingHabitsCount} bestehenden Gewohnheiten bleiben zu 100% erhalten. Keine Überschreibungen.`
+                        : isLv
+                        ? `Tavi ${existingHabitsCount} esošie ieradumi paliek 100% neskarti. Nekas netiek pārrakstīts.`
                         : `Your ${existingHabitsCount} existing routines remain 100% untouched. Zero overwrites.`}
                     </span>
                   </li>
@@ -582,6 +626,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <span>
                       {isDe
                         ? 'Medizinische Grenze: Verschriebene Medikamente nicht eigenmächtig absetzen; kein unbegleiteter Entzug.'
+                        : isLv
+                        ? 'Medicīniskā robeža: izrakstītās zāles nemainīt pašam; nekāda neuzraudzīta atmešana.'
                         : 'Medical boundary: Never alter medication independently; no unsupervised withdrawal.'}
                     </span>
                   </li>
@@ -589,7 +635,9 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Privatsphäre: Keine automatischen Posts; kein Videozwang in der Brotherhood.'
+                        ? 'Privatsphäre: Keine automatischen Beiträge; kein Videozwang in der Brotherhood.'
+                        : isLv
+                        ? 'Privātums: nekādu automātisku ierakstu; nekāda video pienākuma.'
                         : 'Privacy: Zero automatic external posting; no video pressure.'}
                     </span>
                   </li>
@@ -612,6 +660,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <span className="text-[11px] font-semibold text-emerald-950">
                     {isDe
                       ? 'Ich habe den Rahmen und die Schutzgrenzen verstanden.'
+                      : isLv
+                      ? 'Es saprotu ietvaru un drošības robežas.'
                       : 'I understand the framework and safety boundaries.'}
                   </span>
                 </div>

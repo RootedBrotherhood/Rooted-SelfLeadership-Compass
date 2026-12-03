@@ -254,36 +254,74 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
-                      <strong>{isDe ? 'Stille & Meditation:' : 'Stillness & Meditation:'}</strong>{' '}
-                      {isDe ? 'Morgens und abends je 15 Minuten bewusste Stille.' : '15 minutes of stillness morning and evening.'}
+                      <strong>
+                        {isDe ? 'Stille & Meditation:' : isLv ? 'Klusums un meditācija:' : 'Stillness & Meditation:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Morgens und abends je 15 Minuten bewusste Stille.'
+                        : isLv
+                        ? 'No rīta un vakarā pa 15 minūtēm apzināta klusuma.'
+                        : '15 minutes of stillness morning and evening.'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
-                      <strong>{isDe ? 'Morning Pages (Morgenseiten):' : 'Morning Pages:'}</strong>{' '}
-                      {isDe ? 'Morgens 3 unzensierte Seiten handschriftlich oder frei im Freitext schreiben.' : 'Write 3 uncensored pages stream-of-consciousness every morning.'}
+                      <strong>
+                        {isDe ? 'Morgenseiten:' : isLv ? 'Rīta lappuses:' : 'Morning Pages:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Morgens 3 unzensierte Seiten handschriftlich oder frei im Freitext schreiben.'
+                        : isLv
+                        ? 'No rīta uzraksti 3 necenzētas lappuses ar brīvu domu plūsmu.'
+                        : 'Write 3 uncensored pages stream-of-consciousness every morning.'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
-                      <strong>Clean Shield ({isDe ? 'Bewusste Abstinenz' : 'Conscious Abstinence'}):</strong>{' '}
-                      {isDe ? 'Klarer Verzicht auf gewählte Laster und Ablenkungen (z. B. Alkohol, Reizüberflutung, Pornografie).' : 'Conscious fast from selected distractions (e.g. alcohol, dopamine traps, pornography).'}
+                      <strong>
+                        {isDe
+                          ? 'Bewusste Abstinenz:'
+                          : isLv
+                          ? 'Apzināta atturība:'
+                          : 'Clean Shield (conscious abstinence):'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Klarer Verzicht auf gewählte Laster und Ablenkungen (z. B. Alkohol, Reizüberflutung, Pornografie).'
+                        : isLv
+                        ? 'Apzināta atturība no izvēlētām novirzēm (piemēram, alkohols, pārmērīgi stimuli, pornogrāfija).'
+                        : 'Conscious fast from selected distractions (e.g. alcohol, dopamine traps, pornography).'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
-                      <strong>{isDe ? 'Tagesimpuls & Abend-Reflexion:' : 'Daily Impulse & Review:'}</strong>{' '}
-                      {isDe ? 'Morgendlicher Fokusimpuls und ein 90-Sekunden-Tagesabschluss im Cockpit.' : 'Morning focus impulse and 90-second evening review in the cockpit.'}
+                      <strong>
+                        {isDe
+                          ? 'Tagesimpuls & Abend-Reflexion:'
+                          : isLv
+                          ? 'Dienas impulss un vakara refleksija:'
+                          : 'Daily Impulse & Review:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Morgendlicher Fokusimpuls und ein 90-Sekunden-Tagesabschluss im Tages-Cockpit.'
+                        : isLv
+                        ? 'Rīta fokusa impulss un 90 sekunžu vakara noslēgums dienas kabīnē.'
+                        : 'Morning focus impulse and 90-second evening review in the cockpit.'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2 text-stone-600">
                     <CheckCircle2 className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <strong>Level 2 ({isDe ? 'Vertieft' : 'Deepened'}):</strong>{' '}
-                      {isDe ? 'Zusätzlich 60s kaltes Wasser (Dusche/Gesicht), Digital Sunset (60 Min vor Schlaf bildschirmfrei), kein raffinierter Zucker.' : 'Additionally 60s cold water, Digital Sunset (60 min screen-free before sleep), no refined sugar.'}
+                      <strong>
+                        {isDe ? 'Stufe 2 (vertieft):' : isLv ? '2. līmenis (dziļāks):' : 'Level 2 (deepened):'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Zusätzlich 60 Sekunden kaltes Wasser (Dusche oder Gesicht), 60 Minuten vor dem Schlaf ohne Bildschirm, kein raffinierter Zucker.'
+                        : isLv
+                        ? 'Papildus 60 sekundes auksta ūdens, 60 minūtes pirms miega bez ekrāna, bez rafinēta cukura.'
+                        : 'Additionally 60 seconds of cold water, 60 minutes screen-free before sleep, no refined sugar.'}
                     </div>
                   </li>
                 </ul>
@@ -318,22 +356,52 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
                     <span>
-                      <strong>{isDe ? 'Keine eigenmächtigen Medikamenten-Änderungen:' : 'Never alter prescribed medication:'}</strong>{' '}
-                      {isDe ? 'Verschriebene Medikamente dürfen niemals eigenmächtig abgesetzt oder verändert werden.' : 'Never stop or modify prescribed medication on your own.'}
+                      <strong>
+                        {isDe
+                          ? 'Keine eigenmächtigen Medikamenten-Änderungen:'
+                          : isLv
+                          ? 'Nemainīt izrakstītās zāles:'
+                          : 'Never alter prescribed medication:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Verschriebene Medikamente dürfen niemals eigenmächtig abgesetzt oder verändert werden.'
+                        : isLv
+                        ? 'Izrakstītās zāles nekad neatcel un nemaini pats.'
+                        : 'Never stop or modify prescribed medication on your own.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
                     <span>
-                      <strong>{isDe ? 'Kein abrupter Entzug:' : 'No unsupervised withdrawal:'}</strong>{' '}
-                      {isDe ? 'Bei möglicher Substanzabhängigkeit oder körperlicher Entzugsgefahr kein abrupter Verzicht ohne ärztliche Begleitung.' : 'If you face chemical dependency or withdrawal risk, do not cease abruptly without medical supervision.'}
+                      <strong>
+                        {isDe
+                          ? 'Kein abrupter Entzug:'
+                          : isLv
+                          ? 'Nekāda strauja atmešana:'
+                          : 'No unsupervised withdrawal:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Bei möglicher Substanzabhängigkeit oder körperlicher Entzugsgefahr kein abrupter Verzicht ohne ärztliche Begleitung.'
+                        : isLv
+                        ? 'Ja ir atkarības vai abstinences risks, neatmet strauji bez ārsta uzraudzības.'
+                        : 'If you face chemical dependency or withdrawal risk, do not cease abruptly without medical supervision.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
                     <span>
-                      <strong>{isDe ? 'Kein Therapie- oder Heilversprechen:' : 'No medical claims:'}</strong>{' '}
-                      {isDe ? 'Rooted ist ein Instrument zur Selbstführung und Reflexion. Es ersetzt keine ärztliche oder psychotherapeutische Behandlung.' : 'Rooted is a self-leadership compass. It does not replace medical or psychological treatment.'}
+                      <strong>
+                        {isDe
+                          ? 'Kein Therapie- oder Heilversprechen:'
+                          : isLv
+                          ? 'Nekādu dziedināšanas solījumu:'
+                          : 'No medical claims:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Rooted ist ein Instrument zur Selbstführung und Reflexion. Es ersetzt keine ärztliche oder psychotherapeutische Behandlung.'
+                        : isLv
+                        ? 'Rooted ir pašvadības instruments. Tas neaizstāj ārsta vai psihoterapeita palīdzību.'
+                        : 'Rooted is a self-leadership compass. It does not replace medical or psychological treatment.'}
                     </span>
                   </li>
                 </ul>
@@ -349,22 +417,48 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? 'Keine automatischen Posts:' : 'Zero automatic posts:'}</strong>{' '}
-                      {isDe ? 'Deine Tagebuch-Notizen, Check-ins und privaten Daten verbleiben bei dir. Nichts wird ungefragt an Skool oder externe Server gesendet.' : 'Your journal notes, check-ins, and personal data stay with you. Nothing is broadcast to Skool or third parties.'}
+                      <strong>
+                        {isDe
+                          ? 'Keine automatischen Beiträge:'
+                          : isLv
+                          ? 'Nekādu automātisku ierakstu:'
+                          : 'Zero automatic posts:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Deine Tagebuch-Notizen, Check-ins und privaten Daten verbleiben bei dir. Nichts wird ungefragt an Skool oder externe Server gesendet.'
+                        : isLv
+                        ? 'Tavas piezīmes un privātie dati paliek pie tevis. Nekas netiek sūtīts uz Skool bez tavas ziņas.'
+                        : 'Your journal notes, check-ins, and personal data stay with you. Nothing is broadcast to Skool or third parties.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? 'Freiwilligkeit & kein Videozwang:' : 'Voluntary sharing, no video pressure:'}</strong>{' '}
-                      {isDe ? 'Das Teilen in der Brotherhood ist stets freiwillig. Ob Text, Audio oder Video – du setzt deine persönlichen Grenzen.' : 'Sharing within the Brotherhood is always voluntary. Text, audio, or video — your boundaries are respected.'}
+                      <strong>
+                        {isDe
+                          ? 'Freiwilligkeit und kein Videozwang:'
+                          : isLv
+                          ? 'Brīvprātība, bez video pienākuma:'
+                          : 'Voluntary sharing, no video pressure:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Das Teilen in der Brotherhood ist stets freiwillig. Ob Text, Audio oder Video – du setzt deine persönlichen Grenzen.'
+                        : isLv
+                        ? 'Dalīšanās Brotherhood ir vienmēr brīvprātīga. Teksts, audio vai video — tu nosaki savas robežas.'
+                        : 'Sharing within the Brotherhood is always voluntary. Text, audio, or video — your boundaries are respected.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? '100% Datenerhalt:' : '100% data preservation:'}</strong>{' '}
-                      {isDe ? 'Bestehende Routinen, Notizen und persönliche Profile werden niemals gelöscht oder ungefragt migriert.' : 'Existing routines, notes, and profiles are never deleted or silently overwritten.'}
+                      <strong>
+                        {isDe ? '100% Datenerhalt:' : isLv ? '100% datu saglabāšana:' : '100% data preservation:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Bestehende Routinen, Notizen und persönliche Profile werden niemals gelöscht oder ungefragt überschrieben.'
+                        : isLv
+                        ? 'Esošās rutīnas, piezīmes un profils nekad netiek dzēsti vai klusi pārrakstīti.'
+                        : 'Existing routines, notes, and profiles are never deleted or silently overwritten.'}
                     </span>
                   </li>
                 </ul>

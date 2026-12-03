@@ -103,7 +103,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onKickoffReset,
   onOpenTour,
 }) => {
-  const lang = state.language || 'en';
+  const lang = state.language || 'de';
   const t = getT(lang);
   const isEn = languageIsEn(lang);
   const isLv = lang === 'lv';
@@ -503,7 +503,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   {isEn ? '10-Day Reset & Brotherhood' : isLv ? '10 dienu Reset un Brālība' : '10-Tage-Reset & Brotherhood'}
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
-                  Evergreen Pilot
+                  {isEn ? 'Evergreen Pilot' : isLv ? 'Evergreen pilots' : 'Evergreen-Pilot'}
                 </span>
               </div>
               <p className="text-[11px] text-[#556358] line-clamp-1">

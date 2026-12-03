@@ -549,6 +549,22 @@ export const translations = {
   },
 };
 
-export function getT(lang: Language = 'en') {
-  return translations[lang] || translations.en;
+/** First-time guests land in German. Device language is intentionally ignored. */
+export const DEFAULT_LANGUAGE: Language = 'de';
+
+const SUPPORTED_LANGUAGES: readonly Language[] = ['de', 'en', 'lv'];
+
+/**
+ * A saved de/en/lv choice wins. Anything else (missing, empty, browser locale)
+ * resolves to German so a fresh browser always starts in German.
+ */
+export function resolveLanguage(value: unknown): Language {
+  if (typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value)) {
+    return value as Language;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function getT(lang: Language = DEFAULT_LANGUAGE) {
+  return translations[lang] || translations[DEFAULT_LANGUAGE];
 }

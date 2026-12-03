@@ -45,6 +45,7 @@ interface RootedOnboardingModalProps {
     initialTodayStep?: string,
     startReset?: boolean
   ) => void;
+  onLanguageChange?: (language: Language) => void;
   onClose?: () => void;
 }
 
@@ -52,11 +53,12 @@ type Station = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   isOpen,
-  initialLanguage = 'en',
+  initialLanguage = 'de',
   initialMode = 'minimal',
   supabaseSettings,
   onAuthSuccess,
   onComplete,
+  onLanguageChange,
   onClose,
 }) => {
   const [step, setStep] = useState<Station>(1);
@@ -116,12 +118,17 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     skip: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
-    btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
-    guestBtn: isDe
-      ? 'Als Gast fortfahren (100% lokal & ohne Account)'
+    btnStart: startResetTrack
+      ? isDe
+        ? 'Reset starten'
+        : isLv
+        ? 'Sākt resetu'
+        : 'Start reset'
+      : isDe
+      ? 'Als Gast fortfahren'
       : isLv
-      ? 'Turpināt kā viesis (100% lokāli bez konta)'
-      : 'Continue as guest (100% local, no account)',
+      ? 'Turpināt kā viesis'
+      : 'Continue as guest',
   };
 
   const stationsMeta = [
@@ -288,7 +295,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isDe ? 'Rooted Onboarding & Einführung' : 'Rooted Onboarding & Orientation'}
+      aria-label={
+        isDe
+          ? 'Rooted Einführung'
+          : isLv
+          ? 'Rooted ievads'
+          : 'Rooted onboarding'
+      }
       className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/75 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="bg-[#FAF7F2] border-t sm:border border-[#DDD6C8] rounded-t-3xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[88vh] h-[92dvh] sm:h-auto">
@@ -376,7 +389,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       <button
                         key={lang.code}
                         type="button"
-                        onClick={() => setSelectedLang(lang.code)}
+                        onClick={() => {
+                          setSelectedLang(lang.code);
+                          onLanguageChange?.(lang.code);
+                        }}
                         className={`py-2 px-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold ${
                           isSelected
                             ? 'border-[#2E4736] bg-[#EAF0EB] text-[#2E4736] shadow-xs'
@@ -405,7 +421,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Rooted Self-Leadership Compass'
+                    ? 'Rooted Selbstführungs-Kompass'
                     : isLv
                     ? 'Rooted Pašvadības Kompass'
                     : 'Rooted Self-Leadership Compass'}
@@ -1476,7 +1492,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       <div className="flex items-center gap-1.5">
                         <Maximize2 className="w-3.5 h-3.5 text-[#2E4736]" />
                         <span className="text-xs font-bold text-[#1C261F]">
-                          {isDe ? 'Dashboard' : isLv ? 'Pilns panelis' : 'Full Dashboard'}
+                          {isDe ? 'Gesamtansicht' : isLv ? 'Pilns panelis' : 'Full Dashboard'}
                         </span>
                       </div>
                       {selectedMode === 'dashboard' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
@@ -1503,7 +1519,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   </span>
                   <span className="text-[10px] text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full font-medium">
                     {loggedInUser
-                      ? (isDe ? 'Sync Aktiv' : isLv ? 'Sinhronizācija aktīva' : 'Sync Active')
+                      ? (isDe ? 'Synchronisation aktiv' : isLv ? 'Sinhronizācija aktīva' : 'Sync active')
                       : (isDe ? 'Lokal / Cloud' : isLv ? 'Lokāli / Mākonis' : 'Local / Cloud')}
                   </span>
                 </div>

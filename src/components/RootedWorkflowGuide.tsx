@@ -62,7 +62,7 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                 {t.guideBadge}
               </span>
               <span className="text-[10px] text-stone-500 font-medium">
-                Calm Productivity
+                {isDe ? 'Ruhige Klarheit' : isLv ? 'Mierīga skaidrība' : 'Calm productivity'}
               </span>
             </div>
             <h3 className="text-base font-serif font-bold text-[#1C261F] mt-1">
@@ -80,7 +80,19 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
               type="button"
               onClick={() => setIsCollapsed(!isCollapsed)}
               className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-              title={isCollapsed ? 'Aufklappen' : 'Einklappen'}
+              title={
+                isCollapsed
+                  ? isDe
+                    ? 'Aufklappen'
+                    : isLv
+                    ? 'Atvērt'
+                    : 'Expand'
+                  : isDe
+                  ? 'Einklappen'
+                  : isLv
+                  ? 'Sakļaut'
+                  : 'Collapse'
+              }
             >
               {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             </button>
@@ -149,7 +161,9 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Sun className="w-4 h-4 text-amber-600" />
                   <span>
                     {isDe
-                      ? 'Schritt 1: Morgen-Ausrichtung (In 2 Minuten)'
+                      ? 'Schritt 1: Morgen-Ausrichtung (in 2 Minuten)'
+                      : isLv
+                      ? '1. solis: rīta virziens (2 minūtēs)'
                       : 'Step 1: Morning Grounding (2 Minutes)'}
                   </span>
                 </span>
@@ -162,36 +176,42 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                 <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-1">
                   <div className="font-bold text-[#2E4736] flex items-center gap-1">
                     <span className="w-4 h-4 rounded-full bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center text-[10px] font-bold">1</span>
-                    <span>{isDe ? 'Check-in' : 'Check-in'}</span>
+                    <span>{isDe ? 'Ankommen' : isLv ? 'Ierašanās' : 'Check-in'}</span>
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Klicke auf Energie & Bereitschaft. Nimm dein inneres Wetter wahr.'
-                      : 'Tap your energy & readiness slider. Notice your inner weather without judging.'}
+                      ? 'Spüre Energie und Bereitschaft. Nimm dein inneres Wetter wahr.'
+                      : isLv
+                      ? 'Sajūti enerģiju un gatavību. Ievēro savu iekšējo laikapstākli bez vērtējuma.'
+                      : 'Tap your energy and readiness. Notice your inner weather without judging.'}
                   </p>
                 </div>
 
                 <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-1">
                   <div className="font-bold text-[#2E4736] flex items-center gap-1">
                     <span className="w-4 h-4 rounded-full bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center text-[10px] font-bold">2</span>
-                    <span>{isDe ? 'Tagesimpuls' : 'Daily Impulse'}</span>
+                    <span>{isDe ? 'Tagesimpuls' : isLv ? 'Dienas impulss' : 'Daily Impulse'}</span>
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
                       ? 'Lies den heutigen Reset- oder Kompass-Impuls. Ein kurzer Gedanke für den Tag.'
-                      : 'Read the day’s Reset or Compass impulse. A brief orienting anchor.'}
+                      : isLv
+                      ? 'Izlasiet šodienas reset vai kompasa impulsu. Īsa doma dienai.'
+                      : 'Read the day’s reset or compass impulse. A brief orienting anchor.'}
                   </p>
                 </div>
 
                 <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-1">
                   <div className="font-bold text-[#2E4736] flex items-center gap-1">
                     <span className="w-4 h-4 rounded-full bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center text-[10px] font-bold">3</span>
-                    <span>{isDe ? 'Ein Kernschritt' : 'One Key Step'}</span>
+                    <span>{isDe ? 'Ein Kernschritt' : isLv ? 'Viens galvenais solis' : 'One Key Step'}</span>
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Definiere den wichtigsten Hebel für heute (Things 3 Prinzip). Mehr braucht es nicht.'
-                      : 'Define the single most important lever for today (Things 3 clarity). That’s enough.'}
+                      ? 'Benenne den einen wichtigsten Schritt für heute. Mehr braucht es nicht.'
+                      : isLv
+                      ? 'Nosauc vienu svarīgāko soli šodienai. Vairāk nevajag.'
+                      : 'Name the single most important step for today. That is enough.'}
                   </p>
                 </div>
               </div>
@@ -206,8 +226,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Target className="w-4 h-4 text-emerald-700" />
                   <span>
                     {isDe
-                      ? 'Schritt 2: Wirksamkeit & Monotasking'
-                      : 'Step 2: Focused Action & Monotasking'}
+                      ? 'Schritt 2: Wirksamkeit, eine Sache nach der anderen'
+                      : isLv
+                      ? '2. solis: iedarbība, viena lieta pēc otras'
+                      : 'Step 2: Focused action, one thing at a time'}
                   </span>
                 </span>
                 <span className="text-[10px] text-stone-500 font-medium bg-white px-2 py-0.5 rounded-full border border-[#DDD6C8]">
@@ -219,11 +241,13 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                 <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-1">
                   <div className="font-bold text-[#2E4736] flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" />
-                    <span>{isDe ? 'Fokus auf den Kernschritt' : 'Focus on the Key Step'}</span>
+                    <span>{isDe ? 'Fokus auf den Kernschritt' : isLv ? 'Fokuss uz galveno soli' : 'Focus on the Key Step'}</span>
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Nutze bei Bedarf den integrierten Fokus-Timer (25 Min). Eine einzige Sache zu Ende bringen.'
+                      ? 'Nutze bei Bedarf den eingebauten Fokus-Timer (25 Min.). Eine einzige Sache zu Ende bringen.'
+                      : isLv
+                      ? 'Ja vajag, izmanto iebūvēto fokusa taimeri (25 min). Pabeidz vienu lietu.'
                       : 'Use the built-in focus timer (25 min) if helpful. Finish one single thing cleanly.'}
                   </p>
                 </div>
@@ -231,12 +255,14 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                 <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-1">
                   <div className="font-bold text-[#2E4736] flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#2E4736]" />
-                    <span>{isDe ? 'Routinen abhaken' : 'Check Off Routines'}</span>
+                    <span>{isDe ? 'Routinen abhaken' : isLv ? 'Atzīmēt rutīnas' : 'Check Off Routines'}</span>
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Kaltes Wasser, Stille oder Abstinenz: Ein Klick im Cockpit hält deinen Rhythmus sichtbar.'
-                      : 'Cold water, stillness or abstinence: One tap logs your grounding rhythm.'}
+                      ? 'Kaltes Wasser, Stille oder Abstinenz: Ein Tipp im Tagesüberblick hält deinen Rhythmus sichtbar.'
+                      : isLv
+                      ? 'Auksts ūdens, klusums vai atturība: viens pieskāriens dienas skatā parāda tavu ritmu.'
+                      : 'Cold water, stillness or abstinence: one tap in the day view keeps your rhythm visible.'}
                   </p>
                 </div>
               </div>
@@ -251,8 +277,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Moon className="w-4 h-4 text-indigo-700" />
                   <span>
                     {isDe
-                      ? 'Schritt 3: 90-Sekunden Feierabend & Schlaffriede'
-                      : 'Step 3: 90-Second Evening Closure & Rest'}
+                      ? 'Schritt 3: 90-Sekunden-Feierabend und Schlaffrieden'
+                      : isLv
+                      ? '3. solis: 90 sekunžu vakara noslēgums'
+                      : 'Step 3: 90-second evening closure and rest'}
                   </span>
                 </span>
                 <span className="text-[10px] text-stone-500 font-medium bg-white px-2 py-0.5 rounded-full border border-[#DDD6C8]">
@@ -262,30 +290,38 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
 
               <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs">
                 <div className="font-bold text-stone-800">
-                  {isDe ? 'Die 4 Abschluss-Impulse:' : 'The 4 Closing Prompts:'}
+                  {isDe ? 'Die 4 Abschluss-Impulse:' : isLv ? '4 noslēguma impulsi:' : 'The 4 Closing Prompts:'}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-stone-600">
                   <div className="flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1 shrink-0" />
-                    <span>{isDe ? 'Was hat heute geholfen?' : 'What helped today?'}</span>
+                    <span>{isDe ? 'Was hat heute geholfen?' : isLv ? 'Kas šodien palīdzēja?' : 'What helped today?'}</span>
                   </div>
                   <div className="flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1 shrink-0" />
-                    <span>{isDe ? 'Was habe ich beobachtet?' : 'What did I observe?'}</span>
+                    <span>{isDe ? 'Was habe ich beobachtet?' : isLv ? 'Ko es novēroju?' : 'What did I observe?'}</span>
                   </div>
                   <div className="flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-1 shrink-0" />
-                    <span>{isDe ? 'Was darf morgen einfacher sein?' : 'What can be simpler tomorrow?'}</span>
+                    <span>{isDe ? 'Was darf morgen einfacher sein?' : isLv ? 'Kam rīt jābūt vienkāršākam?' : 'What can be simpler tomorrow?'}</span>
                   </div>
                   <div className="flex items-start gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-1 shrink-0" />
-                    <span>{isDe ? 'Impuls: Beibehalten, anpassen oder pausieren?' : 'Decision: Keep, adapt, or pause?'}</span>
+                    <span>
+                      {isDe
+                        ? 'Impuls: beibehalten, anpassen oder pausieren?'
+                        : isLv
+                        ? 'Impulss: saglabāt, pielāgot vai iepauzēt?'
+                        : 'Decision: keep, adapt, or pause?'}
+                    </span>
                   </div>
                 </div>
                 <p className="text-[10px] text-[#2E4736] font-medium pt-1 border-t border-[#DDD6C8]/60">
                   {isDe
                     ? 'Der Tag ist abgeschlossen. Dein Nervensystem darf komplett zur Ruhe kommen.'
-                    : 'The loop is closed. Your nervous system is free to deeply rest.'}
+                    : isLv
+                    ? 'Diena ir noslēgta. Nervu sistēma drīkst pilnībā nomierināties.'
+                    : 'The day is closed. Your nervous system can fully rest.'}
                 </p>
               </div>
             </div>

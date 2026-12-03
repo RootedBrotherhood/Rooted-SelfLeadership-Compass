@@ -43,7 +43,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   const [includeDailyAnchor, setIncludeDailyAnchor] = useState(true);
   const [showContextOptions, setShowContextOptions] = useState(false);
 
-  const isEn = (state.language || 'en') === 'en';
+  const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const today = getLocalDateString();
