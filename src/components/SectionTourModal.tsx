@@ -337,47 +337,47 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
       case 'tree':
         return {
           icon: Compass,
-          badge: isDe ? 'Selbstführungs-Baum & Kompass' : isLv ? 'Koks un Kompass' : 'Self-Leadership Tree & Compass',
-          title: isDe ? 'Dein lebendiger innerer Kompass' : isLv ? 'Tavs dzīvais iekšējais kompass' : 'Your Living Inner Compass',
+          badge: isDe ? 'Kompass · Identität, Ziele & Wurzel-Baum' : isLv ? 'Kompass' : 'Compass · Identity, Goals & Rooted Tree',
+          title: isDe ? 'Dein innerer Kompass' : isLv ? 'Tavs iekšējais kompass' : 'Your Inner Compass',
           subtitle: isDe
-            ? 'Die 3 Zonen deines Lebens: Wurzeln, Stamm und Krone.'
+            ? 'Identität, Ziele & Visionen und dein Wurzel-Baum an einem ruhigen Ort vereint.'
             : isLv
-            ? 'Trīs tavas dzīves zonas: saknes, stumbrs un vainags.'
-            : 'The 3 zones of your life: Roots, Trunk, and Crown.',
-          philosophyTitle: isDe ? 'Qualitative Vitalität statt KPI-Druck' : isLv ? 'Kvalitatīva vitalitāte' : 'Qualitative Vitality over KPI Pressure',
+            ? 'Identitāte, mērķi un sakņu koks vienā mierīgā vietā.'
+            : 'Identity, Goals & Visions, and your Rooted Tree united in one calm space.',
+          philosophyTitle: isDe ? 'Von innen nach außen führen' : isLv ? 'Vadība no iekšpuses' : 'Leading from the Inside Out',
           philosophyText: isDe
-            ? 'Dein Kompass verzichtet bewusst auf kalte Zähler. Stattdessen siehst du, welche Lebensbereiche blühen, wachsen oder friedlich ruhen. Du kannst jeden Archetyp und jeden Ast frei an dein Leben anpassen.'
+            ? 'Im Kompass findest du alles, was deiner Orientierung dient – getrennt vom täglichen To-Do-Vollzug: deine Identität & Bedürfnisse, deine Ziele & Visionen sowie deinen lebendigen Wurzel-Baum.'
             : isLv
-            ? 'Tavs kompass nerāda aukstus ciparus. Tas rāda, kuras dzīves jomas zied, aug vai mierīgi atpūšas.'
-            : 'Your compass intentionally avoids rigid numeric counters. Instead, you see which life areas are flourishing, growing, or peacefully resting.',
-          workflowTitle: isDe ? 'Die 3 Zonen verstehen' : isLv ? 'Izprast 3 zonas' : 'Understanding the 3 Zones',
+            ? 'Kompasā atradīsi visu savai orientācijai: identitāti, mērķus un vīzijas, kā arī sakņu koku.'
+            : 'Your Compass holds everything that guides your direction — separate from daily task execution: your Identity & Needs, your Goals & Visions, and your living Rooted Tree.',
+          workflowTitle: isDe ? 'Die 3 Bereiche im Kompass' : isLv ? 'Trīs kompasa daļas' : 'The 3 Areas of Your Compass',
           workflowPoints: isDe
             ? [
                 {
-                  label: 'Wurzeln (Roots):',
-                  desc: 'Deine Werte, Körper-Präsenz, Erdung und Schlaf. Ohne tiefe Wurzeln kippt der Baum im Sturm.',
+                  label: '1. Identität (Werte, Bedürfnisse & Muster):',
+                  desc: 'Verankere deine persönlichen Werte, Glaubenssätze, Grundbedürfnisse (Needs) und beobachte wiederkehrende Muster.',
                 },
                 {
-                  label: 'Stamm (Trunk):',
-                  desc: 'Deine täglichen Standards, Routinen und dein inneres Gesetz. Das, worauf du dich verlassen kannst.',
+                  label: '2. Ziele & Visionen:',
+                  desc: 'Verbinde deine wichtigsten Ziele („Warum es zählt“) und konkreten nächsten Schritte direkt mit deinem visuellen Vision Board.',
                 },
                 {
-                  label: 'Krone (Crown):',
-                  desc: 'Deine schöpferische Arbeit, Projekte, Beziehungen und dein Wirken in der Welt.',
+                  label: '3. Wurzel-Baum:',
+                  desc: 'Sieh auf einen Blick, wie deine täglichen Routinen deine Wurzeln, deinen Stamm und deine Krone nähren.',
                 },
               ]
             : [
                 {
-                  label: 'Roots:',
-                  desc: 'Your values, presence, grounding, and rest. Without deep roots, the tree falls in the storm.',
+                  label: '1. Identity (Values, Needs & Patterns):',
+                  desc: 'Anchor your personal values, beliefs, core needs, and observe recurring patterns without judgment.',
                 },
                 {
-                  label: 'Trunk:',
-                  desc: 'Your daily standards, habits, and inner law. What you can truly rely on.',
+                  label: '2. Goals & Visions:',
+                  desc: 'Connect your meaningful goals ("Why it matters") and concrete next steps directly with your visual Vision Board.',
                 },
                 {
-                  label: 'Crown:',
-                  desc: 'Your creative craft, projects, relationships, and meaningful impact in the world.',
+                  label: '3. Rooted Tree:',
+                  desc: 'See at a glance how your daily routines nourish your Roots, Trunk, and Crown.',
                 },
               ],
           actionTitle: isDe ? 'Dein Kernwert für heute' : isLv ? 'Tava pamatvērtība šodien' : 'Your Core Value Today',

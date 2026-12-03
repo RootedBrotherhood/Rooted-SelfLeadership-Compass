@@ -140,7 +140,8 @@ export interface Habit {
   category?: 'grounding' | 'body' | 'mind' | 'focus';
   goalId?: string; // Optional verknüpftes Ziel
   linkedValueIds?: string[]; // Verknüpfte Kernwerte (Identity Core Values)
-  linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (z. B. 'skill-grounding')
+  linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (Legacy / primär)
+  linkedSkillIds?: string[]; // Mehrere verknüpfte Baum-/Skill-Tree-Knoten
   completedDates: string[]; // Liste von Daten (YYYY-MM-DD)
   abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
   cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)

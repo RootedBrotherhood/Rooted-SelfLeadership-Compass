@@ -11,13 +11,17 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   const totalReviews = Object.keys(reviews || {}).length;
   const totalCheckIns = Object.keys(checkIns || {}).length;
 
-  // Habit Completions nach verknüpften Skills aufschlüsseln
+  // Habit Completions nach verknüpften Skills aufschlüsseln (unterstützt mehrere verknüpfte Skills pro Routine)
   const completionsBySkillId: Record<string, number> = {};
   habits.forEach((h) => {
-    if (h.linkedSkillId) {
-      completionsBySkillId[h.linkedSkillId] =
-        (completionsBySkillId[h.linkedSkillId] || 0) + (h.completedDates?.length || 0);
-    }
+    const skillIds = new Set<string>([
+      ...(h.linkedSkillIds || []),
+      ...(h.linkedSkillId ? [h.linkedSkillId] : []),
+    ]);
+    skillIds.forEach((sid) => {
+      completionsBySkillId[sid] =
+        (completionsBySkillId[sid] || 0) + (h.completedDates?.length || 0);
+    });
   });
 
   // Habit Completions mit verknüpften Kernwerten (Identity Values)
@@ -65,7 +69,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   const returnStats = calcLevelAndProgress(totalActiveDays + Math.floor(returnBonus / 2), 4);
 
   // Stamm 1: Morgen-Klarheit
-  const morningHabitsCount = habits.filter((h) => h.category === 'grounding' || h.routineType === 'personal' || h.linkedSkillId === 'skill-morning').length;
+  const morningHabitsCount = habits.filter((h) => h.category === 'grounding' || h.routineType === 'personal' || h.linkedSkillId === 'skill-morning' || h.linkedSkillIds?.includes('skill-morning')).length;
   const morningBonus = completionsBySkillId['skill-morning'] || 0;
   const morningStats = calcLevelAndProgress(totalCheckIns * 2 + morningHabitsCount + morningBonus, 4);
 

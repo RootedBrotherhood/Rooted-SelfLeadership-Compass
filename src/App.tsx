@@ -701,12 +701,15 @@ export const App: React.FC = () => {
   };
 
   // Auto-Trigger per section on first visit (after main onboarding is complete)
+  // 4 Primary Tab Tours: 'today', 'habits', 'tree' (Unified Compass), 'book' (+ 'reset')
   useEffect(() => {
     if (state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
-      activeTab === 'vision' ? 'goals' : (activeTab as TourSectionKey);
+      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
+        ? 'tree'
+        : (activeTab as TourSectionKey);
 
-    if (['today', 'habits', 'goals', 'tree', 'book'].includes(currentSection)) {
+    if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
       if (!state.seenGuides?.[currentSection]) {
         const timer = setTimeout(() => {
           setActiveTourSection(currentSection);

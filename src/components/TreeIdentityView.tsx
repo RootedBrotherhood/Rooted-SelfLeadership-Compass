@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
-import { VisionBoardView } from './VisionBoardView';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
@@ -30,10 +29,6 @@ import {
   RotateCcw,
   Camera,
   User,
-  Image as ImageIcon,
-  ChevronDown,
-  ChevronUp,
-  Anchor,
   Zap,
 } from 'lucide-react';
 
@@ -59,7 +54,7 @@ const SKILL_KEYWORD_MAP: Record<string, string[]> = {
 };
 
 function matchesSkillDomain(habit: Habit, skill: SkillNode): boolean {
-  if (habit.linkedSkillId === skill.id) return true;
+  if (habit.linkedSkillId === skill.id || habit.linkedSkillIds?.includes(skill.id)) return true;
 
   const text = `${habit.title} ${habit.description || ''}`.toLowerCase();
   const keywords = SKILL_KEYWORD_MAP[skill.id];
@@ -103,9 +98,9 @@ function enrichSkillWithAutomatedProgress(skill: SkillNode, state: RootedState):
   const matchedHabits = habits.filter((h) => matchesSkillDomain(h, skill));
   const totalHabitCompletions = matchedHabits.reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
 
-  // Only add XP for auto-mapped habits not already counted via explicit linkedSkillId
+  // Only add XP for auto-mapped habits not already counted via explicit linkedSkillId / linkedSkillIds
   const autoMappedCompletions = matchedHabits
-    .filter((h) => h.linkedSkillId !== skill.id)
+    .filter((h) => h.linkedSkillId !== skill.id && !h.linkedSkillIds?.includes(skill.id))
     .reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
 
   // Completed timeline tasks linked to goals boost action/crown skills or matching custom skills
@@ -213,9 +208,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Vision Board Toggle State (consolidated in Identity tab)
-  const [showVisionBoard, setShowVisionBoard] = useState(false);
 
   // Add / Edit Skill Modal State
   const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
@@ -518,7 +510,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             }`}
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Identität & Werte' : isLv ? 'Identitāte un vērtības' : 'Identity & Values'}</span>
+            <span>{isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}</span>
           </button>
 
           {goalsVisionNode && (
@@ -532,7 +524,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               }`}
             >
               <Sparkles className="w-4 h-4 text-[#2E4736]" />
-              <span>{isDe ? 'Ziele' : isLv ? 'Mērķi' : 'Goals'}</span>
+              <span>{isDe ? 'Ziele & Visionen' : isLv ? 'Mērķi un vīzijas' : 'Goals & Visions'}</span>
             </button>
           )}
 
@@ -779,7 +771,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   <Compass className="w-4 h-4" />
                 </div>
                 <h2 className="text-lg font-serif font-bold text-[#1C261F]">
-                  {t.identitySection}
+                  {isDe
+                    ? 'Persönliche Werte & Glaubenssätze'
+                    : isLv
+                    ? 'Personīgās vērtības un pārliecības'
+                    : 'Personal Values & Beliefs'}
                 </h2>
               </div>
               <p className="text-xs text-stone-600 mt-1">
@@ -1383,90 +1379,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </button>
             </div>
           </form>
-
-          {/* Consolidated Vision Board Preview & Toggle */}
-          {(() => {
-            const visionItems = state.visionItems || [];
-            const activeAnchor = visionItems.find((v) => v.isDailyAnchor);
-            return (
-              <div className="pt-4 border-t border-[#DDD6C8] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8]">
-                  <div className="flex items-center gap-3">
-                    {activeAnchor ? (
-                      <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#BFD4C3] shrink-0 bg-white">
-                        <img
-                          src={activeAnchor.imageUrl}
-                          alt={activeAnchor.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-11 h-11 rounded-xl bg-[#EAF0EB] border border-[#BFD4C3] flex items-center justify-center text-[#2E4736] shrink-0">
-                        <ImageIcon className="w-5 h-5" />
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                          {isDe ? 'Vision & Identitäts-Board' : isLv ? 'Vīzijas un identitātes dēlis' : 'Vision & Identity Board'}
-                        </h4>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#DDD6C8] text-stone-600">
-                          {visionItems.length}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-stone-600 mt-0.5 flex items-center gap-1">
-                        {activeAnchor ? (
-                          <>
-                            <Anchor className="w-3 h-3 text-emerald-700 shrink-0" />
-                            <span className="truncate">
-                              {isDe ? 'Tages-Anker:' : isLv ? 'Dienas enkurs:' : 'Daily Anchor:'} <strong>{activeAnchor.title}</strong>
-                            </span>
-                          </>
-                        ) : (
-                          <span>
-                            {isDe
-                              ? 'Deine visuellen Zukunftsbilder und dein Tages-Anker auf einen Blick.'
-                              : isLv
-                              ? 'Tavi vizuālie nākotnes attēli un dienas enkurs vienuviet.'
-                              : 'Your visual future anchors and daily compass at a glance.'}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowVisionBoard((prev) => !prev)}
-                    className="px-3.5 py-2 bg-white hover:bg-[#EDE8DE]/50 border border-[#DDD6C8] text-[#1C261F] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
-                  >
-                    {showVisionBoard ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5 text-[#2E4736]" />
-                        <span>{isDe ? 'Vision Board ausblenden' : isLv ? 'Paslēpt vīzijas dēli' : 'Hide Vision Board'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5 text-[#2E4736]" />
-                        <span>{isDe ? 'Vision Board anzeigen' : isLv ? 'Rādīt vīzijas dēli' : 'Show Vision Board'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {showVisionBoard && (
-                  <div className="p-4 bg-[#FAF7F2]/60 rounded-2xl border border-[#DDD6C8]/80">
-                    <VisionBoardView
-                      embedded
-                      visionItems={visionItems}
-                      goals={state.goals || []}
-                      language={language}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })()}
         </div>
       )}
 

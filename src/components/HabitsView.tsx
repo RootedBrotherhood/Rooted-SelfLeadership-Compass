@@ -61,7 +61,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [category, setCategory] = useState<'grounding' | 'body' | 'mind' | 'focus'>('mind');
   const [goalId, setGoalId] = useState<string>('');
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
-  const [selectedSkillId, setSelectedSkillId] = useState<string>('');
+  const [selectedSkillIds, setSelectedSkillIds] = useState<string[]>([]);
   const [abstinenceStartDate, setAbstinenceStartDate] = useState(getLocalDateString());
   const [cleanDaysTarget, setCleanDaysTarget] = useState<string>('30');
   const [reasonWhy, setReasonWhy] = useState('');
@@ -85,10 +85,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     onToggleHabitDate(habit.id, dateStr);
     if (!isCompleted) {
       let rewardText = isEn ? '+10 Vitality' : isLv ? '+10 Vitalitāte' : '+10 Vitalität';
+      const firstSkillId = habit.linkedSkillIds?.[0] || habit.linkedSkillId;
       if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
         rewardText = `${rewardText} · ${habit.linkedValueIds[0]}`;
-      } else if (habit.linkedSkillId) {
-        const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
+      } else if (firstSkillId) {
+        const matchedSkill = skills?.find((s) => s.id === firstSkillId);
         rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : isLv ? 'Prasme' : 'Fähigkeit')}`;
       }
       setRecentReward({ habitId: habit.id, date: dateStr, text: rewardText });
@@ -139,7 +140,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     );
     setGoalId('');
     setSelectedValues([]);
-    setSelectedSkillId('');
+    setSelectedSkillIds([]);
     setAbstinenceStartDate(today);
     setCleanDaysTarget('30');
     setReasonWhy('');
@@ -155,7 +156,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
     setSelectedValues(h.linkedValueIds || []);
-    setSelectedSkillId(h.linkedSkillId || '');
+    setSelectedSkillIds(
+      Array.from(
+        new Set([...(h.linkedSkillIds || []), ...(h.linkedSkillId ? [h.linkedSkillId] : [])])
+      )
+    );
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
     setReasonWhy(h.reasonWhy || '');
@@ -192,7 +197,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       category,
       goalId: goalId || undefined,
       linkedValueIds: selectedValues.length > 0 ? selectedValues : undefined,
-      linkedSkillId: selectedSkillId || undefined,
+      linkedSkillIds: selectedSkillIds.length > 0 ? selectedSkillIds : undefined,
+      linkedSkillId: selectedSkillIds[0] || undefined,
       abstinenceStartDate: routineType === 'abstinence' ? abstinenceStartDate : undefined,
       cleanDaysTarget:
         routineType === 'abstinence' && cleanDaysTarget ? parseInt(cleanDaysTarget, 10) : undefined,
@@ -423,40 +429,48 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       )}
                     </div>
 
-                    {/* Linked Values and Interactive Skill Tree Node Selector */}
-                    <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                      {habit.linkedValueIds?.map((val) => (
-                        <span
-                          key={val}
-                          className="text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-1"
-                          title={isEn ? `Rooted in value: ${val}` : isLv ? `Sakņots vērtībā: ${val}` : `Verwurzelt im Wert: ${val}`}
-                        >
-                          <span>{val}</span>
-                        </span>
-                      ))}
-                      {skills && skills.length > 0 && (
-                        <select
-                          aria-label={isEn ? 'Link Skill Tree Node' : isLv ? 'Piesaistīt koka mezglu' : 'Wurzel-Baum Knoten verknüpfen'}
-                          value={habit.linkedSkillId || ''}
-                          onChange={(e) =>
-                            onSaveHabit({
-                              ...habit,
-                              linkedSkillId: e.target.value || undefined,
-                            })
-                          }
-                          className="text-[10px] font-medium px-2 py-0.5 rounded-md border border-[#DDD6C8] bg-[#FAF7F2] text-[#2E4736] cursor-pointer focus:outline-hidden"
-                        >
-                          <option value="">
-                            {isEn ? '+ Link Tree Node' : isLv ? '+ Piesaistīt koka mezglu' : '+ Wurzel-Baum verknüpfen'}
-                          </option>
-                          {skills.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.title}
-                            </option>
+                    {/* Linked Values and Skill Badges (read-only on surface; edited inside modal) */}
+                    {(() => {
+                      const allLinkedSkillIds = Array.from(
+                        new Set([
+                          ...(habit.linkedSkillIds || []),
+                          ...(habit.linkedSkillId ? [habit.linkedSkillId] : []),
+                        ])
+                      );
+                      const hasValues = Boolean(habit.linkedValueIds && habit.linkedValueIds.length > 0);
+                      if (!hasValues && allLinkedSkillIds.length === 0) return null;
+                      return (
+                        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                          {habit.linkedValueIds?.map((val) => (
+                            <span
+                              key={val}
+                              className="text-[10px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-1"
+                              title={isEn ? `Rooted in value: ${val}` : isLv ? `Sakņots vērtībā: ${val}` : `Verwurzelt im Wert: ${val}`}
+                            >
+                              <span>{val}</span>
+                            </span>
                           ))}
-                        </select>
-                      )}
-                    </div>
+                          {allLinkedSkillIds.map((sid) => {
+                            const matchedSkill = skills?.find((s) => s.id === sid);
+                            return (
+                              <span
+                                key={sid}
+                                className="text-[10px] font-medium text-[#2E4736] bg-[#FAF7F2] border border-[#DDD6C8] px-2 py-0.5 rounded-md inline-flex items-center gap-1"
+                                title={
+                                  isEn
+                                    ? `Nourishes tree node: ${matchedSkill?.title || sid}`
+                                    : isLv
+                                    ? `Stiprina koka mezglu: ${matchedSkill?.title || sid}`
+                                    : `Stärkt Wurzel-Baum: ${matchedSkill?.title || sid}`
+                                }
+                              >
+                                <span>{matchedSkill?.title || sid}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
 
                     {habit.description && (
                       <p className="text-xs text-[#556358]">{habit.description}</p>
@@ -929,56 +943,82 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 </div>
               )}
 
-              {/* Skill Tree Connection */}
+              {/* Skill Tree Connection (Multi-Select inside Modal) */}
               {skills && skills.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1">
-                    {isEn ? 'Skill Tree Node (Bonus XP)' : isLv ? 'Prasmju koka mezgls (Bonusa XP)' : 'Skill-Tree Knoten (Bonus-XP)'}
-                  </label>
-                  <p className="text-[11px] text-[#556358] mb-1.5">
                     {isEn
-                      ? 'Link this routine to a skill node to earn mastery XP on completion.'
+                      ? 'Rooted Tree Nodes (Multiple selection possible)'
                       : isLv
-                      ? 'Piesaisti šo rutīnu prasmju mezglam, lai nopelnītu meistarības XP.'
-                      : 'Verknüpfe diese Routine mit einer Fähigkeit, um Meisterschafts-XP zu sammeln.'}
+                      ? 'Sakņu koka mezgli (var izvēlēties vairākus)'
+                      : 'Wurzel-Baum Knoten (Mehrfachauswahl möglich)'}
+                  </label>
+                  <p className="text-[11px] text-[#556358] mb-2">
+                    {isEn
+                      ? 'Select one or more nodes that this routine nourishes on completion.'
+                      : isLv
+                      ? 'Izvēlieties vienu vai vairākus mezglus, ko šī rutīna stiprina.'
+                      : 'Wähle einen oder mehrere Knoten im Wurzel-Baum, die diese Routine beim Abhaken stärkt.'}
                   </p>
-                  <select
-                    value={selectedSkillId}
-                    onChange={(e) => setSelectedSkillId(e.target.value)}
-                    className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
-                  >
-                    <option value="">{isEn ? 'No skill linked' : isLv ? 'Nav piesaistīta prasme' : 'Kein Knoten verknüpft'}</option>
-                    <optgroup label={isEn ? 'Roots (Identity & Values)' : isLv ? 'Saknes (Identitāte)' : 'Wurzeln (Identität & Werte)'}>
-                      {skills.filter((s) => s.zone === 'roots' && !s.custom).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.title} (Lvl {s.level})
-                        </option>
+                  <div className="space-y-2.5 p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
+                    {[
+                      {
+                        key: 'roots',
+                        label: isEn ? 'Roots (Identity & Values)' : isLv ? 'Saknes' : 'Wurzeln (Identität & Werte)',
+                        items: skills.filter((s) => s.zone === 'roots' && !s.custom),
+                      },
+                      {
+                        key: 'trunk',
+                        label: isEn ? 'Trunk (Focus & Rhythm)' : isLv ? 'Stumbrs' : 'Stamm (Fokus & Rhythmus)',
+                        items: skills.filter((s) => s.zone === 'trunk' && !s.custom),
+                      },
+                      {
+                        key: 'crown',
+                        label: isEn ? 'Crown (Expression & Mastery)' : isLv ? 'Vainags' : 'Krone (Ausdruck & Meisterschaft)',
+                        items: skills.filter((s) => s.zone === 'crown' && !s.custom),
+                      },
+                      {
+                        key: 'custom',
+                        label: isEn ? 'Custom Skills' : isLv ? 'Pielāgotas prasmes' : 'Eigene Fähigkeiten',
+                        items: skills.filter((s) => Boolean(s.custom)),
+                      },
+                    ]
+                      .filter((group) => group.items.length > 0)
+                      .map((group) => (
+                        <div key={group.key} className="space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#556358] block">
+                            {group.label}
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {group.items.map((s) => {
+                              const active = selectedSkillIds.includes(s.id);
+                              return (
+                                <button
+                                  key={s.id}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() =>
+                                    setSelectedSkillIds((prev) =>
+                                      prev.includes(s.id)
+                                        ? prev.filter((id) => id !== s.id)
+                                        : [...prev, s.id]
+                                    )
+                                  }
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                                    active
+                                      ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                                      : 'bg-white text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                                  }`}
+                                >
+                                  {active && <Check className="w-3 h-3" />}
+                                  <span>{s.title}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       ))}
-                    </optgroup>
-                    <optgroup label={isEn ? 'Trunk (Focus & Habits)' : isLv ? 'Stumbrs (Fokuss)' : 'Stamm (Fokus & Gewohnheiten)'}>
-                      {skills.filter((s) => s.zone === 'trunk' && !s.custom).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.title} (Lvl {s.level})
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label={isEn ? 'Crown (Outreach & Expression)' : isLv ? 'Vainags (Meistarība)' : 'Krone (Ausdruck & Meisterschaft)'}>
-                      {skills.filter((s) => s.zone === 'crown' && !s.custom).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.title} (Lvl {s.level})
-                        </option>
-                      ))}
-                    </optgroup>
-                    {skills.filter((s) => Boolean(s.custom)).length > 0 && (
-                      <optgroup label={isEn ? 'Custom Skills' : isLv ? 'Pielāgotas prasmes' : 'Eigene Fähigkeiten'}>
-                        {skills.filter((s) => Boolean(s.custom)).map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.title} (Lvl {s.level})
-                          </option>
-                        ))}
-                      </optgroup>
-                    )}
-                  </select>
+                  </div>
                 </div>
               )}
 
