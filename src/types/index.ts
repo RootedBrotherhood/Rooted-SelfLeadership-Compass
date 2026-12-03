@@ -131,6 +131,12 @@ export type RoutineType =
   | 'connection'
   | 'clarity';
 
+export interface HabitStep {
+  id: string;
+  title: string;
+  order: number;
+}
+
 export interface Habit {
   id: string;
   title: string;
@@ -143,6 +149,13 @@ export interface Habit {
   linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (Legacy / primär)
   linkedSkillIds?: string[]; // Mehrere verknüpfte Baum-/Skill-Tree-Knoten
   completedDates: string[]; // Liste von Daten (YYYY-MM-DD)
+  steps?: HabitStep[]; // #9 editierbare Teilschritte
+  stepCompletions?: Record<string, string[]>; // #9 Datum (YYYY-MM-DD) -> abgeschlossene Step-IDs
+  miniCompletedDates?: string[]; // #12 Daten (YYYY-MM-DD), an denen die 2-Minuten-Mini-Version erledigt wurde
+  anchorHabitId?: string; // #10 Habit Stacking: ID einer Gewohnheit, an die diese gekoppelt ist
+  anchorMoment?: string; // #10 Habit Stacking: Freitext-Ankermoment im Alltag
+  plannedTime?: string; // #11 Implementation Intention: Geplante Uhrzeit (HH:MM)
+  plannedPlace?: string; // #11 Implementation Intention: Geplanter Ort
   abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
   cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)
   reasonWhy?: string; // Was schenkt mir dieses Freisein?

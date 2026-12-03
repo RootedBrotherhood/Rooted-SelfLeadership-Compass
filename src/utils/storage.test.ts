@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RootedState } from '../types';
 import { baseState, commitment, habit } from '../test/fixtures';
 import { getLocalDateString } from './date';
-import { downloadJsonBackup, validateAndParseBackup } from './storage';
+import {
+  downloadJsonBackup,
+  loadRootedState,
+  saveRootedState,
+  validateAndParseBackup,
+} from './storage';
 
 function exportBackup(state: RootedState): { json: string; filename: string } {
   const attrs: Record<string, string> = {};
@@ -152,6 +157,53 @@ describe('JSON backup', () => {
     });
     expect(restored?.habits[0].completedDates).toEqual(['2026-05-01', '2026-05-02']);
     expect(restored?.supabaseSettings?.syncKey).toBe('user-backuptest');
+  });
+
+  it('round-trips Atomic Habits fields (#9, #10, #11, #12) through backup and localStorage', () => {
+    const state = userState();
+    state.habits = [
+      habit({
+        id: 'morning-routine',
+        title: 'Morgenroutine',
+        routineType: 'personal',
+        completedDates: ['2026-05-01', '2026-05-02'],
+        miniCompletedDates: ['2026-05-02'],
+        steps: [
+          { id: 'step-1', title: 'Glas Wasser trinken', order: 0 },
+          { id: 'step-2', title: '3 tiefe Atemzüge', order: 1 },
+        ],
+        stepCompletions: {
+          '2026-05-01': ['step-1', 'step-2'],
+          '2026-05-02': ['step-1'],
+        },
+        anchorHabitId: 'wake-up',
+        anchorMoment: 'Nach dem Aufstehen',
+        plannedTime: '07:30',
+        plannedPlace: 'Küche',
+        smallVersion: 'Nur 1 Glas Wasser',
+      }),
+    ];
+
+    const { json } = exportBackup(state);
+    const restoredFromBackup = validateAndParseBackup(json);
+    expect(restoredFromBackup?.habits[0]).toEqual(state.habits[0]);
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        store.set(key, val);
+      },
+    });
+
+    try {
+      saveRootedState(state);
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.habits[0]).toEqual(state.habits[0]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps an explicit empty habit list instead of inserting sample habits', () => {

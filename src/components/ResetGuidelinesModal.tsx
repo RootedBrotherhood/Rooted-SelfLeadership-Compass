@@ -42,12 +42,12 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
       ? 'Izprast Reset & Vadlīnijas'
       : 'Understanding Reset & Guidelines',
     subtitle: isDe
-      ? 'Bestätigter Rahmen, Zeitmodell & Schutzgrenzen'
+      ? 'Gemeinsames Minimum, Persönlicher Plan, Wochenend- & Sicherheitsregeln'
       : isLv
-      ? 'Apstiprinātais rāmis, laika modelis un aizsardzības robežas'
-      : 'Confirmed framework, time model & safety boundaries',
+      ? 'Kopīgais minimums, personīgais plāns, nedēļas nogales un drošības robežas'
+      : 'Shared minimum, personal plan, weekend & safety boundaries',
     tabFramework: isDe ? '1. Zeitmodell & Gruppe' : isLv ? '1. Laika modelis & Grupa' : '1. Time Model & Group',
-    tabStandards: isDe ? '2. Lasses Standards & Plan' : isLv ? '2. Lasses standarti & Plāns' : '2. Lasse’s Standards & Plan',
+    tabStandards: isDe ? '2. Minimum & Persönlicher Plan' : isLv ? '2. Minimums & Personīgais plāns' : '2. Minimum & Personal Plan',
     tabSafety: isDe ? '3. Schutz & Gesundheit' : isLv ? '3. Drošība & Veselība' : '3. Safety & Health Boundaries',
     btnClose: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
     btnStart: isDe ? 'Zum Reset-Setup' : isLv ? 'Uz Reset iestatīšanu' : 'Open Reset Setup',
@@ -73,7 +73,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   {t.modalTitle}
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
-                  {isDe ? 'Bestätigt' : isLv ? 'Apstiprināts' : 'Verified'}
+                  {isDe ? 'Dezember-Mischung' : isLv ? 'Decembra modelis' : 'December Mix'}
                 </span>
               </div>
               <p className="text-[11px] text-[#556358]">{t.subtitle}</p>
@@ -144,17 +144,17 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                 </div>
                 <p className="text-xs text-stone-700 leading-relaxed">
                   {isDe
-                    ? 'Alle Teilnehmenden sind in einem gemeinsamen Container. Es gibt keine künstlich getrennten Reset-Gruppen. Jeder kann Lasses Standards als Vorlage übernehmen oder den Plan an die eigene Lebensrealität anpassen.'
+                    ? 'Alle Teilnehmenden gehen durch denselben gemeinsamen 2-Wochen-Container. Es gibt ein klares gemeinsames Minimum für alle aktiven Tage sowie einen optionalen persönlichen Plan für individuelle Vertiefung — ohne künstliche Trennung oder starre Dogmen.'
                     : isLv
-                    ? 'Visi dalībnieki ir vienā kopīgā telpā. Nav mākslīgi atdalītu grupu. Ikviens var izmantot Lasses standartus vai pielāgot plānu savai situācijai.'
-                    : 'All participants share one united container. There are no artificially separated reset cohorts. Everyone can adopt Lasse’s standards or adapt the framework to their personal life situation.'}
+                    ? 'Visi dalībnieki ir vienā kopīgā 2 nedēļu telpā. Ir skaidrs kopīgais minimums visām aktīvajām dienām un brīvprātīgs personīgais plāns individuālam padziļinājumam.'
+                    : 'All participants share one united 2-week container. There is a clear shared minimum for all active days plus an optional personal plan for individual deepening — without rigid dogma.'}
                 </p>
               </div>
 
               {/* Wochen-Struktur */}
               <div className="space-y-2.5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-stone-600 px-1">
-                  {isDe ? 'Das 2-Wochen-Zeitmodell' : isLv ? '2 nedēļu laika modelis' : 'The 2-Week Time Model'}
+                  {isDe ? 'Das 2-Wochen-Zeitmodell & Wochenende' : isLv ? '2 nedēļu laika modelis un nedēļas nogale' : 'The 2-Week Time Model & Weekend'}
                 </h4>
 
                 <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
@@ -164,15 +164,15 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Montag bis Freitag (10 aktive Tage)' : isLv ? 'Pirmdiena līdz piektdiena (10 aktīvas dienas)' : 'Monday to Friday (10 active days)'}
+                        {isDe ? 'Montag bis Freitag (10 aktive Reset-Tage)' : isLv ? 'Pirmdiena līdz piektdiena (10 aktīvas dienas)' : 'Monday to Friday (10 active reset days)'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Zehn aktive Reset-Tage verteilt auf zwei Arbeitswochen. An jedem aktiven Tag gibt es einen gemeinsamen Check-in in der Gruppe (Text, Sprachnachricht oder kurzes Video nach eigener Wahl – absolut keine Pflicht zu intimen Details).'
+                        ? 'Zehn aktive Reset-Tage verteilt auf zwei Arbeitswochen. An jedem aktiven Reset-Tag gibt es einen täglichen Gruppen-Check-in in der WhatsApp-Gruppe (per Text, Sprache, Video oder in einem stattfindenden Call). Tiefe und Video sind freiwillig — es besteht keine Skool-Pflicht.'
                         : isLv
-                        ? 'Desmit aktīvas dienas divu darba nedēļu laikā. Katru dienu kopīgs čekins grupā (teksts, balss ziņa vai video pēc izvēles — bez pienākuma atklāt intīmas detaļas).'
-                        : 'Ten active reset days across two working weeks. Every active day includes a group check-in (text, voice note or video at your choice — zero requirement for intimate details).'}
+                        ? 'Desmit aktīvas dienas divu darba nedēļu laikā. Katru aktīvo dienu notiek ikdienas čekins WhatsApp grupā (teksts, balss, video vai zvana laikā). Dziļums un video ir brīvprātīgi — nav Skool pienākuma.'
+                        : 'Ten active reset days across two work weeks. Every active reset day includes a daily check-in in the WhatsApp group (via text, voice, video, or in a scheduled call). Depth and video are voluntary — never a Skool obligation.'}
                     </p>
                   </div>
                 </div>
@@ -189,10 +189,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Morgens darf jeder eine persönliche Verzichtsregel wählen und sie für Samstag bewusst lockern. Die Wahl wird vertraulich innerhalb der Brotherhood geteilt, nicht öffentlich nach außen.'
+                        ? 'Am Samstag darf eine persönliche oder gemeinsame Verzichtssache bewusst gelockert und in der Gruppe geteilt werden.'
                         : isLv
-                        ? 'No rīta ikviens drīkst izvēlēties vienu atturības noteikumu un to sestdienai atslābināt. Izvēle tiek konfidenciāli dalīta Brotherhood iekšienē.'
-                        : 'In the morning, everyone may choose one personal abstinence rule to loosen for Saturday. This choice is shared confidentially within the Brotherhood.'}
+                        ? 'Sestdien drīkst apzināti atslābināt vienu personīgo vai kopīgo atturības lietu un padalīties ar to grupā.'
+                        : 'On Saturday, one personal or shared abstinence rule may be consciously loosened and shared within the group.'}
                     </p>
                   </div>
                 </div>
@@ -204,94 +204,88 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Sonntag: Ruhe & Männerkreis' : isLv ? 'Svētdiena: Miers & Vīru aplis' : 'Sunday: Stillness & Men’s Circle'}
+                        {isDe ? 'Sonntag: Regeln gelten wieder & Männerkreis' : isLv ? 'Svētdiena: Noteikumi atkal spēkā & Vīru aplis' : 'Sunday: Rules Apply Again & Men’s Circle'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Die persönlichen Verzichtsregeln gelten sonntags wieder. Tägliche Routinen sind freiwillig. Sonntagabend findet der Online-Männerkreis statt; Selbstreflexion ist empfohlen.'
+                        ? 'Am Sonntag gelten die Verzichtsregeln wieder; die täglichen Rituale sind freiwillig. Sonntagabend findet der gemeinsame Online-Männerkreis statt.'
                         : isLv
-                        ? 'Personīgie atturības noteikumi svētdien atkal ir spēkā. Rutīnas ir brīvprātīgas. Svētdienas vakarā notiek tiešsaistes vīru aplis.'
-                        : 'Personal abstinence rules apply again on Sunday. Daily routines remain voluntary. Sunday evening hosts the online Men’s Circle & self-reflection.'}
+                        ? 'Svētdien atturības noteikumi atkal ir spēkā; rituāli ir brīvprātīgi. Svētdienas vakarā notiek tiešsaistes vīru aplis.'
+                        : 'On Sunday, abstinence rules apply again; daily rituals remain voluntary. Sunday evening hosts the online Men’s Circle.'}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Transparenz-Notiz zu offenen Planungsideen */}
+              {/* Auftakt-Notiz */}
               <div className="p-3 rounded-xl bg-stone-100/80 border border-stone-200 text-[11px] text-stone-600 space-y-1">
                 <span className="font-bold text-stone-800 block">
-                  {isDe ? 'Planungsidee (in Abstimmung):' : isLv ? 'Plānošanas ideja:' : 'Planning Note (in alignment):'}
+                  {isDe ? 'Gemeinsamer Ablauf:' : isLv ? 'Kopīgā gaita:' : 'Shared Flow:'}
                 </span>
                 <p>
                   {isDe
-                    ? 'Sonntagabend als gemeinsamer Auftakt (Tag 0 im Männerkreis); Montag beginnt Tag 1. So verteilen sich die 10 aktiven Tage sauber auf Mo–Fr über zwei Wochen.'
+                    ? 'Sonntagabend ist unser gemeinsamer Auftakt (Tag 0 im Männerkreis); am Montag beginnt Tag 1. So verteilen sich die 10 aktiven Tage klar auf Mo–Fr über zwei Wochen.'
                     : isLv
-                    ? 'Svētdienas vakars kā kopīgs ievads (Diena 0); pirmdienā sākas Diena 1.'
-                    : 'Sunday evening as unified kickoff (Day 0); Monday starts Day 1. This cleanly maps the 10 active days to Mon–Fri across two weeks.'}
+                    ? 'Svētdienas vakars ir kopīgs ievads (Diena 0 vīru aplī); pirmdienā sākas Diena 1.'
+                    : 'Sunday evening is our unified kickoff (Day 0 in the men’s circle); Monday starts Day 1. This cleanly maps the 10 active days to Mon–Fri across two weeks.'}
                 </p>
               </div>
             </div>
           )}
 
-          {/* TAB 2: LASSES STANDARDS VS EIGENER PLAN */}
+          {/* TAB 2: GEMEINSAMES MINIMUM VS PERSÖNLICHER PLAN */}
           {activeTab === 'standards' && (
             <div className="space-y-4 animate-in fade-in duration-150">
-              <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
-                  <Flame className="w-4 h-4 text-amber-700" />
-                  <span>{isDe ? 'Lasses bewährte Standards' : isLv ? 'Lasses pārbaudītie standarti' : 'Lasse’s Proven Standards'}</span>
+              <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2E4736]">
+                    <Flame className="w-4 h-4 text-[#2E4736]" />
+                    <span>
+                      {isDe
+                        ? 'Gemeinsames Minimum (verpflichtend an aktiven Tagen)'
+                        : isLv
+                        ? 'Kopīgais minimums (obligāts aktīvajās dienās)'
+                        : 'Shared Minimum (mandatory on active days)'}
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#2E4736]">
+                    {isDe ? 'Basis für alle' : isLv ? 'Pamats visiem' : 'Base for All'}
+                  </span>
                 </div>
                 <p className="text-xs text-stone-700 leading-relaxed">
                   {isDe
-                    ? 'Diese Kernstandards bilden Lasses persönliche Vorlage für den 10-Tage Reset. Sie sind eine klare Empfehlung und Orientierung, kein starres Diktat:'
+                    ? 'Diese fünf Punkte bilden das schlanke, gemeinsame Fundament für alle Teilnehmenden an den 10 aktiven Reset-Tagen:'
                     : isLv
-                    ? 'Šie pamatstandarti veido Lasses personīgo šablonu 10 dienu resetam:'
-                    : 'These core standards represent Lasse’s personal template for the 10-Day Reset. They serve as a clear compass, not an inflexible dogma:'}
+                    ? 'Šie pieci punkti veido kopīgo pamatu visiem dalībniekiem 10 aktīvajās Reset dienās:'
+                    : 'These five elements form the lean shared foundation for all participants across the 10 active Reset days:'}
                 </p>
 
-                <ul className="space-y-2 pt-1 text-xs text-stone-800">
+                <ul className="space-y-2.5 pt-1 text-xs text-stone-800">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
                       <strong>
-                        {isDe ? 'Stille & Meditation:' : isLv ? 'Klusums un meditācija:' : 'Stillness & Meditation:'}
+                        {isDe ? '2× 15 Min Meditation / Stille:' : isLv ? '2× 15 min meditācija / klusums:' : '2× 15 min Meditation / Stillness:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Morgens und abends je 15 Minuten bewusste Stille.'
+                        ? '15 Minuten morgens und 15 Minuten abends. Die Form darf sanft sein.'
                         : isLv
-                        ? 'No rīta un vakarā pa 15 minūtēm apzināta klusuma.'
-                        : '15 minutes of stillness morning and evening.'}
+                        ? '15 minūtes no rīta un 15 minūtes vakarā. Forma drīkst būt saudzīga.'
+                        : '15 minutes in the morning and 15 minutes in the evening. The form may be gentle.'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
                       <strong>
-                        {isDe ? 'Morgenseiten:' : isLv ? 'Rīta lappuses:' : 'Morning Pages:'}
+                        {isDe ? 'Morning Pages jeden Morgen:' : isLv ? 'Morning Pages katru rītu:' : 'Morning Pages every morning:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Morgens 3 unzensierte Seiten handschriftlich oder frei im Freitext schreiben.'
+                        ? 'Frei schreiben, ohne es schön machen zu müssen. 3 Seiten sind eine Empfehlung, freies Schreiben oder 1 kurze Seite als sanfte Form zählen genauso (kein starres Dogma von „genau 3 handschriftlichen Seiten“).'
                         : isLv
-                        ? 'No rīta uzraksti 3 necenzētas lappuses ar brīvu domu plūsmu.'
-                        : 'Write 3 uncensored pages stream-of-consciousness every morning.'}
-                    </div>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
-                    <div>
-                      <strong>
-                        {isDe
-                          ? 'Bewusste Abstinenz:'
-                          : isLv
-                          ? 'Apzināta atturība:'
-                          : 'Clean Shield (conscious abstinence):'}
-                      </strong>{' '}
-                      {isDe
-                        ? 'Klarer Verzicht auf gewählte Laster und Ablenkungen (z. B. Alkohol, Reizüberflutung, Pornografie).'
-                        : isLv
-                        ? 'Apzināta atturība no izvēlētām novirzēm (piemēram, alkohols, pārmērīgi stimuli, pornogrāfija).'
-                        : 'Conscious fast from selected distractions (e.g. alcohol, dopamine traps, pornography).'}
+                        ? 'Brīvi rakstīt bez vajadzības to padarīt skaistu. 3 lappuses ir ieteikums, taču der arī brīva rakstīšana vai 1 īsa lappuse saudzīgā formā.'
+                        : 'Write freely without needing to make it pretty. 3 pages are a recommendation, while free writing or 1 short page as a gentle form is equally welcome (never a rigid 3-handwritten-page dogma).'}
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
@@ -299,46 +293,76 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                     <div>
                       <strong>
                         {isDe
-                          ? 'Tagesimpuls & Abend-Reflexion:'
+                          ? 'Kurzer Abend-Rückblick mit genau diesen 3 Fragen:'
                           : isLv
-                          ? 'Dienas impulss un vakara refleksija:'
-                          : 'Daily Impulse & Review:'}
+                          ? 'Īss vakara atskats ar tieši šiem 3 jautājumiem:'
+                          : 'Brief Evening Review with these exact 3 questions:'}
                       </strong>{' '}
-                      {isDe
-                        ? 'Morgendlicher Fokusimpuls und ein 90-Sekunden-Tagesabschluss im Tages-Cockpit.'
-                        : isLv
-                        ? 'Rīta fokusa impulss un 90 sekunžu vakara noslēgums dienas kabīnē.'
-                        : 'Morning focus impulse and 90-second evening review in the cockpit.'}
+                      <span className="block mt-0.5 text-stone-700">
+                        {isDe
+                          ? '1. Wie fühle ich mich gerade? · 2. Wofür bin ich dankbar? · 3. Was habe ich heute gelernt?'
+                          : isLv
+                          ? '1. Kā es šobrīd jūtos? · 2. Par ko es esmu pateicīgs? · 3. Ko es šodien iemācījos?'
+                          : '1. How am I feeling right now? · 2. What am I grateful for? · 3. What did I learn today?'}
+                      </span>
                     </div>
                   </li>
-                  <li className="flex items-start gap-2 text-stone-600">
-                    <CheckCircle2 className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <div>
                       <strong>
-                        {isDe ? 'Stufe 2 (vertieft):' : isLv ? '2. līmenis (dziļāks):' : 'Level 2 (deepened):'}
+                        {isDe
+                          ? 'Täglicher Gruppen-Check-in in der WhatsApp-Gruppe:'
+                          : isLv
+                          ? 'Ikdienas čekins WhatsApp grupā:'
+                          : 'Daily Group Check-in in the WhatsApp Group:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Zusätzlich 60 Sekunden kaltes Wasser (Dusche oder Gesicht), 60 Minuten vor dem Schlaf ohne Bildschirm, kein raffinierter Zucker.'
+                        ? 'An jedem aktiven Reset-Tag per Text, Sprache, Video oder in einem stattfindenden Call. Tiefe und Video sind freiwillig (keine Skool-Pflicht).'
                         : isLv
-                        ? 'Papildus 60 sekundes auksta ūdens, 60 minūtes pirms miega bez ekrāna, bez rafinēta cukura.'
-                        : 'Additionally 60 seconds of cold water, 60 minutes screen-free before sleep, no refined sugar.'}
+                        ? 'Katrā aktīvajā Reset dienā ar tekstu, balsi, video vai zvana laikā. Dziļums un video ir brīvprātīgi (nav Skool pienākuma).'
+                        : 'On every active Reset day via text, voice, video, or during a live call. Depth and video are voluntary (no Skool obligation).'}
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
+                    <div>
+                      <strong>
+                        {isDe ? 'Schlanke gemeinsame Stimulationsgrenze (Clean Shield):' : isLv ? 'Kopīgā stimulu robeža (Clean Shield):' : 'Lean Shared Stimulus Boundary (Clean Shield):'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Für die 10 aktiven Tage: kein Pornografiekonsum; kein privates Social-Media-Scrolling und keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming und keine Videospiele. Arbeit und Kursmaterial sind ausgenommen. Musik ist erlaubt.'
+                        : isLv
+                        ? '10 aktīvajām dienām: bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un īsvideo (Reels/Shorts/TikTok); bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums. Mūzika ir atļauta.'
+                        : 'For the 10 active days: no pornography; no private social media scrolling and no short-form video (Reels/Shorts/TikTok); no entertainment streaming and no video games. Work and course material are exempt. Music is allowed.'}
                     </div>
                   </li>
                 </ul>
               </div>
 
-              {/* Individuelle Anpassung */}
-              <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/80 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900">
-                  <HeartHandshake className="w-4 h-4 text-emerald-700" />
-                  <span>{isDe ? 'Dein persönlicher Plan' : isLv ? 'Tavs personīgais plāns' : 'Your Personal Adapted Plan'}</span>
+              {/* Persönlicher Plan (Optional) */}
+              <div className="p-3.5 bg-emerald-50/70 rounded-2xl border border-emerald-200/80 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    <HeartHandshake className="w-4 h-4 text-emerald-700" />
+                    <span>
+                      {isDe
+                        ? 'Persönlicher Plan (optional anwählbar, keine Pflicht)'
+                        : isLv
+                        ? 'Personīgais plāns (brīvprātīgs, nav obligāts)'
+                        : 'Personal Plan (optional, never mandatory)'}
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    {isDe ? 'Freiwillige Vertiefung' : isLv ? 'Brīvprātīgi' : 'Optional'}
+                  </span>
                 </div>
                 <p className="text-xs text-emerald-950 leading-relaxed">
                   {isDe
-                    ? 'Du kannst jederzeit Routinen hinzufügen, abwählen oder an deine familiären und beruflichen Anforderungen anpassen. Der Reset unterstützt deine Selbstführung – nicht deinen Perfektionismus.'
+                    ? 'Alles Weitere gehört in deinen persönlichen Plan und ist nicht automatisch Pflicht: weitere Verzichtspunkte (z. B. Alkohol, Zucker/Junkfood, Freizeit-Cannabis), tägliches Lesen, Buddy-Kontakt, Bewegung, Kälte (kalte Dusche), Digital Sunset oder weniger Koffein/Nikotin — wähle nur, was dich im Alltag trägt und gesundheitlich sicher ist.'
                     : isLv
-                    ? 'Jebkurā laikā vari pievienot vai noņemt rutīnas. Resets stiprina tavu pašvadību, nevis perfekcionismu.'
-                    : 'You can add, deselect, or adapt routines at any time to match your reality. The reset strengthens your grounded self-leadership — never perfectionism.'}
+                    ? 'Viss pārējais ietilpst tavā personīgajā plānā un nav automātiski obligāts: papildu atturības punkti (piem., alkohols, cukurs/neveselīga pārtika, kaņepes), ikdienas lasīšana, Buddy kontakts, kustība, auksts ūdens, Digital Sunset vai mazāk kofeīna/nikotīna — izvēlies tikai to, kas tevi atbalsta un ir droši.'
+                    : 'Everything else belongs to your personal plan and is never automatically mandatory: additional abstinence items (e.g. alcohol, sugar/junk food, recreational cannabis), daily reading, buddy contact, movement, cold water, Digital Sunset, or less caffeine/nicotine — choose only what supports you and is safe.'}
                 </p>
               </div>
             </div>
@@ -375,16 +399,16 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                     <span>
                       <strong>
                         {isDe
-                          ? 'Kein abrupter Entzug:'
+                          ? 'Kein gefährlicher Kaltentzug:'
                           : isLv
-                          ? 'Nekāda strauja atmešana:'
-                          : 'No unsupervised withdrawal:'}
+                          ? 'Nekāda bīstama strauja atmešana:'
+                          : 'No dangerous cold-turkey withdrawal:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Bei möglicher Substanzabhängigkeit oder körperlicher Entzugsgefahr kein abrupter Verzicht ohne ärztliche Begleitung.'
+                        ? 'Bei möglicher Substanzabhängigkeit oder körperlicher Entzugsgefahr kein gefährlicher Kaltentzug ohne ärztliche Begleitung.'
                         : isLv
                         ? 'Ja ir atkarības vai abstinences risks, neatmet strauji bez ārsta uzraudzības.'
-                        : 'If you face chemical dependency or withdrawal risk, do not cease abruptly without medical supervision.'}
+                        : 'If you face chemical dependency or withdrawal risk, do not attempt dangerous cold-turkey withdrawal without medical supervision.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -395,13 +419,13 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                           ? 'Kein Therapie- oder Heilversprechen:'
                           : isLv
                           ? 'Nekādu dziedināšanas solījumu:'
-                          : 'No medical claims:'}
+                          : 'No healing or therapy claims:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Rooted ist ein Instrument zur Selbstführung und Reflexion. Es ersetzt keine ärztliche oder psychotherapeutische Behandlung.'
+                        ? 'Rooted ist ein Instrument zur Selbstführung und Reflexion. Es gibt keine Heilversprechen und ersetzt keine ärztliche oder psychotherapeutische Behandlung.'
                         : isLv
-                        ? 'Rooted ir pašvadības instruments. Tas neaizstāj ārsta vai psihoterapeita palīdzību.'
-                        : 'Rooted is a self-leadership compass. It does not replace medical or psychological treatment.'}
+                        ? 'Rooted ir pašvadības instruments bez dziedināšanas solījumiem. Tas neaizstāj ārsta vai psihoterapeita palīdzību.'
+                        : 'Rooted is a self-leadership compass with no healing promises. It does not replace medical or psychotherapeutic care.'}
                     </span>
                   </li>
                 </ul>
@@ -411,18 +435,18 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
               <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-800">
                   <Lock className="w-4 h-4 text-[#2E4736]" />
-                  <span>{isDe ? 'Datenschutz & Brotherhood-Grenzen' : isLv ? 'Privātums & Brālības robežas' : 'Privacy & Brotherhood Boundaries'}</span>
+                  <span>{isDe ? 'Datenschutz & Gruppen-Grenzen' : isLv ? 'Privātums & Grupas robežas' : 'Privacy & Group Boundaries'}</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-stone-700 leading-relaxed">
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? 'Keine automatischen Posts:' : isLv ? 'Nav automātisku ierakstu:' : 'No automatic posts:'}</strong>{' '}
+                      <strong>{isDe ? 'Keine automatischen Posts & keine Skool-Pflicht:' : isLv ? 'Nav automātisku ierakstu un Skool spiediena:' : 'No automatic posts & no Skool obligation:'}</strong>{' '}
                       {isDe
-                        ? 'Nichts wird von selbst an Skool geschickt. Ohne Anmeldung bleiben Notizen, Check-ins und Reflexionen auf diesem Gerät. Mit Konto wird der App-Stand auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        ? 'Der tägliche Gruppen-Check-in findet einfach in der WhatsApp-Gruppe statt. Nichts wird von selbst an Skool geschickt. Ohne Anmeldung bleiben Notizen, Check-ins und Reflexionen auf diesem Gerät; mit Konto werden sie auf dem Supabase-Server in der EU (Frankfurt) synchronisiert.'
                         : isLv
-                        ? 'Nekas pats netiek sūtīts uz Skool. Bez konta piezīmes, dienas atzīmes un refleksijas paliek šajā ierīcē. Ar kontu lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
-                        : 'Nothing is sent to Skool on its own. Without an account, notes, check-ins, and reflections stay on this device. With an account, the app state syncs to the Supabase server in the EU (Frankfurt).'}
+                        ? 'Ikdienas grupas čekins notiek WhatsApp grupā. Nekas pats netiek sūtīts uz Skool. Bez konta piezīmes un refleksijas paliek šajā ierīcē; ar kontu tās tiek sinhronizētas ES (Frankfurte).'
+                        : 'The daily group check-in takes place in the WhatsApp group. Nothing is sent to Skool automatically. Without an account, notes and reflections stay on this device; with an account, they sync in the EU (Frankfurt).'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -430,16 +454,16 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                     <span>
                       <strong>
                         {isDe
-                          ? 'Freiwilligkeit und kein Videozwang:'
+                          ? 'Tiefe und Video sind freiwillig:'
                           : isLv
-                          ? 'Brīvprātība, bez video pienākuma:'
-                          : 'Voluntary sharing, no video pressure:'}
+                          ? 'Dziļums un video ir brīvprātīgi:'
+                          : 'Depth and video are voluntary:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Das Teilen in der Brotherhood ist stets freiwillig. Ob Text, Audio oder Video – du setzt deine persönlichen Grenzen.'
+                        ? 'Beim täglichen WhatsApp-Check-in entscheidest du selbst über Text, Sprache, Video oder Call sowie über die Tiefe deines Teilens.'
                         : isLv
-                        ? 'Dalīšanās Brotherhood ir vienmēr brīvprātīga. Teksts, audio vai video — tu nosaki savas robežas.'
-                        : 'Sharing within the Brotherhood is always voluntary. Text, audio, or video — your boundaries are respected.'}
+                        ? 'Ikdienas WhatsApp čekinā tu pats izvēlies tekstu, balsi, video vai zvanu, kā arī dalīšanās dziļumu.'
+                        : 'For the daily WhatsApp check-in, you freely choose between text, voice, video, or a live call, as well as the depth of what you share.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">

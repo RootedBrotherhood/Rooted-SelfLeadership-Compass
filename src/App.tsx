@@ -39,6 +39,13 @@ import {
   onSupabaseAuthStateChange,
 } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
+import {
+  recalculateCompletedDatesForCurrentSteps,
+  wouldCreateAnchorCycle,
+  toggleAllHabitStepsOnDate,
+  toggleHabitStep,
+  toggleHabitMiniOnDate,
+} from './utils/habitSteps';
 import { calculateSkillTree } from './utils/skillTree';
 import { TreeIdentityView } from './components/TreeIdentityView';
 import { HabitsView } from './components/HabitsView';
@@ -1345,22 +1352,57 @@ export const App: React.FC = () => {
   // --- Aktionen für Gewohnheiten ---
   const handleSaveHabit = (habit: Partial<Habit>) => {
     setState((prev) => {
-      const completeHabit: Habit = habit.id
-        ? { ...prev.habits.find((h) => h.id === habit.id)!, ...habit } as Habit
+      const habitId =
+        habit.id || `habit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const safeAnchorHabitId = wouldCreateAnchorCycle(
+        prev.habits,
+        habitId,
+        habit.anchorHabitId
+      )
+        ? undefined
+        : habit.anchorHabitId;
+
+      const existingHabit = habit.id ? prev.habits.find((h) => h.id === habit.id) : undefined;
+
+      const rawHabit: Habit = existingHabit
+        ? ({
+            ...existingHabit,
+            ...habit,
+            id: habitId,
+            anchorHabitId: safeAnchorHabitId,
+          } as Habit)
         : {
-            id: `habit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            id: habitId,
             title: habit.title || '',
             description: habit.description,
             routineType: habit.routineType,
             frequency: habit.frequency || 'daily',
             category: habit.category,
             goalId: habit.goalId,
+            linkedValueIds: habit.linkedValueIds,
+            linkedSkillId: habit.linkedSkillId,
+            linkedSkillIds: habit.linkedSkillIds,
             completedDates: habit.completedDates || [],
+            steps: habit.steps,
+            stepCompletions: habit.stepCompletions,
+            miniCompletedDates: habit.miniCompletedDates,
+            anchorHabitId: safeAnchorHabitId,
+            anchorMoment: habit.anchorMoment,
+            plannedTime: habit.plannedTime,
+            plannedPlace: habit.plannedPlace,
+            smallVersion: habit.smallVersion,
+            returnPlan: habit.returnPlan,
             abstinenceStartDate: habit.abstinenceStartDate,
             cleanDaysTarget: habit.cleanDaysTarget,
             reasonWhy: habit.reasonWhy,
-            createdAt: new Date().toISOString(),
+            createdAt: habit.createdAt || new Date().toISOString(),
           };
+
+      const completeHabit: Habit =
+        rawHabit.steps !== undefined
+          ? recalculateCompletedDatesForCurrentSteps(rawHabit)
+          : rawHabit;
+
       const exists = prev.habits.some((h) => h.id === completeHabit.id);
       const updatedHabits = exists
         ? prev.habits.map((h) => (h.id === completeHabit.id ? completeHabit : h))
@@ -1381,11 +1423,44 @@ export const App: React.FC = () => {
       ...prev,
       habits: prev.habits.map((h) => {
         if (h.id !== habitId) return h;
-        const exists = h.completedDates.includes(date);
+        if (h.steps && h.steps.length > 0) {
+          return toggleAllHabitStepsOnDate(h, date);
+        }
+        const exists =
+          h.completedDates.includes(date) ||
+          Boolean(h.miniCompletedDates?.includes(date));
         const updatedDates = exists
           ? h.completedDates.filter((d) => d !== date)
           : [...h.completedDates, date];
-        return { ...h, completedDates: updatedDates };
+        const updatedMiniDates =
+          exists && h.miniCompletedDates
+            ? h.miniCompletedDates.filter((d) => d !== date)
+            : h.miniCompletedDates;
+        return {
+          ...h,
+          completedDates: updatedDates,
+          miniCompletedDates: updatedMiniDates,
+        };
+      }),
+    }));
+  };
+
+  const handleToggleHabitStep = (habitId: string, dateStr: string, stepId: string) => {
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) => {
+        if (h.id !== habitId) return h;
+        return toggleHabitStep(h, dateStr, stepId);
+      }),
+    }));
+  };
+
+  const handleToggleHabitMini = (habitId: string, dateStr: string) => {
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) => {
+        if (h.id !== habitId) return h;
+        return toggleHabitMiniOnDate(h, dateStr);
       }),
     }));
   };
@@ -1647,6 +1722,8 @@ export const App: React.FC = () => {
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
             onToggleHabit={handleToggleHabitForDate}
+            onToggleHabitStep={handleToggleHabitStep}
+            onToggleHabitMini={handleToggleHabitMini}
             onToggleCommitmentAction={handleToggleCommitmentAction}
             onToggleCompleteItem={handleToggleComplete}
             onDeleteItem={handleDeleteItem}
@@ -1725,6 +1802,8 @@ export const App: React.FC = () => {
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
+              onToggleHabitStep={handleToggleHabitStep}
+              onToggleHabitMini={handleToggleHabitMini}
               onOpenTour={() => handleOpenTour('habits')}
               onImportResetRoutines={handleImportResetRoutines}
             />

@@ -60,6 +60,7 @@ import {
   Mic,
   Flame,
   Compass,
+  Smartphone,
 } from 'lucide-react';
 
 interface SettingsBackupViewProps {
@@ -141,6 +142,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [gcalAccessToken, setGcalAccessToken] = useState<string | null>(null);
 
   const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(true);
+  const [isPwaWalkthroughOpen, setIsPwaWalkthroughOpen] = useState(true);
+  const [pwaWalkthroughCopied, setPwaWalkthroughCopied] = useState(false);
 
   // Supabase State
   const effectiveSupabase = getEffectiveSupabaseConfig(state.supabaseSettings);
@@ -159,6 +162,18 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     navigator.clipboard.writeText(rootedSyncSchemaSql);
     setSqlCopied(true);
     setTimeout(() => setSqlCopied(false), 2500);
+  };
+
+  const handleCopyPwaWalkthrough = () => {
+    const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://rooted-app.vercel.app';
+    const text = isEn
+      ? `Rooted — iPhone & Mobile: Add App to Home Screen (5 Steps)\nLink: ${appOrigin}\n\n1. Open the link in Safari (do not stay inside the Instagram or WhatsApp in-app browser).\n2. Tap Share at the bottom → Add to Home Screen → Add.\n3. Open the app directly via the new Rooted icon on your Home Screen (full screen without browser bar).\n4. Choose your language (e.g. Deutsch / English), start as guest, and start the 10-Day Reset if needed.\n5. Only create an account (Email / Google) if you want to sync your state between phone and desktop.`
+      : isLv
+      ? `Rooted — iPhone un telefons: Pievienot lietotni sākuma ekrānam (5 soļi)\nSaite: ${appOrigin}\n\n1. Atveriet saiti Safari pārlūkā (nepalieciet Instagram vai WhatsApp iekšējā pārlūkā).\n2. Apakšā nospiediet Kopīgot (Share) → Pievienot sākuma ekrānam (Add to Home Screen) → Pievienot.\n3. Atveriet lietotni tieši no jaunās Rooted ikonas sākuma ekrānā (pilnekrāna režīmā bez pārlūka joslas).\n4. Izvēlieties valodu, sāciet kā viesis un pēc vajadzības sāciet 10 dienu Reset.\n5. Izveidojiet kontu (E-pasts / Google) tikai tad, ja vēlaties sinhronizēt savu stāvokli starp telefonu un datoru.`
+      : `Rooted — iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte)\nLink: ${appOrigin}\n\n1. Link in Safari öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).\n2. Unten auf Teilen tippen → Zum Home-Bildschirm → Hinzufügen.\n3. App direkt über das neue Rooted-Icon vom Home-Bildschirm öffnen (Vollbild ohne Browserleiste).\n4. Sprache Deutsch wählen, als Gast starten und bei Bedarf den 10-Tage-Reset starten.\n5. Ein Konto (E-Mail / Google) nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.`;
+    navigator.clipboard.writeText(text);
+    setPwaWalkthroughCopied(true);
+    setTimeout(() => setPwaWalkthroughCopied(false), 2500);
   };
 
   const handleTestSupabaseConnection = async () => {
@@ -513,6 +528,137 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             </button>
           )}
         </div>
+      </div>
+
+      {/* iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte) */}
+      <div className="rooted-card overflow-hidden">
+        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setIsPwaWalkthroughOpen((prev) => !prev)}
+            className="flex items-center gap-2.5 text-left cursor-pointer flex-1 min-w-[220px]"
+          >
+            <div className="w-8 h-8 rounded-xl bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-[#1C261F] font-serif">
+                {isEn
+                  ? 'iPhone & Mobile: Add App to Home Screen (5 Steps)'
+                  : isLv
+                  ? 'iPhone un telefons: Pievienot lietotni sākuma ekrānam (5 soļi)'
+                  : 'iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte)'}
+              </h3>
+              <p className="text-[11px] text-[#556358]">
+                {isEn
+                  ? 'Quick walkthrough for full-screen use without browser bars'
+                  : isLv
+                  ? 'Īsa instrukcija pilnekrāna lietošanai bez pārlūka joslas'
+                  : 'Kurzanleitung für die Nutzung im Vollbild ohne Browserleiste'}
+              </p>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyPwaWalkthrough}
+              className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-[#FAF7F2] hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              {pwaWalkthroughCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>{isEn ? 'Copied!' : isLv ? 'Nokopēts!' : 'Kopiert!'}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>
+                    {isEn
+                      ? 'Copy Walkthrough for Testers'
+                      : isLv
+                      ? 'Kopēt instrukciju testētājiem'
+                      : 'Walkthrough für Tester kopieren'}
+                  </span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPwaWalkthroughOpen((prev) => !prev)}
+              className="p-1.5 text-[#556358] hover:text-[#1C261F] rounded-lg hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              aria-label="Toggle walkthrough"
+            >
+              {isPwaWalkthroughOpen ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {isPwaWalkthroughOpen && (
+          <div className="px-6 pb-5 pt-3 border-t border-[#DDD6C8]/60 bg-[#FAF7F2]/60 space-y-2.5 text-xs text-[#1C261F]">
+            <ol className="list-decimal list-inside space-y-2 leading-relaxed text-[#556358]">
+              {isEn ? (
+                <>
+                  <li>
+                    Open the link in <strong className="text-[#1C261F]">Safari</strong> (do not stay inside the Instagram or WhatsApp in-app browser).
+                  </li>
+                  <li>
+                    Tap <strong className="text-[#1C261F]">Share</strong> at the bottom → <strong className="text-[#1C261F]">Add to Home Screen</strong> → <strong className="text-[#1C261F]">Add</strong>.
+                  </li>
+                  <li>
+                    Open the app directly via the new <strong className="text-[#1C261F]">Rooted icon on your Home Screen</strong> (full screen without browser bar).
+                  </li>
+                  <li>
+                    Choose language <strong className="text-[#1C261F]">Deutsch</strong> (or English), <strong className="text-[#1C261F]">start as guest</strong>, and <strong className="text-[#1C261F]">start the 10-Day Reset</strong> if needed.
+                  </li>
+                  <li>
+                    Only create an <strong className="text-[#1C261F]">account (Email / Google)</strong> if you want to sync your state between phone and desktop.
+                  </li>
+                </>
+              ) : isLv ? (
+                <>
+                  <li>
+                    Atveriet saiti <strong className="text-[#1C261F]">Safari</strong> pārlūkā (nepalieciet Instagram vai WhatsApp iekšējā pārlūkā).
+                  </li>
+                  <li>
+                    Apakšā nospiediet <strong className="text-[#1C261F]">Kopīgot (Share)</strong> → <strong className="text-[#1C261F]">Pievienot sākuma ekrānam</strong> → <strong className="text-[#1C261F]">Pievienot</strong>.
+                  </li>
+                  <li>
+                    Atveriet lietotni tieši no jaunās <strong className="text-[#1C261F]">Rooted ikonas sākuma ekrānā</strong> (pilnekrāna režīmā bez pārlūka joslas).
+                  </li>
+                  <li>
+                    Izvēlieties valodu <strong className="text-[#1C261F]">Deutsch</strong> (vai Latviešu), <strong className="text-[#1C261F]">sāciet kā viesis</strong> un pēc vajadzības <strong className="text-[#1C261F]">sāciet 10 dienu Reset</strong>.
+                  </li>
+                  <li>
+                    Izveidojiet <strong className="text-[#1C261F]">kontu (E-pasts / Google)</strong> tikai tad, ja vēlaties sinhronizēt savu stāvokli starp telefonu un datoru.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    Link in <strong className="text-[#1C261F]">Safari</strong> öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).
+                  </li>
+                  <li>
+                    Unten auf <strong className="text-[#1C261F]">Teilen</strong> tippen → <strong className="text-[#1C261F]">Zum Home-Bildschirm</strong> → <strong className="text-[#1C261F]">Hinzufügen</strong>.
+                  </li>
+                  <li>
+                    App direkt über das neue <strong className="text-[#1C261F]">Rooted-Icon vom Home-Bildschirm</strong> öffnen (Vollbild ohne Browserleiste).
+                  </li>
+                  <li>
+                    Sprache <strong className="text-[#1C261F]">Deutsch</strong> wählen, <strong className="text-[#1C261F]">als Gast starten</strong> und bei Bedarf den <strong className="text-[#1C261F]">10-Tage-Reset starten</strong>.
+                  </li>
+                  <li>
+                    Ein <strong className="text-[#1C261F]">Konto (E-Mail / Google)</strong> nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.
+                  </li>
+                </>
+              )}
+            </ol>
+          </div>
+        )}
       </div>
 
       {/* 10-Day Reset & Brotherhood Companion */}

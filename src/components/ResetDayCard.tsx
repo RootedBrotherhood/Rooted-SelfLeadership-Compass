@@ -457,14 +457,14 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 </span>
                 <div className="space-y-0.5">
                   <h4 className="text-xs font-bold text-[#1C261F]">
-                    {isDe ? 'Empfohlene Reset-Routinen ins Cockpit übernehmen' : isLv ? 'Iestatīt ieteiktās reseta rutīnas' : 'Pre-fill Recommended Reset Routines'}
+                    {isDe ? 'Gemeinsames Minimum & persönlichen Plan einrichten' : isLv ? 'Iestatīt kopīgo minimumu un personīgo plānu' : 'Set Up Shared Minimum & Personal Plan'}
                   </h4>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Stille, Tagesimpuls, Clean Shield & Kaltwasser mit einem Klick einrichten.'
+                      ? '2× 15 Min Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & Stimulationsgrenze (+ optionale Bausteine) einrichten.'
                       : isLv
-                      ? 'Klusums, dienas impulss, tīrs vairogs un auksts ūdens vienā klikšķī.'
-                      : 'Set up stillness, daily impulse, clean shield & cold water in one click.'}
+                      ? '2× 15 min klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un stimulu robeža vienā klikšķī.'
+                      : 'Set up 2× 15 min stillness, Morning Pages, 3 evening questions, WhatsApp check-in & stimulus boundary in one click.'}
                   </p>
                 </div>
               </div>
@@ -479,7 +479,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
-          {/* TRACK A: ORIGINAL-RESET STANDARDS (Einklappbar, standardmäßig geschlossen) */}
+          {/* TRACK A: GEMEINSAMES MINIMUM & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
           <div className="rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 overflow-hidden transition-all">
             {!isRulesExpanded ? (
               <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -492,13 +492,15 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   <Shield className="w-4 h-4 text-[#2E4736] shrink-0 group-hover:scale-110 transition-transform" />
                   <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                      {isDe ? 'Empfohlene Richtlinien & Praxis' : isLv ? 'Vadlīnijas & Prakse' : 'Recommended Guidelines & Practice'}
+                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">
-                      {level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'}
+                      {level === 1
+                        ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')
+                        : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')}
                     </span>
                     <span className="text-[10px] text-[#556358] font-medium">
-                      ({level === 1 ? currentDayData.originalStandards.level1.length : currentDayData.originalStandards.level1.length + currentDayData.originalStandards.level2.length} {isDe ? 'Standards' : 'standards'})
+                      ({level === 1 ? currentDayData.originalStandards.level1.length : currentDayData.originalStandards.level1.length + currentDayData.originalStandards.level2.length} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
                     </span>
                   </div>
                 </button>
@@ -512,7 +514,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       title={isDe ? 'Reset-Richtlinien & Grenzen öffnen' : 'Open guidelines'}
                     >
                       <Shield className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Richtlinien' : 'Guidelines'}</span>
+                      <span>{isDe ? 'Richtlinien' : isLv ? 'Vadlīnijas' : 'Guidelines'}</span>
                     </button>
                   )}
                   <button
@@ -531,7 +533,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#2E4736]" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                      {isDe ? 'Empfohlene Richtlinien & Praxis' : 'Recommended Guidelines & Practice'} ({level === 1 ? 'Level 1: Kern' : 'Level 2: Vertieft'})
+                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'} ({level === 1 ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum') : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')})
                     </h3>
                   </div>
 
@@ -547,7 +549,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                             : 'text-stone-500 hover:text-stone-800'
                         }`}
                       >
-                        Level 1 (Kern)
+                        {isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum'}
                       </button>
                       <button
                         type="button"
@@ -558,7 +560,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                             : 'text-stone-500 hover:text-stone-800'
                         }`}
                       >
-                        {isDe ? 'Level 2 (Vertieft)' : isLv ? '2. līmenis (Padziļināts)' : 'Level 2 (Deepened)'}
+                        {isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan'}
                       </button>
                     </div>
 
@@ -568,7 +570,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       className="px-2 py-1 rounded-lg bg-white border border-[#DDD6C8] hover:bg-stone-50 text-[10px] font-semibold text-stone-600 transition-colors cursor-pointer inline-flex items-center gap-1 shrink-0"
                       title={isDe ? 'Regelblock einklappen' : 'Collapse rules'}
                     >
-                      <span>{isDe ? 'Einklappen' : 'Collapse'}</span>
+                      <span>{isDe ? 'Einklappen' : isLv ? 'Aizvērt' : 'Collapse'}</span>
                       <ChevronUp className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -576,10 +578,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
                 <p className="text-[11px] text-[#556358] leading-relaxed">
                   {isDe
-                    ? 'Erprobte Richtlinien aus dem Rooted-Curriculum von Lasse. Sie dienen als Orientierung und Inspiration – wähle und passe sie frei an deine persönliche Lebenssituation an:'
+                    ? 'Das gemeinsame Minimum gilt für alle aktiven Reset-Tage. Darüber hinaus kannst du im persönlichen Plan freiwillig eigene Bausteine ergänzen, wenn sie dich tragen und sicher sind:'
                     : isLv
-                    ? 'Pārbaudītas vadlīnijas no Lasses Rooted programmas. Tās kalpo kā orientieris un iedvesma — brīvi pielāgo tās savai situācijai:'
-                    : "Proven guidelines from Lasse's Rooted curriculum. They serve as orientation and inspiration — freely choose and adapt them to your personal life situation:"}
+                    ? 'Kopīgais minimums ir spēkā visās aktīvajās Reset dienās. Personīgajā plānā vari brīvprātīgi pievienot papildu elementus, ja tie tevi atbalsta un ir droši:'
+                    : 'The shared minimum applies to all active Reset days. Beyond that, you may voluntarily add personal plan modules if they support you and are safe:'}
                 </p>
 
                 <ul className="space-y-1.5 text-xs text-[#1C261F]">
@@ -594,7 +596,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#8E644D] mt-1.5 shrink-0" />
                         <span className="leading-snug">
-                          <strong>[Level 2]</strong> {item}
+                          <strong>[{isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal Plan'}]</strong> {item}
                         </span>
                       </li>
                     ))}
@@ -615,7 +617,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       className="text-[#2E4736] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Shield className="w-3.5 h-3.5" />
-                      <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen' : 'Full Reset Guidelines & Boundaries'}</span>
+                      <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen' : isLv ? 'Pilnās Reset vadlīnijas un robežas' : 'Full Reset Guidelines & Boundaries'}</span>
                     </button>
                   )}
                   <button
@@ -623,7 +625,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                     onClick={() => setIsRulesExpanded(false)}
                     className="text-stone-500 hover:text-stone-800 font-medium inline-flex items-center gap-1 cursor-pointer ml-auto"
                   >
-                    <span>{isDe ? 'Weniger anzeigen' : 'Show less'}</span>
+                    <span>{isDe ? 'Weniger anzeigen' : isLv ? 'Rādīt mazāk' : 'Show less'}</span>
                     <ChevronUp className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -936,12 +938,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
-          {/* 5. SKOOL COMMUNITY & RESSOURCEN */}
+          {/* 5. GRUPPEN-CHECK-IN & RESSOURCEN */}
           <div className="p-4 rounded-2xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1">
               <div className="font-bold text-[#1C261F] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[#2E4736]" />
-                <span>Skool-Classroom & Brotherhood</span>
+                <span>
+                  {isDe
+                    ? 'WhatsApp-Gruppe, Männerkreis & Kursarchiv'
+                    : isLv
+                    ? 'WhatsApp grupa, vīru aplis & kursa arhīvs'
+                    : 'WhatsApp Group, Men’s Circle & Course Archive'}
+                </span>
               </div>
               <p className="text-[#556358] text-[11px]">
                 {currentDayData.communityTopic}
@@ -956,52 +964,58 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:border-[#2E4736] text-[#2E4736] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Classroom öffnen</span>
+                  <span>
+                    {isDe ? 'Kursarchiv / Link öffnen' : isLv ? 'Atvērt arhīvu / saiti' : 'Open Archive / Link'}
+                  </span>
                 </button>
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded-xl bg-white/80 border border-[#DDD6C8] text-stone-500 text-[11px] font-medium inline-flex items-center gap-1">
                     <Lock className="w-3 h-3 text-stone-400" />
-                    <span>Material folgt</span>
+                    <span>{isDe ? 'Material folgt' : isLv ? 'Materiāls drīzumā' : 'Material pending'}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsSettingSkoolUrl(true)}
                     className="text-[11px] text-[#2E4736] font-semibold underline hover:text-[#203626] cursor-pointer"
                   >
-                    Link eintragen
+                    {isDe ? 'Link eintragen' : isLv ? 'Pievienot saiti' : 'Set link'}
                   </button>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Inline Formular für Skool Link */}
+          {/* Inline Formular für Link */}
           {isSettingSkoolUrl && (
             <form onSubmit={handleSaveSkoolUrl} className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs">
               <label className="font-bold text-[#1C261F] block text-[11px]">
-                Skool Community / Classroom URL hinterlegen:
+                {isDe
+                  ? 'Gruppen- oder Kursarchiv-URL hinterlegen:'
+                  : isLv
+                  ? 'Pievienot grupas vai kursa arhīva URL:'
+                  : 'Set Group or Course Archive URL:'}
               </label>
               <div className="flex gap-2">
                 <input
                   type="url"
                   value={tempSkoolUrl}
                   onChange={(e) => setTempSkoolUrl(e.target.value)}
-                  placeholder="https://www.skool.com/..."
+                  placeholder="https://..."
                   className="flex-1 px-3 py-1.5 bg-[#FAF7F2] border border-[#DDD6C8] rounded-lg text-xs"
                 />
                 <button
                   type="submit"
                   className="px-3 py-1.5 bg-[#2E4736] text-white font-semibold rounded-lg text-xs cursor-pointer"
                 >
-                  Speichern
+                  {isDe ? 'Speichern' : isLv ? 'Saglabāt' : 'Save'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsSettingSkoolUrl(false)}
                   className="px-2 py-1.5 text-stone-500 hover:text-stone-700 text-xs cursor-pointer"
                 >
-                  Abbrechen
+                  {isDe ? 'Abbrechen' : isLv ? 'Atcelt' : 'Cancel'}
                 </button>
               </div>
             </form>
@@ -1011,8 +1025,8 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#DDD6C8]/60">
             <div className="text-[11px] text-[#556358]">
               {isCompleted
-                ? `Du hast Tag ${currentDayNum} abgeschlossen.`
-                : `Hake Tag ${currentDayNum} ab, wenn du deine Praxis getan hast.`}
+                ? (isDe ? `Du hast Tag ${currentDayNum} abgeschlossen.` : isLv ? `Tu esi pabeidzis ${currentDayNum}. dienu.` : `You have completed Day ${currentDayNum}.`)
+                : (isDe ? `Hake Tag ${currentDayNum} ab, wenn du dein gemeinsames Minimum abgeschlossen hast.` : isLv ? `Atzīmē ${currentDayNum}. dienu, kad kopīgais minimums ir izpildīts.` : `Check off Day ${currentDayNum} once you have completed your shared minimum.`)}
             </div>
 
             <button
@@ -1027,15 +1041,15 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               <Check className="w-4 h-4 stroke-[2.5]" />
               <span>
                 {isCompleted
-                  ? `Tag ${currentDayNum} vollendet (klicken zum Zurücknehmen)`
-                  : `Tag ${currentDayNum} als abgeschlossen markieren`}
+                  ? (isDe ? `Tag ${currentDayNum} vollendet (klicken zum Zurücknehmen)` : isLv ? `${currentDayNum}. diena pabeigta (atsaukt)` : `Day ${currentDayNum} completed (click to undo)`)
+                  : (isDe ? `Tag ${currentDayNum} als abgeschlossen markieren` : isLv ? `Atzīmēt ${currentDayNum}. dienu kā pabeigtu` : `Mark Day ${currentDayNum} as completed`)}
               </span>
             </button>
           </div>
         </div>
       )}
 
-      {/* 7. SKOOL PRIVACY MODAL */}
+      {/* 7. COMMUNITY PRIVACY MODAL */}
       {showSkoolModal && (
         <div
           role="dialog"
@@ -1049,30 +1063,52 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               </span>
               <div>
                 <h3 className="text-sm font-serif font-bold text-[#1C261F]">
-                  Community-Vertraulichkeit
+                  {isDe ? 'Community-Vertraulichkeit' : isLv ? 'Kopienas konfidencialitāte' : 'Community Confidentiality'}
                 </h3>
                 <span className="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">
-                  Geschützter Raum der Brotherhood
+                  {isDe ? 'Geschützter Raum der Brotherhood' : isLv ? 'Aizsargāta Brotherhood telpa' : 'Protected Space of the Brotherhood'}
                 </span>
               </div>
             </div>
 
             <p className="text-xs text-stone-700 leading-relaxed">
-              Alles, was im Skool-Klassenzimmer, im Forum und in Live-Calls geteilt wird, bleibt vertraulich unter den Brüdern.
+              {isDe
+                ? 'Alles, was in der WhatsApp-Gruppe, im Männerkreis und im Kursbereich geteilt wird, bleibt vertraulich unter den Brüdern. Tiefe und Video sind freiwillig.'
+                : isLv
+                ? 'Viss, kas tiek kopīgots WhatsApp grupā, vīru aplī un kursa arhīvā, paliek starp brāļiem. Dziļums un video ir brīvprātīgi.'
+                : 'Everything shared in the WhatsApp group, Men’s Circle, and course archive remains confidential among brothers. Depth and video are voluntary.'}
             </p>
 
             <ul className="space-y-1.5 text-[11px] text-stone-600 bg-white p-3 rounded-2xl border border-[#DDD6C8]">
               <li className="flex items-start gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
-                <span>Keine Screenshots von Beiträgen oder persönlichen Namen.</span>
+                <span>
+                  {isDe
+                    ? 'Keine Screenshots von Beiträgen oder persönlichen Namen.'
+                    : isLv
+                    ? 'Nekādu ekrānuzņēmumu ar ierakstiem vai vārdiem.'
+                    : 'No screenshots of posts or personal names.'}
+                </span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
-                <span>Respektvoller, urteilsfreier Umgang im geschützten Kreis.</span>
+                <span>
+                  {isDe
+                    ? 'Respektvoller, urteilsfreier Umgang in der Gruppe und im Männerkreis.'
+                    : isLv
+                    ? 'Cieņpilna un atbalstoša attieksme grupā un aplī.'
+                    : 'Respectful, non-judgmental presence in the group and circle.'}
+                </span>
               </li>
               <li className="flex items-start gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
-                <span>Deine Rooted App übermittelt keine Daten automatisch an Skool.</span>
+                <span>
+                  {isDe
+                    ? 'Deine Rooted App übermittelt keine Daten automatisch nach außen.'
+                    : isLv
+                    ? 'Tava Rooted lietotne nesūta datus automātiski.'
+                    : 'Your Rooted App does not transmit data automatically.'}
+                </span>
               </li>
             </ul>
 
@@ -1082,7 +1118,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 onClick={() => setShowSkoolModal(false)}
                 className="px-3.5 py-1.5 text-xs text-stone-500 hover:text-stone-800 cursor-pointer"
               >
-                Abbrechen
+                {isDe ? 'Abbrechen' : isLv ? 'Atcelt' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -1094,7 +1130,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 }}
                 className="px-4 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <span>Verstanden, zu Skool</span>
+                <span>{isDe ? 'Verstanden, Link öffnen' : isLv ? 'Sapratu, atvērt saiti' : 'Understood, open link'}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             </div>

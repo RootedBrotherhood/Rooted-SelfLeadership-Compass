@@ -27,7 +27,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   const [whatCouldBeEasier, setWhatCouldBeEasier] = useState(review?.whatCouldBeEasier || '');
   const [learned, setLearned] = useState(review?.learned || '');
   const [eveningGratitude, setEveningGratitude] = useState(review?.eveningGratitude || '');
-  const [isDeepeningOpen, setIsDeepeningOpen] = useState(Boolean(review?.learned || review?.eveningGratitude));
+  const [isDeepeningOpen, setIsDeepeningOpen] = useState(Boolean(review?.whatHelped || review?.whatCouldBeEasier));
   const [nextChoice, setNextChoice] = useState<'beibehalten' | 'aendern' | 'pausieren' | undefined>(
     review?.nextChoice
   );
@@ -41,7 +41,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
     setLearned(review?.learned || '');
     setEveningGratitude(review?.eveningGratitude || '');
     setNextChoice(review?.nextChoice);
-    if (review?.learned || review?.eveningGratitude) {
+    if (review?.whatHelped || review?.whatCouldBeEasier) {
       setIsDeepeningOpen(true);
     }
   }, [date, review]);
@@ -127,43 +127,14 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
       </div>
 
       <div className="space-y-4 pt-2">
-        {/* 1. Was hat heute geholfen? */}
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="helped-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-            >
-              {t.helpedTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              onTranscript={(text) => {
-                const combined = whatHelped ? `${whatHelped} ${text}` : text;
-                setWhatHelped(combined);
-                handleUpdate(combined, whatObserved, whatCouldBeEasier, learned, eveningGratitude);
-              }}
-            />
-          </div>
-          <textarea
-            id="helped-input"
-            rows={2}
-            value={whatHelped}
-            onChange={(e) => setWhatHelped(e.target.value)}
-            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
-            placeholder={isEn ? 'A quiet break, a good conversation, focus on one thing...' : isLv ? 'Pauze, laba saruna, fokuss uz vienu lietu...' : 'Eine Pause, ein gutes Gespräch, Fokus auf eine Sache...'}
-            className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
-          />
-        </div>
-
-        {/* 2. Was habe ich beobachtet? */}
+        {/* 1. Wie fühle ich mich gerade? */}
         <div>
           <div className="flex items-center justify-between mb-1">
             <label
               htmlFor="observed-input"
               className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
             >
-              {t.observedTitle}
+              1. {t.feelingTitle}
             </label>
             <VoiceInputButton
               language={language}
@@ -180,41 +151,70 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             value={whatObserved}
             onChange={(e) => setWhatObserved(e.target.value)}
             onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
-            placeholder={t.observedPlaceholder}
+            placeholder={t.feelingPlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
         </div>
 
-        {/* 3. Was darf morgen einfacher sein? */}
+        {/* 2. Wofür bin ich dankbar? */}
         <div>
           <div className="flex items-center justify-between mb-1">
             <label
-              htmlFor="easier-input"
+              htmlFor="evening-gratitude-input"
               className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
             >
-              {t.easierTitle}
+              2. {t.eveningGratitudeTitle}
             </label>
             <VoiceInputButton
               language={language}
               onTranscript={(text) => {
-                const combined = whatCouldBeEasier ? `${whatCouldBeEasier} ${text}` : text;
-                setWhatCouldBeEasier(combined);
-                handleUpdate(whatHelped, whatObserved, combined, learned, eveningGratitude);
+                const combined = eveningGratitude ? `${eveningGratitude} ${text}` : text;
+                setEveningGratitude(combined);
+                handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, combined);
               }}
             />
           </div>
           <textarea
-            id="easier-input"
+            id="evening-gratitude-input"
             rows={2}
-            value={whatCouldBeEasier}
-            onChange={(e) => setWhatCouldBeEasier(e.target.value)}
+            value={eveningGratitude}
+            onChange={(e) => setEveningGratitude(e.target.value)}
             onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
-            placeholder={t.easierPlaceholder}
+            placeholder={t.eveningGratitudePlaceholder}
             className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
           />
         </div>
 
-        {/* Optional: Erkenntnisse & Dankbarkeit */}
+        {/* 3. Was habe ich heute gelernt? */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="learned-input"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
+            >
+              3. {t.learnedTitle}
+            </label>
+            <VoiceInputButton
+              language={language}
+              onTranscript={(text) => {
+                const combined = learned ? `${learned} ${text}` : text;
+                setLearned(combined);
+                handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, combined, eveningGratitude);
+              }}
+            />
+          </div>
+          <textarea
+            id="learned-input"
+            rows={2}
+            value={learned}
+            onChange={(e) => setLearned(e.target.value)}
+            onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
+            placeholder={t.learnedPlaceholder}
+            className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
+          />
+        </div>
+
+        {/* Optional: Was hat geholfen & Was darf morgen einfacher sein */}
         <div className="pt-2 border-t border-[#DDD6C8]/60">
           <button
             type="button"
@@ -224,7 +224,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-[#8E644D]" />
               <span>{t.reviewDeepeningToggle}</span>
-              {(learned.trim() || eveningGratitude.trim()) && !isDeepeningOpen && (
+              {(whatHelped.trim() || whatCouldBeEasier.trim()) && !isDeepeningOpen && (
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736]" />
               )}
             </div>
@@ -237,60 +237,60 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
           {isDeepeningOpen && (
             <div className="mt-2.5 space-y-3.5 animate-fade-in">
-              {/* Was habe ich heute gelernt? */}
+              {/* Was hat heute geholfen? */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label
-                    htmlFor="learned-input"
+                    htmlFor="helped-input"
                     className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
                   >
-                    {t.learnedTitle}
+                    {t.helpedTitle}
                   </label>
                   <VoiceInputButton
                     language={language}
                     onTranscript={(text) => {
-                      const combined = learned ? `${learned} ${text}` : text;
-                      setLearned(combined);
-                      handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, combined, eveningGratitude);
+                      const combined = whatHelped ? `${whatHelped} ${text}` : text;
+                      setWhatHelped(combined);
+                      handleUpdate(combined, whatObserved, whatCouldBeEasier, learned, eveningGratitude);
                     }}
                   />
                 </div>
                 <textarea
-                  id="learned-input"
+                  id="helped-input"
                   rows={2}
-                  value={learned}
-                  onChange={(e) => setLearned(e.target.value)}
+                  value={whatHelped}
+                  onChange={(e) => setWhatHelped(e.target.value)}
                   onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
-                  placeholder={t.learnedPlaceholder}
+                  placeholder={isEn ? 'A quiet break, a good conversation, focus on one thing...' : isLv ? 'Pauze, laba saruna, fokuss uz vienu lietu...' : 'Eine Pause, ein gutes Gespräch, Fokus auf eine Sache...'}
                   className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
                 />
               </div>
 
-              {/* Wofür bin ich heute dankbar? */}
+              {/* Was darf morgen einfacher sein? */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label
-                    htmlFor="evening-gratitude-input"
+                    htmlFor="easier-input"
                     className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
                   >
-                    {t.eveningGratitudeTitle}
+                    {t.easierTitle}
                   </label>
                   <VoiceInputButton
                     language={language}
                     onTranscript={(text) => {
-                      const combined = eveningGratitude ? `${eveningGratitude} ${text}` : text;
-                      setEveningGratitude(combined);
-                      handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, combined);
+                      const combined = whatCouldBeEasier ? `${whatCouldBeEasier} ${text}` : text;
+                      setWhatCouldBeEasier(combined);
+                      handleUpdate(whatHelped, whatObserved, combined, learned, eveningGratitude);
                     }}
                   />
                 </div>
                 <textarea
-                  id="evening-gratitude-input"
+                  id="easier-input"
                   rows={2}
-                  value={eveningGratitude}
-                  onChange={(e) => setEveningGratitude(e.target.value)}
+                  value={whatCouldBeEasier}
+                  onChange={(e) => setWhatCouldBeEasier(e.target.value)}
                   onBlur={() => handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, eveningGratitude)}
-                  placeholder={t.eveningGratitudePlaceholder}
+                  placeholder={t.easierPlaceholder}
                   className="rooted-input w-full text-sm px-3.5 py-2 transition-colors"
                 />
               </div>

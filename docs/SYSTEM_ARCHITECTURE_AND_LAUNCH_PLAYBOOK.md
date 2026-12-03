@@ -155,11 +155,24 @@ Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen fol
 - [ ] **Szenario 3.3: Automatisierter Test-Lauf**
   - Ausführen von `node scripts/test-auth-flow.js` zur schnellen Konsistenzprüfung.
 
-### Test-Block 4: Mobile & PWA Experience (iOS Safari / Android Chrome)
+### Test-Block 4: Mobile & PWA Experience (iOS Safari / Android Chrome) & iPhone-PWA-Walkthrough
+
+#### iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte — Kopiervorlage für Tester)
+1. Link in **Safari** öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).
+2. Unten auf **Teilen** tippen → **Zum Home-Bildschirm** → **Hinzufügen**.
+3. App direkt über das neue **Rooted-Icon vom Home-Bildschirm** öffnen (Vollbild ohne Browserleiste).
+4. Sprache **Deutsch** wählen, **als Gast starten** und bei Bedarf den **10-Tage-Reset starten**.
+5. Ein **Konto (E-Mail / Google)** nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.
+
+#### Pre-Launch Mobile & PWA Checkliste
+- [ ] **Szenario 4.0: Home-Bildschirm Installation & Icons (`apple-touch-icon.png`)**
+  - Auf dem iPhone in Safari prüfen: Wird beim Tippen auf *Teilen → Zum Home-Bildschirm* das scharfe 180×180 `apple-touch-icon.png` in den Rooted-Farben angezeigt?
+  - Öffnet die App vom Home-Bildschirm im `standalone`-Modus ohne Safari-Adressleiste?
+  - Lässt sich in den Einstellungen unter *„iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte)“* der Walkthrough per Button (*„Walkthrough für Tester kopieren“*) in die Zwischenablage kopieren?
 - [ ] **Szenario 4.1: Viewport & Safe Areas**
   - Auf einem iPhone (oder im Responsive Simulator mit iPhone-Preset) testen.
-  - Modals öffnen: Bleibt der Schließen-Button außerhalb der Notch erreichbar?
-  - Untere Navigation: Kollidiert die Bottom-Bar mit dem iOS Home Indicator?
+  - Modals öffnen: Bleibt der Schließen-Button außerhalb der Notch / Dynamic Island (`env(safe-area-inset-top)`) erreichbar?
+  - Untere Navigation: Kollidiert die Bottom-Bar nicht mit dem iOS Home Indicator (`env(safe-area-inset-bottom)`)?
 - [ ] **Szenario 4.2: Google Calendar Intent**
   - Im Kickoff-Modal auf *„Google Calendar“* klicken.
   - Prüfen: Öffnet sich ein neuer Tab mit dem vorbereiteten Event für die tägliche Stille? Kein Absturz, kein Authentifizierungsfehler.

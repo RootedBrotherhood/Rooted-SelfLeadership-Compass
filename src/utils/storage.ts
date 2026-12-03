@@ -354,6 +354,14 @@ export function loadRootedState(): RootedState {
         ? parsed.habits.map((h) => ({
             ...h,
             routineType: h.routineType || 'personal',
+            completedDates: Array.isArray(h.completedDates) ? h.completedDates : [],
+            ...(Array.isArray(h.steps) ? { steps: h.steps } : {}),
+            ...(h.stepCompletions && typeof h.stepCompletions === 'object'
+              ? { stepCompletions: h.stepCompletions }
+              : {}),
+            ...(Array.isArray(h.miniCompletedDates)
+              ? { miniCompletedDates: h.miniCompletedDates }
+              : {}),
           }))
         : [],
       commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
@@ -490,7 +498,19 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         appMode: data.appMode || 'dashboard',
         items: data.items,
         goals: data.goals,
-        habits: Array.isArray(data.habits) ? data.habits : SAMPLE_HABITS,
+        habits: Array.isArray(data.habits)
+          ? data.habits.map((h: Habit) => ({
+              ...h,
+              completedDates: Array.isArray(h.completedDates) ? h.completedDates : [],
+              ...(Array.isArray(h.steps) ? { steps: h.steps } : {}),
+              ...(h.stepCompletions && typeof h.stepCompletions === 'object'
+                ? { stepCompletions: h.stepCompletions }
+                : {}),
+              ...(Array.isArray(h.miniCompletedDates)
+                ? { miniCompletedDates: h.miniCompletedDates }
+                : {}),
+            }))
+          : SAMPLE_HABITS,
         commitments: Array.isArray(data.commitments) && data.commitments.length > 0
           ? data.commitments
           : [DEFAULT_COMMITMENT],

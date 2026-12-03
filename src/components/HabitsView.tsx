@@ -1,7 +1,23 @@
 import React, { useState } from 'react';
-import { Habit, Goal, Language, RoutineType, IdentityProfile, SkillNode } from '../types';
+import {
+  Habit,
+  HabitStep,
+  Goal,
+  Language,
+  RoutineType,
+  IdentityProfile,
+  SkillNode,
+} from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import {
+  isHabitDoneOnDate,
+  isHabitMiniDoneOnDate,
+  getCompletedStepsOnDate,
+  wouldCreateAnchorCycle,
+  orderHabitsByStack,
+} from '../utils/habitSteps';
+import { getHabitConsistency } from '../utils/habitConsistency';
 import {
   Plus,
   Trash2,
@@ -16,6 +32,14 @@ import {
   ShieldCheck,
   RotateCcw,
   Sparkles,
+  Clock,
+  MapPin,
+  Link2,
+  ChevronDown,
+  ChevronUp,
+  ArrowUp,
+  ArrowDown,
+  ListChecks,
 } from 'lucide-react';
 
 interface HabitsViewProps {
@@ -27,6 +51,8 @@ interface HabitsViewProps {
   onSaveHabit: (habit: Partial<Habit>) => void;
   onDeleteHabit: (habitId: string) => void;
   onToggleHabitDate: (habitId: string, date: string) => void;
+  onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
+  onToggleHabitMini?: (habitId: string, date: string) => void;
   onOpenTour?: () => void;
   onImportResetRoutines?: () => void;
 }
@@ -40,6 +66,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onSaveHabit,
   onDeleteHabit,
   onToggleHabitDate,
+  onToggleHabitStep,
+  onToggleHabitMini,
   onOpenTour,
   onImportResetRoutines,
 }) => {
@@ -52,6 +80,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [recentReward, setRecentReward] = useState<{ habitId: string; date: string; text: string } | null>(null);
+  const [expandedStepsByHabit, setExpandedStepsByHabit] = useState<Record<string, boolean>>({});
 
   // Form State
   const [title, setTitle] = useState('');
@@ -65,6 +94,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [abstinenceStartDate, setAbstinenceStartDate] = useState(getLocalDateString());
   const [cleanDaysTarget, setCleanDaysTarget] = useState<string>('30');
   const [reasonWhy, setReasonWhy] = useState('');
+
+  // Atomic Habits Form State (#9, #10, #11, #12)
+  const [steps, setSteps] = useState<HabitStep[]>([]);
+  const [newStepTitle, setNewStepTitle] = useState('');
+  const [plannedTime, setPlannedTime] = useState('');
+  const [plannedPlace, setPlannedPlace] = useState('');
+  const [anchorHabitId, setAnchorHabitId] = useState('');
+  const [anchorMoment, setAnchorMoment] = useState('');
+  const [smallVersion, setSmallVersion] = useState('');
+  const [returnPlan, setReturnPlan] = useState('');
 
   const today = getLocalDateString();
 
@@ -80,23 +119,72 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     return 'wellbeing';
   };
 
+  const triggerReward = (habit: Habit, dateStr: string) => {
+    let rewardText = isEn ? '+10 Vitality' : isLv ? '+10 Vitalitāte' : '+10 Vitalität';
+    const firstSkillId = habit.linkedSkillIds?.[0] || habit.linkedSkillId;
+    if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
+      rewardText = `${rewardText} · ${habit.linkedValueIds[0]}`;
+    } else if (firstSkillId) {
+      const matchedSkill = skills?.find((s) => s.id === firstSkillId);
+      rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : isLv ? 'Prasme' : 'Fähigkeit')}`;
+    }
+    setRecentReward({ habitId: habit.id, date: dateStr, text: rewardText });
+    setTimeout(() => {
+      setRecentReward((prev) => (prev?.habitId === habit.id && prev?.date === dateStr ? null : prev));
+    }, 2400);
+  };
+
   const handleToggleDateWithReward = (habit: Habit, dateStr: string) => {
-    const isCompleted = habit.completedDates.includes(dateStr);
+    const isCompleted = isHabitDoneOnDate(habit, dateStr);
     onToggleHabitDate(habit.id, dateStr);
     if (!isCompleted) {
-      let rewardText = isEn ? '+10 Vitality' : isLv ? '+10 Vitalitāte' : '+10 Vitalität';
-      const firstSkillId = habit.linkedSkillIds?.[0] || habit.linkedSkillId;
-      if (habit.linkedValueIds && habit.linkedValueIds.length > 0) {
-        rewardText = `${rewardText} · ${habit.linkedValueIds[0]}`;
-      } else if (firstSkillId) {
-        const matchedSkill = skills?.find((s) => s.id === firstSkillId);
-        rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : isLv ? 'Prasme' : 'Fähigkeit')}`;
-      }
-      setRecentReward({ habitId: habit.id, date: dateStr, text: rewardText });
-      setTimeout(() => {
-        setRecentReward((prev) => (prev?.habitId === habit.id && prev?.date === dateStr ? null : prev));
-      }, 2400);
+      triggerReward(habit, dateStr);
     }
+  };
+
+  const handleToggleMiniWithReward = (habit: Habit, dateStr: string) => {
+    if (!onToggleHabitMini) return;
+    const isMiniDone = isHabitMiniDoneOnDate(habit, dateStr);
+    onToggleHabitMini(habit.id, dateStr);
+    if (!isMiniDone) {
+      triggerReward(habit, dateStr);
+    }
+  };
+
+  const handleAddStepInModal = () => {
+    const trimmed = newStepTitle.trim();
+    if (!trimmed) return;
+    const nextStep: HabitStep = {
+      id: `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: trimmed,
+      order: steps.length,
+    };
+    setSteps((prev) => [...prev, nextStep]);
+    setNewStepTitle('');
+  };
+
+  const handleRenameStepInModal = (stepId: string, nextTitle: string) => {
+    setSteps((prev) =>
+      prev.map((s) => (s.id === stepId ? { ...s, title: nextTitle } : s))
+    );
+  };
+
+  const handleMoveStepInModal = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= steps.length) return;
+    setSteps((prev) => {
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[targetIndex];
+      copy[targetIndex] = temp;
+      return copy.map((s, idx) => ({ ...s, order: idx }));
+    });
+  };
+
+  const handleDeleteStepInModal = (stepId: string) => {
+    setSteps((prev) =>
+      prev.filter((s) => s.id !== stepId).map((s, idx) => ({ ...s, order: idx }))
+    );
   };
 
   // Die letzten 7 Tage berechnen für die Konsistenz-Historie
@@ -144,6 +232,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setAbstinenceStartDate(today);
     setCleanDaysTarget('30');
     setReasonWhy('');
+    setSteps([]);
+    setNewStepTitle('');
+    setPlannedTime('');
+    setPlannedPlace('');
+    setAnchorHabitId('');
+    setAnchorMoment('');
+    setSmallVersion('');
+    setReturnPlan('');
     setIsModalOpen(true);
   };
 
@@ -164,6 +260,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
     setReasonWhy(h.reasonWhy || '');
+    setSteps((h.steps || []).slice().sort((a, b) => a.order - b.order));
+    setNewStepTitle('');
+    setPlannedTime(h.plannedTime || '');
+    setPlannedPlace(h.plannedPlace || '');
+    setAnchorHabitId(h.anchorHabitId || '');
+    setAnchorMoment(h.anchorMoment || '');
+    setSmallVersion(h.smallVersion || '');
+    setReturnPlan(h.returnPlan || '');
     setIsModalOpen(true);
   };
 
@@ -188,6 +292,29 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     e.preventDefault();
     if (!title.trim()) return;
 
+    const pendingStepTitle = newStepTitle.trim();
+    const rawSteps = pendingStepTitle
+      ? [
+          ...steps,
+          {
+            id: `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title: pendingStepTitle,
+            order: steps.length,
+          },
+        ]
+      : steps;
+
+    const cleanedSteps = rawSteps
+      .map((s) => ({ ...s, title: s.title.trim() }))
+      .filter((s) => s.title.length > 0)
+      .map((s, idx) => ({ ...s, order: idx }));
+
+    const sourceId = editingHabit?.id || 'new';
+    const safeAnchorId =
+      anchorHabitId && !wouldCreateAnchorCycle(habits, sourceId, anchorHabitId)
+        ? anchorHabitId
+        : undefined;
+
     onSaveHabit({
       id: editingHabit?.id,
       title: title.trim(),
@@ -199,11 +326,22 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       linkedValueIds: selectedValues.length > 0 ? selectedValues : undefined,
       linkedSkillIds: selectedSkillIds.length > 0 ? selectedSkillIds : undefined,
       linkedSkillId: selectedSkillIds[0] || undefined,
+      steps: cleanedSteps,
+      plannedTime: plannedTime.trim() || undefined,
+      plannedPlace: plannedPlace.trim() || undefined,
+      anchorHabitId: safeAnchorId,
+      anchorMoment: anchorMoment.trim() || undefined,
+      smallVersion: smallVersion.trim() || undefined,
+      returnPlan: returnPlan.trim() || undefined,
       abstinenceStartDate: routineType === 'abstinence' ? abstinenceStartDate : undefined,
       cleanDaysTarget:
         routineType === 'abstinence' && cleanDaysTarget ? parseInt(cleanDaysTarget, 10) : undefined,
       reasonWhy: routineType === 'abstinence' && reasonWhy.trim() ? reasonWhy.trim() : undefined,
-      completedDates: editingHabit ? editingHabit.completedDates : [today],
+      completedDates: editingHabit
+        ? editingHabit.completedDates
+        : cleanedSteps.length > 0 && routineType !== 'abstinence'
+        ? []
+        : [today],
       createdAt: editingHabit ? editingHabit.createdAt : new Date().toISOString(),
     });
 
@@ -234,6 +372,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     if (activeTab === 'all') return true;
     return getNormalizedPillar(h) === activeTab;
   });
+
+  const orderedHabits = orderHabitsByStack(filteredHabits);
+  const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -367,13 +508,33 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredHabits.map((habit) => {
+          {orderedHabits.map((habit) => {
             const isAbstinence = habit.routineType === 'abstinence';
-            const isCompletedToday = habit.completedDates.includes(today);
-            const totalDaysCompleted = habit.completedDates.length;
+            const isCompletedToday = isHabitDoneOnDate(habit, today);
+            const isMiniToday = isHabitMiniDoneOnDate(habit, today);
+            const totalDaysCompleted = new Set([
+              ...habit.completedDates,
+              ...(habit.miniCompletedDates || []),
+            ]).size;
             const linkedGoal = goals.find((g) => g.id === habit.goalId);
             const pillar = getNormalizedPillar(habit);
             const meta = categoryMeta[pillar];
+
+            const consistency = getHabitConsistency(habit, today);
+            const anchorHabit = habit.anchorHabitId
+              ? habitsById.get(habit.anchorHabitId)
+              : undefined;
+            const anchorText = anchorHabit
+              ? habit.anchorMoment?.trim()
+                ? `${anchorHabit.title} (${habit.anchorMoment.trim()})`
+                : anchorHabit.title
+              : habit.anchorMoment?.trim() || '';
+
+            const sortedSteps = (habit.steps || [])
+              .slice()
+              .sort((a, b) => a.order - b.order);
+            const completedStepIdsToday = getCompletedStepsOnDate(habit, today);
+            const isStepsExpanded = Boolean(expandedStepsByHabit[habit.id]);
 
             // Tage in Klarheit berechnen
             const startDate = habit.abstinenceStartDate || today;
@@ -389,9 +550,23 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 key={habit.id}
                 className="rooted-card p-5 transition-all hover:border-[#2E4736]/40 space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   {/* Linke Seite: Titel, Beschreibung, Tags */}
-                  <div className="space-y-1.5">
+                  <div className="space-y-2 flex-1 min-w-0">
+                    {/* #10 Habit Stacking Label */}
+                    {anchorText && (
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#2E4736] bg-[#FAF7F2] border border-[#DDD6C8]/80 px-2.5 py-0.5 rounded-lg">
+                        <Link2 className="w-3 h-3 shrink-0" />
+                        <span>
+                          {isEn
+                            ? `After ${anchorText}, I do ${habit.title}`
+                            : isLv
+                            ? `Pēc ${anchorText} es daru ${habit.title}`
+                            : `Nach ${anchorText} mache ich ${habit.title}`}
+                        </span>
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-semibold text-[#1C261F]">{habit.title}</h3>
 
@@ -418,6 +593,38 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             : habit.frequency === 'weekdays'
                             ? isEn ? 'Mon–Fri' : isLv ? 'P–Pk' : 'Mo–Fr'
                             : isEn ? 'Weekends' : isLv ? 'Brīvdienas' : 'Wochenende'}
+                        </span>
+                      )}
+
+                      {/* #11 Implementation Intention Badge (Time · Place) */}
+                      {(habit.plannedTime || habit.plannedPlace) && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#FAF7F2] text-[#2E4736] border border-[#DDD6C8]">
+                          {habit.plannedTime && <Clock className="w-3 h-3" />}
+                          {!habit.plannedTime && habit.plannedPlace && <MapPin className="w-3 h-3" />}
+                          <span>
+                            {[habit.plannedTime, habit.plannedPlace].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                      )}
+
+                      {/* #13 Calm Streak Badge */}
+                      {!isAbstinence && consistency.currentStreak > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3]/70 font-tabular">
+                          <span>
+                            {isEn
+                              ? `Streak: ${consistency.currentStreak} ${consistency.currentStreak === 1 ? 'due day' : 'due days'}`
+                              : isLv
+                              ? `Sērija: ${consistency.currentStreak} ${consistency.currentStreak === 1 ? 'diena' : 'dienas'}`
+                              : `Serie: ${consistency.currentStreak} ${consistency.currentStreak === 1 ? 'Tag' : 'Tage'} in Folge`}
+                          </span>
+                        </span>
+                      )}
+
+                      {/* #12 Mini-Version Badge when completed via Mini today */}
+                      {isMiniToday && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-[#8E644D] border border-amber-200/80">
+                          <Check className="w-3 h-3" />
+                          <span>{isEn ? 'Mini done' : isLv ? 'Mini izpildīts' : 'Mini erledigt'}</span>
                         </span>
                       )}
 
@@ -474,6 +681,130 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
                     {habit.description && (
                       <p className="text-xs text-[#556358]">{habit.description}</p>
+                    )}
+
+                    {/* #13 Never Miss Twice: Gentle Return Invitation */}
+                    {!isAbstinence && consistency.missedLastDueDay && !isCompletedToday && (
+                      <div className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] text-[11px] text-[#556358] space-y-1">
+                        <p className="font-medium text-[#1C261F]">
+                          {isEn
+                            ? 'A quiet day lay in between – today is a good moment to gently step back in (even as a mini-version).'
+                            : isLv
+                            ? 'Starpā bija mierīga diena – šodien ir labs brīdis maigi atgriezties (arī kā mini versijai).'
+                            : 'Ein ruhiger Tag lag dazwischen – heute ist ein guter Moment, sanft wieder einzusteigen (auch als Mini-Version).'}
+                        </p>
+                        {habit.returnPlan && (
+                          <p className="text-[10px] text-[#556358]">
+                            {isEn ? `Return plan: ${habit.returnPlan}` : isLv ? `Atgriešanās plāns: ${habit.returnPlan}` : `Wiedereinstieg: ${habit.returnPlan}`}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* #9 Collapsible Sub-steps for Today */}
+                    {sortedSteps.length > 0 && (
+                      <div className="pt-1 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedStepsByHabit((prev) => ({
+                              ...prev,
+                              [habit.id]: !prev[habit.id],
+                            }))
+                          }
+                          aria-expanded={isStepsExpanded}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-[#FAF7F2] hover:bg-[#EDE8DE] text-[#1C261F] border border-[#DDD6C8] transition-colors cursor-pointer"
+                        >
+                          <ListChecks className="w-3.5 h-3.5 text-[#2E4736]" />
+                          <span>
+                            {isEn ? 'Steps today' : isLv ? 'Soļi šodien' : 'Teilschritte heute'}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-[#EDE8DE] text-[#2E4736] text-[10px] font-semibold font-tabular">
+                            {isMiniToday && completedStepIdsToday.length < sortedSteps.length
+                              ? 'Mini'
+                              : `${completedStepIdsToday.length}/${sortedSteps.length}`}
+                          </span>
+                          {isStepsExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5 text-[#556358]" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 text-[#556358]" />
+                          )}
+                        </button>
+
+                        {isStepsExpanded && (
+                          <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/80 space-y-1.5">
+                            {sortedSteps.map((step) => {
+                              const stepDone = completedStepIdsToday.includes(step.id);
+                              return (
+                                <button
+                                  key={step.id}
+                                  type="button"
+                                  onClick={() => {
+                                    if (onToggleHabitStep) {
+                                      const willCompleteAll =
+                                        !stepDone &&
+                                        completedStepIdsToday.length + 1 === sortedSteps.length &&
+                                        !isCompletedToday;
+                                      onToggleHabitStep(habit.id, today, step.id);
+                                      if (willCompleteAll) {
+                                        triggerReward(habit, today);
+                                      }
+                                    }
+                                  }}
+                                  className="w-full flex items-center gap-2.5 py-1 px-1.5 rounded-lg hover:bg-white/80 text-left text-xs transition-colors cursor-pointer"
+                                >
+                                  <div
+                                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                                      stepDone
+                                        ? 'bg-[#2E4736] border-[#2E4736] text-white'
+                                        : 'border-[#DDD6C8] bg-white'
+                                    }`}
+                                  >
+                                    {stepDone && <Check className="w-3 h-3 stroke-[3]" />}
+                                  </div>
+                                  <span
+                                    className={
+                                      stepDone ? 'line-through text-[#7C8B80]' : 'text-[#1C261F]'
+                                    }
+                                  >
+                                    {step.title}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* #12 2-Minute Rule Mini-Version Toggle for Today */}
+                    {!isAbstinence && habit.smallVersion && onToggleHabitMini && (
+                      <div className="pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMiniWithReward(habit, today)}
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
+                            isMiniToday
+                              ? 'bg-[#F2F6F3] border-[#A8C4B0] text-[#2E4736] font-semibold'
+                              : 'bg-white border-[#DDD6C8] text-[#556358] hover:bg-[#FAF7F2] hover:text-[#1C261F]'
+                          }`}
+                        >
+                          {isMiniToday && <Check className="w-3 h-3 text-[#2E4736]" />}
+                          <span>
+                            {isMiniToday
+                              ? isEn
+                                ? `Mini done: ${habit.smallVersion}`
+                                : isLv
+                                ? `Mini izpildīts: ${habit.smallVersion}`
+                                : `Mini erledigt: ${habit.smallVersion}`
+                              : isEn
+                              ? `Use mini-version: ${habit.smallVersion}`
+                              : isLv
+                              ? `Izmantot mini versiju: ${habit.smallVersion}`
+                              : `Mini-Version nutzen: ${habit.smallVersion}`}
+                          </span>
+                        </button>
+                      </div>
                     )}
 
                     {/* Special Display for Abstinence / Days in Clarity */}
@@ -551,7 +882,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>
                           {isCompletedToday
-                            ? isEn ? 'Done today' : isLv ? 'Šodien izdarīts' : 'Heute erledigt'
+                            ? isMiniToday
+                              ? isEn ? 'Mini done' : isLv ? 'Mini izpildīts' : 'Mini erledigt'
+                              : isEn ? 'Done today' : isLv ? 'Šodien izdarīts' : 'Heute erledigt'
                             : isEn ? 'Check off today' : isLv ? 'Atzīmēt šodien' : 'Heute abhaken'}
                         </span>
                       </button>
@@ -625,7 +958,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     {historyMode === '7days' ? (
                       <div className="flex items-center gap-1.5">
                         {past7Days.map(({ dateStr, weekdayName, isToday }) => {
-                          const done = habit.completedDates.includes(dateStr);
+                          const done = isHabitDoneOnDate(habit, dateStr);
+                          const miniDone = isHabitMiniDoneOnDate(habit, dateStr);
                           return (
                             <button
                               key={dateStr}
@@ -633,10 +967,28 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               onClick={() => handleToggleDateWithReward(habit, dateStr)}
                               className={`w-6 h-6 rounded-md flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer ${
                                 done
-                                  ? 'bg-[#2E4736] text-white shadow-xs'
+                                  ? miniDone
+                                    ? 'bg-[#5A7D65] text-white shadow-xs'
+                                    : 'bg-[#2E4736] text-white shadow-xs'
                                   : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                              title={`${dateStr} - ${done ? (isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt') : (isEn ? 'Quiet day' : isLv ? 'Mierīga diena' : 'Ruhiger Tag')}`}
+                              title={`${dateStr} - ${
+                                done
+                                  ? miniDone
+                                    ? isEn
+                                      ? 'Completed (Mini)'
+                                      : 'Erledigt (Mini)'
+                                    : isEn
+                                    ? 'Completed'
+                                    : isLv
+                                    ? 'Izpildīts'
+                                    : 'Erledigt'
+                                  : isEn
+                                  ? 'Quiet day'
+                                  : isLv
+                                  ? 'Mierīga diena'
+                                  : 'Ruhiger Tag'
+                              }`}
                             >
                               <span>{weekdayName}</span>
                             </button>
@@ -646,7 +998,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     ) : (
                       <div className="flex items-center gap-1 flex-wrap max-w-sm">
                         {past28Days.map(({ dateStr, dayNum, isToday }) => {
-                          const done = habit.completedDates.includes(dateStr);
+                          const done = isHabitDoneOnDate(habit, dateStr);
+                          const miniDone = isHabitMiniDoneOnDate(habit, dateStr);
                           return (
                             <button
                               key={dateStr}
@@ -654,10 +1007,28 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               onClick={() => handleToggleDateWithReward(habit, dateStr)}
                               className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] transition-all cursor-pointer ${
                                 done
-                                  ? 'bg-[#2E4736] text-white font-bold shadow-2xs'
+                                  ? miniDone
+                                    ? 'bg-[#5A7D65] text-white font-bold shadow-2xs'
+                                    : 'bg-[#2E4736] text-white font-bold shadow-2xs'
                                   : 'bg-stone-100 border border-stone-200/50 text-stone-400 hover:border-stone-300'
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                              title={`${dateStr} - ${done ? (isEn ? 'Practice done' : isLv ? 'Prakse izpildīta' : 'Praxis getan') : (isEn ? 'Quiet day (guilt-free)' : isLv ? 'Mierīga diena (bez vainas)' : 'Ruhiger Tag (schamfrei)')}`}
+                              title={`${dateStr} - ${
+                                done
+                                  ? miniDone
+                                    ? isEn
+                                      ? 'Practice done (Mini)'
+                                      : 'Praxis getan (Mini)'
+                                    : isEn
+                                    ? 'Practice done'
+                                    : isLv
+                                    ? 'Prakse izpildīta'
+                                    : 'Praxis getan'
+                                  : isEn
+                                  ? 'Quiet day (guilt-free)'
+                                  : isLv
+                                  ? 'Mierīga diena (bez vainas)'
+                                  : 'Ruhiger Tag (schamfrei)'
+                              }`}
                             >
                               {done ? '' : dayNum}
                             </button>
@@ -683,7 +1054,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       {/* Modal zum Anlegen / Bearbeiten */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
-          <div className="rooted-card w-full max-w-md p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="rooted-card w-full max-w-lg p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-[#DDD6C8]/60 bg-[#FAF7F2]">
               <h3 className="font-serif font-bold text-base text-[#1C261F]">
                 {editingHabit
@@ -878,6 +1249,293 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       <option value="weekdays">{isEn ? 'Weekdays only (Mon–Fri)' : isLv ? 'Tikai darba dienās' : 'Nur Wochentage (Mo–Fr)'}</option>
                       <option value="weekends">{isEn ? 'Weekends only' : isLv ? 'Tikai brīvdienās' : 'Nur Wochenende'}</option>
                     </select>
+                  </div>
+                </div>
+              )}
+
+              {/* #11 Implementation Intention (Time & Place) */}
+              <div className="space-y-2 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
+                  {isEn
+                    ? 'Time & Place (Implementation Intention)'
+                    : isLv
+                    ? 'Laiks un vieta'
+                    : 'Zeit & Ort (Implementation Intention)'}
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] text-[#556358] mb-1">
+                      {isEn ? 'Planned time (optional)' : isLv ? 'Plānotais laiks' : 'Geplante Uhrzeit (optional)'}
+                    </label>
+                    <input
+                      type="time"
+                      value={plannedTime}
+                      onChange={(e) => setPlannedTime(e.target.value)}
+                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#556358] mb-1">
+                      {isEn ? 'Place (optional)' : isLv ? 'Vieta' : 'Ort (optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={plannedPlace}
+                      onChange={(e) => setPlannedPlace(e.target.value)}
+                      placeholder={
+                        isEn ? 'e.g., Kitchen / Desk' : isLv ? 'piem., Virtuve' : 'z. B. Küche / Schreibtisch'
+                      }
+                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* #10 Habit Stacking (Anchor Habit or Moment) */}
+              <div className="space-y-2.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
+                  {isEn
+                    ? 'Habit Stacking (Anchor in daily flow)'
+                    : isLv
+                    ? 'Ieradumu sasaiste (Enkurs ikdienā)'
+                    : 'Habit Stacking (Anker im Alltag)'}
+                </label>
+                <div>
+                  <label className="block text-[11px] text-[#556358] mb-1">
+                    {isEn
+                      ? 'After existing routine (optional)'
+                      : isLv
+                      ? 'Pēc esošas rutīnas (neobl.)'
+                      : 'Nach bestehender Gewohnheit (optional)'}
+                  </label>
+                  <select
+                    value={anchorHabitId}
+                    onChange={(e) => setAnchorHabitId(e.target.value)}
+                    className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                  >
+                    <option value="">
+                      {isEn
+                        ? 'No routine linked'
+                        : isLv
+                        ? 'Nav piesaistītas rutīnas'
+                        : 'Nach bestehender Gewohnheit... (keine Auswahl)'}
+                    </option>
+                    {habits
+                      .filter(
+                        (candidate) =>
+                          candidate.id !== editingHabit?.id &&
+                          !wouldCreateAnchorCycle(
+                            habits,
+                            editingHabit?.id || 'new',
+                            candidate.id
+                          )
+                      )
+                      .map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          {candidate.title}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-[#556358] mb-1">
+                    {isEn
+                      ? 'Or after an everyday moment (optional)'
+                      : isLv
+                      ? 'Vai pēc ikdienas brīža (neobl.)'
+                      : 'Oder nach Moment im Alltag (optional)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={anchorMoment}
+                    onChange={(e) => setAnchorMoment(e.target.value)}
+                    placeholder={
+                      isEn
+                        ? 'e.g., After my first coffee'
+                        : isLv
+                        ? 'piem., Pēc pirmās kafijas'
+                        : 'oder nach Moment, z. B. Nach dem ersten Kaffee'
+                    }
+                    className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                  />
+                </div>
+
+                {(() => {
+                  const selectedAnchorHabit = anchorHabitId
+                    ? habitsById.get(anchorHabitId)
+                    : undefined;
+                  const previewAnchor = selectedAnchorHabit
+                    ? anchorMoment.trim()
+                      ? `${selectedAnchorHabit.title} (${anchorMoment.trim()})`
+                      : selectedAnchorHabit.title
+                    : anchorMoment.trim();
+                  if (!previewAnchor) return null;
+                  const previewTitle =
+                    title.trim() || (isEn ? '[Title]' : isLv ? '[Nosaukums]' : '[Titel]');
+                  return (
+                    <div className="p-2 rounded-lg bg-white border border-[#DDD6C8] text-[11px] font-medium text-[#2E4736] flex items-center gap-1.5">
+                      <Link2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {isEn
+                          ? `After ${previewAnchor}, I do ${previewTitle}`
+                          : isLv
+                          ? `Pēc ${previewAnchor} es daru ${previewTitle}`
+                          : `Nach ${previewAnchor} mache ich ${previewTitle}`}
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* #9 Editable Sub-steps */}
+              <div className="space-y-2.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
+                  {isEn
+                    ? 'Sub-steps (optional checklist)'
+                    : isLv
+                    ? 'Apakšsoļi (neobligāts saraksts)'
+                    : 'Teilschritte (optional)'}
+                </label>
+                <p className="text-[11px] text-[#556358]">
+                  {isEn
+                    ? 'Break down larger routines into small checkable steps.'
+                    : isLv
+                    ? 'Sadaliet lielākas rutīnas mazos atzīmējamos soļos.'
+                    : 'Zerlege größere Routinen in kleine abhakbare Schritte (z. B. 5 Outreach-Nachrichten).'}
+                </p>
+
+                {steps.length > 0 && (
+                  <div className="space-y-1.5">
+                    {steps.map((step, index) => (
+                      <div
+                        key={step.id}
+                        className="flex items-center gap-1.5 bg-white p-1.5 rounded-lg border border-[#DDD6C8]"
+                      >
+                        <span className="text-[10px] font-semibold text-[#556358] w-4 text-center font-tabular">
+                          {index + 1}.
+                        </span>
+                        <input
+                          type="text"
+                          value={step.title}
+                          onChange={(e) => handleRenameStepInModal(step.id, e.target.value)}
+                          className="flex-1 text-xs px-2 py-1 rounded border border-transparent focus:border-[#2E4736] focus:outline-none text-[#1C261F]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStepInModal(index, -1)}
+                          disabled={index === 0}
+                          className="p-1 text-[#556358] hover:text-[#1C261F] disabled:opacity-30 cursor-pointer"
+                          title={isEn ? 'Move up' : 'Nach oben'}
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveStepInModal(index, 1)}
+                          disabled={index === steps.length - 1}
+                          className="p-1 text-[#556358] hover:text-[#1C261F] disabled:opacity-30 cursor-pointer"
+                          title={isEn ? 'Move down' : 'Nach unten'}
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStepInModal(step.id)}
+                          className="p-1 text-[#556358] hover:text-red-600 cursor-pointer"
+                          title={t.delete}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newStepTitle}
+                    onChange={(e) => setNewStepTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddStepInModal();
+                      }
+                    }}
+                    placeholder={
+                      isEn
+                        ? 'Add a sub-step...'
+                        : isLv
+                        ? 'Pievienot soli...'
+                        : 'Neuen Teilschritt eingeben...'
+                    }
+                    className="rooted-input flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddStepInModal}
+                    className="px-3 py-1.5 rounded-lg bg-[#2E4736] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{isEn ? 'Add' : isLv ? 'Pievienot' : 'Hinzufügen'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* #12 2-Minute Rule (Small Version & Gentle Return Plan) */}
+              {routineType !== 'abstinence' && (
+                <div className="space-y-2.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
+                    {isEn
+                      ? '2-Minute Rule & Gentle Return'
+                      : isLv
+                      ? '2 minūšu likums un maiga atgriešanās'
+                      : '2-Minuten-Regel & Sanfter Wiedereinstieg'}
+                  </label>
+                  <div>
+                    <label className="block text-[11px] text-[#556358] mb-1">
+                      {isEn
+                        ? '2-minute mini-version for low-energy days (optional)'
+                        : isLv
+                        ? '2 minūšu mini versija grūtām dienām (neobl.)'
+                        : '2-Minuten-Mini-Version für schwere Tage (optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={smallVersion}
+                      onChange={(e) => setSmallVersion(e.target.value)}
+                      placeholder={
+                        isEn
+                          ? 'e.g., 3 conscious breaths / 1 outreach message'
+                          : isLv
+                          ? 'piem., 3 apzinātas elpas'
+                          : 'z. B. 3 bewusste Atemzüge / 1 kurze Nachricht'
+                      }
+                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#556358] mb-1">
+                      {isEn
+                        ? 'Gentle return plan after a pause (optional)'
+                        : isLv
+                        ? 'Maigas atgriešanās plāns pēc pauzes (neobl.)'
+                        : 'Sanfter Wiedereinstieg nach einer Pause (optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={returnPlan}
+                      onChange={(e) => setReturnPlan(e.target.value)}
+                      placeholder={
+                        isEn
+                          ? 'e.g., Start tomorrow with the 2-minute version without self-blame'
+                          : isLv
+                          ? 'piem., Rīt atsākt ar mini versiju bez pārmetumiem'
+                          : 'z. B. Morgen ohne Vorwurf mit der Mini-Version wieder einsteigen'
+                      }
+                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                    />
                   </div>
                 </div>
               )}

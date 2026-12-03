@@ -44,7 +44,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedLevel, setSelectedLevel] = useState<1 | 2>(currentLevel);
-  const [planType, setPlanType] = useState<'lasse' | 'custom'>('lasse');
   const [selectedHabitIds, setSelectedHabitIds] = useState<Set<string>>(() => {
     const templates = getResetHabitTemplates(language);
     // By default, select habits appropriate for selectedLevel
@@ -60,17 +59,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 
   const habitTemplates = getResetHabitTemplates(language);
   const resetCommitmentTemplates = getResetCommitments(language);
-
-  const applyHabitSelectionForPlan = (plan: 'lasse' | 'custom', lvl: 1 | 2) => {
-    setPlanType(plan);
-    const updated = new Set<string>();
-    habitTemplates.forEach((t) => {
-      if (t.minLevel <= lvl) {
-        updated.add(t.id);
-      }
-    });
-    setSelectedHabitIds(updated);
-  };
 
   const handleLevelChange = (newLevel: 1 | 2) => {
     setSelectedLevel(newLevel);
@@ -91,8 +79,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       next.add(id);
     }
     setSelectedHabitIds(next);
-    // Switching to custom plan when manually deselecting/selecting
-    setPlanType('custom');
   };
 
   const handleFinish = () => {
@@ -133,30 +119,30 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       ? '10 dienu pašvadības resets'
       : '10-Day Self-Leadership Reset',
     kickoffSubtitle: isDe
-      ? 'Auftakt & bestätigte Einrichtung'
+      ? 'Gemeinsames Minimum & persönlicher Plan'
       : isLv
-      ? 'Starts un apstiprinātā struktūra'
-      : 'Kickoff & verified setup',
+      ? 'Kopīgais minimums un personīgais plāns'
+      : 'Shared minimum & personal plan',
     step1Title: isDe
       ? '1. Der gemeinsame Rahmen'
       : isLv
       ? '1. Kopīgais rāmis'
       : '1. The Shared Framework',
     step1Desc: isDe
-      ? 'Ein Programm für alle: 10 aktive Tage über 2 Wochen, Samstag Lockerungsoption, Sonntag Männerkreis.'
+      ? 'Ein Programm für alle: 10 aktive Tage über 2 Wochen, täglicher WhatsApp-Check-in, Samstag Lockerungsoption, Sonntag Männerkreis.'
       : isLv
-      ? 'Viena programma visiem: 10 aktīvas dienas 2 nedēļās, sestdien atslodze, svētdien vīru aplis.'
-      : 'One united program: 10 active days over 2 weeks, Saturday loosening option, Sunday men’s circle.',
+      ? 'Viena programma visiem: 10 aktīvas dienas 2 nedēļās, ikdienas WhatsApp čekins, sestdien atslodze, svētdien vīru aplis.'
+      : 'One united program: 10 active days over 2 weeks, daily WhatsApp check-in, Saturday loosening option, Sunday men’s circle.',
     step2Title: isDe
-      ? '2. Standard & Plan wählen'
+      ? '2. Gemeinsames Minimum & Plan'
       : isLv
-      ? '2. Standarts & Plāna izvēle'
-      : '2. Choose Standard & Plan',
+      ? '2. Kopīgais minimums & Plāns'
+      : '2. Shared Minimum & Plan',
     step2Desc: isDe
-      ? 'Übernimm Lasses erprobte Vorlage oder passe die Gewohnheiten frei an dein Leben an.'
+      ? 'Starte mit dem gemeinsamen Minimum für alle oder ergänze freiwillig Bausteine für deinen persönlichen Plan.'
       : isLv
-      ? 'Pārņem Lasses pārbaudītos standartus vai pielāgo tos brīvi savam ritmam.'
-      : 'Adopt Lasse’s proven standards or adapt the routines to fit your life reality.',
+      ? 'Sāc ar kopīgo minimumu visiem vai brīvprātīgi pievieno sava personīgā plāna elementus.'
+      : 'Start with the shared minimum for everyone or voluntarily add optional modules for your personal plan.',
     step3Title: isDe
       ? '3. Prüfen, Schützen & Starten'
       : isLv
@@ -196,7 +182,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   {t.modalTitle}
                 </span>
                 <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                  {isDe ? 'Dauerhaft' : isLv ? 'Pastāvīgi' : 'Evergreen'}
+                  {isDe ? 'Dezember-Mischung' : isLv ? 'Decembra modelis' : 'December Mix'}
                 </span>
               </div>
               <p className="text-[11px] text-[#556358]">{t.kickoffSubtitle}</p>
@@ -263,18 +249,18 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <div className="space-y-0.5 flex-1">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Mo–Fr: 10 aktive Tage' : isLv ? 'Pr–Pk: 10 aktīvas dienas' : 'Mon–Fri: 10 Active Days'}
+                        {isDe ? 'Mo–Fr: 10 aktive Reset-Tage' : isLv ? 'Pr–Pk: 10 aktīvas dienas' : 'Mon–Fri: 10 Active Reset Days'}
                       </h4>
                       <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#2E4736]">
-                        {isDe ? 'Fokus' : isLv ? 'Fokuss' : 'Focus'}
+                        {isDe ? 'Minimum' : isLv ? 'Minimums' : 'Minimum'}
                       </span>
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? '10 aktive Tage verteilt auf 2 Arbeitswochen. Täglicher Check-in in der Gruppe (Text, Audio oder Video frei wählbar; kein Zwang zu intimen Details).'
+                        ? '10 aktive Tage über 2 Wochen. Täglicher Gruppen-Check-in in der WhatsApp-Gruppe (Text, Sprache, Video oder in einem stattfindenden Call – Tiefe und Video sind freiwillig, keine Skool-Pflicht).'
                         : isLv
-                        ? '10 aktīvas dienas divās darba nedēļās. Ikdienas čekins grupā (teksts, audio vai video pēc izvēles; nekādas intīmas detaļas nav obligātas).'
-                        : '10 active days across two work weeks. Daily brotherhood check-in (text, audio, or video at your choice; zero obligation for intimate details).'}
+                        ? '10 aktīvas dienas divās darba nedēļās. Ikdienas čekins WhatsApp grupā (teksts, balss, video vai zvana laikā — dziļums un video ir brīvprātīgi, bez Skool spiediena).'
+                        : '10 active days across two work weeks. Daily check-in in the WhatsApp group (text, voice, video, or during a live call — depth and video are voluntary, no Skool obligation).'}
                     </p>
                   </div>
                 </div>
@@ -295,10 +281,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Morgens darf jeder eine persönliche Verzichtsregel wählen und für Samstag bewusst lockern. Die Wahl wird vertraulich in der Brotherhood geteilt.'
+                        ? 'Samstags darf eine persönliche oder gemeinsame Verzichtssache bewusst gelockert und vertraulich in der Gruppe geteilt werden.'
                         : isLv
-                        ? 'No rīta katrs drīkst izvēlēties vienu atturības noteikumu un to sestdienai apzināti atslābināt. Izvēle paliek konfidenciāla Brotherhood iekšienē.'
-                        : 'In the morning, choose one personal fasting rule to consciously loosen for Saturday. Shared confidentially within brotherhood.'}
+                        ? 'Sestdien drīkst apzināti atslābināt vienu personīgo vai kopīgo atturības lietu un padalīties ar to grupā.'
+                        : 'On Saturday, one personal or shared abstinence item may be consciously loosened and shared confidentially within the group.'}
                     </p>
                   </div>
                 </div>
@@ -319,10 +305,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     </div>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Verzichtsregeln gelten wieder; Rituale sind freiwillig. Sonntagabend findet der Online-Männerkreis statt.'
+                        ? 'Sonntag gelten die Verzichtsregeln wieder; tägliche Rituale sind freiwillig. Abends findet der Online-Männerkreis statt.'
                         : isLv
-                        ? 'Atturības noteikumi atkal ir spēkā; rituāli ir brīvprātīgi. Svētdienas vakarā notiek tiešsaistes vīru aplis.'
-                        : 'Abstinence rules apply again; daily rituals voluntary. Sunday evening hosts the online men’s circle.'}
+                        ? 'Svētdien atturības noteikumi atkal ir spēkā; rituāli ir brīvprātīgi. Vakarā notiek tiešsaistes vīru aplis.'
+                        : 'On Sunday, abstinence rules apply again; daily rituals are voluntary. Sunday evening hosts the online men’s circle.'}
                     </p>
                   </div>
                 </div>
@@ -350,9 +336,9 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
             </div>
           )}
 
-          {/* STEP 2: LASSES STANDARDS VS PERSÖNLICHER PLAN & LEVEL */}
+          {/* STEP 2: GEMEINSAMES MINIMUM VS PERSÖNLICHER PLAN */}
           {step === 2 && (
-            <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="space-y-3.5 animate-in fade-in duration-200">
               <div className="text-center space-y-1">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF0EB] text-[#2E4736] rounded-full text-[11px] font-semibold">
                   <Shield className="w-3.5 h-3.5" />
@@ -360,130 +346,140 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Wie möchtest du starten?'
+                    ? 'Gemeinsames Minimum & Optionale Vertiefung'
                     : isLv
-                    ? 'Kā vēlies sākt?'
-                    : 'How do you want to start?'}
+                    ? 'Kopīgais minimums un izvēles padziļinājums'
+                    : 'Shared Minimum & Optional Deepening'}
                 </h3>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {t.step2Desc}
                 </p>
               </div>
 
-              {/* Plan-Wahl: Lasses Standards vs Persönlich */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => applyHabitSelectionForPlan('lasse', selectedLevel)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                    planType === 'lasse'
-                      ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
-                      : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <Flame className="w-4 h-4 text-amber-700" />
-                      <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Lasses Standards' : isLv ? 'Lasses standarti' : 'Lasse’s Standards'}
-                      </span>
-                    </div>
-                    {planType === 'lasse' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
-                  </div>
-                  <span className="text-[9px] uppercase font-bold tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded inline-block mb-1">
-                    {isDe ? 'Bewährte Vorlage' : isLv ? 'Pārbaudīta sagatave' : 'Proven Template'}
-                  </span>
-                  <p className="text-[10px] text-stone-600 leading-tight">
+              {/* Übersicht: Das Gemeinsame Minimum (Basis für alle) */}
+              <div className="p-3.5 rounded-2xl bg-white border border-[#DDD6C8] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#2E4736] uppercase tracking-wider">
                     {isDe
-                      ? '2×15 Min. Stille, Morgenseiten, bewusste Abstinenz und Tagesimpuls direkt übernommen.'
+                      ? 'Gemeinsames Minimum (für alle aktiven Tage)'
                       : isLv
-                      ? '2×15 min klusums, rīta lappuses, apzināta atturība un dienas impulss jau atlasīti.'
-                      : '2×15 min stillness, morning pages, Clean Shield and daily impulse pre-selected.'}
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlanType('custom')}
-                  className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                    planType === 'custom'
-                      ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
-                      : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-1.5">
-                      <HeartHandshake className="w-4 h-4 text-[#2E4736]" />
-                      <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal Plan'}
-                      </span>
-                    </div>
-                    {planType === 'custom' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
-                  </div>
-                  <span className="text-[9px] uppercase font-bold tracking-wider text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded inline-block mb-1">
-                    {isDe ? 'Volle Freiheit' : isLv ? 'Pilna brīvība' : 'Full Autonomy'}
+                      ? 'Kopīgais minimums (visām aktīvajām dienām)'
+                      : 'Shared Minimum (for all active days)'}
                   </span>
-                  <p className="text-[10px] text-stone-600 leading-tight">
-                    {isDe
-                      ? 'Wähle im nächsten Schritt deine eigenen Gewohnheiten passend zu deinem Alltag.'
-                      : isLv
-                      ? 'Nākamajā solī izvēlies ieradumus, kas der tavai ikdienai.'
-                      : 'Freely pick and customize habits in the next step to match your rhythm.'}
-                  </p>
-                </button>
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#2E4736]">
+                    {isDe ? 'Verbindliche Basis' : isLv ? 'Pamats visiem' : 'Core Base'}
+                  </span>
+                </div>
+                <ul className="space-y-1.5 text-[11px] text-stone-700 leading-snug">
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{isDe ? '2× 15 Min Meditation/Stille:' : isLv ? '2× 15 min meditācija/klusums:' : '2× 15 min Meditation/Stillness:'}</strong>{' '}
+                      {isDe ? '15 Min morgens & 15 Min abends (Form darf sanft sein).' : isLv ? '15 min no rīta un 15 min vakarā (forma drīkst būt saudzīga).' : '15 min morning & 15 min evening (form may be gentle).'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{isDe ? 'Morning Pages jeden Morgen:' : isLv ? 'Morning Pages katru rītu:' : 'Morning Pages every morning:'}</strong>{' '}
+                      {isDe ? 'Frei schreiben ohne Schönheitsdruck (3 Seiten als Empfehlung, 1 kurze Seite als sanfte Form).' : isLv ? 'Brīvi rakstīt bez perfekcionisma (ieteicamas 3 lappuses vai 1 īsa lappuse saudzīgā formā).' : 'Write freely without needing to make it pretty (3 pages recommended, 1 short page as gentle form).'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{isDe ? 'Kurzer Abend-Rückblick (3 Fragen):' : isLv ? 'Īss vakara atskats (3 jautājumi):' : 'Brief Evening Review (3 questions):'}</strong>{' '}
+                      {isDe ? '1. Wie fühle ich mich gerade? · 2. Wofür bin ich dankbar? · 3. Was habe ich heute gelernt?' : isLv ? '1. Kā es šobrīd jūtos? · 2. Par ko es esmu pateicīgs? · 3. Ko es šodien iemācījos?' : '1. How am I feeling right now? · 2. What am I grateful for? · 3. What did I learn today?'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{isDe ? 'Täglicher Check-in in der WhatsApp-Gruppe:' : isLv ? 'Ikdienas čekins WhatsApp grupā:' : 'Daily WhatsApp Group Check-in:'}</strong>{' '}
+                      {isDe ? 'Text, Sprache, Video oder im Call (Tiefe & Video freiwillig, keine Skool-Pflicht).' : isLv ? 'Teksts, balss, video vai zvana laikā (dziļums un video brīvprātīgi).' : 'Text, voice, video, or in a live call (depth & video voluntary, no Skool obligation).'}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
+                    <span>
+                      <strong>{isDe ? 'Schlanke Stimulationsgrenze (Clean Shield):' : isLv ? 'Kopīgā stimulu robeža (Clean Shield):' : 'Lean Stimulus Boundary (Clean Shield):'}</strong>{' '}
+                      {isDe ? 'Kein Pornokonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial ausgenommen, Musik erlaubt.' : isLv ? 'Bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un Reels/Shorts/TikTok; bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums, mūzika atļauta.' : 'No porn; no private social media scrolling or short-form videos (Reels/Shorts/TikTok); no entertainment streaming or video games. Work & course material exempt, music allowed.'}
+                    </span>
+                  </li>
+                </ul>
               </div>
 
-              {/* Level-Wahl (Level 1 vs Level 2) */}
-              <div className="space-y-2 pt-2">
+              {/* Auswahl: Gemeinsames Minimum (Basis für alle) vs Minimum + Persönlicher Plan */}
+              <div className="space-y-2 pt-1">
                 <div className="text-xs font-bold text-stone-700">
-                  {isDe ? 'Intensitätsstufe:' : isLv ? 'Intensitātes līmenis:' : 'Intensity Level:'}
+                  {isDe ? 'Wähle deinen Start-Umfang:' : isLv ? 'Izvēlies savu sākuma apjomu:' : 'Choose your starting scope:'}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleLevelChange(1)}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                       selectedLevel === 1
-                        ? 'border-[#2E4736] bg-[#FAF7F2] shadow-2xs'
-                        : 'border-[#DDD6C8] bg-white opacity-70'
+                        ? 'border-[#2E4736] bg-[#EAF0EB]/90 shadow-xs'
+                        : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Stufe 1 (Kern)' : isLv ? '1. līmenis (pamats)' : 'Level 1 (Core)'}
-                      </span>
-                      {selectedLevel === 1 && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-1.5">
+                        <Flame className="w-4 h-4 text-[#2E4736]" />
+                        <span className="text-xs font-bold text-[#1C261F]">
+                          {isDe
+                            ? 'Gemeinsames Minimum (Basis für alle)'
+                            : isLv
+                            ? 'Kopīgais minimums (Pamats visiem)'
+                            : 'Shared Minimum (Base for All)'}
+                        </span>
+                      </div>
+                      {selectedLevel === 1 && <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />}
                     </div>
+                    <span className="text-[9px] uppercase font-bold tracking-wider text-[#2E4736] bg-emerald-100 px-1.5 py-0.2 rounded inline-block mb-1">
+                      {isDe ? 'Empfohlener Standard' : isLv ? 'Ieteicamais pamats' : 'Recommended Default'}
+                    </span>
                     <p className="text-[10px] text-stone-600 leading-tight">
                       {isDe
-                        ? 'Fundament: Stille, Morgenseiten, bewusste Abstinenz.'
+                        ? '2×15 Min Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & gemeinsame Stimulationsgrenze — ohne Zusatzballast.'
                         : isLv
-                        ? 'Pamats: klusums, rīta lappuses, apzināta atturība.'
-                        : 'Foundation: stillness, morning pages, clean shield.'}
+                        ? '2×15 min klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un kopīgā stimulu robeža.'
+                        : '2×15 min stillness, Morning Pages, 3 evening questions, WhatsApp check-in & shared stimulus boundary.'}
                     </p>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleLevelChange(2)}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                       selectedLevel === 2
-                        ? 'border-[#8E644D] bg-[#FAF7F2] shadow-2xs'
-                        : 'border-[#DDD6C8] bg-white opacity-70'
+                        ? 'border-[#8E644D] bg-[#FAF7F2] shadow-xs'
+                        : 'border-[#DDD6C8] bg-white hover:border-[#BFD4C3]'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Stufe 2 (Vertieft)' : isLv ? '2. līmenis (dziļāks)' : 'Level 2 (Deepened)'}
-                      </span>
-                      {selectedLevel === 2 && <Check className="w-3.5 h-3.5 text-[#8E644D]" />}
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-1.5">
+                        <HeartHandshake className="w-4 h-4 text-[#8E644D]" />
+                        <span className="text-xs font-bold text-[#1C261F]">
+                          {isDe
+                            ? 'Minimum + Persönlicher Plan (Optionale Vertiefung)'
+                            : isLv
+                            ? 'Minimums + Personīgais plāns (Izvēles)'
+                            : 'Minimum + Personal Plan (Optional Deepening)'}
+                        </span>
+                      </div>
+                      {selectedLevel === 2 && <Check className="w-3.5 h-3.5 text-[#8E644D] shrink-0" />}
                     </div>
+                    <span className="text-[9px] uppercase font-bold tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded inline-block mb-1">
+                      {isDe ? 'Freiwillige Bausteine' : isLv ? 'Brīvprātīgi elementi' : 'Optional Modules'}
+                    </span>
                     <p className="text-[10px] text-stone-600 leading-tight">
                       {isDe
-                        ? '+ Kaltes Wasser, bildschirmfreier Abend, Ernährung.'
+                        ? 'Ergänze optional: Alkohol-/Zuckerverzicht, Kälte, Digital Sunset, Lesen, Bewegung, Buddy-Kontakt, weniger Koffein/Nikotin — nur wenn es trägt und sicher ist.'
                         : isLv
-                        ? '+ Auksts ūdens, vakars bez ekrāna, uzturs.'
-                        : '+ Cold water, screen-free evening, clean fuel.'}
+                        ? 'Pievieno pēc izvēles: atteikšanos no alkohola/cukura, aukstu ūdeni, vakaru bez ekrāna, lasīšanu, kustību vai Buddy kontaktu — ja tas ir droši.'
+                        : 'Optionally add: no alcohol/sugar, cold water, Digital Sunset, reading, movement, buddy check-in, less caffeine/nicotine — only if supportive and safe.'}
                     </p>
                   </button>
                 </div>
@@ -516,10 +512,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 <div className="text-xs font-bold text-stone-700 flex items-center justify-between">
                   <span>
                     {isDe
-                      ? 'Ausgewählte Reset-Gewohnheiten:'
+                      ? 'Ausgewählte Reset-Bausteine (einzeln anpassbar):'
                       : isLv
-                      ? 'Izvēlētie reset ieradumi:'
-                      : 'Selected Reset Habits:'}
+                      ? 'Izvēlētie reset elementi (individuāli pielāgojami):'
+                      : 'Selected Reset Modules (individually customizable):'}
                   </span>
                   <span className="text-[10px] text-stone-500 font-normal">
                     {selectedHabitIds.size} {isDe ? 'ausgewählt' : isLv ? 'izvēlēti' : 'selected'}
@@ -553,13 +549,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                             <h4 className="text-xs font-bold text-[#1C261F] truncate">
                               {template.title}
                             </h4>
-                            {template.minLevel === 2 && (
-                              <span className="text-[8px] font-semibold px-1 py-0.2 rounded bg-amber-100 text-amber-800">
-                                {isDe ? 'Stufe 2' : isLv ? '2. līm.' : 'L2'}
+                            {template.minLevel === 1 ? (
+                              <span className="text-[8px] font-semibold px-1.5 py-0.2 rounded bg-emerald-100 text-[#2E4736] shrink-0">
+                                {isDe ? 'Minimum' : isLv ? 'Minimums' : 'Minimum'}
+                              </span>
+                            ) : (
+                              <span className="text-[8px] font-semibold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 shrink-0">
+                                {isDe ? 'Persönlicher Plan (Optional)' : isLv ? 'Personīgais plāns (Izvēles)' : 'Personal Plan (Optional)'}
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-stone-600 leading-tight pl-5.5 line-clamp-1">
+                          <p className="text-[10px] text-stone-600 leading-tight pl-5.5 line-clamp-2">
                             {template.description}
                           </p>
                         </div>
@@ -590,10 +590,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   </span>
                   <div className="text-xs font-bold text-[#1C261F] flex-1">
                     {isDe
-                      ? 'Kernversprechen: 10 Tage radikale Ehrlichkeit'
+                      ? 'Kernversprechen: Gemeinsames Minimum & ehrliche Selbstführung'
                       : isLv
-                      ? 'Galvenā apņemšanās: 10 dienas radikāla godīguma'
-                      : 'Core Commitment: 10 Days Radical Honesty'}
+                      ? 'Galvenā apņemšanās: Kopīgais minimums & godīga pašvadība'
+                      : 'Core Commitment: Shared Minimum & Honest Self-Leadership'}
                   </div>
                 </div>
               </div>
@@ -604,10 +604,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                   <Shield className="w-3.5 h-3.5 text-[#2E4736]" />
                   <span>
                     {isDe
-                      ? 'Deine Routinen bleiben'
+                      ? 'Deine Routinen & Schutzgrenzen'
                       : isLv
-                      ? 'Tavas rutīnas paliek'
-                      : 'Your routines stay'}
+                      ? 'Tavas rutīnas un drošības robežas'
+                      : 'Your routines & safety boundaries'}
                   </span>
                 </div>
                 <ul className="space-y-1 text-[11px] text-stone-700 leading-snug">
@@ -625,20 +625,20 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Medizinische Grenze: Verschriebene Medikamente nicht eigenmächtig absetzen; kein unbegleiteter Entzug.'
+                        ? 'Gesundheit: Keine Heilversprechen, keine eigenmächtigen Medikamenten-Änderungen, kein gefährlicher Kaltentzug.'
                         : isLv
-                        ? 'Medicīniskā robeža: izrakstītās zāles nemainīt pašam; nekāda neuzraudzīta atmešana.'
-                        : 'Medical boundary: Never alter medication independently; no unsupervised withdrawal.'}
+                        ? 'Veselība: nekādu dziedināšanas solījumu, izrakstītās zāles nemainīt pašam, nekādas bīstamas straujas atmešanas.'
+                        : 'Health: No healing claims, never alter prescribed medication independently, no dangerous cold-turkey withdrawal.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Keine automatischen Posts an Skool und kein Videozwang. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert.'
+                        ? 'Täglicher Check-in in der WhatsApp-Gruppe (Tiefe und Video freiwillig, keine Skool-Pflicht, keine automatischen Posts).'
                         : isLv
-                        ? 'Nav automātisku ierakstu Skool un nav video spiediena. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte).'
-                        : 'No automatic posts to Skool, and no pressure to be on video. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt).'}
+                        ? 'Ikdienas čekins WhatsApp grupā (dziļums un video brīvprātīgi, bez Skool pienākuma, nav automātisku ierakstu).'
+                        : 'Daily check-in in the WhatsApp group (depth and video voluntary, no Skool obligation, no automatic posts).'}
                     </span>
                   </li>
                 </ul>
