@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { RootedState, SupabaseSettings } from '../types';
+import { isGuestSyncKey } from './storage';
 
 let cachedClient: SupabaseClient | null = null;
 let cachedKey = '';
@@ -57,6 +58,106 @@ export function getSupabaseClient(settings?: SupabaseSettings): SupabaseClient |
   }
 }
 
+/** Muss exakt dem Header in supabase/schema.sql entsprechen (PostgREST schreibt Header klein). */
+const ROOTED_SYNC_KEY_HEADER = 'x-rooted-sync-key';
+
+let guestClient: SupabaseClient | null = null;
+let guestClientKey = '';
+
+function getGuestSyncClient(url: string, anonKey: string, guestKey: string): SupabaseClient {
+  const cacheKey = `${url}:::${anonKey}:::${guestKey}`;
+  if (guestClient && guestClientKey === cacheKey) {
+    return guestClient;
+  }
+
+  guestClient = createClient(url, anonKey, {
+    global: {
+      headers: { [ROOTED_SYNC_KEY_HEADER]: guestKey },
+    },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  guestClientKey = cacheKey;
+  return guestClient;
+}
+
+type SyncAccess =
+  | { ok: true; client: SupabaseClient; rowId: string; mode: 'user' | 'guest' }
+  | { ok: false; message: string };
+
+/**
+ * Angemeldete Konten schreiben immer `user_<auth.uid>`, auch wenn im State noch
+ * ein alter Gast-Schlüssel steht. Gäste müssen eine unguessable guest_-ID mitschicken.
+ * getSession() vor dem ersten Request, damit das User-JWT an der Data API ankommt
+ * (ohne JWT läuft der Request als anon und user_-Zeilen bleiben gesperrt).
+ */
+async function resolveSyncAccess(settings?: SupabaseSettings): Promise<SyncAccess> {
+  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(settings);
+
+  if (!url || !anonKey) {
+    return { ok: false, message: 'Supabase URL oder Anon Key fehlen.' };
+  }
+
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { ok: false, message: 'Supabase Client konnte nicht erstellt werden.' };
+  }
+
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) {
+    return { ok: false, message: `Sitzung konnte nicht gelesen werden: ${sessionError.message}` };
+  }
+
+  const userId = sessionData.session?.user?.id;
+  if (userId) {
+    return { ok: true, client, rowId: `user_${userId}`, mode: 'user' };
+  }
+
+  const key = syncKey.trim();
+  if (!key) {
+    return { ok: false, message: 'Kein Sync-Schlüssel vorhanden. Bitte anmelden oder eine Gast-ID würfeln.' };
+  }
+
+  if (!isGuestSyncKey(key)) {
+    return {
+      ok: false,
+      message:
+        'Gast-Sync braucht eine neu gewürfelte Gast-ID (guest_ und 43 Zeichen). Bitte in den Einstellungen „Neue Gast-ID würfeln“ oder mit einem Konto anmelden.',
+    };
+  }
+
+  return {
+    ok: true,
+    client: getGuestSyncClient(url, anonKey, key),
+    rowId: key,
+    mode: 'guest',
+  };
+}
+
+function describeTableError(
+  error: { code?: string; message: string },
+  mode: 'user' | 'guest',
+  fallbackPrefix = 'Supabase meldet'
+): string {
+  if (error.code === '42P01') {
+    return 'Tabelle "rooted_sync" fehlt in Supabase. Bitte das SQL aus supabase/schema.sql im SQL Editor ausführen.';
+  }
+  if (error.code === '42501') {
+    return permissionDeniedMessage(mode);
+  }
+  return `${fallbackPrefix}: ${error.message}${error.code ? ` (Code: ${error.code})` : ''}`;
+}
+
+function permissionDeniedMessage(mode: 'user' | 'guest'): string {
+  if (mode === 'guest') {
+    return 'Berechtigung fehlt (42501): Diese Gast-ID darf die Zeile nicht schreiben. Bitte dieselbe gewürfelte Gast-ID verwenden oder eine neue würfeln.';
+  }
+  return 'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an, damit der Sync auf user_<deine User-ID> schreibt. Falls die Meldung bleibt, das SQL aus supabase/schema.sql im SQL Editor ausführen.';
+}
+
 /**
  * Testet die Verbindung zur Supabase-Tabelle `rooted_sync`
  */
@@ -76,41 +177,51 @@ export async function testSupabaseConnection(
       return { success: false, message: 'Der Supabase Anon Key darf nicht leer sein.' };
     }
 
-    const testClient = createClient(cleanUrl, cleanKey, {
-      auth: { persistSession: false },
-    });
+    const settings: SupabaseSettings = {
+      url: cleanUrl,
+      anonKey: cleanKey,
+      syncKey: syncKey.trim(),
+      connected: false,
+    };
+    const access = await resolveSyncAccess(settings);
 
-    // Testabfrage auf die Tabelle rooted_sync
-    const query = testClient.from('rooted_sync').select('id, updated_at');
-    const { data, error } = syncKey.trim()
-      ? await query.eq('id', syncKey.trim()).limit(1)
-      : await query.limit(1);
-
-    if (error) {
-      if (error.code === '42P01') {
+    if (!access.ok) {
+      const key = syncKey.trim();
+      if (!key) {
+        const client = getSupabaseClient(settings);
+        if (!client) {
+          return { success: false, message: access.message };
+        }
+        const { error } = await client.from('rooted_sync').select('id').limit(1);
+        if (error) {
+          return { success: false, message: describeTableError(error, 'user') };
+        }
         return {
-          success: false,
-          message:
-            'Tabelle "rooted_sync" wurde noch nicht erstellt. Bitte führe das SQL-Skript im Supabase SQL Editor aus.',
+          success: true,
+          message: 'Verbindung erfolgreich. Tabelle erreichbar. Zum Sync anmelden oder eine Gast-ID würfeln.',
         };
       }
-      if (error.code === '42501') {
-        return {
-          success: false,
-          message:
-            'Berechtigungsfehler (42501): Zugriff durch Row-Level Security (RLS) verweigert. Bitte melde dich mit deinem Konto an oder prüfe die RLS-Richtlinien in Supabase.',
-        };
-      }
-      return {
-        success: false,
-        message: `Supabase meldet: ${error.message} (Code: ${error.code})`,
-      };
+      return { success: false, message: access.message };
     }
 
-    const foundText = data && data.length > 0 ? ' (Bestehender Spielstand gefunden)' : ' (Bereit für ersten Sync)';
+    const { data, error } = await access.client
+      .from('rooted_sync')
+      .select('id')
+      .eq('id', access.rowId)
+      .limit(1);
+
+    if (error) {
+      return { success: false, message: describeTableError(error, access.mode) };
+    }
+
+    const foundText = data && data.length > 0 ? ' Bestehender Spielstand gefunden.' : ' Bereit für den ersten Sync.';
+    const who =
+      access.mode === 'user'
+        ? 'Konto-Sync prüft nur die eigene Zeile.'
+        : 'Gast-Sync prüft nur diese eine Gast-ID.';
     return {
       success: true,
-      message: `Verbindung erfolgreich hergestellt!${foundText}`,
+      message: `Verbindung erfolgreich.${foundText} ${who}`,
     };
   } catch (err: unknown) {
     const error = err as Error;
@@ -127,51 +238,36 @@ export async function testSupabaseConnection(
 export async function uploadStateToSupabase(
   state: RootedState
 ): Promise<{ success: boolean; message: string; timestamp?: string }> {
-  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(state.supabaseSettings);
-
-  if (!url || !anonKey) {
-    return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
-  }
-
-  if (!syncKey || !syncKey.trim()) {
-    return { success: false, message: 'Kein Sync-Schlüssel vorhanden. Bitte anmelden oder Schlüssel festlegen.' };
-  }
-
-  const client = getSupabaseClient(state.supabaseSettings);
-  if (!client) {
-    return { success: false, message: 'Supabase Client konnte nicht erstellt werden.' };
+  const access = await resolveSyncAccess(state.supabaseSettings);
+  if (!access.ok) {
+    return { success: false, message: access.message };
   }
 
   try {
     const nowIso = new Date().toISOString();
+    const stateForCloud: RootedState =
+      access.mode === 'user'
+        ? {
+            ...state,
+            supabaseSettings: {
+              ...(state.supabaseSettings || { connected: true }),
+              syncKey: access.rowId,
+            },
+          }
+        : state;
 
-    // Bereinigter State für die Cloud (ohne redundante Riesen-Caches)
     const payload = {
-      id: syncKey,
-      state_data: state,
+      id: access.rowId,
+      state_data: stateForCloud,
       updated_at: nowIso,
     };
 
-    const { error } = await client
+    const { error } = await access.client
       .from('rooted_sync')
       .upsert(payload, { onConflict: 'id' });
 
     if (error) {
-      if (error.code === '42501') {
-        return {
-          success: false,
-          message:
-            'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an, um deinen persönlichen Speicherbereich zu synchronisieren.',
-        };
-      }
-      if (error.code === '42P01') {
-        return {
-          success: false,
-          message:
-            'Tabelle "rooted_sync" fehlt in Supabase. Bitte SQL-Skript im Supabase SQL-Editor ausführen.',
-        };
-      }
-      return { success: false, message: `Upload fehlgeschlagen: ${error.message}` };
+      return { success: false, message: describeTableError(error, access.mode, 'Upload fehlgeschlagen') };
     }
 
     return {
@@ -204,36 +300,26 @@ export async function fetchStateFromSupabase(
     settings = syncKeyOrSettings;
   }
 
-  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(settings);
-
-  if (!url || !anonKey) {
-    return { success: false, message: 'Supabase URL oder Anon Key fehlen.' };
-  }
-
-  if (!syncKey || !syncKey.trim()) {
-    return { success: false, message: 'Kein Sync-Schlüssel angegeben.' };
-  }
-
-  const client = getSupabaseClient(settings);
-  if (!client) {
-    return { success: false, message: 'Supabase Client nicht verfügbar.' };
+  const access = await resolveSyncAccess(settings);
+  if (!access.ok) {
+    return { success: false, message: access.message };
   }
 
   try {
-    const { data, error } = await client
+    const { data, error } = await access.client
       .from('rooted_sync')
       .select('state_data, updated_at')
-      .eq('id', syncKey)
+      .eq('id', access.rowId)
       .maybeSingle();
 
     if (error) {
-      return { success: false, message: `Download fehlgeschlagen: ${error.message}` };
+      return { success: false, message: describeTableError(error, access.mode, 'Download fehlgeschlagen') };
     }
 
     if (!data || !data.state_data) {
       return {
         success: false,
-        message: `In Supabase wurde noch kein Datensatz mit dem Schlüssel "${syncKey}" gefunden.`,
+        message: 'In Supabase wurde noch kein Datensatz für diesen Sync-Schlüssel gefunden.',
       };
     }
 
