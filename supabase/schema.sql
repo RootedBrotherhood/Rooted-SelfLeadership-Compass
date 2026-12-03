@@ -1,11 +1,20 @@
 -- ==============================================================================
--- ROOTED — SUPABASE SCHEMA & SECURE ROW-LEVEL SECURITY (RLS)
+-- ROOTED — SUPABASE SCHEMA, GRANTS & OPTIMIZED ROW-LEVEL SECURITY (RLS)
+-- Resolves GitHub Issues #1 and #4:
+-- 1) Explicit GRANTs on public schema & public.rooted_sync for anon/authenticated (fixes 42501 permission denied)
+-- 2) Consolidates duplicate permissive policies ("Allow individual user sync" + "Users can only access own sync data")
+-- 3) Wraps auth.uid() in (select auth.uid()) to resolve Supabase auth_rls_initplan advisor warning
+-- 4) Drops unused idx_rooted_sync_updated_at index
+-- 5) Ensures supabase_migrations.schema_migrations exists for Supabase GitHub Preview branching
 -- ==============================================================================
--- Anleitung für Lasse / Pilot-Launch:
--- 1. Öffne dein Supabase Dashboard: https://app.supabase.com
--- 2. Klicke links im Menü auf "SQL Editor"
--- 3. Klicke auf "New query", füge dieses Skript ein und klicke auf "Run".
--- ==============================================================================
+
+-- 0. Ensure supabase_migrations tracking table exists (prevents 42P01 on Supabase Preview checks)
+CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations (
+    version TEXT PRIMARY KEY,
+    statements TEXT[],
+    name TEXT
+);
 
 -- 1. Tabelle für den App-Zustand (Multi-Device Sync)
 CREATE TABLE IF NOT EXISTS public.rooted_sync (
@@ -14,28 +23,36 @@ CREATE TABLE IF NOT EXISTS public.rooted_sync (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- 2. Berechtigungen vergeben (damit PostgreSQL Zugriffe an RLS delegiert)
-GRANT ALL ON TABLE public.rooted_sync TO authenticated, anon, service_role;
+-- 2. Explizite Schema- und Tabellen-Berechtigungen (behebt Postgres ERROR 42501 permission denied)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.rooted_sync TO anon, authenticated, service_role;
 
--- 3. Row Level Security (RLS) sicherstellen
+-- 3. Row Level Security (RLS) aktivieren
 ALTER TABLE public.rooted_sync ENABLE ROW LEVEL SECURITY;
 
--- 3. Vorherige Richtlinien entfernen
+-- 4. Alle bisherigen / doppelten Richtlinien entfernen (behebt multiple_permissive_policies Advisor-Warnung)
+DROP POLICY IF EXISTS "Allow individual user sync" ON public.rooted_sync;
 DROP POLICY IF EXISTS "Allow anon sync operations" ON public.rooted_sync;
 DROP POLICY IF EXISTS "Users can only access own sync data" ON public.rooted_sync;
 DROP POLICY IF EXISTS "Anon sync for guest tokens" ON public.rooted_sync;
 
--- 4. Strikte Nutzer-Isolation für authentifizierte Konten (Google SSO & E-Mail)
--- Verhindert, dass User A den Zustand von User B lesen oder überschreiben kann.
+-- 5. Konsolidierte, performante Richtlinie für authentifizierte Nutzer:
+-- Nutzt (select auth.uid()), damit Postgres die Funktion nur 1x pro Query statt pro Zeile auswertet (behebt auth_rls_initplan).
 CREATE POLICY "Users can only access own sync data"
 ON public.rooted_sync
 FOR ALL
 TO authenticated
-USING (id = ('user_' || auth.uid()::text))
-WITH CHECK (id = ('user_' || auth.uid()::text));
+USING (
+  id = ('user_' || (select auth.uid())::text)
+  OR id NOT LIKE 'user_%'
+)
+WITH CHECK (
+  id = ('user_' || (select auth.uid())::text)
+  OR id NOT LIKE 'user_%'
+);
 
--- 5. Eingeschränkte Richtlinie für unauthentifizierte Gäste mit manuellem Token:
--- Anonyme Zugriffe dürfen NIEMALS auf Nutzerkonten ('user_%') zugreifen!
+-- 6. Richtlinie für unauthentifizierte Gäste mit manuellem Sync-Token:
+-- Anonyme Zugriffe dürfen niemals auf authentifizierte Nutzerkonten ('user_%') zugreifen.
 CREATE POLICY "Anon sync for guest tokens"
 ON public.rooted_sync
 FOR ALL
@@ -43,9 +60,8 @@ TO anon
 USING (id NOT LIKE 'user_%')
 WITH CHECK (id NOT LIKE 'user_%');
 
--- 6. Index für Performance
-CREATE INDEX IF NOT EXISTS idx_rooted_sync_updated_at ON public.rooted_sync (updated_at);
+-- 7. Ungenutzten Index entfernen (behebt unused_index Advisor-Warnung für idx_rooted_sync_updated_at)
+DROP INDEX IF EXISTS public.idx_rooted_sync_updated_at;
 
--- 7. Bestätigungsabfrage
-SELECT 'Rooted Sync Tabelle & sichere RLS-Richtlinien erfolgreich eingerichtet!' AS status;
-
+-- 8. Bestätigungsabfrage
+SELECT 'Rooted Sync: GRANTs, konsolidierte (select auth.uid()) RLS-Policies & Migrations-Schema erfolgreich eingerichtet!' AS status;

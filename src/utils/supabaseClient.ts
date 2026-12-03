@@ -143,6 +143,18 @@ export async function uploadStateToSupabase(
   }
 
   try {
+    // Falls ein persönlicher user_<id>-Schlüssel genutzt wird, sicherstellen, dass eine aktive Auth-Session (JWT) vorliegt
+    if (syncKey.startsWith('user_')) {
+      const { data: sessionData } = await client.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        return {
+          success: false,
+          message:
+            'Sitzung abgelaufen oder nicht angemeldet. Bitte melde dich erneut an, um deinen Cloud-Speicher zu synchronisieren.',
+        };
+      }
+    }
+
     const nowIso = new Date().toISOString();
 
     // Bereinigter State für die Cloud (ohne redundante Riesen-Caches)
@@ -161,7 +173,7 @@ export async function uploadStateToSupabase(
         return {
           success: false,
           message:
-            'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an, um deinen persönlichen Speicherbereich zu synchronisieren.',
+            'Berechtigung fehlt (42501): Zugriff durch PostgreSQL/RLS verweigert. Bitte führe das aktualisierte SQL-Skript (supabase/schema.sql) im Supabase SQL-Editor aus.',
         };
       }
       if (error.code === '42P01') {
@@ -220,6 +232,16 @@ export async function fetchStateFromSupabase(
   }
 
   try {
+    if (syncKey.startsWith('user_')) {
+      const { data: sessionData } = await client.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        return {
+          success: false,
+          message: 'Keine aktive Anmeldung gefunden. Bitte melde dich an, um deine Cloud-Daten zu laden.',
+        };
+      }
+    }
+
     const { data, error } = await client
       .from('rooted_sync')
       .select('state_data, updated_at')
