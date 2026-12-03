@@ -27,114 +27,125 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Rīta klusums & meditācija (15 min)'
         : 'Morning Stillness & Meditation (15 min)',
       description: isDe
-        ? '2x täglich 15 Minuten Stille oder Meditation. Verwurzelt den Tag in innerer Ruhe.'
+        ? 'Gemeinsames Minimum: 15 Minuten Meditation oder Stille am Morgen (Form darf sanft sein), um den Tag in zentrierter Klarheit zu beginnen.'
         : isLv
-        ? 'Divas reizes dienā 15 minūtes klusuma vai meditācijas. Iekšējs miers un klātbūtne.'
-        : 'Twice daily 15 minutes of silence or stillness. Anchors your day in centered clarity.',
+        ? 'Kopīgais minimums: 15 minūtes meditācijas vai klusuma no rīta (forma drīkst būt saudzīga), lai sāktu dienu skaidrībā.'
+        : 'Shared minimum: 15 minutes of meditation or stillness in the morning (form may be gentle) to start your day in centered clarity.',
       routineType: 'grounding',
       category: 'grounding',
       frequency: 'daily',
-      smallVersion: isDe ? '2 Minuten ruhiges, tiefes Atmen' : isLv ? '2 minūtes apzinātas elpošanas' : '2 minutes of conscious, deep breathing',
+      smallVersion: isDe ? '2 Minuten ruhiges, tiefes Atmen in sanfter Form' : isLv ? '2 minūtes apzinātas elpošanas saudzīgā formā' : '2 minutes of conscious, gentle breathing',
       returnPlan: isDe ? 'Morgen früh sanft für 5 Minuten hinsetzen ohne Bewertung' : isLv ? 'Rīt no rīta apsēsties uz 5 minūtēm bez vērtējuma' : 'Sit tomorrow morning for 5 minutes without self-judgment',
       minLevel: 1,
     },
     {
       id: 'reset-habit-reflection',
       title: isDe
-        ? 'Tagesimpuls & 90-Sekunden Reflexion'
+        ? 'Abend-Check-in & Meditation (15 Min)'
         : isLv
-        ? 'Dienas impulss & 90 sekunžu refleksija'
-        : 'Daily Reset Impulse & 90s Review',
+        ? 'Vakara pārskats & meditācija (15 min)'
+        : 'Evening Check-In & Meditation (15 min)',
       description: isDe
-        ? 'Morgens den Reset-Impuls lesen und abends die 4 kurzen Fragen beantworten.'
+        ? 'Gemeinsames Minimum: 15 Minuten Meditation/Stille am Abend, kurzer Abend-Rückblick mit den 3 Fragen (Wie fühle ich mich gerade? Wofür bin ich dankbar? Was habe ich heute gelernt?) & täglicher Check-in in der WhatsApp-Gruppe.'
         : isLv
-        ? 'No rīta izlasi dienas impulsu, vakarā atbildi uz 4 īsiem jautājumiem.'
-        : 'Read the daily reset impulse in the morning and close the loop with the 4 evening prompts.',
+        ? 'Kopīgais minimums: 15 minūtes meditācijas/klusuma vakarā, īss vakara atskats ar 3 jautājumiem (Kā es šobrīd jūtos? Par ko es esmu pateicīgs? Ko es šodien iemācījos?) un ikdienas čekins WhatsApp grupā.'
+        : 'Shared minimum: 15 minutes of evening meditation/stillness, brief review with the 3 questions (How am I feeling right now? What am I grateful for? What did I learn today?) & daily check-in in the WhatsApp group.',
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
-      smallVersion: isDe ? '1 ehrlicher Satz im Abend-Check' : isLv ? '1 godīgs teikums vakara pārskatā' : '1 honest sentence in the evening check-in',
-      returnPlan: isDe ? 'Einfach heute Abend wieder den Haken setzen' : isLv ? 'Vienkārši šovakar atkal atzīmēt' : 'Simply re-engage tonight with one reflection note',
+      smallVersion: isDe ? '2 Minuten ruhiges Ausatmen, 3 Abendfragen kurz beantworten & Lebenszeichen in WhatsApp' : isLv ? '2 minūtes mierīgas elpas, 3 vakara jautājumi & īsa ziņa WhatsApp' : '2 minutes of calm breathing, brief 3 evening questions & quick WhatsApp check-in',
+      returnPlan: isDe ? 'Einfach heute Abend vor dem Schlafen kurz innehalten und die 3 Fragen beantworten' : isLv ? 'Vienkārši šovakar pirms miega īsi apstāties un atbildēt uz 3 jautājumiem' : 'Simply pause tonight before sleep for a brief breath and the 3 evening questions',
       minLevel: 1,
     },
     {
       id: 'reset-habit-abstinence',
       title: isDe
-        ? 'Clean Shield (Bewusste Abstinenz)'
+        ? 'Clean Shield (Gemeinsame Stimulationsgrenze)'
         : isLv
-        ? 'Tīrs vairogs (Apzināta atturība)'
-        : 'Clean Shield (Conscious Abstinence)',
+        ? 'Tīrs vairogs (Kopīgā stimulu robeža)'
+        : 'Clean Shield (Shared Stimulus Boundary)',
       description: isDe
-        ? '10 Tage frei von gewählten Ablenkungen (z. B. Alkohol, Reizüberflutung, Pornografie).'
+        ? 'Gemeinsames Minimum für die 10 aktiven Tage: kein Pornografiekonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial sind ausgenommen. Musik ist erlaubt.'
         : isLv
-        ? '10 dienas brīvība no izvēlētām kairinājumu formām (alkohols, digitālais troksnis, utt.).'
-        : '10 days free from your chosen distractions (e.g. alcohol, compulsive stimulation, porn).',
+        ? 'Kopīgais minimums 10 aktīvajām dienām: bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un īsvideo (Reels/Shorts/TikTok); bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums. Mūzika ir atļauta.'
+        : 'Shared minimum for the 10 active days: no pornography; no private social media scrolling & no short-form video (Reels/Shorts/TikTok); no entertainment streaming & no video games. Work & course material are exempt. Music is allowed.',
       routineType: 'abstinence',
       category: 'focus',
       frequency: 'daily',
       isAbstinenceTracker: true,
       smallVersion: isDe ? 'Bei Reiz 3 tiefe Atemzüge nehmen und kurz innehalten' : isLv ? 'Pie impulsa 3 dziļas elpas un apstāšanās' : 'Take 3 deep breaths and pause when an urge arises',
-      returnPlan: isDe ? 'Sofort wieder in den geschützten Kreis zurückkehren, kein Schamgefühl' : isLv ? 'Nekavējoties atgriezies savā ritmā bez vainas sajūtas' : 'Return immediately to your center, zero shame',
+      returnPlan: isDe ? 'Sofort wieder in den geschützten Rahmen zurückkehren, kein Schamgefühl' : isLv ? 'Nekavējoties atgriezies savā ritmā bez vainas sajūtas' : 'Return immediately to your center, zero shame',
       minLevel: 1,
     },
     {
       id: 'reset-habit-morningpages',
       title: isDe
-        ? 'Morning Pages (Morgenseiten)'
+        ? 'Morning Pages (Freies Schreiben am Morgen)'
         : isLv
         ? 'Rīta lappuses (Morning Pages)'
-        : 'Morning Pages (Uncensored Writing)',
+        : 'Morning Pages (Free Morning Writing)',
       description: isDe
-        ? 'Morgens 3 Seiten ungefilterte Gedanken niederschreiben, um den mentalen Raum zu klären.'
+        ? 'Gemeinsames Minimum jeden Morgen: frei schreiben, ohne es schön machen zu müssen (3 Seiten sind eine Empfehlung, freies Schreiben oder 1 kurze Seite als sanfte Form — kein Zwang zu genau 3 handschriftlichen Seiten).'
         : isLv
-        ? 'No rīta uzraksti 3 nefiltrētu domu lappuses, lai atbrīvotu mentālo telpu.'
-        : 'Write 3 pages of stream-of-consciousness thoughts every morning to clear mental clutter.',
+        ? 'Kopīgais minimums katru rītu: brīvi rakstīt bez vajadzības rakstīt skaisti (3 lappuses kā ieteikums, brīva rakstīšana vai 1 īsa lappuse kā saudzīga forma).'
+        : 'Shared minimum every morning: write freely without needing to make it pretty (3 pages recommended, or free writing / 1 short page as a gentle form — no rigid 3-handwritten-page requirement).',
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
-      smallVersion: isDe ? '1 kurze Seite oder 3 Minuten freies Schreiben' : isLv ? '1 īsa lappuse vai 3 minūtes brīvas rakstīšanas' : '1 page or 3 minutes of uncensored free-writing',
-      returnPlan: isDe ? 'Notizheft heute Abend direkt ans Bett legen' : isLv ? 'Šovakar novietot piezīmju bloku pie gultas' : 'Place journal by your bed tonight',
+      smallVersion: isDe ? '1 kurze Seite oder 3 Minuten freies Schreiben ohne Schönheitsdruck' : isLv ? '1 īsa lappuse vai 3 minūtes brīvas rakstīšanas' : '1 short page or 3 minutes of free writing without pressure',
+      returnPlan: isDe ? 'Notizheft oder Schreibfeld für morgen früh bereitlegen' : isLv ? 'Šovakar sagatavot piezīmju bloku rītdienai' : 'Prepare your journal or writing space for tomorrow morning',
       minLevel: 1,
     },
     {
       id: 'reset-habit-coldwater',
       title: isDe
-        ? 'Kaltes Wasser & Körper-Aktivierung'
+        ? 'Kälte, Bewegung & Körper (Persönlicher Plan)'
         : isLv
-        ? 'Auksts ūdens & ķermeņa aktivizācija'
-        : 'Cold Water & Body Grounding',
+        ? 'Auksts ūdens, kustība & ķermenis (Personīgais plāns)'
+        : 'Cold Water, Movement & Body (Personal Plan)',
       description: isDe
-        ? 'Mindestens 60 Sekunden kalt abduschen oder kühles Wasser über Gesicht und Nacken.'
+        ? 'Optionaler Baustein im persönlichen Plan: Kalt abduschen, kühles Wasser über Gesicht/Nacken, tägliche Bewegung oder Lesen — nur wenn es dich trägt und sicher ist.'
         : isLv
-        ? 'Vismaz 60 sekundes auksta duša vai auksts ūdens uz sejas un kakla.'
-        : 'At least 60 seconds cold shower or cold water over face and neck to reset nervous system tone.',
+        ? 'Izvēles elements personīgajā plānā: auksta duša, vēss ūdens uz sejas/kakla, ikdienas kustība vai lasīšana — tikai tad, ja tas tevi atbalsta un ir droši.'
+        : 'Optional module in your personal plan: cold shower, cool water over face/neck, daily movement, or reading — only if it supports you and is safe.',
       routineType: 'grounding',
       category: 'body',
       frequency: 'daily',
-      smallVersion: isDe ? 'Kaltes Wasser über Handgelenke und Gesicht' : isLv ? 'Auksts ūdens uz plaukstu locītavām un sejas' : 'Cold water splash on face and wrists',
-      returnPlan: isDe ? 'Morgen früh mit lauwarmem Wasser starten und kurz kühl abklingen' : isLv ? 'Rīt no rīta noslēgt dušu ar īsu vēsu strūklu' : 'Tomorrow morning finish shower with 15 seconds cool water',
+      smallVersion: isDe ? 'Kaltes Wasser über Handgelenke und Gesicht oder 5 Min Bewegung' : isLv ? 'Auksts ūdens uz plaukstu locītavām un sejas vai 5 min kustība' : 'Cold water splash on face and wrists or 5 min gentle movement',
+      returnPlan: isDe ? 'Morgen früh sanft starten oder Baustein ohne Druck pausieren' : isLv ? 'Rīt no rīta sākt saudzīgi vai bez spiediena iepauzēt' : 'Start gently tomorrow morning or pause this optional module without pressure',
       minLevel: 2,
     },
     {
       id: 'reset-habit-digitalsunset',
       title: isDe
-        ? 'Digital Sunset (60 Min vor Schlaf)'
+        ? 'Digital Sunset & Eigene Verzichtspunkte (Persönlicher Plan)'
         : isLv
-        ? 'Digitālais saulriets (60 min pirms miega)'
-        : 'Digital Sunset (60 min Before Sleep)',
+        ? 'Digitālais saulriets & papildu atturība (Personīgais plāns)'
+        : 'Digital Sunset & Personal Abstinence (Personal Plan)',
       description: isDe
-        ? '1 Stunde vor dem Schlafen keine Bildschirme und Benachrichtigungen stummschalten.'
+        ? 'Optionaler Baustein im persönlichen Plan: Bildschirmfreier Abend, Buddy-Kontakt oder weitere persönliche Verzichtspunkte (z. B. Alkohol, Zucker/Junkfood, Freizeit-Cannabis, weniger Koffein/Nikotin) — nur wenn es trägt und sicher ist.'
         : isLv
-        ? '1 stundu pirms miega nekādu ekrānu un izslēgti paziņojumi.'
-        : 'Zero screens 60 minutes before bed; notifications muted for restorative nervous system rest.',
+        ? 'Izvēles elements personīgajā plānā: vakars bez ekrāna, Buddy kontakts vai papildu personīgie atturības punkti (piem., alkohols, cukurs/neveselīga pārtika, mazāk kofeīna/nikotīna) — tikai tad, ja tas ir droši.'
+        : 'Optional module in your personal plan: screen-free evening, buddy check-in, or personal abstinence points (e.g. alcohol, sugar/junk food, recreational cannabis, less caffeine/nicotine) — only when supportive and safe.',
       routineType: 'wellbeing',
       category: 'focus',
       frequency: 'daily',
-      smallVersion: isDe ? '15 Minuten vor dem Lichtlöschen Smartphone weglegen' : isLv ? '15 minūtes pirms gaismas izslēgšanas nolikt telefonu' : 'Put phone away 15 minutes before sleep',
-      returnPlan: isDe ? 'Heute Abend das Ladekabel bewusst außerhalb des Bettes platzieren' : isLv ? 'Šovakar novietot lādētāju ārpus gultas zonas' : 'Place phone charger away from bed tonight',
+      smallVersion: isDe ? '15 Minuten vor dem Schlafen Smartphone weglegen' : isLv ? '15 minūtes pirms miega nolikt telefonu' : 'Put phone away 15 minutes before sleep',
+      returnPlan: isDe ? 'Persönlichen Plan entspannt anpassen, sodass er im Alltag trägt' : isLv ? 'Mierīgi pielāgot personīgo plānu savai ikdienai' : 'Calmly adapt your personal plan so it genuinely supports your daily life',
       minLevel: 2,
     },
   ];
+};
+
+export const RESET_GOAL_ID = 'reset-goal-10day';
+
+const RESET_SKILL_MAP: Record<string, string> = {
+  'reset-habit-stillness': 'skill-grounding',
+  'reset-habit-reflection': 'skill-evening',
+  'reset-habit-abstinence': 'skill-return',
+  'reset-habit-morningpages': 'skill-morning',
+  'reset-habit-coldwater': 'skill-selfcare',
+  'reset-habit-digitalsunset': 'skill-evening',
 };
 
 export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[] => {
@@ -151,6 +162,8 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       routineType: t.routineType,
       category: t.category,
       frequency: t.frequency,
+      goalId: RESET_GOAL_ID,
+      linkedSkillId: RESET_SKILL_MAP[t.id] || 'skill-grounding',
       completedDates: [],
       abstinenceStartDate: t.isAbstinenceTracker ? todayStr : undefined,
       cleanDaysTarget: t.isAbstinenceTracker ? 10 : undefined,
@@ -159,6 +172,37 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       returnPlan: t.returnPlan,
       createdAt: createdDate,
     }));
+};
+
+export const getResetDefaultGoal = (language: Language): import('../types').Goal => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+  return {
+    id: RESET_GOAL_ID,
+    title: isDe
+      ? '10-Tage-Reset: Reizreduktion, Stille & innere Klarheit'
+      : isLv
+      ? '10 dienu Reset: Stimulu mazināšana, klusums un skaidrība'
+      : '10-Day Reset: Stimulus Reduction, Stillness & Inner Clarity',
+    whyItMatters: isDe
+      ? 'Gemeinsames Minimum über 10 aktive Tage (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, täglicher WhatsApp-Check-in & schlanke Stimulationsgrenze), um meinen inneren Kompass klar wahrzunehmen.'
+      : isLv
+      ? 'Kopīgais minimums 10 aktīvajās dienās (2× 15 min meditācija/klusums, Morning Pages, 3 vakara jautājumi, ikdienas WhatsApp čekins un stimulu robeža), lai skaidri sajustu savu iekšējo kompasu.'
+      : 'Shared minimum across 10 active days (2× 15 min meditation/stillness, Morning Pages, 3 evening questions, daily WhatsApp check-in & lean stimulus boundary) to reconnect with my inner compass.',
+    color: '#56705A',
+    linkedSkillId: 'skill-grounding',
+    createdAt: new Date().toISOString(),
+  };
+};
+
+export const mergeResetGoal = (
+  existingGoals: import('../types').Goal[],
+  language: Language
+): import('../types').Goal[] => {
+  if (existingGoals.some((g) => g.id === RESET_GOAL_ID)) {
+    return existingGoals;
+  }
+  return [getResetDefaultGoal(language), ...existingGoals];
 };
 
 export const getResetCommitments = (language: Language): Commitment[] => {
@@ -170,15 +214,15 @@ export const getResetCommitments = (language: Language): Commitment[] => {
     {
       id: 'reset-commitment-core',
       title: isDe
-        ? '10-Tage Reset: Radikale Ehrlichkeit & Selbstführung'
+        ? '10-Tage Reset: Gemeinsames Minimum & Selbstführung'
         : isLv
-        ? '10 dienu resets: Radikāls godīgums & pašvadība'
-        : '10-Day Reset: Radical Honesty & Self-Leadership',
+        ? '10 dienu resets: Kopīgais minimums & pašvadība'
+        : '10-Day Reset: Shared Minimum & Self-Leadership',
       description: isDe
-        ? 'Verpflichtung gegenüber mir selbst: 10 Tage Reizreduktion, bewusste Ausrichtung und tägliche Orientierung.'
+        ? 'Verpflichtung für die 10 aktiven Reset-Tage: 2× 15 Min Meditation/Stille, Morning Pages, kurzer Abend-Rückblick (3 Fragen), täglicher Check-in in der WhatsApp-Gruppe und die gemeinsame Stimulationsgrenze.'
         : isLv
-        ? 'Apņemšanās pret sevi: 10 dienu kairinājumu samazināšana, apzināts fokuss un ikdienas orientācija.'
-        : 'A sacred commitment to myself: 10 days of sensory calming, intentional focus, and daily presence.',
+        ? 'Apņemšanās 10 aktīvajām Reset dienām: 2× 15 min meditācija/klusums, Morning Pages, īss vakara atskats (3 jautājumi), ikdienas čekins WhatsApp grupā un kopīgā stimulu robeža.'
+        : 'Commitment for the 10 active Reset days: 2× 15 min meditation/stillness, Morning Pages, brief evening review (3 questions), daily WhatsApp group check-in, and the shared stimulus boundary.',
       reasonWhy: isDe
         ? 'Um meinen inneren Kompass wieder klar wahrzunehmen und nicht länger reaktiv im Autopiloten zu leben.'
         : isLv
@@ -188,20 +232,20 @@ export const getResetCommitments = (language: Language): Commitment[] => {
       status: 'active',
       category: 'wellbeing',
       smallVersion: isDe
-        ? 'Mindestens 1 ehrlicher Moment der Stille und 1 Notiz im Tages-Cockpit'
+        ? 'Sanfte Form der Stille, 1 kurze Seite schreiben, die 3 Abendfragen und ein kurzes Lebenszeichen in der WhatsApp-Gruppe'
         : isLv
-        ? 'Vismaz 1 godīgs klusuma mirklis un 1 atzīme dienas kabīnē'
-        : 'At least 1 honest stillness moment and 1 check-in note in the daily cockpit',
+        ? 'Saudzīgs klusums, 1 īsa lappuse, 3 vakara jautājumi un īsa ziņa WhatsApp grupā'
+        : 'Gentle stillness, 1 short page of writing, the 3 evening questions, and a brief check-in in the WhatsApp group',
       returnPlan: isDe
         ? 'Ohne Schuldgefühle sofort beim nächsten Tagesimpuls wieder anknüpfen'
         : isLv
         ? 'Bez vainas sajūtas nekavējoties turpināt ar nākamo dienas impulsu'
         : 'Re-engage cleanly with the next daily impulse without self-condemnation',
       nextConcreteAction: isDe
-        ? 'Tagesimpuls in der Rooted App lesen'
+        ? 'Tagesimpuls lesen & Abend-Check-in mit den 3 Fragen ausfüllen'
         : isLv
-        ? 'Izlasīt šodienas impulsu Rooted lietotnē'
-        : 'Read today’s impulse in the Rooted App',
+        ? 'Izlasīt šodienas impulsu un aizpildīt 3 vakara jautājumus'
+        : 'Read today’s impulse & complete the 3 evening review questions',
       logs: {},
       createdAt: createdDate,
     },

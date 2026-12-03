@@ -370,8 +370,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       mode === 'essence'
-        ? '⚡ Essenz-Modus: Kern-Erkenntnis, Reflexion & Schritt'
-        : '📖 Vollständiges Buchkapitel aktiviert'
+        ? 'Essenz-Modus: Kern-Erkenntnis, Reflexion & Schritt'
+        : 'Vollständiges Buchkapitel aktiviert'
     );
   };
 
@@ -514,7 +514,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               st.totalChunks > 1 ? { current: st.chunkIndex, total: st.totalChunks } : undefined
             );
             if (st.error) {
-              showToast(`⚠️ ${st.error}`);
+              showToast(`${st.error}`);
             }
           },
           onEnd: () => {
@@ -523,7 +523,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         });
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'OpenAI TTS fehlgeschlagen';
-        showToast(`⚠️ ${msg}`);
+        showToast(`${msg}`);
         stopLocalAudio();
         setLocalAudioChapter(null);
       }
@@ -573,7 +573,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         setLocalIsPlaying(true);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'ElevenLabs Fehler';
-        showToast(`⚠️ ${msg}`);
+        showToast(`${msg}`);
         stopLocalAudio();
         setLocalAudioChapter(null);
       }
@@ -659,7 +659,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       nextCompleted
-        ? `🎉 Kapitel ${chapter.number} als gelesen markiert! +50 XP`
+        ? `Kapitel ${chapter.number} als gelesen markiert! +50 XP`
         : 'Status aktualisiert'
     );
   };
@@ -682,7 +682,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       nextQuestDone
-        ? '⚔️ Quest erfolgreich gemeistert! Dein Baum wächst.'
+        ? 'Quest erfolgreich gemeistert! Dein Baum wächst.'
         : 'Quest-Status zurückgesetzt'
     );
   };
@@ -702,7 +702,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
       if (onSaveProgress) {
         onSaveProgress(chapter.id, { questCompleted: true });
       }
-      showToast('🌱 Routine wurde zu deinen täglichen Gewohnheiten hinzugefügt!');
+      showToast('Routine wurde zu deinen täglichen Gewohnheiten hinzugefügt!');
     }
   };
 
@@ -717,7 +717,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     a.download = `Rooted-Kapitel-${chapter.number}.md`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('📖 Kapitel als Text heruntergeladen');
+    showToast('Kapitel als Text heruntergeladen');
   };
 
   // Typography styling classes
@@ -1006,7 +1006,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           </div>
 
           <h1 className={`font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight ${modeTheme.heading}`}>
-            {chapter.title}
+            {chapter.title.replace(/^Kapitel\s+\d+\s*[:–—-]\s*/i, '')}
           </h1>
 
           <p className={`text-base sm:text-lg italic font-serif leading-relaxed ${modeTheme.subtext}`}>
@@ -1019,14 +1019,14 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateToSkillTree && onNavigateToSkillTree(chapter.linkedSkillId)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 border border-[#DDD6C8] text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors"
               >
                 <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
                 <span>Verknüpft: {chapter.linkedSkillId.replace('skill-', '').toUpperCase()}</span>
               </button>
             )}
             {chapter.linkedValueId && (
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 border border-[#DDD6C8] text-xs font-medium text-stone-700">
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]">
                 <Shield className="w-3.5 h-3.5 text-[#8E644D]" />
                 <span>Wert: {chapter.linkedValueId}</span>
               </span>
@@ -1225,8 +1225,11 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           <>
             {/* Audio Sections Quick Jump Bar */}
             {chapter.audioSections && chapter.audioSections.length > 0 && (
-              <nav aria-label="Audio Abschnitte" className="mb-8 p-3 rounded-2xl bg-white/60 border border-[#DDD6C8]/60 flex items-center gap-2 overflow-x-auto text-xs">
-                <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 mr-1">
+              <nav
+                aria-label="Audio Abschnitte"
+                className="mb-8 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center gap-2 overflow-x-auto text-xs shadow-2xs"
+              >
+                <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider shrink-0 mr-1">
                   Sprungmarken:
                 </span>
                 {chapter.audioSections.map((sec) => (
@@ -1249,7 +1252,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                         onSeekAudio(sec.startTime);
                       }
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] transition-colors whitespace-nowrap text-xs font-medium cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--bg-muted)] hover:bg-[var(--bg-accent-soft)] text-[var(--text-primary)] hover:text-[var(--accent)] border border-[var(--border-subtle)] transition-colors whitespace-nowrap text-xs font-semibold cursor-pointer"
                   >
                     {sec.title}
                   </button>
@@ -1452,7 +1455,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
           {chapter.questAction.reflectionPrompt && (
             <div className="space-y-2 pt-2">
               <label htmlFor="reflection-notes-input" className="block text-xs font-semibold text-stone-700">
-                💭 {chapter.questAction.reflectionPrompt}
+                {chapter.questAction.reflectionPrompt}
               </label>
               <textarea
                 id="reflection-notes-input"
@@ -1638,7 +1641,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     Hörbuch & Vorlese-Stimme
                   </h3>
                   <p className="text-xs text-stone-500">
-                    Wähle deine Audio-Engine für natürliche deutsche Vertonung
+                    Wähle die Vorlese-Stimme, wenn du eine eigene möchtest. Die fertigen Kapitel liegen als Audiodateien im Supabase-Speicher (EU, Frankfurt) und werden zum Hören geladen. Das sind die Kapitel, nicht deine Einträge.
                   </p>
                 </div>
               </div>
@@ -1768,7 +1771,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     />
                   </div>
                   <p className="text-[10px] text-stone-500 mt-1">
-                    Bleibt ausschließlich lokal in deinem Browser (<code className="font-mono">rooted_openai_key</code>).
+                    Dieser Schlüssel bleibt in diesem Browser und gehört nicht zum synchronisierten Stand. Zum Vorlesen wird er an OpenAI gesendet.
                   </p>
                 </div>
 
@@ -1845,7 +1848,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
                   />
                   <p className="text-[10px] text-stone-500 mt-1">
-                    Dein Schlüssel bleibt ausschließlich lokal in deinem Browser gesichert.
+                    Dieser Schlüssel bleibt in diesem Browser und gehört nicht zum synchronisierten Stand. Zum Vorlesen wird er an ElevenLabs gesendet.
                   </p>
                 </div>
 

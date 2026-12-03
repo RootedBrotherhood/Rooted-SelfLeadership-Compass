@@ -362,10 +362,10 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                     {/* Category Badge */}
                     <div className="absolute top-2 left-2">
                       <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-sm text-white">
-                        {item.category === 'identity' && (isEn ? '🌱 Identity' : isLv ? '🌱 Identitāte' : '🌱 Identität')}
-                        {item.category === 'vision' && '✨ Vision'}
-                        {item.category === 'goal' && (isEn ? '🎯 Goal' : isLv ? '🎯 Mērķis' : '🎯 Ziel')}
-                        {item.category === 'value' && (isEn ? '💎 Value' : isLv ? '💎 Vērtība' : '💎 Wert')}
+                        {item.category === 'identity' && (isEn ? 'Identity' : isLv ? 'Identitāte' : 'Identität')}
+                        {item.category === 'vision' && 'Vision'}
+                        {item.category === 'goal' && (isEn ? 'Goal' : isLv ? 'Mērķis' : 'Ziel')}
+                        {item.category === 'value' && (isEn ? 'Value' : isLv ? 'Vērtība' : 'Wert')}
                       </span>
                     </div>
 
@@ -504,10 +504,10 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
               </h3>
               <p className="text-xs text-[#556358]">
                 {isEn
-                  ? 'Images stay private and securely stored in your browser.'
+                  ? 'Images are part of the app state on this device. After you sign in, they sync with the rest of your state to the Supabase server.'
                   : isLv
-                  ? 'Attēli paliek privāti un droši saglabāti jūsu pārlūkprogrammā.'
-                  : 'Bilder bleiben privat und sicher in deinem Browser gespeichert.'}
+                  ? 'Attēli ir daļa no lietotnes stāvokļa šajā ierīcē. Pēc pieteikšanās tie kopā ar pārējo stāvokli nonāk Supabase serverī.'
+                  : 'Bilder gehören zum App-Stand auf diesem Gerät. Nach der Anmeldung werden sie mit dem übrigen Stand zum Supabase-Server synchronisiert.'}
               </p>
             </div>
 
@@ -666,10 +666,10 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
                     onChange={(e) => setCategory(e.target.value as any)}
                     className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                   >
-                    <option value="identity">{isEn ? '🌱 Identity (Identity Shift)' : isLv ? '🌱 Identitāte' : '🌱 Identität (Identity Shift)'}</option>
-                    <option value="vision">{isEn ? '✨ Vision (Future Image)' : isLv ? '✨ Vīzija' : '✨ Vision (Zukunftsbild)'}</option>
-                    <option value="goal">{isEn ? '🎯 Goal' : isLv ? '🎯 Mērķis' : '🎯 Ziel'}</option>
-                    <option value="value">{isEn ? '💎 Core Value' : isLv ? '💎 Pamatvērtība' : '💎 Kernwert'}</option>
+                    <option value="identity">{isEn ? 'Identity (Identity Shift)' : isLv ? 'Identitāte' : 'Identität (Identity Shift)'}</option>
+                    <option value="vision">{isEn ? 'Vision (Future Image)' : isLv ? 'Vīzija' : 'Vision (Zukunftsbild)'}</option>
+                    <option value="goal">{isEn ? 'Goal' : isLv ? 'Mērķis' : 'Ziel'}</option>
+                    <option value="value">{isEn ? 'Core Value' : isLv ? 'Pamatvērtība' : 'Kernwert'}</option>
                   </select>
                 </div>
 

@@ -47,7 +47,7 @@ export const translations = {
     gratitudePlaceholder: 'A warm tea, a supportive word, a quiet moment...',
     transferToTimeline: 'Add to today',
     transferredActive: 'Active in timeline',
-    aiAdviceBtn: '💡 Daily AI Insight',
+    aiAdviceBtn: 'Daily AI Insight',
     aiAdviceLoading: 'Crafting your personalized grounded insight...',
     aiAdviceTitle: 'Your personalized companion insight:',
     
@@ -57,8 +57,8 @@ export const translations = {
     flexibleTitle: 'Flexible Today (Anytime)',
     flexibleSubtitle: 'Actions that can happen whenever the time is right.',
     flexibleEmpty: 'No flexible tasks for today.',
-    overdueNoticeTitle: 'Uncompleted tasks from previous days',
-    overdueNoticeSub: 'These tasks have not vanished. Consciously decide without guilt whether to do them today or shift them.',
+    overdueNoticeTitle: 'From previous days (no rush)',
+    overdueNoticeSub: 'Still open — decide calmly whether to bring one into today or let it go.',
     moveToToday: 'Move to today',
     moveToTomorrow: 'Move to tomorrow',
     done: 'Done',
@@ -74,24 +74,24 @@ export const translations = {
     
     // Review
     reviewTitle: 'Evening Review',
-    reviewSubtitle: 'Kind reflection without judgement or pressure.',
+    reviewSubtitle: 'Kind reflection without judgement or pressure — the 3 evening questions.',
     helpedTitle: 'What helped today?',
     observedTitle: 'What did I observe?',
     easierTitle: 'What can be easier tomorrow?',
     observedPlaceholder: 'Regarding my energy, distractions, or patterns...',
     easierPlaceholder: 'Stop earlier, drop one task, leave breathing room between calls...',
-    reviewDeepeningToggle: 'Insights & Gratitude (Optional)',
-    learnedTitle: 'What did I learn or observe today?',
+    reviewDeepeningToggle: 'Further Daily Reflection (Optional)',
+    learnedTitle: 'What did I learn today?',
     learnedPlaceholder: 'About myself, an insight, or a gentle realization...',
-    eveningGratitudeTitle: 'Evening gratitude: What nourished me today?',
+    eveningGratitudeTitle: 'What am I grateful for?',
     eveningGratitudePlaceholder: 'Moments of peace, connection, an honest effort...',
     reviewImpulseTitle: 'Mirror & Compass: Impulse for Tomorrow',
     reviewImpulseSub: 'Would you like to keep your focus, adjust your step, or pause consciously tomorrow?',
-    keepCourseTitle: '🌱 Keep Course',
+    keepCourseTitle: 'Keep Course',
     keepCourseSub: 'Stay grounded',
-    adjustStepTitle: '🔄 Adjust Step',
+    adjustStepTitle: 'Adjust Step',
     adjustStepSub: 'Adapt action',
-    pauseRestTitle: '☕ Conscious Pause',
+    pauseRestTitle: 'Conscious Pause',
     pauseRestSub: 'Rest mindfully',
     
     // Goals
@@ -142,14 +142,14 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10-Day Reset · Brotherhood',
-    level1Label: 'Level 1: Core',
-    level2Label: 'Level 2: Deepened',
+    level1Label: 'Shared Minimum',
+    level2Label: 'Minimum + Personal Plan',
     companionTitle: 'Compass Companion: Impulse & Micro-Action',
     microActionTitle: 'Concrete micro-action for today',
     takeAsKeyStep: 'Set as today’s core focus',
     safeAlternativeTitle: 'Safe alternative path & boundary',
-    communityClassroom: 'Skool Classroom & Brotherhood',
-    openClassroom: 'Open Classroom',
+    communityClassroom: 'WhatsApp Group & Course Archive',
+    openClassroom: 'Open Archive / Skool',
     materialPending: 'Material pending',
     markDayComplete: 'Mark day as completed',
     dayCompleted: 'Day completed (click to undo)',
@@ -159,11 +159,11 @@ export const translations = {
     pauseDismiss: 'Dismiss',
     communityConfidentiality: 'Community Confidentiality',
     communityProtectedSpace: 'Protected space of the Brotherhood',
-    communityExplanation: 'Everything shared in the Skool classroom, forum, and live calls remains confidential among brothers.',
+    communityExplanation: 'Everything shared in the WhatsApp group, Men’s Circle, and course archive remains confidential among brothers.',
     communityRule1: 'No screenshots of posts or personal names.',
     communityRule2: 'Respectful, non-judgmental presence in the circle.',
     communityRule3: 'Your Rooted App does not transmit data automatically to Skool.',
-    understandToSkool: 'Understood, go to Skool',
+    understandToSkool: 'Understood, open link',
     
     // Settings & Contrast
     settingsTitle: 'Settings, Contrast & AI',
@@ -229,7 +229,7 @@ export const translations = {
     gratitudePlaceholder: 'Ein warmer Tee, ein stärkendes Wort, ein ruhiger Moment...',
     transferToTimeline: 'In Tag übernehmen',
     transferredActive: 'In Timeline aktiv',
-    aiAdviceBtn: '💡 AI-Impuls für heute',
+    aiAdviceBtn: 'AI-Impuls für heute',
     aiAdviceLoading: 'Einen Moment, dein Impuls wird geformt...',
     aiAdviceTitle: 'Dein persönlicher Begleit-Impuls:',
     
@@ -239,8 +239,8 @@ export const translations = {
     flexibleTitle: 'Flexibel heute (ohne feste Uhrzeit)',
     flexibleSubtitle: 'Dinge, die heute Raum haben dürfen, wann immer es passt.',
     flexibleEmpty: 'Keine flexiblen Aufgaben für heute.',
-    overdueNoticeTitle: 'Offene Aufgaben aus früheren Tagen',
-    overdueNoticeSub: 'Diese Dinge sind nicht automatisch verschwunden. Entscheide ganz ohne Schuldgefühl, ob du sie heute angehen oder verschieben möchtest.',
+    overdueNoticeTitle: 'Aus den letzten Tagen (ohne Druck)',
+    overdueNoticeSub: 'Noch offen — wähle in Ruhe, was heute passt oder losgelassen werden darf.',
     moveToToday: 'Auf heute',
     moveToTomorrow: 'Auf morgen verschieben',
     done: 'Erledigt',
@@ -256,24 +256,24 @@ export const translations = {
     
     // Review
     reviewTitle: 'Abend-Rückblick',
-    reviewSubtitle: 'Freundliches Hinschauen ohne Urteil oder Schuldgefühle.',
+    reviewSubtitle: 'Kurzer Rückblick ohne Urteil oder Schuldgefühle — die 3 Abendfragen.',
     helpedTitle: 'Was hat heute geholfen?',
     observedTitle: 'Was habe ich beobachtet?',
     easierTitle: 'Was darf morgen einfacher sein?',
     observedPlaceholder: 'Über meine Energie, Ablenkungen oder Gedankenmuster...',
     easierPlaceholder: 'Früher stoppen, eine Sache weglassen, mehr Luft zwischen Terminen...',
-    reviewDeepeningToggle: 'Insights & Dankbarkeit (Optional)',
-    learnedTitle: 'Was habe ich heute gelernt / beobachtet?',
+    reviewDeepeningToggle: 'Weitere Tages-Reflexion (Optional)',
+    learnedTitle: 'Was habe ich heute gelernt?',
     learnedPlaceholder: 'Über mich selbst, ein Muster oder eine kleine Erkenntnis...',
-    eveningGratitudeTitle: 'Abendliche Dankbarkeit: Wofür bin ich heute dankbar?',
+    eveningGratitudeTitle: 'Wofür bin ich dankbar?',
     eveningGratitudePlaceholder: 'Momente der Ruhe, Verbindung, ein ehrlicher Schritt...',
     reviewImpulseTitle: 'Spiegel & Kompass: Impuls für morgen',
     reviewImpulseSub: 'Möchtest du deinen Fokus und deine Routinen morgen beibehalten, bewusst anpassen oder pausieren?',
-    keepCourseTitle: '🌱 Beibehalten',
+    keepCourseTitle: 'Beibehalten',
     keepCourseSub: 'Kurs halten',
-    adjustStepTitle: '🔄 Ändern',
+    adjustStepTitle: 'Ändern',
     adjustStepSub: 'Schritt anpassen',
-    pauseRestTitle: '☕ Pausieren',
+    pauseRestTitle: 'Pausieren',
     pauseRestSub: 'Bewusst ruhen',
     
     // Goals
@@ -324,14 +324,14 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10-Tage-Reset · Brotherhood',
-    level1Label: 'Level 1: Kern',
-    level2Label: 'Level 2: Vertieft',
+    level1Label: 'Gemeinsames Minimum',
+    level2Label: 'Minimum + Persönlicher Plan',
     companionTitle: 'Kompass-Begleiter: Dein Impuls & Mikro-Schritt',
     microActionTitle: 'Konkreter Mikro-Schritt für heute',
     takeAsKeyStep: 'Als heutigen Kernfokus übernehmen',
     safeAlternativeTitle: 'Sicherer Ausweichpfad & Schutzgrenze',
-    communityClassroom: 'Skool-Classroom & Brotherhood',
-    openClassroom: 'Classroom öffnen',
+    communityClassroom: 'WhatsApp-Gruppe & Kursarchiv',
+    openClassroom: 'Archiv / Skool öffnen',
     materialPending: 'Material folgt',
     markDayComplete: 'Tag als abgeschlossen markieren',
     dayCompleted: 'Tag vollendet (klicken zum Zurücknehmen)',
@@ -341,11 +341,11 @@ export const translations = {
     pauseDismiss: 'Ausblenden',
     communityConfidentiality: 'Community-Vertraulichkeit',
     communityProtectedSpace: 'Geschützter Raum der Brotherhood',
-    communityExplanation: 'Alles, was im Skool-Klassenzimmer, im Forum und in Live-Calls geteilt wird, bleibt vertraulich unter den Brüdern.',
+    communityExplanation: 'Alles, was in der WhatsApp-Gruppe, im Männerkreis und im Kursbereich geteilt wird, bleibt vertraulich unter den Brüdern.',
     communityRule1: 'Keine Screenshots von Beiträgen oder persönlichen Namen.',
     communityRule2: 'Respektvoller, urteilsfreier Umgang im geschützten Kreis.',
     communityRule3: 'Deine Rooted App übermittelt keine Daten automatisch an Skool.',
-    understandToSkool: 'Verstanden, zu Skool',
+    understandToSkool: 'Verstanden, Link öffnen',
     
     // Settings & Contrast
     settingsTitle: 'Einstellungen, Kontrast & AI',
@@ -411,7 +411,7 @@ export const translations = {
     gratitudePlaceholder: 'Silta tēja, spēcinošs vārds, mierīgs brīdis...',
     transferToTimeline: 'Pievienot šodienai',
     transferredActive: 'Aktīvs plānā',
-    aiAdviceBtn: '💡 AI dienas padoms',
+    aiAdviceBtn: 'AI dienas padoms',
     aiAdviceLoading: 'Gatavo personalizētu padomu...',
     aiAdviceTitle: 'Tavs personīgais rīta ieteikums:',
     
@@ -421,8 +421,8 @@ export const translations = {
     flexibleTitle: 'Elastīgie uzdevumi (bez noteikta laika)',
     flexibleSubtitle: 'Lietas, kuras vari paveikt jebkurā piemērotā brīdī.',
     flexibleEmpty: 'Nav elastīgu uzdevumu šodienai.',
-    overdueNoticeTitle: 'Iepriekšējo dienu nepabeigtie uzdevumi',
-    overdueNoticeSub: 'Šie uzdevumi nav pazuduši. Bez vainas apziņas izlem, vai veiksi tos šodien vai pārcelsi.',
+    overdueNoticeTitle: 'No iepriekšējām dienām (bez spiediena)',
+    overdueNoticeSub: 'Vēl atvērts — mierīgi izlem, ko paņemt šodienai vai palaist vaļā.',
     moveToToday: 'Pārcelt uz šodienu',
     moveToTomorrow: 'Pārcelt uz rītdienu',
     done: 'Paveikts',
@@ -438,24 +438,24 @@ export const translations = {
     
     // Review
     reviewTitle: 'Vakara pārdomas',
-    reviewSubtitle: 'Draudzīgs skats uz dienu bez nosodījuma vai spiediena.',
+    reviewSubtitle: 'Īss skats uz dienu bez nosodījuma vai spiediena — 3 vakara jautājumi.',
     helpedTitle: 'Kas šodien palīdzēja?',
     observedTitle: 'Ko es novēroju?',
     easierTitle: 'Kas rīt varētu būt vienkāršāk?',
     observedPlaceholder: 'Par manu enerģiju, traucēkļiem vai domāšanas modeļiem...',
     easierPlaceholder: 'Pabeigt ātrāk, atteikties no viena uzdevuma, atstāt vairāk vietas atelpai...',
-    reviewDeepeningToggle: 'Atziņas & Pateicība (Pēc izvēles)',
-    learnedTitle: 'Ko es šodien iemācījos / novēroju?',
+    reviewDeepeningToggle: 'Papildu dienas refleksija (Pēc izvēles)',
+    learnedTitle: 'Ko es šodien iemācījos?',
     learnedPlaceholder: 'Par sevi, kādu likumsakarību vai nelielu atziņu...',
-    eveningGratitudeTitle: 'Vakara pateicība: Par ko es šodien esmu pateicīgs?',
+    eveningGratitudeTitle: 'Par ko es esmu pateicīgs?',
     eveningGratitudePlaceholder: 'Miera mirkļi, tuvība, patiess solis...',
     reviewImpulseTitle: 'Spogulis un kompass: rītdienas impulss',
     reviewImpulseSub: 'Vai vēlies saglabāt savu fokusu, pielāgot soli vai apzināti atpūsties?',
-    keepCourseTitle: '🌱 Saglabāt kursu',
+    keepCourseTitle: 'Saglabāt kursu',
     keepCourseSub: 'Turpināt mierā',
-    adjustStepTitle: '🔄 Pielāgot soli',
+    adjustStepTitle: 'Pielāgot soli',
     adjustStepSub: 'Mainīt darbību',
-    pauseRestTitle: '☕ Apzināta atpūta',
+    pauseRestTitle: 'Apzināta atpūta',
     pauseRestSub: 'Atpūsties',
     
     // Goals
@@ -506,14 +506,14 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10 Dienu Reset · Brotherhood',
-    level1Label: '1. Līmenis: Pamats',
-    level2Label: '2. Līmenis: Dziļāks',
+    level1Label: 'Kopīgais minimums',
+    level2Label: 'Minimums + Personīgais plāns',
     companionTitle: 'Kompasa pavadonis: Impulss & Mikrosolis',
     microActionTitle: 'Konkrēts mikrosolis šodienai',
     takeAsKeyStep: 'Pieņemt kā galveno fokusu',
     safeAlternativeTitle: 'Droša alternatīva & robeža',
-    communityClassroom: 'Skool Klase & Brotherhood',
-    openClassroom: 'Atvērt klasi',
+    communityClassroom: 'WhatsApp grupa & Kursa arhīvs',
+    openClassroom: 'Atvērt arhīvu / Skool',
     materialPending: 'Materiāls drīzumā',
     markDayComplete: 'Atzīmēt dienu kā pabeigtu',
     dayCompleted: 'Diena pabeigta (klikšķini, lai atsauktu)',
@@ -523,11 +523,11 @@ export const translations = {
     pauseDismiss: 'Paslēpt',
     communityConfidentiality: 'Kopienas konfidencialitāte',
     communityProtectedSpace: 'Aizsargāta Brotherhood telpa',
-    communityExplanation: 'Viss, kas tiek kopīgots Skool klasē, forumā un tiešraidēs, paliek starp brāļiem.',
+    communityExplanation: 'Viss, kas tiek kopīgots WhatsApp grupā, vīru aplī un kursa arhīvā, paliek starp brāļiem.',
     communityRule1: 'Nekādu ekrānuzņēmumu ar ierakstiem vai vārdiem.',
     communityRule2: 'Cieņpilna un atbalstoša attieksme aplī.',
     communityRule3: 'Tava Rooted lietotne nesūta personīgos datus uz Skool.',
-    understandToSkool: 'Sapratu, uz Skool',
+    understandToSkool: 'Sapratu, atvērt saiti',
     
     // Settings & Contrast
     settingsTitle: 'Iestatījumi, kontrasts un AI',
@@ -549,6 +549,22 @@ export const translations = {
   },
 };
 
-export function getT(lang: Language = 'en') {
-  return translations[lang] || translations.en;
+/** First-time guests land in German. Device language is intentionally ignored. */
+export const DEFAULT_LANGUAGE: Language = 'de';
+
+const SUPPORTED_LANGUAGES: readonly Language[] = ['de', 'en', 'lv'];
+
+/**
+ * A saved de/en/lv choice wins. Anything else (missing, empty, browser locale)
+ * resolves to German so a fresh browser always starts in German.
+ */
+export function resolveLanguage(value: unknown): Language {
+  if (typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value)) {
+    return value as Language;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function getT(lang: Language = DEFAULT_LANGUAGE) {
+  return translations[lang] || translations[DEFAULT_LANGUAGE];
 }

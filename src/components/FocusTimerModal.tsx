@@ -77,7 +77,7 @@ const STOIC_QUOTES = {
 const BREAK_IMPULSES = [
   {
     id: 'box-breathing',
-    title: { en: '🌬️ Box Breathing (4-4-4-4)', de: '🌬️ Box-Atmung (4-4-4-4)' },
+    title: { en: 'Box Breathing (4-4-4-4)', de: 'Box-Atmung (4-4-4-4)' },
     description: {
       en: '4 sec inhale — 4 sec hold — 4 sec exhale — 4 sec hold. Repeat 4 rounds.',
       de: '4 Sek. Einatmen — 4 Sek. Halten — 4 Sek. Ausatmen — 4 Sek. Halten. Wiederhole 4 Runden.',
@@ -90,7 +90,7 @@ const BREAK_IMPULSES = [
   },
   {
     id: 'movement',
-    title: { en: '🤸 Physical Vitality & Movement', de: '🤸 Körperliche Vitalität & Bewegung' },
+    title: { en: 'Physical Vitality & Movement', de: 'Körperliche Vitalität & Bewegung' },
     description: {
       en: 'Stand up! Do 5–10 push-ups or squats and roll your shoulders loose.',
       de: 'Stehe auf! Mache 5–10 Liegestütze oder Kniebeugen und lockere deine Schultern.',
@@ -103,7 +103,7 @@ const BREAK_IMPULSES = [
   },
   {
     id: 'hydration',
-    title: { en: '💧 Fresh Water & Distant Gaze', de: '💧 Frisches Wasser & Blick in die Ferne' },
+    title: { en: 'Fresh Water & Distant Gaze', de: 'Frisches Wasser & Blick in die Ferne' },
     description: {
       en: 'Drink a full glass of water slowly and mindfully. Look out the window at the sky for 60 seconds.',
       de: 'Trinke ein ganzes Glas Wasser bewusst in kleinen Schlucken. Schaue 60 Sekunden aus dem Fenster in den Himmel.',
@@ -116,7 +116,7 @@ const BREAK_IMPULSES = [
   },
   {
     id: 'grounding',
-    title: { en: '🌱 Feel Your Roots', de: '🌱 Spüre deine Wurzeln' },
+    title: { en: 'Feel Your Roots', de: 'Spüre deine Wurzeln' },
     description: {
       en: 'Place both feet flat on the floor. Close your eyes briefly. Where do you feel contact with the earth?',
       de: 'Stelle beide Füße flach auf den Boden. Schließe kurz die Augen. Wo spürst du Kontakt zur Erde?',
@@ -275,7 +275,7 @@ export const FocusTimerModal: React.FC<FocusTimerModalProps> = ({
                 : 'text-[#556358] hover:text-[#1C261F]'
             }`}
           >
-            🎯 {isEn ? 'Focus Session' : isLv ? 'Fokusa sesija' : 'Fokus-Session'}
+            {isEn ? 'Focus Session' : isLv ? 'Fokusa sesija' : 'Fokus-Session'}
           </button>
           <button
             type="button"
@@ -289,7 +289,7 @@ export const FocusTimerModal: React.FC<FocusTimerModalProps> = ({
                 : 'text-[#556358] hover:text-[#1C261F]'
             }`}
           >
-            🌿 {isEn ? 'Mindful Break' : isLv ? 'Apzināta pauze' : 'Achtsame Pause'}
+            {isEn ? 'Mindful Break' : isLv ? 'Apzināta pauze' : 'Achtsame Pause'}
           </button>
         </div>
 
@@ -435,16 +435,16 @@ export const FocusTimerModal: React.FC<FocusTimerModalProps> = ({
             {currentBreak.id === 'box-breathing' && isRunning && (
               <div className="flex items-center justify-center gap-2 py-2 px-3 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-xs font-semibold animate-pulse">
                 <span>
-                  {breathingPhase === 'Inhale' && (isEn ? '🫁 1. Inhale (4 sec)' : '🫁 1. Einatmen (4 Sek.)')}
-                  {breathingPhase === 'Hold1' && (isEn ? '⏸️ 2. Hold gently (4 sec)' : '⏸️ 2. Atem sanft halten (4 Sek.)')}
-                  {breathingPhase === 'Exhale' && (isEn ? '💨 3. Exhale calmly (4 sec)' : '💨 3. Ruhig ausatmen (4 Sek.)')}
-                  {breathingPhase === 'Hold2' && (isEn ? '⏸️ 4. Rest in stillness (4 sec)' : '⏸️ 4. In der Stille verweilen (4 Sek.)')}
+                  {breathingPhase === 'Inhale' && (isEn ? '1. Inhale (4 sec)' : '1. Einatmen (4 Sek.)')}
+                  {breathingPhase === 'Hold1' && (isEn ? '⏸2. Hold gently (4 sec)' : '⏸2. Atem sanft halten (4 Sek.)')}
+                  {breathingPhase === 'Exhale' && (isEn ? '3. Exhale calmly (4 sec)' : '3. Ruhig ausatmen (4 Sek.)')}
+                  {breathingPhase === 'Hold2' && (isEn ? '⏸4. Rest in stillness (4 sec)' : '⏸4. In der Stille verweilen (4 Sek.)')}
                 </span>
               </div>
             )}
 
             <p className="text-[11px] text-[#556358] bg-[#FAF7F2] p-2.5 rounded-xl border border-[#DDD6C8]/40">
-              💡 {isEn || isLv ? currentBreak.action.en : currentBreak.action.de}
+              {isEn || isLv ? currentBreak.action.en : currentBreak.action.de}
             </p>
           </div>
         )}

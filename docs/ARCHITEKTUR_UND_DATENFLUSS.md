@@ -8,9 +8,9 @@
 
 Rooted ist bewusst als **Local-First Single Page Application (SPA)** konzipiert. Die Leitprinzipien:
 
-1. **Souveränität & Privacy:** Deine intimsten Gedanken, Reflexionen, Identitätsanker und API-Keys gehören dir. Es gibt kein Tracking, keine Werbenetzwerke und keinen ungefragten Datentransfer.
-2. **Offline-Funktionalität:** Alle Kernfunktionen (Minimal-Modus, Aufgaben, Tagesfokus, Reflexion, lokale Backups) funktionieren auch im Flugmodus ohne Internet.
-3. **Nahtlose Multi-Device Synchronisation (Supabase):** Optional zuschaltbare Cloud-Synchronisation über Supabase PostgreSQL mit Row-Level Security (RLS) und verschlüsseltem Transport.
+1. **Wo der Stand liegt:** Ohne Anmeldung bleibt der App-Stand im Browser (`localStorage`). Nach der Anmeldung mit Google oder E-Mail wird dieser Stand auf einen Supabase-Server in der EU (Region Frankfurt) synchronisiert, damit er auf anderen Geräten da ist. Gespeichert werden Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision und Identität, der Reset, Notizen und ein in den Einstellungen hinterlegter KI- oder Whisper-Schlüssel. Die App enthält kein Analyse- oder Werbe-Tracking. Die Zeilen werden in der App nicht zusätzlich verschlüsselt; der Transport läuft über HTTPS.
+2. **Offline:** Der gespeicherte Stand (Minimal-Modus, Aufgaben, Tagesfokus, Reflexion, JSON-Backup) bleibt ohne Internet nutzbar. Hörbuch-Dateien und die Synchronisation brauchen eine Verbindung.
+3. **Multi-Device nach der Anmeldung (Supabase):** Mit einem Konto wird der Stand nach Supabase PostgreSQL übertragen. Das mitgelieferte SQL-Skript sieht Row-Level Security vor. Eine Löschung der Server-Kopie oder des Kontos gibt es in der App nicht. JSON-Export und „Alles zurücksetzen“ betreffen die Kopie auf dem Gerät. Abmelden beendet die weitere Synchronisation.
 4. **Zero-OAuth Kalender-Pushen:** Direkte mobile Push-Erinnerungen auf iPhone & Android ohne bürokratische Google Cloud OAuth-Verifizierung.
 
 ```
@@ -75,10 +75,10 @@ Um den Stand zwischen MacBook, Desktop und Smartphone nahtlos synchron zu halten
     using (auth.uid() = user_id)
     with check (auth.uid() = user_id);
   ```
-- **Sync-Strategie:**
-  1. **Debounced Push:** Lokale Änderungen werden mit 2 Sekunden Debounce an Supabase übertragen, um Request-Flut zu verhindern.
-  2. **Fetch on Mount:** Beim Anmelden oder Laden wird der Timestamp verglichen (`updated_at`). Der neuere Stand gewinnt ("Last Write Wins" mit lokalem Snapshot als Fallback).
-  3. **Offline Fallback:** Schlägt die Verbindung fehl, bleibt der Zustand lokal vollständig intakt und wird bei Reconnect synchronisiert.
+- **Sync-Strategie (wie im Code):**
+  1. **Nach der Anmeldung:** Liegt für das Konto schon ein Stand auf dem Server, ersetzt er den Stand auf dem Gerät. Sonst wird der Stand des Geräts hochgeladen. Es gibt keinen stillen Zeitvergleich, der den neueren Stand auswählt.
+  2. **Danach:** Solange die Synchronisation an ist, wird der Stand etwa 2,5 Sekunden nach einer Änderung nach Supabase geschrieben (`rooted_sync`, Upsert).
+  3. **Ohne Netz:** Der Stand auf dem Gerät bleibt. Ein fehlgeschlagener Upload wird nicht in eine Warteschlange gelegt; die nächste Änderung versucht es erneut, solange die Synchronisation an ist.
 
 ---
 
@@ -118,7 +118,9 @@ Rooted nutzt zwei elegante, barrierefreie Wege:
 ### 4.2 Whisper Speech-to-Text (`whisper.ts`)
 - Erlaubt das freihändige Diktieren von nächsten Schritten oder Reflexionen.
 - Verwendet `MediaRecorder` im Browser (WebM/WAV) und sendet das Audio an den OpenAI Whisper oder Groq Whisper Endpoint.
-- API-Keys verbleiben ausschließlich im lokalen Browser-Speicher (`localStorage`).
+- KI- und Whisper-Schlüssel liegen im App-Stand (`aiSettings`). Ohne Anmeldung bleiben sie in diesem Browser. Nach der Anmeldung wird der ganze Stand, einschließlich dieser Schlüssel, nach Supabase synchronisiert. Beim Nutzen gehen sie an den gewählten Anbieter (OpenRouter, OpenAI oder Groq).
+- Schlüssel für OpenAI-TTS und ElevenLabs liegen in eigenen `localStorage`-Einträgen und gehören nicht zum synchronisierten Stand. Zum Vorlesen werden sie an den jeweiligen Anbieter gesendet.
+- Fertige Hörbuch-Kapitel werden als Dateien aus dem Supabase-Storage geladen. Das sind die Kapitel, nicht die Einträge der Nutzer.
 
 ---
 

@@ -105,6 +105,7 @@ export interface ChatMessage {
 export interface IdentityProfile {
   name: string;
   values: string[];
+  needs?: string[]; // Grundbedürfnisse (Stille, Grenzen, Natur, Bewegung, Verbindung...)
   targetIdentity: string; // "Wer bin ich in meiner vollen Kraft? / Identity Shift"
   currentIdentity: string; // "Aktuelle Wahrnehmung & Herausforderungen"
   empoweringBeliefs: string; // "Stärkende Glaubenssätze"
@@ -130,6 +131,12 @@ export type RoutineType =
   | 'connection'
   | 'clarity';
 
+export interface HabitStep {
+  id: string;
+  title: string;
+  order: number;
+}
+
 export interface Habit {
   id: string;
   title: string;
@@ -139,8 +146,16 @@ export interface Habit {
   category?: 'grounding' | 'body' | 'mind' | 'focus';
   goalId?: string; // Optional verknüpftes Ziel
   linkedValueIds?: string[]; // Verknüpfte Kernwerte (Identity Core Values)
-  linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (z. B. 'skill-grounding')
+  linkedSkillId?: string; // Verknüpfter Baum-/Skill-Tree-Knoten (Legacy / primär)
+  linkedSkillIds?: string[]; // Mehrere verknüpfte Baum-/Skill-Tree-Knoten
   completedDates: string[]; // Liste von Daten (YYYY-MM-DD)
+  steps?: HabitStep[]; // #9 editierbare Teilschritte
+  stepCompletions?: Record<string, string[]>; // #9 Datum (YYYY-MM-DD) -> abgeschlossene Step-IDs
+  miniCompletedDates?: string[]; // #12 Daten (YYYY-MM-DD), an denen die 2-Minuten-Mini-Version erledigt wurde
+  anchorHabitId?: string; // #10 Habit Stacking: ID einer Gewohnheit, an die diese gekoppelt ist
+  anchorMoment?: string; // #10 Habit Stacking: Freitext-Ankermoment im Alltag
+  plannedTime?: string; // #11 Implementation Intention: Geplante Uhrzeit (HH:MM)
+  plannedPlace?: string; // #11 Implementation Intention: Geplanter Ort
   abstinenceStartDate?: string; // YYYY-MM-DD für Abstinenz-/Klarheits-Tracker
   cleanDaysTarget?: number; // optionales Meilenstein-Ziel (z.B. 30, 90)
   reasonWhy?: string; // Was schenkt mir dieses Freisein?
@@ -170,7 +185,7 @@ export interface GoogleCalendarSettings {
 export interface SupabaseSettings {
   url?: string;
   anonKey?: string;
-  syncKey?: string; // z. B. persönlicher Sync-Schlüssel (z. B. "lasse-rooted")
+  syncKey?: string; // Konto: "user_<auth.uid>". Gast: "guest_" + 43 Zeichen (Geheimnis, keine freie Kurz-ID)
   connected: boolean;
   lastSyncedAt?: string;
   autoSync?: boolean;

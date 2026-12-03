@@ -45,6 +45,7 @@ interface RootedOnboardingModalProps {
     initialTodayStep?: string,
     startReset?: boolean
   ) => void;
+  onLanguageChange?: (language: Language) => void;
   onClose?: () => void;
 }
 
@@ -52,11 +53,12 @@ type Station = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   isOpen,
-  initialLanguage = 'en',
+  initialLanguage = 'de',
   initialMode = 'minimal',
   supabaseSettings,
   onAuthSuccess,
   onComplete,
+  onLanguageChange,
   onClose,
 }) => {
   const [step, setStep] = useState<Station>(1);
@@ -116,12 +118,22 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     skip: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
-    btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
-    guestBtn: isDe
-      ? 'Als Gast fortfahren (100% lokal & ohne Account)'
+    btnStart: startResetTrack
+      ? isDe
+        ? 'Reset starten'
+        : isLv
+        ? 'Sākt resetu'
+        : 'Start reset'
+      : isDe
+      ? 'Als Gast fortfahren'
       : isLv
-      ? 'Turpināt kā viesis (100% lokāli bez konta)'
-      : 'Continue as guest (100% local, no account)',
+      ? 'Turpināt kā viesis'
+      : 'Continue as guest',
+    guestBtn: isDe
+      ? 'Als Gast fortfahren — dein Stand bleibt auf diesem Gerät'
+      : isLv
+      ? 'Turpināt kā viesis — stāvoklis paliek šajā ierīcē'
+      : 'Continue as a guest — your state stays on this device',
   };
 
   const stationsMeta = [
@@ -288,7 +300,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isDe ? 'Rooted Onboarding & Einführung' : 'Rooted Onboarding & Orientation'}
+      aria-label={
+        isDe
+          ? 'Rooted Einführung'
+          : isLv
+          ? 'Rooted ievads'
+          : 'Rooted onboarding'
+      }
       className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/75 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="bg-[#FAF7F2] border-t sm:border border-[#DDD6C8] rounded-t-3xl sm:rounded-3xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[88vh] h-[92dvh] sm:h-auto">
@@ -376,7 +394,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       <button
                         key={lang.code}
                         type="button"
-                        onClick={() => setSelectedLang(lang.code)}
+                        onClick={() => {
+                          setSelectedLang(lang.code);
+                          onLanguageChange?.(lang.code);
+                        }}
                         className={`py-2 px-2.5 rounded-xl border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold ${
                           isSelected
                             ? 'border-[#2E4736] bg-[#EAF0EB] text-[#2E4736] shadow-xs'
@@ -397,25 +418,46 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   <Sprout className="w-3.5 h-3.5" />
                   <span>
                     {isDe
-                      ? 'Station 1 — Willkommen im Sanctuary'
+                      ? 'Station 1 — Willkommen bei Rooted'
                       : isLv
-                      ? '1. stacija — Laipni lūgti Sanctuary'
-                      : 'Station 1 — Welcome to the Sanctuary'}
+                      ? '1. stacija — Laipni lūgti Rooted'
+                      : 'Station 1 — Welcome to Rooted'}
                   </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Rooted Self-Leadership Compass'
+                    ? 'Rooted – Dein persönlicher Raum für Klarheit und Ausrichtung'
                     : isLv
-                    ? 'Rooted Pašvadības Kompass'
-                    : 'Rooted Self-Leadership Compass'}
+                    ? 'Rooted – Tava personīgā telpa skaidrībai un virzienam'
+                    : 'Rooted – Your Personal Space for Clarity and Alignment'}
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed max-w-md mx-auto">
                   {isDe
-                    ? 'Ein geschützter Raum für Männer. Kein Leistungsdruck, kein Selbstoptimierungs-Wahn – sondern echte Verwurzelung, tägliche Ausrichtung und souveränes Handeln im echten Leben.'
+                    ? 'Kein Leistungsdruck, kein Selbstoptimierungs-Wahn – sondern echte Verwurzelung, tägliche Ausrichtung und souveränes Handeln im echten Leben.'
                     : isLv
-                    ? 'Aizsargāta telpa vīriešiem. Bez spiediena un liekas skriešanas – tikai sakņota skaidrība, ikdienas fokuss un patiesa pašvadība.'
-                    : 'A grounded sanctuary for men. No toxic hustle, no guilt – pure alignment, daily clarity, and sovereign action in real life.'}
+                    ? 'Bez spiediena un liekas skriešanas – tikai sakņota skaidrība, ikdienas fokuss un patiesa pašvadība.'
+                    : 'No toxic hustle, no guilt – pure grounding, daily clarity, and sovereign action in real life.'}
+                </p>
+              </div>
+
+              {/* Game of Life Prinzip */}
+              <div className="p-3.5 rounded-2xl bg-[#EAF0EB]/70 border border-[#BFD4C3]/80 space-y-1.5 text-left">
+                <div className="text-xs font-bold text-[#2E4736] flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>
+                    {isDe
+                      ? 'Das „Game of Life“-Prinzip: Spieler statt Spielball'
+                      : isLv
+                      ? '„Game of Life“ princips: Apzināts spēlētājs savā dzīvē'
+                      : 'The "Game of Life" Principle: Conscious Player, Not a Pawn'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-700 leading-relaxed">
+                  {isDe
+                    ? 'Statt im Autopiloten nur auf den Alltag zu reagieren, gestaltest du dein Leben wie ein bewusstes Spiel: Deine Werte und deine Identität bilden das Fundament, deine Vision zeigt die Richtung und jede tägliche Routine lässt deinen persönlichen Wurzel-Baum im echten Leben wachsen.'
+                    : isLv
+                    ? 'Tā vietā, lai dzīvotu autopilotā, tu veido savu dzīvi apzināti: tavas vērtības un identitāte ir pamats, vīzija rāda virzienu, un ikdienas paradumi audzē tavu Dzīves koku.'
+                    : 'Instead of reacting on autopilot, you design your life consciously: your values and identity form the roots, your vision sets the direction, and every daily routine grows your personal Skill Tree in real life.'}
                 </p>
               </div>
 
@@ -460,10 +502,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     </div>
                     <p className="text-[11px] text-stone-600 leading-snug">
                       {isDe
-                        ? 'Optionaler Ort für Videos & Austausch. Deine persönlichen App-Daten bleiben strikt privat.'
+                        ? 'Optionaler Ort für Videos und Austausch. Die App schickt nichts von selbst an Skool.'
                         : isLv
-                        ? 'Izvēles vieta video un kopienas sarunām. Lietotnes dati paliek pilnībā privāti.'
-                        : 'Optional space for video teachings & community exchange. App data stays strictly private.'}
+                        ? 'Izvēles vieta video un sarunām. Lietotne pati neko nesūta uz Skool.'
+                        : 'An optional place for videos and conversation. The app does not send anything to Skool on its own.'}
                     </p>
                   </div>
                 </div>
@@ -988,13 +1030,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🎯 Täglicher Kernschritt' : isLv ? '🎯 Galvenais solis' : '🎯 Daily Key Step'}
+                          {isDe ? 'Täglicher Kernschritt' : isLv ? 'Galvenais solis' : 'Daily Key Step'}
                         </span>
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🛡️ Klare Grenzen' : isLv ? '🛡️ Skaidras robežas' : '🛡️ Clear Boundaries'}
+                          {isDe ? 'Klare Grenzen' : isLv ? 'Skaidras robežas' : 'Clear Boundaries'}
                         </span>
                         <span className="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '✨ Schöpferkraft & Vision' : isLv ? '✨ Vīzija & meistarība' : '✨ Creative Sovereignty'}
+                          {isDe ? 'Schöpferkraft & Vision' : isLv ? 'Vīzija & meistarība' : 'Creative Sovereignty'}
                         </span>
                       </div>
                     </div>
@@ -1036,16 +1078,16 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '☕ Morgen-Stille' : isLv ? '☕ Rīta miers' : '☕ Morning Stillness'}
+                          {isDe ? 'Morgen-Stille' : isLv ? 'Rīta miers' : 'Morning Stillness'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🏃 Körperliche Vitalität' : isLv ? '🏃 Fiziskā kustība' : '🏃 Physical Vitality'}
+                          {isDe ? 'Körperliche Vitalität' : isLv ? 'Fiziskā kustība' : 'Physical Vitality'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🛡️ Sauberer Schild (Abstinenz)' : isLv ? '🛡️ Tīrs vairogs' : '🛡️ Clean Shield'}
+                          {isDe ? 'Sauberer Schild (Abstinenz)' : isLv ? 'Tīrs vairogs' : 'Clean Shield'}
                         </span>
                         <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🌙 90-Sek. Abendreflexion' : isLv ? '🌙 Vakara pārskats' : '🌙 90-Sec Evening Review'}
+                          {isDe ? '90-Sek. Abendreflexion' : isLv ? 'Vakara pārskats' : '90-Sec Evening Review'}
                         </span>
                       </div>
                     </div>
@@ -1087,13 +1129,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </p>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🌱 Geerdete Präsenz' : isLv ? '🌱 Klātbūtne' : '🌱 Grounded Presence'}
+                          {isDe ? 'Geerdete Präsenz' : isLv ? 'Klātbūtne' : 'Grounded Presence'}
                         </span>
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '💎 Echte Werte' : isLv ? '💎 Pamatvērtības' : '💎 Core Values'}
+                          {isDe ? 'Echte Werte' : isLv ? 'Pamatvērtības' : 'Core Values'}
                         </span>
                         <span className="text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md font-medium">
-                          {isDe ? '🔄 Schamfreie Rückkehr' : isLv ? '🔄 Atgriešanās bez kauna' : '🔄 Guilt-Free Return'}
+                          {isDe ? 'Schamfreie Rückkehr' : isLv ? 'Atgriešanās bez kauna' : 'Guilt-Free Return'}
                         </span>
                       </div>
                     </div>
@@ -1318,10 +1360,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                         {isDe ? '4. Impuls für morgen:' : isLv ? '4. Impulss rītdienai:' : '4. Direction for tomorrow:'}
                       </strong>{' '}
                       {isDe
-                        ? '🌱 Beibehalten · 🔄 Anpassen · ☕ Bewusst pausieren'
+                        ? 'Beibehalten · Anpassen · Bewusst pausieren'
                         : isLv
-                        ? '🌱 Saglabāt · 🔄 Pielāgot · ☕ Apzināti iepauzēt'
-                        : '🌱 Keep · 🔄 Adapt · ☕ Consciously pause'}
+                        ? 'Saglabāt · Pielāgot · Apzināti iepauzēt'
+                        : 'Keep · Adapt · Consciously pause'}
                     </span>
                   </li>
                 </ul>
@@ -1476,7 +1518,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       <div className="flex items-center gap-1.5">
                         <Maximize2 className="w-3.5 h-3.5 text-[#2E4736]" />
                         <span className="text-xs font-bold text-[#1C261F]">
-                          {isDe ? 'Dashboard' : isLv ? 'Pilns panelis' : 'Full Dashboard'}
+                          {isDe ? 'Gesamtansicht' : isLv ? 'Pilns panelis' : 'Full Dashboard'}
                         </span>
                       </div>
                       {selectedMode === 'dashboard' && <Check className="w-3.5 h-3.5 text-[#2E4736]" />}
@@ -1503,7 +1545,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                   </span>
                   <span className="text-[10px] text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full font-medium">
                     {loggedInUser
-                      ? (isDe ? 'Sync Aktiv' : isLv ? 'Sinhronizācija aktīva' : 'Sync Active')
+                      ? (isDe ? 'Synchronisation aktiv' : isLv ? 'Sinhronizācija aktīva' : 'Sync active')
                       : (isDe ? 'Lokal / Cloud' : isLv ? 'Lokāli / Mākonis' : 'Local / Cloud')}
                   </span>
                 </div>
@@ -1517,10 +1559,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </span>
                       <div className="text-[10px] text-stone-600 mt-0.5">
                         {isDe
-                          ? 'Deine Daten werden automatisch sicher synchronisiert.'
+                          ? 'Dein Stand geht auf den Supabase-Server in der EU (Frankfurt), damit er auf deinen anderen Geräten da ist.'
                           : isLv
-                          ? 'Tavi dati tiek automātiski droši sinhronizēti.'
-                          : 'Your data is automatically and securely synchronized.'}
+                          ? 'Tavs stāvoklis nonāk Supabase serverī ES (Frankfurte), lai tas būtu arī citās ierīcēs.'
+                          : 'Your state goes to the Supabase server in the EU (Frankfurt), so it is there on your other devices.'}
                       </div>
                     </div>
                     <Check className="w-4 h-4 text-[#2E4736]" />
@@ -1655,10 +1697,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
                     <div className="text-[10px] text-stone-500 text-center pt-0.5">
                       {isDe
-                        ? '🛡️ Ohne Account bleiben alle Daten zu 100% lokal auf deinem Gerät.'
+                        ? 'Ohne Account bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
                         : isLv
-                        ? '🛡️ Bez konta visi dati paliek 100% lokāli tavā ierīcē.'
-                        : '🛡️ Without an account, all data remains 100% locally on your device.'}
+                        ? 'Bez konta stāvoklis paliek šajā ierīcē. Ar Google vai e-pastu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
+                        : 'Without an account, your state stays on this device. With Google or email it syncs to the Supabase server in the EU (Frankfurt).'}
                     </div>
                   </div>
                 )}

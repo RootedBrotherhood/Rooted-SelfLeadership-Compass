@@ -231,7 +231,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 {syncStatus === 'syncing'
                   ? isEn ? 'Syncing...' : isLv ? 'Sinhronizē...' : 'Syncing...'
                   : syncStatus === 'error'
-                  ? isEn ? 'Setup needed ⚠️' : isLv ? 'Nepieciešama iestatīšana ⚠️' : 'Setup nötig ⚠️'
+                  ? isEn ? 'Setup needed ' : isLv ? 'Nepieciešama iestatīšana ' : 'Setup nötig '
                   : isEn ? 'Active' : isLv ? 'Aktīvs' : 'Aktiv'}
               </button>
             </div>
@@ -251,10 +251,10 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 </div>
                 <div className="text-[10px] text-amber-800 mt-0.5">
                   {isEn
-                    ? 'Run the 1-click SQL script in the Supabase Editor to allow read & write access.'
+                    ? 'Run the SQL script in Settings so each account and each guest can sync only their own row.'
                     : isLv
-                    ? 'Palaidiet 1-klikšķa SQL skriptu Supabase redaktorā, lai atļautu piekļuvi.'
-                    : 'Führe das 1-Klick SQL-Skript im Supabase Editor aus, um Lese- & Schreibzugriff zu erlauben.'}
+                    ? 'Palaidiet SQL skriptu iestatījumos, lai katrs konts un viesis sinhronizētu tikai savu rindu.'
+                    : 'Führe das SQL-Skript in den Einstellungen aus, damit jedes Konto und jeder Gast nur die eigene Zeile synchronisiert.'}
                 </div>
               </button>
             )}
@@ -262,7 +262,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
             {userEmail ? (
               <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/60 text-[11px] text-[#203626]">
                 <div className="font-semibold text-emerald-900 truncate">
-                  👤 {userEmail}
+                  {userEmail}
                 </div>
                 <div className="text-[10px] text-emerald-700 font-mono mt-0.5 truncate">
                   Key: {syncKey}

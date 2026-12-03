@@ -175,14 +175,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
       {/* Sanfter Hinweis auf unerledigte Aufgaben vergangener Tage */}
       {overduePastItems.length > 0 && isToday && (
-        <div className="bg-[#FFFBF2] border border-[#ECD9B9] rounded-2xl p-4 shadow-sm">
+        <div className="rooted-card p-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: 'var(--text-muted)' }} />
             <div className="flex-1">
-              <h3 className="text-xs font-bold text-amber-950 uppercase tracking-wide">
+              <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-main)' }}>
                 {t.overdueNoticeTitle} ({overduePastItems.length})
               </h3>
-              <p className="text-xs text-amber-900 mt-0.5 mb-2.5 leading-relaxed">
+              <p className="text-xs mt-0.5 mb-2.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 {t.overdueNoticeSub}
               </p>
               <div className="space-y-2">

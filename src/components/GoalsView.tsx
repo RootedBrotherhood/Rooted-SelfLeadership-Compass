@@ -133,10 +133,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
     showStepFeedback(
       goalId,
       isEn
-        ? 'Scheduled as one-time To-Do for today ✓'
+        ? 'Scheduled as one-time To-Do for today '
         : isLv
-        ? 'Ieplānots kā vienreizējs uzdevums šodienai ✓'
-        : 'Als einmaliges To-Do für heute eingeplant ✓'
+        ? 'Ieplānots kā vienreizējs uzdevums šodienai '
+        : 'Als einmaliges To-Do für heute eingeplant '
     );
   };
 
@@ -170,15 +170,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
       goal.id,
       onAddHabit
         ? isEn
-          ? 'Added as recurring Daily Routine ✓'
+          ? 'Added as recurring Daily Routine '
           : isLv
-          ? 'Pievienots kā ikdienas rutīna ✓'
-          : 'Als tägliche Routine angelegt ✓'
+          ? 'Pievienots kā ikdienas rutīna '
+          : 'Als tägliche Routine angelegt '
         : isEn
-        ? 'Routine prepared — open Routines to customize ✓'
+        ? 'Routine prepared — open Routines to customize '
         : isLv
-        ? 'Rutīna sagatavota — atveriet Rutīnas, lai pielāgotu ✓'
-        : 'Routine vorbereitet — in „Routinen“ anpassbar ✓'
+        ? 'Rutīna sagatavota — atveriet Rutīnas, lai pielāgotu '
+        : 'Routine vorbereitet — in „Routinen“ anpassbar '
     );
   };
 
@@ -238,7 +238,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   key={val}
                   className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60"
                 >
-                  🌱 {val}
+                  {val}
                 </span>
               ))}
             </div>
@@ -311,7 +311,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                               key={val}
                               className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60"
                             >
-                              🌱 {val}
+                              {val}
                             </span>
                           ))}
                         </div>
@@ -673,7 +673,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   />
                   <div className="flex items-center gap-2">
                     <label className="text-[11px] font-semibold text-[#1C261F] bg-[#EDE8DE] hover:bg-[#E2DBD0] px-3 py-1.5 rounded-lg cursor-pointer transition-colors">
-                      {isEn ? '📁 Upload image from computer' : isLv ? '📁 Augšupielādēt attēlu no datora' : '📁 Bild von Computer hochladen'}
+                      {isEn ? 'Upload image from computer' : isLv ? 'Augšupielādēt attēlu no datora' : 'Bild von Computer hochladen'}
                       <input
                         type="file"
                         accept="image/*"

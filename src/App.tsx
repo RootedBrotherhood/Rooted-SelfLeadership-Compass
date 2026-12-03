@@ -4,7 +4,6 @@ import {
   TimelineItem,
   Goal,
   Habit,
-  DailyCheckIn,
   DailyReview,
   Language,
   IdentityProfile,
@@ -40,24 +39,23 @@ import {
   onSupabaseAuthStateChange,
 } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
-import { getT } from './utils/i18n';
+import {
+  recalculateCompletedDatesForCurrentSteps,
+  wouldCreateAnchorCycle,
+  toggleAllHabitStepsOnDate,
+  toggleHabitStep,
+  toggleHabitMiniOnDate,
+} from './utils/habitSteps';
 import { calculateSkillTree } from './utils/skillTree';
-import { TreeMetaphor } from './components/TreeMetaphor';
 import { TreeIdentityView } from './components/TreeIdentityView';
-import { TimelineView } from './components/TimelineView';
-import { DailyCheckInCard } from './components/DailyCheckInCard';
-import { DailyReviewCard } from './components/DailyReviewCard';
 import { HabitsView } from './components/HabitsView';
-import { HabitChecklistCard } from './components/HabitChecklistCard';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
 import { SettingsBackupView } from './components/SettingsBackupView';
-import { ResetDayCard } from './components/ResetDayCard';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
 import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
-import { RootedMobileNav } from './components/RootedMobileNav';
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
@@ -65,26 +63,22 @@ import { SectionTourModal, TourSectionKey } from './components/SectionTourModal'
 import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
+  getResetHabitTemplates,
   getResetCommitments,
+  mergeResetGoal,
 } from './utils/resetKickoff';
 import {
   CalendarDays,
-  Target,
   Compass,
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
-  Timer,
-  Copy,
-  Minimize2,
-  Maximize2,
-  Cloud,
-  Calendar,
   Bot,
-  Menu,
   UserCheck,
   User,
   BookOpen,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Repeat,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -93,6 +87,7 @@ export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
   >('today');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
 
   // Global Audiobook Player State
@@ -112,24 +107,18 @@ export const App: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(
     state.hasCompletedOnboarding === false
   );
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
-  const t = getT(state.language);
-  const isEn = (state.language || 'en') === 'en';
+  const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
 
   // Modal State für Timeline Items
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<TimelineItem | null>(null);
-
-  // Einklappbare Sektionen im Tagesbereich
-  const [isCheckInOpen, setIsCheckInOpen] = useState(true);
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
 
   // Skill-Tree und Wachstumsberechnung
   const skills = React.useMemo(() => calculateSkillTree(state), [state]);
@@ -138,6 +127,21 @@ export const App: React.FC = () => {
   useEffect(() => {
     saveRootedState(state);
   }, [state]);
+
+  // Theme-Token-Attribut auf <html> setzen ('natural' bleibt immer hell, nur explizites 'dark' wird dunkel)
+  useEffect(() => {
+    const themeAttr =
+      state.theme === 'dark'
+        ? 'dark'
+        : state.theme === 'high-contrast'
+        ? 'high-contrast'
+        : 'light';
+    document.documentElement.dataset.theme = themeAttr;
+  }, [state.theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = state.language || 'de';
+  }, [state.language]);
 
   // Auto-Sync zu Supabase Cloud mit Debounce (2.5 Sekunden nach Änderungen)
   useEffect(() => {
@@ -158,16 +162,45 @@ export const App: React.FC = () => {
     return () => clearTimeout(timer);
   }, [state]);
 
-  // Tagesbesuch registrieren (für Baum-Wachstum)
+  // Tagesbesuch registrieren (für Baum-Wachstum) & Legacy-Reset-Routinen-Texte aktualisieren
   useEffect(() => {
     const today = getLocalDateString();
-    if (!state.activeDays.includes(today)) {
-      setState((prev) => ({
+    setState((prev) => {
+      const needsActiveDay = !prev.activeDays.includes(today);
+      const templates = getResetHabitTemplates(prev.language || 'de');
+      const templateMap = new Map(templates.map((t) => [t.id, t]));
+      let habitsChanged = false;
+      const updatedHabits = (prev.habits || []).map((h) => {
+        const tpl = templateMap.get(h.id);
+        if (!tpl) return h;
+        const isLegacyStillness =
+          h.id === 'reset-habit-stillness' &&
+          (h.description?.includes('Twice daily') || h.description?.includes('2x täglich') || h.description?.includes('Divas reizes'));
+        const isLegacyReflection =
+          h.id === 'reset-habit-reflection' &&
+          (h.title?.includes('Daily Reset Impulse') || h.title?.includes('Tagesimpuls') || h.title?.includes('Dienas impulss'));
+        if (isLegacyStillness || isLegacyReflection) {
+          habitsChanged = true;
+          return {
+            ...h,
+            title: tpl.title,
+            description: tpl.description,
+            reasonWhy: tpl.description,
+            smallVersion: tpl.smallVersion,
+            returnPlan: tpl.returnPlan,
+          };
+        }
+        return h;
+      });
+
+      if (!needsActiveDay && !habitsChanged) return prev;
+      return {
         ...prev,
-        activeDays: [...prev.activeDays, today],
-      }));
-    }
-  }, [state.activeDays]);
+        activeDays: needsActiveDay ? [...prev.activeDays, today] : prev.activeDays,
+        habits: habitsChanged ? updatedHabits : prev.habits,
+      };
+    });
+  }, [state.activeDays, state.language]);
 
   // Supabase Nutzer-Session beim Start abfragen & auf OAuth-Redirect (z. B. Google SSO) reagieren
   useEffect(() => {
@@ -376,6 +409,7 @@ export const App: React.FC = () => {
 
       let updatedHabits = prev.habits || [];
       let updatedCommitments = prev.commitments || [];
+      let updatedGoals = prev.goals || [];
 
       if (startReset) {
         const defaultResetHabits = getResetHabitsForLevel(1, selectedLanguage);
@@ -388,6 +422,7 @@ export const App: React.FC = () => {
         );
         updatedHabits = merged.habits;
         updatedCommitments = merged.commitments;
+        updatedGoals = mergeResetGoal(updatedGoals, selectedLanguage);
       }
 
       return {
@@ -400,6 +435,7 @@ export const App: React.FC = () => {
         checkIns: updatedCheckIns,
         habits: updatedHabits,
         commitments: updatedCommitments,
+        goals: updatedGoals,
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: Boolean(startReset),
@@ -425,10 +461,12 @@ export const App: React.FC = () => {
         habitsToApply,
         commitmentsToApply
       );
+      const goals = mergeResetGoal(prev.goals || [], prev.language || 'de');
       return {
         ...prev,
         habits,
         commitments,
+        goals,
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: true,
@@ -441,14 +479,67 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleImportResetRoutines = () => {
+    const todayStr = getLocalDateString();
+    setState((prev) => {
+      const lang = prev.language || 'de';
+      const level = prev.resetSettings?.level || 1;
+      const defaultResetHabits = getResetHabitsForLevel(level, lang);
+      const defaultResetCommitments = getResetCommitments(lang);
+      const { habits, commitments } = mergeResetHabitsAndCommitments(
+        prev.habits || [],
+        prev.commitments || [],
+        defaultResetHabits,
+        defaultResetCommitments
+      );
+      const goals = mergeResetGoal(prev.goals || [], lang);
+      return {
+        ...prev,
+        habits,
+        commitments,
+        goals,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          enabled: true,
+          startDate: prev.resetSettings?.startDate || todayStr,
+          currentDay: prev.resetSettings?.currentDay || 1,
+          lastActiveDate: todayStr,
+        },
+      };
+    });
+  };
+
   const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      resetSettings: {
-        ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-        ...updated,
-      },
-    }));
+    setState((prev) => {
+      const lang = prev.language || 'de';
+      const nextLevel = updated.level || prev.resetSettings?.level || 1;
+      let habits = prev.habits || [];
+      let commitments = prev.commitments || [];
+      let goals = prev.goals || [];
+
+      if (updated.enabled === true) {
+        const merged = mergeResetHabitsAndCommitments(
+          habits,
+          commitments,
+          getResetHabitsForLevel(nextLevel, lang),
+          getResetCommitments(lang)
+        );
+        habits = merged.habits;
+        commitments = merged.commitments;
+        goals = mergeResetGoal(goals, lang);
+      }
+
+      return {
+        ...prev,
+        habits,
+        commitments,
+        goals,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          ...updated,
+        },
+      };
+    });
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -562,19 +653,6 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleSelectTabFromBottomBar = (
-    tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
-  ) => {
-    if (tab === 'today') {
-      setActiveTab('today');
-    } else {
-      if (state.appMode === 'minimal') {
-        handleToggleAppMode('dashboard');
-      }
-      setActiveTab(tab);
-    }
-  };
-
   // --- Section Welcome Tour Handlers & Auto-Trigger ---
   const handleOpenTour = (section: TourSectionKey) => {
     setActiveTourSection(section);
@@ -664,12 +742,15 @@ export const App: React.FC = () => {
   };
 
   // Auto-Trigger per section on first visit (after main onboarding is complete)
+  // 4 Primary Tab Tours: 'today', 'habits', 'tree' (Unified Compass), 'book' (+ 'reset')
   useEffect(() => {
     if (state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
-      activeTab === 'vision' ? 'goals' : (activeTab as TourSectionKey);
+      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
+        ? 'tree'
+        : (activeTab as TourSectionKey);
 
-    if (['today', 'habits', 'goals', 'tree', 'book'].includes(currentSection)) {
+    if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
       if (!state.seenGuides?.[currentSection]) {
         const timer = setTimeout(() => {
           setActiveTourSection(currentSection);
@@ -1165,15 +1246,6 @@ export const App: React.FC = () => {
   };
 
   // --- Aktionen für Check-in & Review ---
-  const handleSaveCheckIn = (checkIn: DailyCheckIn) => {
-    setState((prev) => ({
-      ...prev,
-      checkIns: {
-        ...prev.checkIns,
-        [checkIn.date]: checkIn,
-      },
-    }));
-  };
 
   const handleTransferKeyStep = (stepTitle: string) => {
     const cleanTitle = stepTitle.trim();
@@ -1280,22 +1352,57 @@ export const App: React.FC = () => {
   // --- Aktionen für Gewohnheiten ---
   const handleSaveHabit = (habit: Partial<Habit>) => {
     setState((prev) => {
-      const completeHabit: Habit = habit.id
-        ? { ...prev.habits.find((h) => h.id === habit.id)!, ...habit } as Habit
+      const habitId =
+        habit.id || `habit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const safeAnchorHabitId = wouldCreateAnchorCycle(
+        prev.habits,
+        habitId,
+        habit.anchorHabitId
+      )
+        ? undefined
+        : habit.anchorHabitId;
+
+      const existingHabit = habit.id ? prev.habits.find((h) => h.id === habit.id) : undefined;
+
+      const rawHabit: Habit = existingHabit
+        ? ({
+            ...existingHabit,
+            ...habit,
+            id: habitId,
+            anchorHabitId: safeAnchorHabitId,
+          } as Habit)
         : {
-            id: `habit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            id: habitId,
             title: habit.title || '',
             description: habit.description,
             routineType: habit.routineType,
             frequency: habit.frequency || 'daily',
             category: habit.category,
             goalId: habit.goalId,
+            linkedValueIds: habit.linkedValueIds,
+            linkedSkillId: habit.linkedSkillId,
+            linkedSkillIds: habit.linkedSkillIds,
             completedDates: habit.completedDates || [],
+            steps: habit.steps,
+            stepCompletions: habit.stepCompletions,
+            miniCompletedDates: habit.miniCompletedDates,
+            anchorHabitId: safeAnchorHabitId,
+            anchorMoment: habit.anchorMoment,
+            plannedTime: habit.plannedTime,
+            plannedPlace: habit.plannedPlace,
+            smallVersion: habit.smallVersion,
+            returnPlan: habit.returnPlan,
             abstinenceStartDate: habit.abstinenceStartDate,
             cleanDaysTarget: habit.cleanDaysTarget,
             reasonWhy: habit.reasonWhy,
-            createdAt: new Date().toISOString(),
+            createdAt: habit.createdAt || new Date().toISOString(),
           };
+
+      const completeHabit: Habit =
+        rawHabit.steps !== undefined
+          ? recalculateCompletedDatesForCurrentSteps(rawHabit)
+          : rawHabit;
+
       const exists = prev.habits.some((h) => h.id === completeHabit.id);
       const updatedHabits = exists
         ? prev.habits.map((h) => (h.id === completeHabit.id ? completeHabit : h))
@@ -1316,11 +1423,44 @@ export const App: React.FC = () => {
       ...prev,
       habits: prev.habits.map((h) => {
         if (h.id !== habitId) return h;
-        const exists = h.completedDates.includes(date);
+        if (h.steps && h.steps.length > 0) {
+          return toggleAllHabitStepsOnDate(h, date);
+        }
+        const exists =
+          h.completedDates.includes(date) ||
+          Boolean(h.miniCompletedDates?.includes(date));
         const updatedDates = exists
           ? h.completedDates.filter((d) => d !== date)
           : [...h.completedDates, date];
-        return { ...h, completedDates: updatedDates };
+        const updatedMiniDates =
+          exists && h.miniCompletedDates
+            ? h.miniCompletedDates.filter((d) => d !== date)
+            : h.miniCompletedDates;
+        return {
+          ...h,
+          completedDates: updatedDates,
+          miniCompletedDates: updatedMiniDates,
+        };
+      }),
+    }));
+  };
+
+  const handleToggleHabitStep = (habitId: string, dateStr: string, stepId: string) => {
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) => {
+        if (h.id !== habitId) return h;
+        return toggleHabitStep(h, dateStr, stepId);
+      }),
+    }));
+  };
+
+  const handleToggleHabitMini = (habitId: string, dateStr: string) => {
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) => {
+        if (h.id !== habitId) return h;
+        return toggleHabitMiniOnDate(h, dateStr);
       }),
     }));
   };
@@ -1370,557 +1510,284 @@ export const App: React.FC = () => {
     setTimeout(() => setCopiedToast(false), 3500);
   };
 
-  // 1. Wenn MINIMALISTIC MODE aktiv ist: Direkt die fokussierte Einzelseite anzeigen
-  if (state.appMode === 'minimal') {
-    return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#1C261F] selection:bg-[#DDD6C8]">
-        {/* Minimalistischer Top-Header */}
-        <header className="border-b border-[#DDD6C8]/70 bg-[#FAF7F2]/90 backdrop-blur-md px-4 py-3 sticky top-0 z-20">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="font-serif font-bold text-lg tracking-tight text-[#1C261F]">
-                Rooted
-              </span>
-            </div>
 
-            <div className="flex items-center gap-2">
-              {state.supabaseSettings?.connected && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleToggleAppMode('dashboard');
-                    setActiveTab('settings');
-                  }}
-                  className="p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                  title={`Supabase Cloud: ${syncStatus === 'syncing' ? 'Synchronisiert...' : syncStatus === 'error' ? 'Sync-Fehler' : 'Verbunden & Gesichert'}`}
-                >
-                  <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
-                  <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
-                </button>
-              )}
+  const primaryNavItems = [
+    {
+      id: 'today' as const,
+      label: isEn ? 'Today' : isLv ? 'Šodien' : 'Heute',
+      icon: CalendarDays,
+      isActive: activeTab === 'today',
+    },
+    {
+      id: 'habits' as const,
+      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
+      icon: Repeat,
+      isActive: activeTab === 'habits' || activeTab === 'commitments',
+    },
+    {
+      id: 'tree' as const,
+      label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
+      icon: Compass,
+      isActive: activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision',
+    },
+    {
+      id: 'book' as const,
+      label: isEn ? 'Book' : isLv ? 'Grāmata' : 'Buch',
+      icon: BookOpen,
+      isActive: activeTab === 'book',
+    },
+  ];
 
-              {/* Account / Login Button */}
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className={`p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                  state.supabaseSettings?.userEmail ? 'text-[#2E4736] bg-[#EAF0EB]' : 'text-stone-500'
-                }`}
-                title={state.supabaseSettings?.userEmail ? `Eingeloggt als ${state.supabaseSettings.userEmail}` : 'Account / Anmelden'}
-              >
-                {state.supabaseSettings?.userEmail ? (
-                  <UserCheck className="w-4 h-4 text-[#2E4736]" />
-                ) : (
-                  <User className="w-4 h-4" />
-                )}
-              </button>
+  const activePageTitle =
+    activeTab === 'settings'
+      ? isEn
+        ? 'Profile & Settings'
+        : isLv
+        ? 'Profils un iestatījumi'
+        : 'Profil & Einstellungen'
+      : primaryNavItems.find((item) => item.isActive)?.label || 'Rooted';
 
-              {/* Umschalten zum Full Dashboard */}
-              <button
-                type="button"
-                onClick={() => handleToggleAppMode('dashboard')}
-                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                title={isEn ? 'To full dashboard with Vision Board, Timeline & Insights' : isLv ? 'Uz pilnu paneli' : 'Zum vollen Dashboard mit Vision Board, Timeline & Statistiken'}
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">Dashboard</span>
-              </button>
-
-              {/* Open menu drawer */}
-              <button
-                type="button"
-                onClick={() => setIsMobileNavOpen(true)}
-                className="p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer"
-                title={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
-                aria-label={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
-              >
-                <Menu className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Minimalistic Mode Inhalt */}
-        <MinimalisticModeView
-          state={state}
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-          onToggleHabit={handleToggleHabitForDate}
-          onToggleCommitmentAction={handleToggleCommitmentAction}
-          onToggleCompleteItem={handleToggleComplete}
-          onDeleteItem={handleDeleteItem}
-          onMoveItemDate={handleMoveItemDate}
-          onSaveItem={handleSaveItem}
-          onRestoreSampleItems={handleRestoreSampleItems}
-          onSaveCheckInKeyStep={handleTransferKeyStep}
-          onSaveReview={handleSaveReview}
-          onSwitchToDashboard={() => handleToggleAppMode('dashboard')}
-          onOpenTodayTimeline={() => {
-            handleToggleAppMode('dashboard');
-            setActiveTab('today');
-          }}
-          onCopyNotion={handleCopyNotion}
-          onOpenOnboarding={() => setIsOnboardingOpen(true)}
-          onUpdateResetSettings={handleUpdateResetSettings}
-          onKickoffReset={handleKickoffReset}
-          onOpenSettings={() => {
-            handleToggleAppMode('dashboard');
-            setActiveTab('settings');
-          }}
-          onOpenTour={(sec) => handleOpenTour(sec)}
-        />
-
-        {/* Globaler KI-Begleiter Drawer */}
-        {isFeatureEnabled('enableAiChat') && (
-          <>
-            <AiChatDrawer
-              isOpen={isAiChatOpen}
-              onClose={() => setIsAiChatOpen(false)}
-              state={state}
-              onUpdateChatMessages={handleUpdateChatMessages}
-              onOpenSettings={() => {
-                setIsAiChatOpen(false);
-                handleToggleAppMode('dashboard');
-                setActiveTab('settings');
-              }}
-            />
-
-            {/* Floating Action Button (FAB) for AI Coach */}
-            <button
-              type="button"
-              onClick={() => setIsAiChatOpen(true)}
-              className="fixed bottom-20 md:bottom-6 right-4 z-30 p-3 sm:px-4 sm:py-2.5 rounded-full bg-[#2E4736] hover:bg-[#203626] text-white shadow-lg shadow-[#2E4736]/25 border border-[#40614b] flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-              title={isEn ? 'Open AI Self-Leadership Companion' : isLv ? 'Atvērt AI pavadoni' : 'KI Self-Leadership Begleiter öffnen'}
-              aria-label={isEn ? 'Open AI Coach' : isLv ? 'Atvērt AI kouču' : 'KI Coach öffnen'}
-            >
-              <Bot className="w-5 h-5 text-emerald-200" />
-              <span className="hidden sm:inline text-xs font-semibold tracking-wide">
-                {isEn ? 'AI Coach' : isLv ? 'AI Koučs' : 'KI Coach'}
-              </span>
-            </button>
-          </>
-        )}
-
-        {/* Focus Timer */}
-        <FocusTimerModal
-          isOpen={isFocusModalOpen}
-          onClose={() => setIsFocusModalOpen(false)}
-          defaultFocusTitle={state.checkIns[selectedDate]?.keyStep || (isEn ? 'Daily Focus' : isLv ? 'Dienas fokuss' : 'Tagesfokus')}
-          language={state.language}
-        />
-
-        {/* Global Sticky / Floating Audiobook Player */}
-        {currentPlayingChapter && (
-          <AudiobookPlayer
-            chapter={currentPlayingChapter}
-            isPlaying={isAudioPlaying}
-            currentTime={audioCurrentTime}
-            duration={audioDuration}
-            playbackRate={audioPlaybackRate}
-            isExpanded={isAudioPlayerExpanded}
-            onPlayPause={handlePlayPauseAudio}
-            onSeek={handleSeekAudio}
-            onSkip={handleSkipAudio}
-            onChangePlaybackRate={handleChangePlaybackRate}
-            onToggleExpand={() => setIsAudioPlayerExpanded(!isAudioPlayerExpanded)}
-            onClose={handleCloseAudioPlayer}
-            onSelectSection={(startTime) => handleSeekAudio(startTime)}
-            onOpenReader={() => {
-              setSelectedBookChapterId(currentPlayingChapter.id);
-              handleToggleAppMode('dashboard');
-              setActiveTab('book');
-            }}
-            onNextChapter={handleNextAudioChapter}
-            onPrevChapter={handlePrevAudioChapter}
-            hasNextChapter={!!getNextChapter(currentPlayingChapter.id)}
-            hasPrevChapter={!!getPrevChapter(currentPlayingChapter.id)}
-            audioSourceLabel={audioSourceLabel}
-          />
-        )}
-
-        {/* Mobile Bottom Navigation Bar */}
-        <RootedBottomBar
-          activeTab={activeTab}
-          appMode={state.appMode || 'minimal'}
-          onSelectTab={handleSelectTabFromBottomBar}
-          onOpenMobileNav={() => setIsMobileNavOpen(true)}
-          language={state.language}
-        />
-
-        {/* Mobile Navigation Drawer */}
-        <RootedMobileNav
-          isOpen={isMobileNavOpen}
-          onClose={() => setIsMobileNavOpen(false)}
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          appMode={state.appMode}
-          onToggleAppMode={handleToggleAppMode}
-          language={state.language}
-          onUpdateLanguage={handleUpdateLanguage}
-          activeDaysCount={state.activeDays.length}
-          onOpenFocusTimer={() => setIsFocusModalOpen(true)}
-          onCopyNotion={handleCopyNotion}
-          syncStatus={syncStatus}
-          syncKey={state.supabaseSettings?.syncKey}
-          userEmail={state.supabaseSettings?.userEmail}
-          onOpenAuthModal={() => setIsAuthModalOpen(true)}
-        />
-
-        {/* Onboarding Wizard mit Sprachauswahl & Account Setup */}
-        <RootedOnboardingModal
-          isOpen={isOnboardingOpen}
-          initialLanguage={state.language}
-          initialMode={state.appMode || 'minimal'}
-          supabaseSettings={state.supabaseSettings}
-          onAuthSuccess={handleAuthSuccess}
-          onComplete={handleCompleteOnboarding}
-          onClose={() => setIsOnboardingOpen(false)}
-        />
-
-        {/* Supabase Account & Login Modal */}
-        <RootedAuthModal
-          isOpen={isAuthModalOpen}
-          onClose={() => setIsAuthModalOpen(false)}
-          language={state.language}
-          supabaseSettings={state.supabaseSettings}
-          syncStatus={syncStatus}
-          onSyncNow={handleTriggerSync}
-          onSignOut={handleSignOut}
-          onSuccess={handleAuthSuccess}
-          onContinueAsGuest={() => setIsAuthModalOpen(false)}
-        />
-
-        {/* Sektions-Willkommens- & Ausrichtungs-Tour */}
-        <SectionTourModal
-          isOpen={!!activeTourSection}
-          section={activeTourSection || 'today'}
-          language={state.language}
-          state={state}
-          onClose={handleCloseTour}
-          onSaveStepAction={handleSaveTourAction}
-        />
-      </div>
-    );
-  }
-
-  // 2. FULL DASHBOARD ANSICHT
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1C261F] selection:bg-[#DDD6C8] flex flex-col pb-16 md:pb-0">
-      {/* Header */}
-      <header className="sticky top-0 z-20 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#DDD6C8]">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="font-serif font-bold text-xl tracking-tight text-[#1C261F]">
-              Rooted
-            </span>
-            <span className="hidden sm:inline-block text-[11px] font-medium tracking-wide uppercase px-2 py-0.5 rounded-full bg-[#EDE8DE] text-[#556358]">
-              Game of Life
+    <div
+      className="min-h-screen flex flex-col pb-24 min-[600px]:pb-16"
+      style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-main)' }}
+    >
+      {/* Calm Header: Page Title + Subtle Profile Icon */}
+      <header
+        className="sticky top-0 z-20 backdrop-blur-md border-b"
+        style={{
+          backgroundColor: 'var(--bg-app)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="font-serif font-semibold text-lg tracking-tight truncate">
+              {activePageTitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {state.supabaseSettings?.connected && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('settings')}
-                className="p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1 transition-colors cursor-pointer"
-                title={`Supabase Cloud: ${syncStatus === 'syncing' ? 'Synchronisiert...' : syncStatus === 'error' ? 'Sync-Fehler' : 'Verbunden & Gesichert'}`}
-              >
-                <Cloud className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-pulse text-amber-600' : 'text-[#2E4736]'}`} />
-                <span className={`w-1.5 h-1.5 rounded-full ${syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
-              </button>
-            )}
-
-            {/* Account / Login Button */}
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setIsAuthModalOpen(true)}
-              className={`p-1.5 text-xs rounded-xl hover:bg-[#EDE8DE] inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                state.supabaseSettings?.userEmail ? 'text-[#2E4736] bg-[#EAF0EB]' : 'text-stone-500'
-              }`}
-              title={state.supabaseSettings?.userEmail ? `Eingeloggt als ${state.supabaseSettings.userEmail}` : 'Account / Anmelden'}
+              onClick={() =>
+                setState((prev) => ({
+                  ...prev,
+                  theme: prev.theme === 'dark' ? 'natural' : 'dark',
+                }))
+              }
+              aria-label={
+                state.theme === 'dark'
+                  ? isEn
+                    ? 'Switch to light mode'
+                    : 'Zum hellen Modus wechseln'
+                  : isEn
+                  ? 'Switch to dark mode'
+                  : 'Zum Abend-/Dunkelmodus wechseln'
+              }
+              title={
+                state.theme === 'dark'
+                  ? isEn
+                    ? 'Light mode (Paper)'
+                    : 'Heller Modus (Papier)'
+                  : isEn
+                  ? 'Evening mode (Dark)'
+                  : 'Abendmodus (Dunkel)'
+              }
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              style={{ backgroundColor: 'transparent', color: 'var(--text-muted)' }}
+            >
+              {state.theme === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
+              aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
+              title={
+                state.supabaseSettings?.userEmail
+                  ? `${state.supabaseSettings.userEmail} · ${isEn ? 'Settings' : 'Einstellungen'}`
+                  : isEn
+                  ? 'Profile & Settings'
+                  : 'Profil & Einstellungen'
+              }
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              style={
+                activeTab === 'settings'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
+                  : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+              }
             >
               {state.supabaseSettings?.userEmail ? (
-                <UserCheck className="w-4 h-4 text-[#2E4736]" />
+                <UserCheck className="w-4 h-4" />
               ) : (
                 <User className="w-4 h-4" />
               )}
             </button>
-
-            {/* Minimalistic Mode Umschalter */}
-            <button
-              type="button"
-              onClick={() => handleToggleAppMode('minimal')}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EAF0EB] hover:bg-[#D5E3D8] text-[#203626] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Zum Minimalistic Mode wechseln (fokussierte Tagesansicht)"
-            >
-              <Minimize2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Minimaler Modus</span>
-            </button>
-
-            {/* Focus Timer Button (Desktop) */}
-            <button
-              type="button"
-              onClick={() => setIsFocusModalOpen(true)}
-              className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-[#EDE8DE] hover:bg-[#DDD6C8] text-[#2E4736] items-center gap-1.5 transition-colors cursor-pointer"
-              title="Mindful Focus Companion"
-            >
-              <Timer className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Focus' : isLv ? 'Fokuss' : 'Fokus'}</span>
-            </button>
-
-            {/* Quick Action: Copy for Notion (Desktop) */}
-            {isFeatureEnabled('enableNotionExport') && (
-              <button
-                type="button"
-                onClick={handleCopyNotion}
-                className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-medium rounded-xl bg-[#EDE8DE]/70 hover:bg-[#DDD6C8] text-[#556358] hover:text-[#1C261F] items-center gap-1 transition-colors cursor-pointer"
-                title={isEn ? "Format & copy today's day for Notion" : isLv ? 'Formatēt un kopēt šodienu priekš Notion' : 'Heutigen Tag für Notion formatieren & kopieren'}
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Notion</span>
-              </button>
-            )}
-
-            {/* Tree Badge */}
-            <button
-              onClick={() => setActiveTab('tree')}
-              className="hover:opacity-85 transition-opacity cursor-pointer ml-1"
-              title={isEn ? 'Click here to view your tree & identity' : isLv ? 'Klikšķiniet, lai apskatītu koku un identitāti' : 'Klicke hier, um deinen Baum & Identität zu betrachten'}
-            >
-              <TreeMetaphor
-                activeDaysCount={state.activeDays.length}
-                language={state.language}
-                compact
-              />
-            </button>
-
-            {/* Hamburger Menu (Mobile) */}
-            <button
-              type="button"
-              onClick={() => setIsMobileNavOpen(true)}
-              className="md:hidden p-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] transition-colors cursor-pointer ml-1"
-              title={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
-              aria-label={isEn ? 'Open menu' : isLv ? 'Atvērt izvēlni' : 'Menü öffnen'}
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-
           </div>
         </div>
       </header>
 
-      {/* Desktop-Seitenleiste + Hauptbereich */}
-      <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
-        <aside className="hidden lg:block">
-          <div className="sticky top-20 rooted-card p-2 space-y-1">
-            {[
-              { id: 'today' as const, label: t.tabToday, icon: CalendarDays },
-              { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
-              { id: 'goals' as const, label: t.tabGoals, icon: Target },
-              { id: 'tree' as const, label: t.tabTree, icon: Compass },
-              { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Audio', icon: BookOpen },
-              { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
-            ].map((item) => {
+      {/* Tablet Navigation Rail (600px–1239px) + Desktop Collapsible Sidebar (>=1240px) + Main */}
+      <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
+        {/* Tablet Rail (600px - 1239px) */}
+        <aside
+          aria-label={isEn ? 'Navigation Rail' : 'Navigationsleiste'}
+          className="hidden min-[600px]:flex min-[1240px]:hidden flex-col shrink-0 w-20"
+        >
+          <div className="sticky top-20 rooted-card p-2 space-y-1.5">
+            {primaryNavItems.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#2E4736] text-white shadow-sm'
-                      : 'text-[#556358] hover:bg-[#EDE8DE] hover:text-[#1C261F]'
-                  }`}
+                  aria-current={item.isActive ? 'page' : undefined}
+                  className="w-full min-h-[48px] py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer"
+                  style={
+                    item.isActive
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
+                      : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+                  }
                 >
                   <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <span className="leading-none">{item.label}</span>
                 </button>
               );
             })}
           </div>
         </aside>
 
-        <main className="min-w-0">
-        {/* Tab 1: Tag & Ablauf (Timeline + Check-in + Review) */}
-        {activeTab === 'today' && (
-          <div className="space-y-6 animate-fade-in">
-            {/* Today Header with Tour Button */}
-            <div className="flex items-center justify-between pb-1">
-              <div>
-                <h1 className="text-xl font-bold font-serif text-[#1C261F]">
-                  {t.tabToday}
-                </h1>
-                <p className="text-xs text-[#556358]">
-                  {selectedDate === new Date().toISOString().split('T')[0]
-                    ? (isEn ? 'Today’s flow & mindful action' : isLv ? 'Šodienas ritms un apzinātā rīcība' : 'Heutiger Rhythmus & machbare Schritte')
-                    : selectedDate}
-                </p>
-              </div>
+        {/* Desktop Collapsible Sidebar (>=1240px) */}
+        <aside
+          aria-label={isEn ? 'Sidebar Navigation' : 'Seitenleiste'}
+          className={`hidden min-[1240px]:flex flex-col shrink-0 transition-all duration-200 ${
+            isSidebarCollapsed ? 'w-16' : 'w-52'
+          }`}
+        >
+          <div className="sticky top-20 rooted-card p-2 space-y-1">
+            <div className="flex items-center justify-end pb-1 mb-1 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
               <button
                 type="button"
-                onClick={() => handleOpenTour('today')}
-                className="px-2.5 py-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-xs font-semibold text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                title={isEn ? 'Open Today Tour & Alignment' : isLv ? 'Atvērt šodienas tūri' : 'Heute-Tour & Ausrichtung öffnen'}
+                onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                aria-label={isSidebarCollapsed ? 'Seitenleiste ausklappen' : 'Seitenleiste einklappen'}
+                aria-expanded={!isSidebarCollapsed}
+                className="p-1.5 rounded-lg hover:opacity-80 transition-opacity cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
               >
-                <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-                <span>{isEn ? 'Today Tour' : isLv ? 'Tūre' : 'Heute-Tour'}</span>
-              </button>
-            </div>
-
-            {/* 10-Tage-Reset & Brotherhood Begleiter in Dashboard */}
-            {state.resetSettings?.enabled && (
-              <ResetDayCard
-                resetSettings={state.resetSettings}
-                language={state.language}
-                onUpdateResetSettings={handleUpdateResetSettings}
-                onSetKeyStep={handleTransferKeyStep}
-                onOpenSettings={() => setActiveTab('settings')}
-                onSwitchToFreeMode={() =>
-                  handleUpdateResetSettings({ enabled: false })
-                }
-                onOpenTour={() => handleOpenTour('reset')}
-              />
-            )}
-
-            {/* Morgen-Check-in (einklappbar) */}
-            <div className="rooted-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setIsCheckInOpen((prev) => !prev)}
-                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-[#A8C4B0]" />
-                  <span className="text-sm font-bold text-[#1C261F] font-serif">
-                    {t.checkInTitle}
-                  </span>
-                  {state.checkIns[selectedDate] && (
-                    <span className="text-[11px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                      Erledigt
-                    </span>
-                  )}
-                </div>
-                {isCheckInOpen ? (
-                  <ChevronUp className="w-4 h-4 text-[#7C8B80]" />
+                {isSidebarCollapsed ? (
+                  <PanelLeftOpen className="w-4 h-4" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-[#7C8B80]" />
+                  <PanelLeftClose className="w-4 h-4" />
                 )}
               </button>
-
-              {isCheckInOpen && (
-                <div className="p-5 pt-1 border-t border-[#DDD6C8]/60">
-                  <DailyCheckInCard
-                    date={selectedDate}
-                    checkIn={state.checkIns[selectedDate]}
-                    onSaveCheckIn={handleSaveCheckIn}
-                    onTransferKeyStep={handleTransferKeyStep}
-                    language={state.language}
-                  />
-                </div>
-              )}
             </div>
 
-            {/* Daily Habit Quick-Check */}
-            <HabitChecklistCard
-              date={selectedDate}
-              habits={state.habits}
-              goals={state.goals}
-              identity={state.identity}
-              skills={skills}
-              language={state.language}
-              onToggleHabit={handleToggleHabitForDate}
-              onOpenHabitsTab={() => setActiveTab('habits')}
-            />
-
-            {/* Timeline mit Termin- und Aufgabenverwaltung */}
-            <TimelineView
-              items={state.items}
-              selectedDate={selectedDate}
-              goals={state.goals}
-              onSelectDate={setSelectedDate}
-              onToggleComplete={handleToggleComplete}
-              onDeleteItem={handleDeleteItem}
-              onMoveItemDate={handleMoveItemDate}
-              onEditItem={(item) => {
-                setEditingItem(item);
-                setIsItemModalOpen(true);
-              }}
-              onOpenNewItemModal={() => {
-                setEditingItem(null);
-                setIsItemModalOpen(true);
-              }}
-              language={state.language}
-            />
-
-            {/* Tagesrückblick (einklappbar) */}
-            <div className="rooted-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setIsReviewOpen((prev) => !prev)}
-                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-[#DDD6C8]" />
-                  <span className="text-sm font-bold text-[#1C261F] font-serif">
-                    {t.reviewTitle}
-                  </span>
-                  {state.reviews[selectedDate] && (
-                    <span className="text-[11px] font-medium text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                      {t.done}
-                    </span>
-                  )}
-                </div>
-                {isReviewOpen ? (
-                  <ChevronUp className="w-4 h-4 text-[#7C8B80]" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-[#7C8B80]" />
-                )}
-              </button>
-
-              {isReviewOpen && (
-                <div className="p-5 pt-1 border-t border-[#DDD6C8]/60">
-                  <DailyReviewCard
-                    date={selectedDate}
-                    review={state.reviews[selectedDate]}
-                    onSaveReview={handleSaveReview}
-                    language={state.language}
-                  />
-                </div>
-              )}
-            </div>
+            {primaryNavItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  aria-current={item.isActive ? 'page' : undefined}
+                  title={isSidebarCollapsed ? item.label : undefined}
+                  className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center ${
+                    isSidebarCollapsed ? 'justify-center' : 'gap-2.5'
+                  } text-xs font-semibold transition-colors cursor-pointer`}
+                  style={
+                    item.isActive
+                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
+                      : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+                  }
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!isSidebarCollapsed && <span>{item.label}</span>}
+                </button>
+              );
+            })}
           </div>
+        </aside>
+
+        <main className="min-w-0 flex-1">
+        {/* Tab 1: Heute (Ruhige Tagesansicht) */}
+        {activeTab === 'today' && (
+          <MinimalisticModeView
+            state={state}
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+            onToggleHabit={handleToggleHabitForDate}
+            onToggleHabitStep={handleToggleHabitStep}
+            onToggleHabitMini={handleToggleHabitMini}
+            onToggleCommitmentAction={handleToggleCommitmentAction}
+            onToggleCompleteItem={handleToggleComplete}
+            onDeleteItem={handleDeleteItem}
+            onMoveItemDate={handleMoveItemDate}
+            onSaveItem={handleSaveItem}
+            onRestoreSampleItems={handleRestoreSampleItems}
+            onSaveCheckInKeyStep={handleTransferKeyStep}
+            onSaveReview={handleSaveReview}
+            onSwitchToDashboard={() => setActiveTab('tree')}
+            onOpenTodayTimeline={() => setActiveTab('today')}
+            onCopyNotion={handleCopyNotion}
+            onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            onUpdateResetSettings={handleUpdateResetSettings}
+            onKickoffReset={handleKickoffReset}
+            onOpenSettings={() => setActiveTab('settings')}
+            onOpenTour={(sec) => handleOpenTour(sec)}
+          />
         )}
 
-        {/* Tab 3 & 5: Ziele, Commitments & Vision Board (vereint) */}
-        {(activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
-          <div className="animate-fade-in">
-            <GoalsVisionView
-              goals={state.goals}
-              items={state.items}
-              visionItems={state.visionItems}
-              habits={state.habits}
-              commitments={state.commitments}
-              identityValues={state.identity.values}
-              language={state.language}
-              initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
-              onSaveGoal={handleSaveGoal}
-              onDeleteGoal={handleDeleteGoal}
-              onCreateStepForGoal={handleCreateStepForGoal}
-              onToggleCompleteItem={handleToggleComplete}
-              onAddHabit={handleSaveHabit}
-              onSaveCommitment={handleSaveCommitment}
-              onDeleteCommitment={handleDeleteCommitment}
-              onToggleCommitmentAction={handleToggleCommitmentAction}
-              onSaveVisionItem={handleSaveVisionItem}
-              onDeleteVisionItem={handleDeleteVisionItem}
-              onSetDailyAnchor={handleSetDailyAnchor}
-              onReorderVisionItems={handleReorderVisionItems}
-              onOpenTour={() => handleOpenTour('goals')}
-            />
-          </div>
+        {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
+        {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
+          <TreeIdentityView
+            state={state}
+            activeDaysCount={state.activeDays.length}
+            activeDays={state.activeDays}
+            identity={state.identity}
+            language={state.language}
+            initialSubTab={activeTab === 'goals' || activeTab === 'vision' ? 'goals' : 'identity'}
+            goalsVisionNode={
+              <GoalsVisionView
+                goals={state.goals}
+                items={state.items}
+                visionItems={state.visionItems}
+                habits={state.habits}
+                commitments={state.commitments}
+                identityValues={state.identity.values}
+                language={state.language}
+                initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
+                onSaveGoal={handleSaveGoal}
+                onDeleteGoal={handleDeleteGoal}
+                onCreateStepForGoal={handleCreateStepForGoal}
+                onToggleCompleteItem={handleToggleComplete}
+                onAddHabit={handleSaveHabit}
+                onSaveCommitment={handleSaveCommitment}
+                onDeleteCommitment={handleDeleteCommitment}
+                onToggleCommitmentAction={handleToggleCommitmentAction}
+                onSaveVisionItem={handleSaveVisionItem}
+                onDeleteVisionItem={handleDeleteVisionItem}
+                onSetDailyAnchor={handleSetDailyAnchor}
+                onReorderVisionItems={handleReorderVisionItems}
+                onOpenTour={() => handleOpenTour('goals')}
+              />
+            }
+            onSaveIdentity={handleSaveIdentity}
+            onSaveCustomSkill={handleSaveCustomSkill}
+            onDeleteCustomSkill={handleDeleteCustomSkill}
+            onOpenBook={handleOpenBook}
+            onOpenTour={() => handleOpenTour('tree')}
+            onSaveShadowPattern={handleSaveShadowPattern}
+            onDeleteShadowPattern={handleDeleteShadowPattern}
+            onSaveShadowObservation={handleSaveShadowObservation}
+            onDeleteShadowObservation={handleDeleteShadowObservation}
+            onTransferPatternStepToToday={handleTransferPatternStepToToday}
+          />
         )}
 
         {/* Tab 4: Routinen & Gewohnheiten */}
@@ -1935,32 +1802,12 @@ export const App: React.FC = () => {
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
+              onToggleHabitStep={handleToggleHabitStep}
+              onToggleHabitMini={handleToggleHabitMini}
               onOpenTour={() => handleOpenTour('habits')}
+              onImportResetRoutines={handleImportResetRoutines}
             />
           </div>
-        )}
-
-
-
-        {/* Tab 6: Baum & Identität */}
-        {activeTab === 'tree' && (
-          <TreeIdentityView
-            state={state}
-            activeDaysCount={state.activeDays.length}
-            activeDays={state.activeDays}
-            identity={state.identity}
-            language={state.language}
-            onSaveIdentity={handleSaveIdentity}
-            onSaveCustomSkill={handleSaveCustomSkill}
-            onDeleteCustomSkill={handleDeleteCustomSkill}
-            onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
-            onSaveShadowPattern={handleSaveShadowPattern}
-            onDeleteShadowPattern={handleDeleteShadowPattern}
-            onSaveShadowObservation={handleSaveShadowObservation}
-            onDeleteShadowObservation={handleDeleteShadowObservation}
-            onTransferPatternStepToToday={handleTransferPatternStepToToday}
-          />
         )}
 
         {/* Tab: Buch & Hörbuch (Editorial Reader & Synchronized Audiobook) */}
@@ -2062,7 +1909,7 @@ export const App: React.FC = () => {
       {/* Notion Copied Toast Banner */}
       {copiedToast && (
         <div className="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2E4736] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 animate-fade-in border border-[#A8C4B0]">
-          <span>✨</span>
+          <span></span>
           <span>
             {isEn
               ? 'Daily alignment copied to clipboard for Notion!'
@@ -2117,32 +1964,11 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Mobile 4-Tab Bottom Navigation Bar */}
       <RootedBottomBar
         activeTab={activeTab}
-        appMode={state.appMode || 'dashboard'}
-        onSelectTab={handleSelectTabFromBottomBar}
-        onOpenMobileNav={() => setIsMobileNavOpen(true)}
+        onSelectTab={(tab) => setActiveTab(tab)}
         language={state.language}
-      />
-
-      {/* Mobile Navigation Drawer */}
-      <RootedMobileNav
-        isOpen={isMobileNavOpen}
-        onClose={() => setIsMobileNavOpen(false)}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        appMode={state.appMode || 'dashboard'}
-        onToggleAppMode={handleToggleAppMode}
-        language={state.language}
-        onUpdateLanguage={handleUpdateLanguage}
-        activeDaysCount={state.activeDays.length}
-        onOpenFocusTimer={() => setIsFocusModalOpen(true)}
-        onCopyNotion={handleCopyNotion}
-        syncStatus={syncStatus}
-        syncKey={state.supabaseSettings?.syncKey}
-        userEmail={state.supabaseSettings?.userEmail}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
 
       {/* Onboarding Wizard mit Sprachauswahl & Account Setup */}
@@ -2151,6 +1977,7 @@ export const App: React.FC = () => {
         initialLanguage={state.language}
         initialMode={state.appMode || 'minimal'}
         supabaseSettings={state.supabaseSettings}
+        onLanguageChange={handleUpdateLanguage}
         onAuthSuccess={handleAuthSuccess}
         onComplete={handleCompleteOnboarding}
         onClose={() => setIsOnboardingOpen(false)}

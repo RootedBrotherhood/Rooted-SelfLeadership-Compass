@@ -111,8 +111,9 @@ async function run() {
   // Step 3: If authenticated session exists, test RLS Upsert and Read
   if (session && user) {
     console.log('\n3. Testing RLS Upsert into "rooted_sync" for user', user.id, '...');
+    const syncId = `user_${user.id}`;
     const testPayload = {
-      id: user.id,
+      id: syncId,
       state_data: {
         testRun: true,
         testedAt: new Date().toISOString(),
@@ -138,13 +139,13 @@ async function run() {
     const { data: readData, error: readErr } = await client
       .from('rooted_sync')
       .select('id, state_data, updated_at')
-      .eq('id', user.id)
+      .eq('id', syncId)
       .maybeSingle();
 
     if (readErr) {
       console.error('   ❌ RLS Read failed:', readErr.message);
       report.notes.push(`RLS Read failed: ${readErr.message}`);
-    } else if (readData && readData.id === user.id) {
+    } else if (readData && readData.id === syncId) {
       report.rlsRead = true;
       console.log('   ✅ RLS Read succeeded! Recovered test payload verified.');
     } else {

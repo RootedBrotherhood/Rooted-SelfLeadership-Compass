@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
 import { TreeMetaphor } from './TreeMetaphor';
-import { VisionBoardView } from './VisionBoardView';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
@@ -30,10 +29,6 @@ import {
   RotateCcw,
   Camera,
   User,
-  Image as ImageIcon,
-  ChevronDown,
-  ChevronUp,
-  Anchor,
   Zap,
 } from 'lucide-react';
 
@@ -59,7 +54,7 @@ const SKILL_KEYWORD_MAP: Record<string, string[]> = {
 };
 
 function matchesSkillDomain(habit: Habit, skill: SkillNode): boolean {
-  if (habit.linkedSkillId === skill.id) return true;
+  if (habit.linkedSkillId === skill.id || habit.linkedSkillIds?.includes(skill.id)) return true;
 
   const text = `${habit.title} ${habit.description || ''}`.toLowerCase();
   const keywords = SKILL_KEYWORD_MAP[skill.id];
@@ -103,9 +98,9 @@ function enrichSkillWithAutomatedProgress(skill: SkillNode, state: RootedState):
   const matchedHabits = habits.filter((h) => matchesSkillDomain(h, skill));
   const totalHabitCompletions = matchedHabits.reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
 
-  // Only add XP for auto-mapped habits not already counted via explicit linkedSkillId
+  // Only add XP for auto-mapped habits not already counted via explicit linkedSkillId / linkedSkillIds
   const autoMappedCompletions = matchedHabits
-    .filter((h) => h.linkedSkillId !== skill.id)
+    .filter((h) => h.linkedSkillId !== skill.id && !h.linkedSkillIds?.includes(skill.id))
     .reduce((sum, h) => sum + (h.completedDates?.length || 0), 0);
 
   // Completed timeline tasks linked to goals boost action/crown skills or matching custom skills
@@ -148,7 +143,8 @@ interface TreeIdentityViewProps {
   activeDays: string[];
   identity: IdentityProfile;
   language?: Language;
-  initialSubTab?: 'identity' | 'tree';
+  initialSubTab?: 'identity' | 'goals' | 'tree';
+  goalsVisionNode?: React.ReactNode;
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
@@ -168,6 +164,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   identity,
   language = 'en',
   initialSubTab = 'identity',
+  goalsVisionNode,
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
@@ -183,7 +180,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const isDe = language === 'de';
   const isLv = language === 'lv';
 
-  const [activeTab, setActiveTab] = useState<'identity' | 'tree'>(initialSubTab);
+  const [activeTab, setActiveTab] = useState<'identity' | 'goals' | 'tree'>(initialSubTab);
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
@@ -198,6 +195,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [profile, setProfile] = useState<IdentityProfile>(identity);
   const [justSaved, setJustSaved] = useState(false);
   const [newValInput, setNewValInput] = useState('');
+  const [newNeedInput, setNewNeedInput] = useState('');
 
   // Higher-Self Avatar State (localStorage persisted, max 400x400 JPEG)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
@@ -210,9 +208,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [isAvatarUploading, setIsAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
-
-  // Vision Board Toggle State (consolidated in Identity tab)
-  const [showVisionBoard, setShowVisionBoard] = useState(false);
 
   // Add / Edit Skill Modal State
   const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
@@ -508,27 +503,42 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('identity')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'identity'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Identität & Kernwerte' : isLv ? 'Identitāte un pamatvērtības' : 'Identity & Core Values'}</span>
+            <span>{isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}</span>
           </button>
+
+          {goalsVisionNode && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('goals')}
+              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                activeTab === 'goals'
+                  ? 'bg-white text-[#1C261F] shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <Sparkles className="w-4 h-4 text-[#2E4736]" />
+              <span>{isDe ? 'Ziele & Visionen' : isLv ? 'Mērķi un vīzijas' : 'Goals & Visions'}</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => setActiveTab('tree')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'tree'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
             }`}
           >
             <Sprout className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Skilltree' : isLv ? 'Prasmju koks' : 'Skill Tree'}</span>
+            <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
           </button>
         </div>
 
@@ -537,13 +547,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             type="button"
             onClick={onOpenTour}
             className="p-3 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
-            title={isDe ? 'Wie funktioniert Identität & Skilltree?' : isLv ? 'Kā darbojas Koks & Identitāte' : 'How Tree & Identity works'}
+            title={isDe ? 'Wie funktioniert der Kompass?' : isLv ? 'Kā darbojas Kompass?' : 'How Compass works'}
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
             <span className="hidden sm:inline">{isDe ? 'Tour' : isLv ? 'Ceļvedis' : 'Tour'}</span>
           </button>
         )}
       </div>
+
+      {activeTab === 'goals' && goalsVisionNode && (
+        <div className="animate-fade-in">{goalsVisionNode}</div>
+      )}
 
       {/* ================= TAB 1: SKILL TREE ================= */}
       {activeTab === 'tree' && (
@@ -594,10 +608,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             {/* Scope Filter Tabs: Alle, Reset-Basisskills, Erweiterte Meisterschaft, Eigene */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
               {[
-                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '🌐' },
-                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '🛡️' },
-                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '🌟' },
-                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '✨' },
+                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '' },
+                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '' },
+                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '' },
+                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '' },
               ].map((pill) => {
                 const isActive = selectedScope === pill.id;
                 return (
@@ -757,7 +771,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   <Compass className="w-4 h-4" />
                 </div>
                 <h2 className="text-lg font-serif font-bold text-[#1C261F]">
-                  {t.identitySection}
+                  {isDe
+                    ? 'Persönliche Werte & Glaubenssätze'
+                    : isLv
+                    ? 'Personīgās vērtības un pārliecības'
+                    : 'Personal Values & Beliefs'}
                 </h2>
               </div>
               <p className="text-xs text-stone-600 mt-1">
@@ -828,10 +846,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   </span>
                   <p className="text-[11px] text-stone-500 max-w-xs">
                     {isDe
-                      ? 'Ein ruhiges Bild deiner besten, geerdeten Version (lokal gespeichert).'
+                      ? 'Ein ruhiges Bild deiner besten, geerdeten Version. Es bleibt nur auf diesem Gerät und wandert nicht mit auf den Server.'
                       : isLv
-                      ? 'Mierīgs attēls tavai labākajai versijai (saglabāts lokāli).'
-                      : 'A calm visual anchor of your grounded, highest self (stored locally).'}
+                      ? 'Mierīgs attēls tavai labākajai versijai. Tas paliek tikai šajā ierīcē un netiek sūtīts uz serveri.'
+                      : 'A calm picture of your grounded, highest self. It stays on this device and is not sent to the server.'}
                   </p>
                   <div className="flex items-center gap-2 pt-0.5">
                     <button
@@ -1061,20 +1079,20 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     const statusMeta =
                       item.status === 'blooming'
                         ? {
-                            label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺',
+                            label: isDe ? 'Blühend ' : isLv ? 'Zied ' : 'Blooming ',
                             sublabel: isDe ? 'Vital & tief im Alltag verankert' : isLv ? 'Dzīvs un dziļi iesakņojies' : 'Vital & deeply lived in daily flow',
                             badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
                             bar: 'bg-emerald-600',
                           }
                         : item.status === 'growing'
                         ? {
-                            label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱',
+                            label: isDe ? 'Wachsend ' : isLv ? 'Aug ' : 'Growing ',
                             sublabel: isDe ? 'Im aktiven Entfalten & sanften Aufbau' : isLv ? 'Aktīvi veidojas un attīstās' : 'Active momentum & gentle roots',
                             badge: 'bg-amber-100 text-amber-800 border-amber-200',
                             bar: 'bg-amber-600',
                           }
                         : {
-                            label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂',
+                            label: isDe ? 'Ruhend ' : isLv ? 'Miera stāvoklī ' : 'Resting ',
                             sublabel: isDe ? 'In friedlicher Pause – wartet ohne Druck' : isLv ? 'Mierīgā atpūtā bez spiediena' : 'In peaceful pause — ready without rush',
                             badge: 'bg-stone-100 text-stone-600 border-stone-200',
                             bar: 'bg-stone-400',
@@ -1087,7 +1105,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                            <span>🌱</span>
+                            <span></span>
                             <span>{valName}</span>
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -1138,7 +1156,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                                   key={h.id}
                                   className="text-[10px] font-medium bg-white px-2 py-0.5 rounded-md border border-[#DDD6C8] text-[#1C261F] inline-flex items-center gap-1"
                                 >
-                                  <span>✓</span>
+                                  <span></span>
                                   <span>{h.title}</span>
                                 </span>
                               ))}
@@ -1171,6 +1189,161 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Meine Grundbedürfnisse (Needs — Was brauche ich für Energie & Richtung?) */}
+            {(() => {
+              const currentNeeds = profile.needs || [];
+              const suggestedNeeds = isDe
+                ? [
+                    'Stille & Rückzug',
+                    'Klare Grenzen',
+                    'Zeit in der Natur',
+                    'Bewegung & Sport',
+                    'Echte Verbindung / Socializing',
+                    'Tiefer Schlaf & Erholung',
+                    'Kreativer Ausdruck',
+                    'Freiraum ohne Termine',
+                  ]
+                : isLv
+                ? [
+                    'Klusums un miers',
+                    'Skaidras robežas',
+                    'Laiks dabā',
+                    'Kustība un sports',
+                    'Patiesa saikne',
+                    'Dziļš miegs un atpūta',
+                    'Radoša izpausme',
+                    'Brīvs laiks',
+                  ]
+                : [
+                    'Stillness & Solitude',
+                    'Clear Boundaries',
+                    'Time in Nature',
+                    'Movement & Sport',
+                    'Genuine Connection / Socializing',
+                    'Deep Sleep & Rest',
+                    'Creative Expression',
+                    'Unscheduled Margin',
+                  ];
+
+              const toggleNeed = (need: string) => {
+                const exists = currentNeeds.includes(need);
+                const updatedNeeds = exists
+                  ? currentNeeds.filter((n) => n !== need)
+                  : [...currentNeeds, need];
+                const nextProfile = { ...profile, needs: updatedNeeds };
+                setProfile(nextProfile);
+                onSaveIdentity(nextProfile);
+              };
+
+              const handleAddCustomNeed = () => {
+                const clean = newNeedInput.trim();
+                if (!clean || currentNeeds.includes(clean)) {
+                  setNewNeedInput('');
+                  return;
+                }
+                const nextProfile = { ...profile, needs: [...currentNeeds, clean] };
+                setProfile(nextProfile);
+                onSaveIdentity(nextProfile);
+                setNewNeedInput('');
+              };
+
+              return (
+                <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[#1C261F]">
+                      <span className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736]">
+                        <Heart className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider">
+                          {isDe
+                            ? 'Meine Grundbedürfnisse (Needs)'
+                            : isLv
+                            ? 'Manas pamatvajadzības'
+                            : 'My Core Needs'}
+                        </h4>
+                        <p className="text-[11px] text-stone-500">
+                          {isDe
+                            ? 'Was brauchst du regelmäßig (z. B. Stille, Grenzen, Natur, Sport, Verbindung), um in deiner Kraft zu bleiben?'
+                            : isLv
+                            ? 'Kas tev regulāri nepieciešams (klusums, robežas, daba, sports, saikne), lai saglabātu spēku?'
+                            : 'What do you regularly need (stillness, boundaries, nature, sport, socializing) to stay grounded and energized?'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2 w-full sm:w-auto sm:min-w-[260px]">
+                      <input
+                        type="text"
+                        value={newNeedInput}
+                        onChange={(e) => setNewNeedInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCustomNeed();
+                          }
+                        }}
+                        placeholder={
+                          isDe
+                            ? 'Eigenes Bedürfnis (z.B. Natur)...'
+                            : isLv
+                            ? 'Pievienot vajadzību...'
+                            : 'Add custom need...'
+                        }
+                        className="flex-1 text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomNeed}
+                        className="px-3.5 py-2 bg-[#2E4736] hover:bg-[#223528] text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{isDe ? 'Hinzufügen' : isLv ? 'Pievienot' : 'Add'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick-Select Chips for Common Needs */}
+                  <div className="flex flex-wrap gap-2">
+                    {suggestedNeeds.map((item) => {
+                      const active = currentNeeds.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => toggleNeed(item)}
+                          aria-pressed={active}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                              : 'bg-[#FAF7F2] text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                          }`}
+                        >
+                          {active && <Check className="w-3.5 h-3.5" />}
+                          <span>{item}</span>
+                        </button>
+                      );
+                    })}
+                    {currentNeeds
+                      .filter((n) => !suggestedNeeds.includes(n))
+                      .map((customNeed) => (
+                        <button
+                          key={customNeed}
+                          type="button"
+                          onClick={() => toggleNeed(customNeed)}
+                          aria-pressed={true}
+                          className="px-3 py-1.5 rounded-xl text-xs font-medium border bg-[#2E4736] text-white border-[#2E4736] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>{customNeed}</span>
+                          <X className="w-3 h-3 opacity-80" />
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Langfristige Vision */}
             <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
@@ -1206,90 +1379,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </button>
             </div>
           </form>
-
-          {/* Consolidated Vision Board Preview & Toggle */}
-          {(() => {
-            const visionItems = state.visionItems || [];
-            const activeAnchor = visionItems.find((v) => v.isDailyAnchor);
-            return (
-              <div className="pt-4 border-t border-[#DDD6C8] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#FAF7F2] rounded-2xl border border-[#DDD6C8]">
-                  <div className="flex items-center gap-3">
-                    {activeAnchor ? (
-                      <div className="w-11 h-11 rounded-xl overflow-hidden border border-[#BFD4C3] shrink-0 bg-white">
-                        <img
-                          src={activeAnchor.imageUrl}
-                          alt={activeAnchor.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-11 h-11 rounded-xl bg-[#EAF0EB] border border-[#BFD4C3] flex items-center justify-center text-[#2E4736] shrink-0">
-                        <ImageIcon className="w-5 h-5" />
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                          {isDe ? 'Vision & Identitäts-Board' : isLv ? 'Vīzijas un identitātes dēlis' : 'Vision & Identity Board'}
-                        </h4>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#DDD6C8] text-stone-600">
-                          {visionItems.length}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-stone-600 mt-0.5 flex items-center gap-1">
-                        {activeAnchor ? (
-                          <>
-                            <Anchor className="w-3 h-3 text-emerald-700 shrink-0" />
-                            <span className="truncate">
-                              {isDe ? 'Tages-Anker:' : isLv ? 'Dienas enkurs:' : 'Daily Anchor:'} <strong>{activeAnchor.title}</strong>
-                            </span>
-                          </>
-                        ) : (
-                          <span>
-                            {isDe
-                              ? 'Deine visuellen Zukunftsbilder und dein Tages-Anker auf einen Blick.'
-                              : isLv
-                              ? 'Tavi vizuālie nākotnes attēli un dienas enkurs vienuviet.'
-                              : 'Your visual future anchors and daily compass at a glance.'}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowVisionBoard((prev) => !prev)}
-                    className="px-3.5 py-2 bg-white hover:bg-[#EDE8DE]/50 border border-[#DDD6C8] text-[#1C261F] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
-                  >
-                    {showVisionBoard ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5 text-[#2E4736]" />
-                        <span>{isDe ? 'Vision Board ausblenden' : isLv ? 'Paslēpt vīzijas dēli' : 'Hide Vision Board'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5 text-[#2E4736]" />
-                        <span>{isDe ? 'Vision Board anzeigen' : isLv ? 'Rādīt vīzijas dēli' : 'Show Vision Board'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {showVisionBoard && (
-                  <div className="p-4 bg-[#FAF7F2]/60 rounded-2xl border border-[#DDD6C8]/80">
-                    <VisionBoardView
-                      embedded
-                      visionItems={visionItems}
-                      goals={state.goals || []}
-                      language={language}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })()}
         </div>
       )}
 
@@ -1346,7 +1435,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             {selectedSkill.reflectionPrompt && (
               <div className="p-4 bg-[#EAF0EB] rounded-2xl border border-[#BFD4C3] space-y-1.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] block">
-                  {isDe ? '🌱 Tägliche Reflexionsfrage' : isLv ? '🌱 Ikdienas refleksijas jautājums' : '🌱 Daily Reflection Question'}
+                  {isDe ? 'Tägliche Reflexionsfrage' : isLv ? 'Ikdienas refleksijas jautājums' : 'Daily Reflection Question'}
                 </span>
                 <p className="text-xs font-serif font-semibold text-[#1C261F] leading-snug">
                   {isDe ? `„${selectedSkill.reflectionPrompt}“` : `"${selectedSkill.reflectionPrompt}"`}
@@ -1373,10 +1462,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   {relevantVitalities.map((vv) => {
                     const vvStatus =
                       vv.status === 'blooming'
-                        ? { label: isDe ? 'Blühend 🌺' : isLv ? 'Zied 🌺' : 'Blooming 🌺', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+                        ? { label: isDe ? 'Blühend ' : isLv ? 'Zied ' : 'Blooming ', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
                         : vv.status === 'growing'
-                        ? { label: isDe ? 'Wachsend 🌱' : isLv ? 'Aug 🌱' : 'Growing 🌱', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
-                        : { label: isDe ? 'Ruhend 🍂' : isLv ? 'Miera stāvoklī 🍂' : 'Resting 🍂', badge: 'bg-stone-100 text-stone-600 border-stone-200' };
+                        ? { label: isDe ? 'Wachsend ' : isLv ? 'Aug ' : 'Growing ', badge: 'bg-amber-100 text-amber-800 border-amber-200' }
+                        : { label: isDe ? 'Ruhend ' : isLv ? 'Miera stāvoklī ' : 'Resting ', badge: 'bg-stone-100 text-stone-600 border-stone-200' };
 
                     return (
                       <div
@@ -1384,7 +1473,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
                       >
                         <div className="flex items-center gap-1.5">
-                          <span>🌱</span>
+                          <span></span>
                           <span className="font-semibold text-[#1C261F]">{vv.value}</span>
                         </div>
                         <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${vvStatus.badge}`}>
@@ -1435,7 +1524,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         key={lh.id}
                         className="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]/60"
                       >
-                        <span className="font-medium text-[#1C261F]">✓ {lh.title}</span>
+                        <span className="font-medium text-[#1C261F]">{lh.title}</span>
                         <span className="text-[10px] text-[#2E4736] font-bold">
                           {lh.completedDates.length} {isDe ? 'Abschlüsse' : isLv ? 'pabeigti' : 'completions'}
                         </span>
@@ -1545,9 +1634,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'roots' as const, label: isDe ? '🌱 Wurzeln' : isLv ? '🌱 Saknes' : '🌱 Roots' },
-                    { id: 'trunk' as const, label: isDe ? '🪵 Stamm' : isLv ? '🪵 Stumbrs' : '🪵 Trunk' },
-                    { id: 'crown' as const, label: isDe ? '🍃 Krone' : isLv ? '🍃 Vainags' : '🍃 Crown' },
+                    { id: 'roots' as const, label: isDe ? 'Wurzeln' : isLv ? 'Saknes' : 'Roots' },
+                    { id: 'trunk' as const, label: isDe ? 'Stamm' : isLv ? 'Stumbrs' : 'Trunk' },
+                    { id: 'crown' as const, label: isDe ? 'Krone' : isLv ? 'Vainags' : 'Crown' },
                   ].map((z) => (
                     <button
                       key={z.id}

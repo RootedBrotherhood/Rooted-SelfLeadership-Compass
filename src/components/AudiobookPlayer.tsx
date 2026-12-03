@@ -195,6 +195,11 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
                   <p className="text-xs text-white/80 line-clamp-2">
                     {chapter.subtitle}
                   </p>
+                  {chapter.audioUrl && (
+                    <p className="text-[11px] text-white/70 leading-snug pt-1">
+                      Diese Aufnahme liegt im Supabase-Speicher (EU, Frankfurt) und wird zum Hören geladen. Sie ist das Kapitel, nicht deine Einträge.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -422,11 +427,19 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
         </div>
       )}
 
-      {/* 2. STICKY COMPACT BOTTOM AUDIO BAR */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#DDD6C8] shadow-[0_-6px_24px_rgba(0,0,0,0.06)] px-3 py-2 md:px-6">
+      {/* 2. STICKY COMPACT MINI-PLAYER (Mobile: directly above Bottom Bar; Tablet/Desktop: bottom edge) */}
+      <div
+        className="fixed bottom-[calc(4.1rem+env(safe-area-inset-bottom))] min-[600px]:bottom-0 left-0 right-0 z-30 border-t px-3 py-2 md:px-6 backdrop-blur-md"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-subtle)',
+          boxShadow: 'var(--shadow-nav)',
+        }}
+      >
         {/* Thin progress track on top of the bar */}
         <div
-          className="absolute top-0 left-0 right-0 h-1 bg-[#DDD6C8]/50 cursor-pointer group"
+          className="absolute top-0 left-0 right-0 h-1 cursor-pointer group"
+          style={{ backgroundColor: 'var(--bg-muted)' }}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
             const clickPos = (e.clientX - rect.left) / rect.width;
@@ -434,34 +447,36 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
           }}
         >
           <div
-            className="h-full bg-[#2E4736] transition-all group-hover:h-1.5"
-            style={{ width: `${progressPercent}%` }}
+            className="h-full transition-all group-hover:h-1.5"
+            style={{ width: `${progressPercent}%`, backgroundColor: 'var(--accent)' }}
           />
         </div>
 
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
           {/* Left: Chapter info */}
-          <div
-            className="flex items-center gap-3 min-w-0 cursor-pointer flex-1"
+          <button
+            type="button"
+            className="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1 text-left"
             onClick={onToggleExpand}
+            aria-label={`Audio-Player öffnen: ${chapter.title}`}
           >
-            <div className="w-10 h-10 rounded-xl bg-[#2E4736] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Headphones className="w-5 h-5" />
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+            >
+              <Headphones className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] bg-[#EAF0EB] px-1.5 py-0.5 rounded">
-                  K{chapter.number}
-                </span>
-                <span className="text-xs font-semibold text-[#1C261F] truncate">
+                <span className="text-xs font-semibold truncate" style={{ color: 'var(--text-main)' }}>
                   {chapter.title}
                 </span>
               </div>
-              <p className="text-[11px] text-stone-500 truncate hidden sm:block">
+              <p className="text-[11px] truncate hidden sm:block" style={{ color: 'var(--text-muted)' }}>
                 {activeSection ? activeSection.title : chapter.subtitle}
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Center: Controls (Skip 15s, Play/Pause, Skip 15s) */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">

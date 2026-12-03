@@ -1,97 +1,89 @@
 import React from 'react';
-import {
-  CalendarDays,
-  Compass,
-  Repeat,
-  Target,
-  Menu,
-} from 'lucide-react';
-import { Language, AppMode } from '../types';
+import { CalendarDays, Compass, Repeat, BookOpen } from 'lucide-react';
+import { Language } from '../types';
+
+export type PrimaryTab = 'today' | 'habits' | 'tree' | 'book';
 
 interface RootedBottomBarProps {
-  activeTab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings';
-  appMode: AppMode;
-  onSelectTab: (tab: 'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings') => void;
-  onOpenMobileNav: () => void;
+  activeTab: PrimaryTab | 'commitments' | 'vision' | 'goals' | 'settings';
+  onSelectTab: (tab: PrimaryTab) => void;
   language?: Language;
 }
 
 export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
   activeTab,
-  appMode,
   onSelectTab,
-  onOpenMobileNav,
   language = 'de',
 }) => {
   const isEn = language === 'en';
   const isLv = language === 'lv';
 
-  const items = [
+  const items: {
+    id: PrimaryTab;
+    label: string;
+    icon: typeof CalendarDays;
+    isActive: boolean;
+  }[] = [
     {
-      id: 'today' as const,
+      id: 'today',
       label: isEn ? 'Today' : isLv ? 'Šodien' : 'Heute',
       icon: CalendarDays,
-      isActive: (tab: string, mode: AppMode) => (mode === 'minimal' || tab === 'today'),
-      onClick: () => onSelectTab('today'),
+      isActive: activeTab === 'today',
     },
     {
-      id: 'habits' as const,
+      id: 'habits',
       label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
       icon: Repeat,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && (tab === 'habits' || tab === 'commitments'),
-      onClick: () => onSelectTab('habits'),
+      isActive: activeTab === 'habits' || activeTab === 'commitments',
     },
     {
-      id: 'goals' as const,
-      label: isEn ? 'Goals & Vision' : isLv ? 'Mērķi' : 'Ziele',
-      icon: Target,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && (tab === 'goals' || tab === 'vision'),
-      onClick: () => onSelectTab('goals'),
-    },
-    {
-      id: 'tree' as const,
+      id: 'tree',
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && tab === 'tree',
-      onClick: () => onSelectTab('tree'),
+      isActive: activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision',
     },
     {
-      id: 'menu' as const,
-      label: isEn ? 'Menu' : isLv ? 'Izvēlne' : 'Menü',
-      icon: Menu,
-      isActive: (tab: string, mode: AppMode) => mode === 'dashboard' && tab === 'settings',
-      onClick: onOpenMobileNav,
+      id: 'book',
+      label: isEn ? 'Book' : isLv ? 'Grāmata' : 'Buch',
+      icon: BookOpen,
+      isActive: activeTab === 'book',
     },
   ];
 
   return (
     <nav
-      aria-label="Mobile Navigation Bar"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#DDD6C8] px-2 pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+      aria-label={isEn ? 'Primary Navigation' : isLv ? 'Galvenā navigācija' : 'Hauptnavigation'}
+      className="min-[600px]:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-subtle)',
+        boxShadow: 'var(--shadow-nav)',
+      }}
     >
-      <div className="flex items-center justify-around max-w-lg mx-auto">
+      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
         {items.map((item) => {
-          const active = item.isActive(activeTab, appMode);
           const Icon = item.icon;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={item.onClick}
-              className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer select-none active:scale-95 ${
-                active
-                  ? 'text-[#2E4736] font-bold'
-                  : 'text-stone-500 hover:text-stone-800 font-medium'
-              }`}
+              onClick={() => onSelectTab(item.id)}
+              aria-current={item.isActive ? 'page' : undefined}
+              className="min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 transition-colors cursor-pointer select-none active:scale-95"
+              style={
+                item.isActive
+                  ? {
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--accent-text)',
+                    }
+                  : {
+                      backgroundColor: 'transparent',
+                      color: 'var(--text-muted)',
+                    }
+              }
             >
-              <div
-                className={`p-1 rounded-lg transition-all ${
-                  active ? 'bg-[#EAF0EB] text-[#2E4736]' : 'text-stone-500'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-              </div>
-              <span className="text-[10px] tracking-tight mt-0.5 leading-none">
+              <Icon className="w-4 h-4 shrink-0" strokeWidth={item.isActive ? 2.25 : 1.75} />
+              <span className="text-[11px] font-medium leading-none tracking-tight">
                 {item.label}
               </span>
             </button>

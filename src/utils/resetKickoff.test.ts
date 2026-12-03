@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { commitment, habit } from '../test/fixtures';
+import {
+  getResetCommitments,
+  getResetHabitsForLevel,
+  mergeResetHabitsAndCommitments,
+} from './resetKickoff';
+
+describe('reset kickoff', () => {
+  it('adds missing reset routines without replacing an existing habit or its history', () => {
+    const existing = habit({
+      id: 'my-walk',
+      title: 'Abendspaziergang',
+      completedDates: ['2026-02-01', '2026-02-02'],
+      smallVersion: 'Einmal um den Block',
+    });
+    const templates = getResetHabitsForLevel(1, 'de');
+
+    const { habits } = mergeResetHabitsAndCommitments([existing], [], templates, []);
+
+    expect(habits.find((item) => item.id === 'my-walk')).toEqual(existing);
+    expect(habits.filter((item) => item.id === 'my-walk')).toHaveLength(1);
+    for (const template of templates) {
+      expect(habits.some((item) => item.id === template.id)).toBe(true);
+    }
+  });
+
+  it('keeps a reset habit the user already customized instead of overwriting it with the template', () => {
+    const templates = getResetHabitsForLevel(2, 'de');
+    const template = templates[0];
+    const customized = {
+      ...template,
+      title: 'Meine Stille',
+      completedDates: ['2026-03-01'],
+      smallVersion: 'Drei Atemzüge',
+    };
+
+    const { habits } = mergeResetHabitsAndCommitments([customized], [], templates, []);
+
+    expect(habits.filter((item) => item.id === customized.id)).toHaveLength(1);
+    expect(habits.find((item) => item.id === customized.id)).toEqual(customized);
+    expect(habits).toHaveLength(templates.length);
+  });
+
+  it('preserves habits outside the chosen level and does not duplicate a second kickoff', () => {
+    const level1 = getResetHabitsForLevel(1, 'de');
+    const sunset = habit({
+      id: 'reset-habit-digitalsunset',
+      title: 'Mein Digital Sunset',
+      completedDates: ['2026-04-01'],
+    });
+    expect(level1.some((item) => item.id === sunset.id)).toBe(false);
+
+    const first = mergeResetHabitsAndCommitments(
+      [sunset],
+      [],
+      level1,
+      getResetCommitments('de')
+    );
+    const second = mergeResetHabitsAndCommitments(
+      first.habits,
+      first.commitments,
+      level1,
+      getResetCommitments('de')
+    );
+
+    expect(first.habits.find((item) => item.id === sunset.id)).toEqual(sunset);
+    expect(second.habits.map((item) => item.id).sort()).toEqual(
+      first.habits.map((item) => item.id).sort()
+    );
+    expect(second.commitments).toHaveLength(first.commitments.length);
+    expect(second.commitments[0]).toEqual(first.commitments[0]);
+  });
+
+  it('keeps an existing commitment and its logs when the reset commitment is added', () => {
+    const mine = commitment({
+      id: 'weekly-letter',
+      title: 'Wochenbrief',
+      logs: {
+        '2026-01-05': { date: '2026-01-05', completed: true, notes: 'geschrieben' },
+      },
+    });
+    const resetCommitments = getResetCommitments('en');
+    const customizedReset = {
+      ...resetCommitments[0],
+      title: 'My own reset promise',
+      logs: {
+        '2026-01-06': { date: '2026-01-06', completed: true, notes: 'showed up' },
+      },
+    };
+
+    const added = mergeResetHabitsAndCommitments([], [mine], [], resetCommitments);
+    const kept = mergeResetHabitsAndCommitments([], [customizedReset], [], resetCommitments);
+
+    expect(added.commitments.map((item) => item.id)).toEqual([
+      resetCommitments[0].id,
+      mine.id,
+    ]);
+    expect(added.commitments.find((item) => item.id === mine.id)).toEqual(mine);
+    expect(kept.commitments).toEqual([customizedReset]);
+  });
+});
