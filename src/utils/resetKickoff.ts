@@ -137,6 +137,17 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
   ];
 };
 
+export const RESET_GOAL_ID = 'reset-goal-10day';
+
+const RESET_SKILL_MAP: Record<string, string> = {
+  'reset-habit-stillness': 'skill-grounding',
+  'reset-habit-reflection': 'skill-evening',
+  'reset-habit-abstinence': 'skill-return',
+  'reset-habit-morningpages': 'skill-morning',
+  'reset-habit-coldwater': 'skill-selfcare',
+  'reset-habit-digitalsunset': 'skill-evening',
+};
+
 export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[] => {
   const templates = getResetHabitTemplates(language);
   const todayStr = getLocalDateString();
@@ -151,6 +162,8 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       routineType: t.routineType,
       category: t.category,
       frequency: t.frequency,
+      goalId: RESET_GOAL_ID,
+      linkedSkillId: RESET_SKILL_MAP[t.id] || 'skill-grounding',
       completedDates: [],
       abstinenceStartDate: t.isAbstinenceTracker ? todayStr : undefined,
       cleanDaysTarget: t.isAbstinenceTracker ? 10 : undefined,
@@ -159,6 +172,37 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       returnPlan: t.returnPlan,
       createdAt: createdDate,
     }));
+};
+
+export const getResetDefaultGoal = (language: Language): import('../types').Goal => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+  return {
+    id: RESET_GOAL_ID,
+    title: isDe
+      ? '10-Tage-Reset: Reizreduktion, Stille & innere Klarheit'
+      : isLv
+      ? '10 dienu Reset: Stimulu mazināšana, klusums un skaidrība'
+      : '10-Day Reset: Stimulus Reduction, Stillness & Inner Clarity',
+    whyItMatters: isDe
+      ? '10 Tage bewusste Reizreduktion, Morgenstille, Clean Shield und ehrliche Selbstreflexion, um meinen inneren Kompass klar wahrzunehmen.'
+      : isLv
+      ? '10 dienas apzināta stimulu mazināšana, rīta klusums un pašrefleksija iekšējam kompasam.'
+      : '10 days of conscious stimulus reduction, morning stillness, Clean Shield, and honest reflection to reconnect with my inner compass.',
+    color: '#56705A',
+    linkedSkillId: 'skill-grounding',
+    createdAt: new Date().toISOString(),
+  };
+};
+
+export const mergeResetGoal = (
+  existingGoals: import('../types').Goal[],
+  language: Language
+): import('../types').Goal[] => {
+  if (existingGoals.some((g) => g.id === RESET_GOAL_ID)) {
+    return existingGoals;
+  }
+  return [getResetDefaultGoal(language), ...existingGoals];
 };
 
 export const getResetCommitments = (language: Language): Commitment[] => {

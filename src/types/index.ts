@@ -105,6 +105,7 @@ export interface ChatMessage {
 export interface IdentityProfile {
   name: string;
   values: string[];
+  needs?: string[]; // Grundbedürfnisse (Stille, Grenzen, Natur, Bewegung, Verbindung...)
   targetIdentity: string; // "Wer bin ich in meiner vollen Kraft? / Identity Shift"
   currentIdentity: string; // "Aktuelle Wahrnehmung & Herausforderungen"
   empoweringBeliefs: string; // "Stärkende Glaubenssätze"

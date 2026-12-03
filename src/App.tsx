@@ -57,6 +57,7 @@ import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
   getResetCommitments,
+  mergeResetGoal,
 } from './utils/resetKickoff';
 import {
   CalendarDays,
@@ -68,6 +69,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Repeat,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -117,14 +120,14 @@ export const App: React.FC = () => {
     saveRootedState(state);
   }, [state]);
 
-  // Theme-Token-Attribut auf <html> setzen (inkl. prefers-color-scheme für 'natural')
+  // Theme-Token-Attribut auf <html> setzen ('natural' bleibt immer hell, nur explizites 'dark' wird dunkel)
   useEffect(() => {
     const themeAttr =
       state.theme === 'dark'
         ? 'dark'
         : state.theme === 'high-contrast'
         ? 'high-contrast'
-        : 'auto';
+        : 'light';
     document.documentElement.dataset.theme = themeAttr;
   }, [state.theme]);
 
@@ -365,6 +368,7 @@ export const App: React.FC = () => {
 
       let updatedHabits = prev.habits || [];
       let updatedCommitments = prev.commitments || [];
+      let updatedGoals = prev.goals || [];
 
       if (startReset) {
         const defaultResetHabits = getResetHabitsForLevel(1, selectedLanguage);
@@ -377,6 +381,7 @@ export const App: React.FC = () => {
         );
         updatedHabits = merged.habits;
         updatedCommitments = merged.commitments;
+        updatedGoals = mergeResetGoal(updatedGoals, selectedLanguage);
       }
 
       return {
@@ -389,6 +394,7 @@ export const App: React.FC = () => {
         checkIns: updatedCheckIns,
         habits: updatedHabits,
         commitments: updatedCommitments,
+        goals: updatedGoals,
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: Boolean(startReset),
@@ -414,10 +420,12 @@ export const App: React.FC = () => {
         habitsToApply,
         commitmentsToApply
       );
+      const goals = mergeResetGoal(prev.goals || [], prev.language || 'de');
       return {
         ...prev,
         habits,
         commitments,
+        goals,
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: true,
@@ -430,14 +438,67 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleImportResetRoutines = () => {
+    const todayStr = getLocalDateString();
+    setState((prev) => {
+      const lang = prev.language || 'de';
+      const level = prev.resetSettings?.level || 1;
+      const defaultResetHabits = getResetHabitsForLevel(level, lang);
+      const defaultResetCommitments = getResetCommitments(lang);
+      const { habits, commitments } = mergeResetHabitsAndCommitments(
+        prev.habits || [],
+        prev.commitments || [],
+        defaultResetHabits,
+        defaultResetCommitments
+      );
+      const goals = mergeResetGoal(prev.goals || [], lang);
+      return {
+        ...prev,
+        habits,
+        commitments,
+        goals,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          enabled: true,
+          startDate: prev.resetSettings?.startDate || todayStr,
+          currentDay: prev.resetSettings?.currentDay || 1,
+          lastActiveDate: todayStr,
+        },
+      };
+    });
+  };
+
   const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      resetSettings: {
-        ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-        ...updated,
-      },
-    }));
+    setState((prev) => {
+      const lang = prev.language || 'de';
+      const nextLevel = updated.level || prev.resetSettings?.level || 1;
+      let habits = prev.habits || [];
+      let commitments = prev.commitments || [];
+      let goals = prev.goals || [];
+
+      if (updated.enabled === true) {
+        const merged = mergeResetHabitsAndCommitments(
+          habits,
+          commitments,
+          getResetHabitsForLevel(nextLevel, lang),
+          getResetCommitments(lang)
+        );
+        habits = merged.habits;
+        commitments = merged.commitments;
+        goals = mergeResetGoal(goals, lang);
+      }
+
+      return {
+        ...prev,
+        habits,
+        commitments,
+        goals,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          ...updated,
+        },
+      };
+    });
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -1394,30 +1455,68 @@ export const App: React.FC = () => {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
-            aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
-            title={
-              state.supabaseSettings?.userEmail
-                ? `${state.supabaseSettings.userEmail} · ${isEn ? 'Settings' : 'Einstellungen'}`
-                : isEn
-                ? 'Profile & Settings'
-                : 'Profil & Einstellungen'
-            }
-            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
-            style={
-              activeTab === 'settings'
-                ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
-            }
-          >
-            {state.supabaseSettings?.userEmail ? (
-              <UserCheck className="w-4 h-4" />
-            ) : (
-              <User className="w-4 h-4" />
-            )}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() =>
+                setState((prev) => ({
+                  ...prev,
+                  theme: prev.theme === 'dark' ? 'natural' : 'dark',
+                }))
+              }
+              aria-label={
+                state.theme === 'dark'
+                  ? isEn
+                    ? 'Switch to light mode'
+                    : 'Zum hellen Modus wechseln'
+                  : isEn
+                  ? 'Switch to dark mode'
+                  : 'Zum Abend-/Dunkelmodus wechseln'
+              }
+              title={
+                state.theme === 'dark'
+                  ? isEn
+                    ? 'Light mode (Paper)'
+                    : 'Heller Modus (Papier)'
+                  : isEn
+                  ? 'Evening mode (Dark)'
+                  : 'Abendmodus (Dunkel)'
+              }
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              style={{ backgroundColor: 'transparent', color: 'var(--text-muted)' }}
+            >
+              {state.theme === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
+              aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
+              title={
+                state.supabaseSettings?.userEmail
+                  ? `${state.supabaseSettings.userEmail} · ${isEn ? 'Settings' : 'Einstellungen'}`
+                  : isEn
+                  ? 'Profile & Settings'
+                  : 'Profil & Einstellungen'
+              }
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              style={
+                activeTab === 'settings'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
+                  : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+              }
+            >
+              {state.supabaseSettings?.userEmail ? (
+                <UserCheck className="w-4 h-4" />
+              ) : (
+                <User className="w-4 h-4" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1530,7 +1629,6 @@ export const App: React.FC = () => {
           />
         )}
 
-
         {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
         {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
           <TreeIdentityView
@@ -1591,6 +1689,7 @@ export const App: React.FC = () => {
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
               onOpenTour={() => handleOpenTour('habits')}
+              onImportResetRoutines={handleImportResetRoutines}
             />
           </div>
         )}

@@ -138,8 +138,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
               : 'bg-[#EDE8DE]/70 text-[#556358] hover:bg-[#DDD6C8]'
           }`}
         >
-          <span></span>
-          <span>Self-Care</span>
+          <span>{isEn ? 'Self-Care' : isLv ? 'Pašaprūpe' : 'Selbstfürsorge'}</span>
         </button>
         <button
           type="button"
@@ -151,7 +150,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
           }`}
         >
           <Briefcase className="w-3 h-3" />
-          <span>Business</span>
+          <span>{isEn ? 'Work & Focus' : isLv ? 'Darbs un fokuss' : 'Arbeit & Fokus'}</span>
         </button>
         <button
           type="button"

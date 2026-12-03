@@ -16,12 +16,13 @@ const STORAGE_KEY = 'rooted_state_v1';
 
 export const DEFAULT_IDENTITY: IdentityProfile = {
   name: '',
-  values: ['Presence', 'Courage', 'Clarity', 'Integrity'],
-  targetIdentity: 'A grounded, conscious creator leading from inner stillness and clear intention.',
-  currentIdentity: 'Navigating daily responsibilities while cultivating deep presence and focused action.',
-  empoweringBeliefs: 'I take one grounded, meaningful step at a time. Quality and presence overcome rush.',
-  limitingBeliefs: 'Feeling the urge to rush everything at once to feel enough.',
-  longTermVision: 'Living from rooted values, cultivating meaningful connection and work, and acting with clarity.',
+  values: ['Präsenz', 'Mut', 'Klarheit', 'Integrität'],
+  needs: ['Stille & Rückzug', 'Klare Grenzen', 'Zeit in der Natur', 'Bewegung & Sport', 'Echte Verbindung'],
+  targetIdentity: 'Ein geerdeter, bewusster Schöpfer, der aus innerer Ruhe und klarer Ausrichtung handelt.',
+  currentIdentity: 'Ich gestalte meinen Alltag Schritt für Schritt mit mehr Präsenz, Klarheit und Fokus.',
+  empoweringBeliefs: 'Ein einziger echter, geerdeter Schritt am Tag genügt. Präsenz und Qualität schlagen blinde Hektik.',
+  limitingBeliefs: 'Das Gefühl, alles gleichzeitig erledigen zu müssen, um genug zu sein.',
+  longTermVision: 'Aus verwurzelten Werten leben, echte Verbindungen pflegen und mit ruhiger Klarheit wirken.',
 };
 
 export const DEFAULT_COMMITMENTS: Commitment[] = [
@@ -74,8 +75,8 @@ export const DEFAULT_COMMITMENT: Commitment = DEFAULT_COMMITMENTS[0];
 export const SAMPLE_VISION_ITEMS: VisionItem[] = [
   {
     id: 'vision-1',
-    title: 'Rooted Presence & Grounded Leadership',
-    description: 'Leading from stillness, speaking with clarity, and remaining anchored in challenging moments.',
+    title: 'Geerdete Präsenz & klare Selbstführung',
+    description: 'Aus innerer Stille handeln, mit Klarheit sprechen und in herausfordernden Momenten ruhig verankert bleiben.',
     imageUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
     category: 'identity',
     isDailyAnchor: true,
@@ -84,8 +85,8 @@ export const SAMPLE_VISION_ITEMS: VisionItem[] = [
   },
   {
     id: 'vision-2',
-    title: 'Deep Stillness & Equanimity',
-    description: 'Acting with calm intention — grounded like an oak in the storm.',
+    title: 'Tiefe Stille & Gelassenheit',
+    description: 'Mit ruhiger Intention handeln – verwurzelt wie eine Eiche im Sturm.',
     imageUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
     category: 'vision',
     isDailyAnchor: false,
@@ -94,8 +95,8 @@ export const SAMPLE_VISION_ITEMS: VisionItem[] = [
   },
   {
     id: 'vision-3',
-    title: 'Conscious Brotherhood & Genuine Connection',
-    description: 'Authentic conversations, deep mutual support, and sharing without pretense.',
+    title: 'Bewusste Gemeinschaft & echte Verbindung',
+    description: 'Ehrliche Gespräche, gegenseitiger Rückhalt und Teilen ohne Maske.',
     imageUrl: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80',
     category: 'identity',
     isDailyAnchor: false,
@@ -113,56 +114,61 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
 export const SAMPLE_HABITS: Habit[] = [
   {
     id: 'habit-1',
-    title: 'Morning Stillness & 3 Conscious Breaths',
-    description: 'Before touching the phone: arrive in your body for 2 minutes.',
+    title: 'Morgenstille & 3 bewusste Atemzüge',
+    description: 'Vor dem Blick aufs Smartphone: 2 Minuten ruhig im Körper ankommen.',
     routineType: 'personal',
     frequency: 'daily',
     category: 'grounding',
     goalId: 'sample-goal-1',
+    linkedSkillId: 'skill-grounding',
     completedDates: [getLocalDateString()],
     createdAt: new Date().toISOString(),
   },
   {
     id: 'habit-2',
-    title: '20 Min Walk & Physical Movement',
-    description: 'Fresh air, gentle walking without rushing.',
+    title: '20 Min Spaziergang & Bewegung',
+    description: 'Frische Luft und ruhiges Gehen ohne Eile.',
     routineType: 'personal',
     frequency: 'daily',
     category: 'body',
     goalId: 'sample-goal-2',
+    linkedSkillId: 'skill-selfcare',
     completedDates: [],
     createdAt: new Date().toISOString(),
   },
   {
     id: 'habit-3',
-    title: 'Daily Outreach / 3 Genuine Connections',
-    description: 'Proactively connect with clients, partners, or brothers.',
+    title: 'Fokus-Block & 3 echte Verbindungen',
+    description: 'Bewusster Kontakt mit Menschen, Projekten oder Wegbegleitern.',
     routineType: 'business',
     frequency: 'weekdays',
     category: 'focus',
+    linkedSkillId: 'skill-focus-action',
     completedDates: [getLocalDateString()],
     createdAt: new Date().toISOString(),
   },
   {
     id: 'habit-4',
-    title: '1 Content Reflection or Key Insight',
-    description: 'Capture learnings or deliver value for the community.',
+    title: '1 Gedanke oder Erkenntnis festhalten',
+    description: 'Einen ehrlichen Impuls des Tages notieren oder reflektieren.',
     routineType: 'business',
     frequency: 'weekdays',
     category: 'focus',
+    linkedSkillId: 'skill-book',
     completedDates: [],
     createdAt: new Date().toISOString(),
   },
   {
     id: 'habit-5',
-    title: 'Digital Clarity & Mindful Media',
-    description: 'No mindless scrolling — intentional connection only.',
+    title: 'Digitale Klarheit & bewusster Medienumgang',
+    description: 'Kein zielloses Scrollen – bewusste Entscheidung statt Autopilot.',
     routineType: 'abstinence',
     frequency: 'daily',
     category: 'mind',
-    abstinenceStartDate: new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0], // 7 days ago
+    linkedSkillId: 'skill-return',
+    abstinenceStartDate: new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0],
     cleanDaysTarget: 30,
-    reasonWhy: 'Clear mind, calm nervous system, and full creative power.',
+    reasonWhy: 'Klarer Kopf, ruhiges Nervensystem und volle schöpferische Kraft.',
     completedDates: [getLocalDateString()],
     createdAt: new Date().toISOString(),
   },
@@ -198,7 +204,7 @@ export const DEFAULT_RESET_SETTINGS: ResetSettings = {
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
-  language: 'en',
+  language: 'de',
   appMode: 'minimal',
   items: [],
   goals: [],
@@ -223,16 +229,16 @@ export const INITIAL_EMPTY_STATE: RootedState = {
 export const SAMPLE_GOALS: Goal[] = [
   {
     id: 'sample-goal-1',
-    title: 'Inner Calm & Clarity in Daily Life',
-    whyItMatters: 'I want to start the day grounded rather than rushed, staying anchored in presence to make clear decisions.',
+    title: 'Innere Ruhe & Klarheit im Alltag',
+    whyItMatters: 'Ich möchte geerdet statt gehetzt in den Tag starten und aus innerer Präsenz klare Entscheidungen treffen.',
     color: '#5A7D65', // Soft sage
     imageUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-goal-2',
-    title: 'Physical Vitality & Movement',
-    whyItMatters: 'A healthy, active body grants me stamina, balance, and creative energy.',
+    title: 'Körperliche Vitalität & Bewegung',
+    whyItMatters: 'Ein gesunder, wacher Körper schenkt mir Ausdauer, Balance und schöpferische Energie.',
     color: '#8E644D', // Warm earth
     imageUrl: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80',
     createdAt: new Date().toISOString(),
@@ -242,19 +248,19 @@ export const SAMPLE_GOALS: Goal[] = [
 export const SAMPLE_ITEMS: TimelineItem[] = [
   {
     id: 'sample-item-1',
-    title: 'Morning Walk in Fresh Air',
+    title: 'Morgenspaziergang an der frischen Luft',
     type: 'appointment',
     date: getLocalDateString(),
     startTime: '08:00',
     endTime: '08:30',
     isCompleted: true,
     goalId: 'sample-goal-2',
-    notes: 'Peaceful walking without headphones to clear the mind.',
+    notes: 'Ruhiges Gehen ohne Kopfhörer, um den Kopf zu klären.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-2',
-    title: 'Focus Block: Core Priority of the Day',
+    title: 'Fokus-Block: Wichtigster Schritt des Tages',
     type: 'appointment',
     date: getLocalDateString(),
     startTime: '10:00',
@@ -262,26 +268,26 @@ export const SAMPLE_ITEMS: TimelineItem[] = [
     isCompleted: false,
     goalId: 'sample-goal-1',
     isKeyFocus: true,
-    notes: 'No multitasking, phone on airplane mode.',
+    notes: 'Kein Multitasking, Smartphone im Flugmodus.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-3',
-    title: '15 Minutes Stillness & Breathwork',
+    title: '15 Minuten Stille & bewusster Atem',
     type: 'task',
     date: getLocalDateString(),
     isCompleted: false,
     goalId: 'sample-goal-1',
-    notes: 'Simply breathe, notice, and anchor in presence.',
+    notes: 'Einfach atmen, wahrnehmen und im Körper ankommen.',
     createdAt: new Date().toISOString(),
   },
   {
     id: 'sample-item-4',
-    title: 'Organize Weekly Priorities',
+    title: 'Wochenprioritäten ruhig ordnen',
     type: 'task',
     date: getLocalDateString(),
     isCompleted: false,
-    notes: 'Clear mental clutter and set calm direction.',
+    notes: 'Mentalen Ballast loslassen und klare Richtung wählen.',
     createdAt: new Date().toISOString(),
   },
 ];
@@ -305,10 +311,28 @@ export function loadRootedState(): RootedState {
       activeDays.push(today);
     }
 
+    const rawIdentity = parsed.identity || DEFAULT_IDENTITY;
+    const isUntouchedEnIdentity =
+      rawIdentity.targetIdentity ===
+      'A grounded, conscious creator leading from inner stillness and clear intention.';
+    const normalizedIdentity: IdentityProfile = isUntouchedEnIdentity
+      ? {
+          ...DEFAULT_IDENTITY,
+          name: rawIdentity.name || '',
+          needs: Array.isArray(rawIdentity.needs) && rawIdentity.needs.length > 0
+            ? rawIdentity.needs
+            : DEFAULT_IDENTITY.needs,
+        }
+      : {
+          ...DEFAULT_IDENTITY,
+          ...rawIdentity,
+          needs: Array.isArray(rawIdentity.needs) ? rawIdentity.needs : DEFAULT_IDENTITY.needs,
+        };
+
     const state: RootedState = {
       version: 1,
       theme: parsed.theme || 'natural',
-      language: parsed.language || 'en',
+      language: parsed.language || 'de',
       appMode: parsed.appMode || 'minimal',
       items: Array.isArray(parsed.items) ? parsed.items : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
@@ -320,7 +344,7 @@ export function loadRootedState(): RootedState {
         : [],
       commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
       visionItems: Array.isArray(parsed.visionItems) ? parsed.visionItems : [],
-      identity: parsed.identity || DEFAULT_IDENTITY,
+      identity: normalizedIdentity,
       aiSettings: parsed.aiSettings || DEFAULT_AI_SETTINGS,
       chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
       googleCalendar: parsed.googleCalendar || { connected: false },

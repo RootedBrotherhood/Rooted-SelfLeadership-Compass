@@ -200,6 +200,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [profile, setProfile] = useState<IdentityProfile>(identity);
   const [justSaved, setJustSaved] = useState(false);
   const [newValInput, setNewValInput] = useState('');
+  const [newNeedInput, setNewNeedInput] = useState('');
 
   // Higher-Self Avatar State (localStorage persisted, max 400x400 JPEG)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(() => {
@@ -1192,6 +1193,161 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Meine Grundbedürfnisse (Needs — Was brauche ich für Energie & Richtung?) */}
+            {(() => {
+              const currentNeeds = profile.needs || [];
+              const suggestedNeeds = isDe
+                ? [
+                    'Stille & Rückzug',
+                    'Klare Grenzen',
+                    'Zeit in der Natur',
+                    'Bewegung & Sport',
+                    'Echte Verbindung / Socializing',
+                    'Tiefer Schlaf & Erholung',
+                    'Kreativer Ausdruck',
+                    'Freiraum ohne Termine',
+                  ]
+                : isLv
+                ? [
+                    'Klusums un miers',
+                    'Skaidras robežas',
+                    'Laiks dabā',
+                    'Kustība un sports',
+                    'Patiesa saikne',
+                    'Dziļš miegs un atpūta',
+                    'Radoša izpausme',
+                    'Brīvs laiks',
+                  ]
+                : [
+                    'Stillness & Solitude',
+                    'Clear Boundaries',
+                    'Time in Nature',
+                    'Movement & Sport',
+                    'Genuine Connection / Socializing',
+                    'Deep Sleep & Rest',
+                    'Creative Expression',
+                    'Unscheduled Margin',
+                  ];
+
+              const toggleNeed = (need: string) => {
+                const exists = currentNeeds.includes(need);
+                const updatedNeeds = exists
+                  ? currentNeeds.filter((n) => n !== need)
+                  : [...currentNeeds, need];
+                const nextProfile = { ...profile, needs: updatedNeeds };
+                setProfile(nextProfile);
+                onSaveIdentity(nextProfile);
+              };
+
+              const handleAddCustomNeed = () => {
+                const clean = newNeedInput.trim();
+                if (!clean || currentNeeds.includes(clean)) {
+                  setNewNeedInput('');
+                  return;
+                }
+                const nextProfile = { ...profile, needs: [...currentNeeds, clean] };
+                setProfile(nextProfile);
+                onSaveIdentity(nextProfile);
+                setNewNeedInput('');
+              };
+
+              return (
+                <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[#1C261F]">
+                      <span className="p-1.5 rounded-lg bg-[#EAF0EB] text-[#2E4736]">
+                        <Heart className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <h4 className="text-xs font-bold uppercase tracking-wider">
+                          {isDe
+                            ? 'Meine Grundbedürfnisse (Needs)'
+                            : isLv
+                            ? 'Manas pamatvajadzības'
+                            : 'My Core Needs'}
+                        </h4>
+                        <p className="text-[11px] text-stone-500">
+                          {isDe
+                            ? 'Was brauchst du regelmäßig (z. B. Stille, Grenzen, Natur, Sport, Verbindung), um in deiner Kraft zu bleiben?'
+                            : isLv
+                            ? 'Kas tev regulāri nepieciešams (klusums, robežas, daba, sports, saikne), lai saglabātu spēku?'
+                            : 'What do you regularly need (stillness, boundaries, nature, sport, socializing) to stay grounded and energized?'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2 w-full sm:w-auto sm:min-w-[260px]">
+                      <input
+                        type="text"
+                        value={newNeedInput}
+                        onChange={(e) => setNewNeedInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCustomNeed();
+                          }
+                        }}
+                        placeholder={
+                          isDe
+                            ? 'Eigenes Bedürfnis (z.B. Natur)...'
+                            : isLv
+                            ? 'Pievienot vajadzību...'
+                            : 'Add custom need...'
+                        }
+                        className="flex-1 text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddCustomNeed}
+                        className="px-3.5 py-2 bg-[#2E4736] hover:bg-[#223528] text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>{isDe ? 'Hinzufügen' : isLv ? 'Pievienot' : 'Add'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick-Select Chips for Common Needs */}
+                  <div className="flex flex-wrap gap-2">
+                    {suggestedNeeds.map((item) => {
+                      const active = currentNeeds.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => toggleNeed(item)}
+                          aria-pressed={active}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                              : 'bg-[#FAF7F2] text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
+                          }`}
+                        >
+                          {active && <Check className="w-3.5 h-3.5" />}
+                          <span>{item}</span>
+                        </button>
+                      );
+                    })}
+                    {currentNeeds
+                      .filter((n) => !suggestedNeeds.includes(n))
+                      .map((customNeed) => (
+                        <button
+                          key={customNeed}
+                          type="button"
+                          onClick={() => toggleNeed(customNeed)}
+                          aria-pressed={true}
+                          className="px-3 py-1.5 rounded-xl text-xs font-medium border bg-[#2E4736] text-white border-[#2E4736] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>{customNeed}</span>
+                          <X className="w-3 h-3 opacity-80" />
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Langfristige Vision */}
             <div className="p-4 bg-white rounded-2xl border border-[#DDD6C8] space-y-2">
