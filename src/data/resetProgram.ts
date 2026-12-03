@@ -86,10 +86,10 @@ export const RESET_MILESTONES_DE: Record<number, ResetMilestone> = {
     defaultMicroStep: 'Schreibe deinen privaten Brief an dein zukünftiges Ich und wähle dein freiwilliges Snippet für den Kreis.',
     healthSafety: {
       title: 'Schutz- & Gesundheitsgrenze (PDF S. 134–135)',
-      notice: 'Nachhaltige Re-Integration · 100% Freiwilligkeit & Privatsphäre',
+      notice: 'Nachhaltige Re-Integration · Freiwilligkeit im Kreis',
       principles: [
         'Sanftes Weitergehen statt Extremismus: Keine radikalen Folgekataloge, die neue Überforderung erzeugen. Ein einziger stabiler Anker genügt.',
-        '100% Privatsphäre: Dein persönlicher Brief bleibt vollständig dein Geheimnis. Im Kreis teilst du nur einen einzigen freiwilligen Satz.',
+        'Der Brief an dich bleibt dein Geheimnis und wird in der App nicht gespeichert. Im Kreis teilst du nur einen freiwilligen Satz.',
         'Schamfreie Rückkehr als Lebenshaltung: Auch in den nächsten Monaten wirst du straucheln. Dein wahrer Gewinn ist das Vertrauen, jederzeit in 2 Minuten schamfrei zurückzukehren.',
       ],
     },
@@ -152,10 +152,10 @@ export const RESET_MILESTONES_EN: Record<number, ResetMilestone> = {
     defaultMicroStep: 'Complete your private letter to your future self and select your voluntary snippet for the circle.',
     healthSafety: {
       title: 'Health & Safety Boundaries (PDF pp. 134–135)',
-      notice: 'Sustainable re-integration · 100% privacy and voluntary sharing',
+      notice: 'Sustainable re-integration · Voluntary sharing in the circle',
       principles: [
         'Gentle progression over extremes: Avoid overwhelming new challenge lists. One solid anchor is enough.',
-        '100% privacy: Your private letter remains entirely yours. In the circle, you only share a single chosen snippet.',
+        'The letter to yourself stays yours and is not saved in the app. In the circle, you share only one sentence you choose.',
         'Shame-free return as a way of life: You will stumble in the future. Your real mastery is knowing you can return in 2 minutes.',
       ],
     },
@@ -180,8 +180,8 @@ export const RESET_HEALTH_SAFETY_BOUNDARIES = {
         text: 'Der Reset unterstützt deine Würde, nicht deinen Perfektionismus. 2-Minuten-Praktiken und schamfreie Wiederkehr stehen über jedem Dogma.',
       },
       {
-        heading: 'Privatsphäre & Freiwilligkeit',
-        text: 'Alle privaten Notizen und Briefe verbleiben auf deinem Gerät. Das Teilen in der Brotherhood ist zu 100% freiwillig.',
+        heading: 'Speicher & Freiwilligkeit',
+        text: 'Notizen, Check-ins und Reflexionen liegen im App-Stand. Ohne Anmeldung bleiben sie auf diesem Gerät. Nach der Anmeldung werden sie auf den Supabase-Server in der EU (Frankfurt) synchronisiert. Der private Brief wird in der App nicht gespeichert. Das Teilen in der Brotherhood bleibt freiwillig; die App schickt nichts von selbst an Skool.',
       },
     ],
   },
@@ -202,8 +202,8 @@ export const RESET_HEALTH_SAFETY_BOUNDARIES = {
         text: 'The reset honors your dignity, not perfectionism. 2-minute practices and shame-free return override all dogma.',
       },
       {
-        heading: '100% Privacy & Voluntary Sharing',
-        text: 'All personal journal notes remain local to your device. Community sharing is always completely voluntary.',
+        heading: 'Storage & voluntary sharing',
+        text: 'Notes, check-ins, and reflections live in the app state. Without an account they stay on this device. After you sign in they sync to the Supabase server in the EU (Frankfurt). The private letter is not saved in the app. Sharing in the Brotherhood stays voluntary; the app does not send anything to Skool on its own.',
       },
     ],
   },

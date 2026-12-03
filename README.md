@@ -1,7 +1,7 @@
 # 🌱 Rooted — Self-Leadership Compass (Game of Life)
 
-> **A calm, grounded, and privacy-first self-leadership operating system.**  
-> Designed to align vision, identity, commitments, and daily action without the overwhelm, guilt, or maintenance overhead of conventional productivity apps.
+> **A calm, grounded self-leadership companion.**  
+> Designed to align vision, identity, commitments, and daily action without the overwhelm, guilt, or maintenance overhead of conventional productivity apps. Your entries stay on the device until you sign in.
 
 [![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -21,7 +21,7 @@ $$\text{Vision} \longrightarrow \text{Identity} \longrightarrow \text{Goal} \lon
 
 > 📚 **Ausführliche Dokumentation:**
 > - [🌱 Selbstführungs-Kompass & Philosophie](docs/SELF_LEADERSHIP_KOMPASS.md) — Detaillierte Darstellung der 7 Bewegungen, 4 Ankerfragen, Baum-Metapher und Trennung der beiden Business-Stränge (AI-Creatives vs. Rooted Ecosystem).
-> - [🏛️ Architektur & Datenfluss](docs/ARCHITEKTUR_UND_DATENFLUSS.md) — Local-First Speicher, Supabase Multi-Device Synchronisation, Zero-OAuth Google Kalender & Vercel Hosting.
+> - [🏛️ Architektur & Datenfluss](docs/ARCHITEKTUR_UND_DATENFLUSS.md) — Speicher auf dem Gerät, Synchronisation nach der Anmeldung (Supabase, EU Frankfurt), Kalender-Export & Vercel Hosting.
 
 ### The 4 Daily Anchor Questions
 
@@ -41,7 +41,7 @@ Every morning, Rooted helps answer four fundamental questions in under 2 minutes
 * **Recording $\neq$ Publishing:** Actions with distinct creative friction (e.g. recording a video vs. editing/publishing it) are strictly decoupled.
 * **Mini-Versions for Hard Days:** Low energy is honored, not punished. Choosing a defined "Mini-Version" (e.g. a 2-minute voice reflection, 1 sentence written, 5 minutes of breathing) is a conscious choice, logged honestly without fake full completion.
 * **Self-Care is Foundation, Not a Reward:** Time for oneself is an intentional priority, not something that must be earned only after exhaustion.
-* **Privacy & Sovereignty First:** 100% local-first storage (`localStorage`). No tracking, no unsolicited cloud uploads. Your innermost thoughts remain on your device.
+* **Where your entries live:** Without an account, the app state stays in this browser (`localStorage`). After you sign in with Google or email, that state is synced to a Supabase server in the EU (Frankfurt) so it is available on your other devices. The state holds habits, goals, check-ins, reflections, commitments, vision and identity, the reset, notes, and any AI or Whisper key saved in settings. Chapter audiobook files are loaded separately from Supabase Storage; they are the chapters, not your entries. There is no in-app analytics or ad tracking. A JSON backup can be downloaded and restored from Settings. “Reset everything” clears the copy on this device only. The app has no control that deletes the server copy or the account. Signing out stops further sync and leaves the copy already stored on the server.
 
 ---
 
@@ -70,7 +70,7 @@ Every morning, Rooted helps answer four fundamental questions in under 2 minutes
 * **Habits & Routines:** Daily and weekly habits without punitive mechanics.
 * **Visual Tree Metaphor:** An organic tree with growing roots that deepens based on days of mindful presence, never resetting on skipped days.
 * **Timeline & Flexible Tasks:** Day schedule distinguishing scheduled time blocks from flexible to-dos.
-* **Backup & Storage:** 1-click JSON full export and import with overwrite confirmation.
+* **Backup & storage:** JSON export and import of the app state, with a confirmation before overwrite. “Reset everything” clears this device only. There is no in-app delete for the Supabase copy or the account. Signing out stops further sync.
 
 ---
 
@@ -82,7 +82,7 @@ Every morning, Rooted helps answer four fundamental questions in under 2 minutes
 * **Icons:** [Lucide React](https://lucide.dev/)
 * **Audio & Speech-to-Text:** Client-side Web Audio API + OpenAI Whisper API integration
 * **Calendar:** Offline `.ics` file generator
-* **Storage:** Clean abstraction layer (`src/utils/storage.ts`) supporting schema versioning, local image compression, and backup hydration.
+* **Storage:** The app state is written to `localStorage` (`src/utils/storage.ts`). After sign-in it is also upserted to the Supabase table `rooted_sync`. Chapter audio is fetched from Supabase Storage. JSON backup and restore live in Settings.
 
 ### Project Directory Structure
 
@@ -173,7 +173,7 @@ Rooted is actively evolving. The following phases outline upcoming explorations:
 ### Phase 2: Notion Two-Way Sync (Optional)
 - [ ] Connect directly with Notion Databases via official Notion API.
 - [ ] Bi-directional sync of daily reflections and commitments.
-- [ ] Keep local-first fallback if offline.
+- [ ] Keep using the copy on the device when the server cannot be reached.
 
 ### Phase 3: Context-Aware AI Sparring Partner ("Board of Mentors")
 - [ ] Grounded AI companion utilizing the user's own identity anchors and core values.

@@ -68,10 +68,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const t = {
     modalTitle: isDe ? 'Rooted Account' : isLv ? 'Rooted Konts' : 'Rooted Account',
     modalSub: isDe
-      ? 'Synchronisiere deinen Fortschritt nahtlos zwischen allen deinen Geräten'
+      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto ist er auch auf deinen anderen Geräten da.'
       : isLv
-      ? 'Sinhronizē savu progresu starp visām ierīcēm'
-      : 'Sync your reset, habits, and reflections securely across all devices',
+      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas ir arī citās ierīcēs.'
+      : 'Without an account, your state stays on this device. With an account, it is there on your other devices too.',
     tabSignup: isDe ? 'Account erstellen' : isLv ? 'Izveidot kontu' : 'Create Account',
     tabLogin: isDe ? 'Anmelden' : isLv ? 'Pieslēgties' : 'Log In',
     emailLabel: isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address',
@@ -89,10 +89,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     orDivider: isDe ? 'oder mit E-Mail' : isLv ? 'vai ar e-pastu' : 'or with email',
     orGuest: isDe ? 'oder als Gast fortfahren' : isLv ? 'vai turpināt kā viesis' : 'or continue as guest',
     guestBtn: isDe
-      ? 'Ohne Account fortfahren (100% lokal auf diesem Gerät)'
+      ? 'Ohne Account fortfahren — dein Stand bleibt auf diesem Gerät'
       : isLv
-      ? 'Turpināt bez konta (100% lokāli šajā ierīcē)'
-      : 'Continue without account (100% local on this device)',
+      ? 'Turpināt bez konta — stāvoklis paliek šajā ierīcē'
+      : 'Continue without an account — your state stays on this device',
     alreadyHaveAccount: isDe ? 'Bereits registriert? Hier anmelden' : isLv ? 'Jau ir konts? Pieslēgties' : 'Already have an account? Log in',
     dontHaveAccount: isDe ? 'Noch kein Account? Jetzt erstellen' : isLv ? 'Vēl nav konta? Reģistrēties' : "Don't have an account? Sign up",
     signupSuccess: isDe
@@ -106,10 +106,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
     syncActive: isDe ? 'Cloud-Sync aktiv' : isLv ? 'Mākoņa sinhronizācija aktīva' : 'Cloud Sync Active',
     syncDesc: isDe
-      ? 'Deine Daten werden automatisch verschlüsselt in deiner persönlichen Cloud gesichert.'
+      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen: Gewohnheiten, Ziele, Check-ins, Reflexionen und der übrige Stand. So ist er auf deinen anderen Geräten da.'
       : isLv
-      ? 'Tavi dati tiek automātiski šifrēti un sinhronizēti tavā personīgajā mākonī.'
-      : 'Your reset progress and daily entries are automatically encrypted and backed up.',
+      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte): ieradumi, mērķi, dienas atzīmes, refleksijas un pārējais. Tā tas ir arī citās ierīcēs.'
+      : 'Your state is sent to the Supabase server in the EU (Frankfurt): habits, goals, check-ins, reflections, and the rest. That is how it reaches your other devices.',
     btnSyncNow: isDe ? 'Jetzt synchronisieren' : isLv ? 'Sinhronizēt tagad' : 'Sync Now',
     btnSwitchAccount: isDe ? 'Anderes Konto' : isLv ? 'Pārslēgt kontu' : 'Switch Account',
     btnSignOut: isDe ? 'Abmelden' : isLv ? 'Izrakstīties' : 'Log Out',

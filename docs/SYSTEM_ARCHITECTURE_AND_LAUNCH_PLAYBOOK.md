@@ -9,7 +9,7 @@
 
 Die Rooted-Applikation wurde von einer anfänglich heterogenen Web-App zu einem fokussierten, maskulinen **Self-Leadership-Kompass** transformiert. Kern des Systems ist die Verbindung von mentaler Erdung (Spiegel & Kompass), disziplinierter Handlung (Routinen & 10-Tage-Reset) und Ausrichtung (Ziele & Brotherhood).
 
-Das System basiert auf einer **Offline-First-Architektur** mit optionaler Cloud-Synchronisation über Supabase (Row Level Security). Es priorisiert radikal Ruhe, psychologische Sicherheit und absolute Datenhoheit der Teilnehmer.
+Das System hält den Stand auf dem Gerät und synchronisiert ihn nach der Anmeldung mit Supabase (EU, Frankfurt). Das mitgelieferte SQL-Skript sieht Row Level Security vor. Die Zeilen sind in der App nicht zusätzlich verschlüsselt. Eine Löschung der Server-Kopie gibt es in der App nicht.
 
 ```mermaid
 flowchart TD
@@ -50,9 +50,9 @@ flowchart TD
   - Dreisprachig (`de`, `en`, `lv`).
   - **Reiter 1 (Zeitmodell & Gruppe):** Mo–Fr Taktung, freiwillige Check-ins (Text, Audio, Video; keine Pflicht zu intimen Details), Sa/So Prinzip, Pilot-Hinweis (Kickoff Sonntag).
   - **Reiter 2 (Standards & Plan):** Lasses Kernstandards (Meditation, 3 Morgenseiten, Fastenfenster, Clean Shield) vs. Erlaubnis für individuellen Plan.
-  - **Reiter 3 (Schutz & Gesundheit):** Striktes Verbot des eigenmächtigen Absetzens von Medikamenten, keine Heilsversprechen, 100%ige Datenhoheit ohne Social-Push-Zwang.
+  - **Reiter 3 (Schutz & Gesundheit):** Kein eigenmächtiges Absetzen von Medikamenten, keine Heilsversprechen. Nichts geht von selbst an Skool. Ohne Anmeldung bleibt der Stand auf dem Gerät; mit Konto wird er nach Supabase (EU, Frankfurt) synchronisiert.
 - **Kickoff & Migration ([`ResetKickoffModal.tsx`](../src/components/ResetKickoffModal.tsx) & [`resetKickoff.ts`](../src/utils/resetKickoff.ts)):**
-  - Garantiert non-destruktiv: Bestehende persönliche Routinen werden gezählt und bleiben zu 100% erhalten.
+  - Beim Start des Resets bleiben bestehende Gewohnheiten erhalten und werden nicht überschrieben.
   - Expliziter Bestätigungsschritt mit Sicherheits-Checkbox vor der Reset-Aktivierung.
 
 ### 2.2. Navigation, Game Design & Metaphern
@@ -117,7 +117,7 @@ sequenceDiagram
 
 Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen folgende 4 Test-Blöcke (Smoke- & Edge-Case-Tests) auf der Live-URL durchgeführt werden:
 
-### Test-Block 1: Gast-Modus & Datenhoheit (Local-First)
+### Test-Block 1: Gast-Modus (Stand bleibt auf dem Gerät)
 - [ ] **Szenario 1.1: Frischer Gast-Besuch**
   - App in Inkognito-Fenster aufrufen.
   - Onboarding durchlaufen (Englisch prüfen).
@@ -132,7 +132,7 @@ Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen fol
 - [ ] **Szenario 2.1: Kickoff mit bestehenden Routinen**
   - Als Gast 3 eigene Habits anlegen (z.B. "Lesen", "Sport", "Kaffee").
   - Auf der Heute-Seite auf *„Reset starten“* klicken.
-  - Prüfen: Zeigt Schritt 3 transparent an: *„Deine 3 bestehenden Gewohnheiten bleiben zu 100% erhalten“*?
+  - Prüfen: Zeigt der Schritt an, dass die 3 bestehenden Gewohnheiten beim Start des Resets erhalten bleiben und nicht überschrieben werden?
   - Kickoff abschließen -> Prüfen: Sind die 3 alten Habits + die neuen Reset-Habits vorhanden? (Kein Überschreiben).
 - [ ] **Szenario 2.2: Regelblock Einklappfunktion**
   - Auf der Heute-Seite prüfen: Ist der Regelblock initial geschlossen?

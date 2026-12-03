@@ -504,10 +504,10 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
               </h3>
               <p className="text-xs text-[#556358]">
                 {isEn
-                  ? 'Images stay private and securely stored in your browser.'
+                  ? 'Images are part of the app state on this device. After you sign in, they sync with the rest of your state to the Supabase server.'
                   : isLv
-                  ? 'Attēli paliek privāti un droši saglabāti jūsu pārlūkprogrammā.'
-                  : 'Bilder bleiben privat und sicher in deinem Browser gespeichert.'}
+                  ? 'Attēli ir daļa no lietotnes stāvokļa šajā ierīcē. Pēc pieteikšanās tie kopā ar pārējo stāvokli nonāk Supabase serverī.'
+                  : 'Bilder gehören zum App-Stand auf diesem Gerät. Nach der Anmeldung werden sie mit dem übrigen Stand zum Supabase-Server synchronisiert.'}
               </p>
             </div>
 

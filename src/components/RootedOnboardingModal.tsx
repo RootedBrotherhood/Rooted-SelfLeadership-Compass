@@ -118,10 +118,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
     btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
     guestBtn: isDe
-      ? 'Als Gast fortfahren (100% lokal & ohne Account)'
+      ? 'Als Gast fortfahren — dein Stand bleibt auf diesem Gerät'
       : isLv
-      ? 'Turpināt kā viesis (100% lokāli bez konta)'
-      : 'Continue as guest (100% local, no account)',
+      ? 'Turpināt kā viesis — stāvoklis paliek šajā ierīcē'
+      : 'Continue as a guest — your state stays on this device',
   };
 
   const stationsMeta = [
@@ -460,10 +460,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                     </div>
                     <p className="text-[11px] text-stone-600 leading-snug">
                       {isDe
-                        ? 'Optionaler Ort für Videos & Austausch. Deine persönlichen App-Daten bleiben strikt privat.'
+                        ? 'Optionaler Ort für Videos und Austausch. Die App schickt nichts von selbst an Skool.'
                         : isLv
-                        ? 'Izvēles vieta video un kopienas sarunām. Lietotnes dati paliek pilnībā privāti.'
-                        : 'Optional space for video teachings & community exchange. App data stays strictly private.'}
+                        ? 'Izvēles vieta video un sarunām. Lietotne pati neko nesūta uz Skool.'
+                        : 'An optional place for videos and conversation. The app does not send anything to Skool on its own.'}
                     </p>
                   </div>
                 </div>
@@ -1517,10 +1517,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </span>
                       <div className="text-[10px] text-stone-600 mt-0.5">
                         {isDe
-                          ? 'Deine Daten werden automatisch sicher synchronisiert.'
+                          ? 'Dein Stand geht auf den Supabase-Server in der EU (Frankfurt), damit er auf deinen anderen Geräten da ist.'
                           : isLv
-                          ? 'Tavi dati tiek automātiski droši sinhronizēti.'
-                          : 'Your data is automatically and securely synchronized.'}
+                          ? 'Tavs stāvoklis nonāk Supabase serverī ES (Frankfurte), lai tas būtu arī citās ierīcēs.'
+                          : 'Your state goes to the Supabase server in the EU (Frankfurt), so it is there on your other devices.'}
                       </div>
                     </div>
                     <Check className="w-4 h-4 text-[#2E4736]" />
@@ -1655,10 +1655,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
                     <div className="text-[10px] text-stone-500 text-center pt-0.5">
                       {isDe
-                        ? '🛡️ Ohne Account bleiben alle Daten zu 100% lokal auf deinem Gerät.'
+                        ? 'Ohne Account bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
                         : isLv
-                        ? '🛡️ Bez konta visi dati paliek 100% lokāli tavā ierīcē.'
-                        : '🛡️ Without an account, all data remains 100% locally on your device.'}
+                        ? 'Bez konta stāvoklis paliek šajā ierīcē. Ar Google vai e-pastu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
+                        : 'Without an account, your state stays on this device. With Google or email it syncs to the Supabase server in the EU (Frankfurt).'}
                     </div>
                   </div>
                 )}

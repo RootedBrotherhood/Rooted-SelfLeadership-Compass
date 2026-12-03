@@ -1638,7 +1638,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     Hörbuch & Vorlese-Stimme
                   </h3>
                   <p className="text-xs text-stone-500">
-                    Wähle deine Audio-Engine für natürliche deutsche Vertonung
+                    Wähle die Vorlese-Stimme, wenn du eine eigene möchtest. Die fertigen Kapitel liegen als Audiodateien im Supabase-Speicher (EU, Frankfurt) und werden zum Hören geladen. Das sind die Kapitel, nicht deine Einträge.
                   </p>
                 </div>
               </div>
@@ -1768,7 +1768,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     />
                   </div>
                   <p className="text-[10px] text-stone-500 mt-1">
-                    Bleibt ausschließlich lokal in deinem Browser (<code className="font-mono">rooted_openai_key</code>).
+                    Dieser Schlüssel bleibt in diesem Browser und gehört nicht zum synchronisierten Stand. Zum Vorlesen wird er an OpenAI gesendet.
                   </p>
                 </div>
 
@@ -1845,7 +1845,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                     className="w-full p-2.5 rounded-xl bg-white border border-[#DDD6C8] font-mono text-xs focus:outline-hidden focus:border-[#2E4736]"
                   />
                   <p className="text-[10px] text-stone-500 mt-1">
-                    Dein Schlüssel bleibt ausschließlich lokal in deinem Browser gesichert.
+                    Dieser Schlüssel bleibt in diesem Browser und gehört nicht zum synchronisierten Stand. Zum Vorlesen wird er an ElevenLabs gesendet.
                   </p>
                 </div>
 

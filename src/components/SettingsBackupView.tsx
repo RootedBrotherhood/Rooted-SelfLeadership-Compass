@@ -715,10 +715,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             </div>
             <p className="text-[11px] text-[#7C8B80]">
               {isEn
-                ? 'If no link is provided, the app remains 100% standalone. Clicking a community link never transmits private data or reflections.'
+                ? 'Without a link, you simply keep using the app. Opening the community link takes you to Skool; your entries are not sent along.'
                 : isLv
-                ? 'Ja saite nav norādīta, lietotne paliek 100% autonoma. Privātie dati netiek pārsūtīti.'
-                : 'Falls kein Link hinterlegt ist, bleibt die App zu 100% autark nutzbar. Bei Klick auf einen Community-Link werden keinerlei private Daten oder Reflexionen übertragen.'}
+                ? 'Bez saites tu vienkārši turpini lietot lietotni. Saite atver Skool; tavi ieraksti netiek līdzsūtīti.'
+                : 'Ohne Link nutzt du die App einfach weiter. Der Community-Link öffnet Skool; deine Einträge werden dabei nicht mitgeschickt.'}
             </p>
           </div>
 
@@ -747,10 +747,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             <div className="flex items-center justify-between">
               <span className="text-[10px] text-[#7C8B80]">
                 {isEn
-                  ? 'Your personal letter to yourself stays 100% confidential on this device.'
+                  ? 'The letter itself is not saved in the app. The sentence for the circle is part of your state: on this device until you sign in, then on the Supabase server.'
                   : isLv
-                  ? 'Jūsu personīgā vēstule sev paliek 100% konfidenciāla šajā ierīcē.'
-                  : 'Dein persönlicher Brief an dich selbst bleibt zu 100% vertraulich auf diesem Gerät.'}
+                  ? 'Pati vēstule lietotnē netiek saglabāta. Teikums lokam ir daļa no stāvokļa: šajā ierīcē, līdz pieslēdzies, pēc tam Supabase serverī.'
+                  : 'Der Brief selbst wird in der App nicht gespeichert. Der Satz für den Kreis gehört zum Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'}
               </span>
               <button
                 type="button"
@@ -950,9 +950,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
               {isEn ? (
-                <>Images and guiding phrases from Notion are uploaded individually via the <strong>Vision Board</strong>. Your private Notion pages stay protected.</>
+                <>You copy images and guiding phrases into the <strong>Vision Board</strong> yourself. The app does not read your Notion pages. What you add follows the same path as the rest of your state.</>
+              ) : isLv ? (
+                <>Attēlus un vadošās frāzes tu pats ieliec <strong>vīzijas dēlī</strong>. Lietotne nelasa tavas Notion lapas. Tas, ko pievieno, iet pa to pašu ceļu kā pārējais stāvoklis.</>
               ) : (
-                <>Bilder und Leitsätze aus Notion werden über das <strong>Vision Board</strong> einzeln hochgeladen. Deine privaten Notion-Inhalte bleiben geschützt.</>
+                <>Bilder und Leitsätze übernimmst du selbst ins <strong>Vision Board</strong>. Die App liest deine Notion-Seiten nicht. Was du hinzufügst, folgt demselben Weg wie der übrige Stand.</>
               )}
             </p>
           </div>
@@ -970,12 +972,14 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
           <div className="p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-1.5">
             <h4 className="text-xs font-semibold text-[#1C261F] flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-[#7C8B80]" /> {isEn ? 'Why no auto-sync?' : isLv ? 'Kāpēc nav auto-sinhronizācijas?' : 'Warum kein Auto-Sync?'}
+              <Key className="w-3.5 h-3.5 text-[#7C8B80]" /> {isEn ? 'No Notion connection' : isLv ? 'Nav Notion savienojuma' : 'Keine Notion-Verbindung'}
             </h4>
             <p className="text-[11px] text-[#556358] leading-relaxed">
               {isEn
-                ? 'A live Notion API requires external tokens and servers. The local-first approach guarantees 100% offline security with zero third-party access.'
-                : 'Eine Live-Notion-API erfordert externe Token und Server. Der lokale Ansatz garantiert 100% Offline-Sicherheit ohne Fremdzugriff.'}
+                ? 'There is no Notion connection. You copy the day yourself as Markdown. Notion only sees what you paste there.'
+                : isLv
+                ? 'Notion savienojuma nav. Dienu tu nokopē pats kā Markdown. Notion redz tikai to, ko tu tur ielīmē.'
+                : 'Es gibt keine Verbindung zu Notion. Du kopierst den Tag selbst als Markdown. Notion sieht nur, was du dort einfügst.'}
             </p>
           </div>
         </div>
@@ -1055,10 +1059,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             />
             <p className="text-[11px] text-[#7C8B80] mt-1">
               {isEn
-                ? 'Your key stays strictly local in your browser storage and is never uploaded to third-party servers.'
+                ? 'This key and the Whisper key live in the app state on this device. Without an account they stay here. After you sign in, the whole state — including these keys — syncs to the Supabase server. When you use the companion or Whisper, the key is sent to the provider you chose.'
                 : isLv
-                ? 'Jūsu atslēga paliek tikai vietējā pārlūkprogrammas krātuvē.'
-                : 'Dein Key bleibt nur lokal im Speicher deines Browsers und wird niemals auf fremde Server geladen.'}
+                ? 'Šī atslēga un Whisper atslēga ir lietotnes stāvoklī šajā ierīcē. Bez konta tās paliek šeit. Pēc pieteikšanās viss stāvoklis, ieskaitot atslēgas, tiek sinhronizēts ar Supabase serveri. Lietojot pavadoni vai Whisper, atslēga aiziet pie izvēlētā sniedzēja.'
+                : 'Dieser Schlüssel und der Whisper-Schlüssel liegen im App-Stand auf diesem Gerät. Ohne Anmeldung bleiben sie hier. Nach der Anmeldung wird der ganze Stand — einschließlich der Schlüssel — zum Supabase-Server synchronisiert. Beim Nutzen der KI oder von Whisper geht der Schlüssel an den Anbieter, den du gewählt hast.'}
             </p>
           </div>
 
@@ -1155,11 +1159,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn ? (
-            <>Back up your state centrally in Rooted Cloud to keep your tasks, habits, check-ins, and life map automatically synced across <strong>Mac, iPhone (PWA), and other devices</strong>.</>
+            <>Without an account, your state stays on this device. With an account (Google or email) it is sent to the Supabase server in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, and your notes. An AI or Whisper key saved in settings is part of this state. You can turn automatic sync off here.</>
           ) : isLv ? (
-            <>Saglabājiet savu stāvokli Rooted Cloud, lai uzdevumi un ieradumi būtu sinhronizēti starp <strong>Mac, iPhone un citām ierīcēm</strong>.</>
+            <>Bez konta stāvoklis paliek šajā ierīcē. Ar kontu (Google vai e-pasts) tas tiek sūtīts uz Supabase serveri ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets un piezīmes. Iestatījumos saglabāta AI vai Whisper atslēga ir daļa no šī stāvokļa. Automātisko sinhronizāciju vari šeit izslēgt.</>
           ) : (
-            <>Sichere deinen Stand zentral in der Rooted Cloud, um deine Aufgaben, Gewohnheiten, Check-Ins und Life-Map automatisch zwischen <strong>Mac, iPhone (PWA) und weiteren Geräten</strong> synchron zu halten.</>
+            <>Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto (Google oder E-Mail) wird er auf den Supabase-Server in der EU (Frankfurt) übertragen, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset und deine Notizen. Ein KI- oder Whisper-Schlüssel aus den Einstellungen gehört zu diesem Stand. Die automatische Übertragung kannst du hier ausstellen.</>
           )}
         </p>
 
@@ -1178,8 +1182,8 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 </div>
                 <div className="text-[11px] text-[#556358]">
                   {state.supabaseSettings?.userEmail
-                    ? isEn ? 'Your personal progress is stored isolated to your account.' : isLv ? 'Jūsu progress tiek saglabāts izolēti jūsu kontā.' : 'Dein persönlicher Fortschritt wird isoliert auf deinen Account gespeichert.'
-                    : isEn ? 'Create a free account (email & password) in 10 seconds to sync your progress across all devices.' : isLv ? 'Izveidojiet bezmaksas kontu 10 sekundēs, lai sinhronizētu progresu visās ierīcēs.' : 'Erstelle in 10 Sekunden einen kostenlosen Account (E-Mail & Passwort), um deinen Fortschritt auf allen Geräten zu synchronisieren.'}
+                    ? isEn ? 'Your state is stored with this account on the Supabase server in the EU (Frankfurt).' : isLv ? 'Tavs stāvoklis tiek glabāts ar šo kontu Supabase serverī ES (Frankfurte).' : 'Dein Stand liegt mit diesem Konto auf dem Supabase-Server in der EU (Frankfurt).'
+                    : isEn ? 'Sign in with Google or email when you want this device and your others to share the same state.' : isLv ? 'Pieslēdzies ar Google vai e-pastu, ja vēlies, lai šī un citas ierīces dala vienu stāvokli.' : 'Melde dich mit Google oder E-Mail an, wenn dieses Gerät und deine anderen denselben Stand teilen sollen.'}
                 </div>
               </div>
             </div>
@@ -1452,10 +1456,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
         </div>
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn
-            ? 'Your tasks, goals, check-ins, and notes are stored locally in this browser. Create regular JSON backups to restore your data anytime on another device or after clearing your cache.'
+            ? 'Download a JSON file of your state here and restore it later if you want your own copy. “Reset everything” below clears the state on this device only. The app has no way to delete the copy on the Supabase server or the account. Signing out stops further sync; what is already on the server stays there. Chapter audiobook files are loaded separately from Supabase Storage — those are the chapters, not your entries.'
             : isLv
-            ? 'Jūsu uzdevumi, mērķi un piezīmes tiek glabāti šajā pārlūkprogrammā. Regulāri izveidojiet JSON dublējumus.'
-            : 'Deine Aufgaben, Ziele, Check-ins und Notizen werden ausschließlich in diesem Browser aufbewahrt. Erstelle regelmäßig ein Backup als JSON-Datei, um deine Daten jederzeit auf einem anderen Gerät oder nach dem Bereinigen des Caches wiederherzustellen.'}
+            ? 'Šeit vari lejupielādēt sava stāvokļa JSON failu un vēlāk to atjaunot. “Atiestatīt visu” zemāk iztīra tikai šo ierīci. Lietotnei nav veida, kā dzēst kopiju Supabase serverī vai pašu kontu. Izrakstīšanās aptur tālāko sinhronizāciju; tas, kas jau ir serverī, tur paliek. Nodaļu audiogrāmatas faili tiek ielādēti atsevišķi no Supabase krātuves — tās ir nodaļas, nevis tavi ieraksti.'
+            : 'Hier lädst du eine JSON-Datei deines Stands herunter und kannst sie später wieder einspielen. „Alles zurücksetzen“ weiter unten leert den Stand nur auf diesem Gerät. Die App hat keinen Weg, die Kopie auf dem Supabase-Server oder das Konto zu löschen. Abmelden beendet die weitere Synchronisation; was schon auf dem Server liegt, bleibt dort. Die Hörbuch-Dateien der Kapitel kommen getrennt aus dem Supabase-Speicher — das sind die Kapitel, nicht deine Einträge.'}
         </p>
 
         <div className="flex flex-wrap gap-2.5 pt-1">
@@ -1546,19 +1550,28 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             {isEn ? (
               <>
                 <p>
-                  In the current version, you can export a standardized <strong>.ics calendar file</strong> with one click for scheduled events and import it into Apple or Google Calendar.
+                  For a single appointment you can save an <strong>.ics file</strong> and bring it into Apple or Google Calendar yourself.
                 </p>
                 <p>
-                  True automatic 2-way synchronization would require external cloud servers, OAuth approvals, and broad read permissions on your private calendar data. Keeping it local ensures 100% privacy.
+                  If you connect Google Calendar, the app reads the events you fetch into your timeline. It does not quietly change your Google Calendar in return. Appointments kept in Rooted follow the same path as the rest of your state: on this device until you sign in, then on the Supabase server.
+                </p>
+              </>
+            ) : isLv ? (
+              <>
+                <p>
+                  Atsevišķam notikumam vari saglabāt <strong>.ics failu</strong> un pats to ienest Apple vai Google kalendārā.
+                </p>
+                <p>
+                  Ja savieno Google Calendar, lietotne nolasa notikumus, kurus tu pieprasi, tavā laika joslā. Tā klusi nemaina tavu Google kalendāru pretī. Notikumi Rooted iet pa to pašu ceļu kā pārējais stāvoklis: šajā ierīcē, līdz pieslēdzies, pēc tam Supabase serverī.
                 </p>
               </>
             ) : (
               <>
                 <p>
-                  Im aktuellen MVP kannst du für zeitlich geplante Termine eine standardisierte <strong>.ics-Kalenderdatei</strong> mit einem Klick exportieren und in deinen Apple- oder Google-Kalender übernehmen.
+                  Für einen einzelnen Termin kannst du eine <strong>.ics-Datei</strong> speichern und sie selbst in den Apple- oder Google-Kalender übernehmen.
                 </p>
                 <p>
-                  Für eine echte automatische 2-Wege-Synchronisation wären externe Cloud-Server, OAuth-Freigaben und weitreichende Leserechte auf all deine privaten Kalenderdaten notwendig. Solange du die App für dich testest, bleibt deine Privatsphäre so zu 100% geschützt.
+                  Wenn du Google Kalender verbindest, liest die App die Termine, die du abrufst, in deine Timeline. Sie verändert deinen Google-Kalender nicht still im Gegenzug. Termine in Rooted folgen demselben Weg wie der übrige Stand: auf diesem Gerät, bis du dich anmeldest, danach auf dem Supabase-Server.
                 </p>
               </>
             )}
@@ -1581,11 +1594,23 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
             <p className="text-xs text-[#556358] mb-5 leading-relaxed">
               {confirmDialog.type === 'import' &&
-                (isEn ? 'Your current local entries will be replaced by the data from the file.' : 'Deine aktuellen lokalen Einträge werden durch die Daten der Datei ersetzt.')}
+                (isEn
+                  ? 'The state on this device will be replaced by the file. If you are signed in and sync is on, that state is sent to the server as well.'
+                  : isLv
+                  ? 'Stāvoklis šajā ierīcē tiks aizstāts ar failu. Ja esi pieslēdzies un sinhronizācija ir ieslēgta, šis stāvoklis aiziet arī uz serveri.'
+                  : 'Der Stand auf diesem Gerät wird durch die Datei ersetzt. Bist du angemeldet und die Synchronisation ist an, geht dieser Stand auch auf den Server.')}
               {confirmDialog.type === 'sample' &&
-                (isEn ? 'Your current entries will be replaced with sample data so you can explore all features filled.' : 'Deine aktuellen Einträge werden durch Beispieldaten ersetzt, damit du alle Funktionen direkt gefüllt siehst.')}
+                (isEn
+                  ? 'The entries on this device will be replaced with sample data. If sync is on, that state is sent to the server as well.'
+                  : isLv
+                  ? 'Ieraksti šajā ierīcē tiks aizstāti ar parauga datiem. Ja sinhronizācija ir ieslēgta, šis stāvoklis aiziet arī uz serveri.'
+                  : 'Die Einträge auf diesem Gerät werden durch Beispieldaten ersetzt. Ist die Synchronisation an, geht dieser Stand auch auf den Server.')}
               {confirmDialog.type === 'reset' &&
-                (isEn ? 'All tasks, goals, check-ins, and notes stored locally in this browser will be permanently deleted.' : 'Alle lokal im Browser gespeicherten Aufgaben, Ziele, Check-ins und Notizen werden unwiderruflich gelöscht.')}
+                (isEn
+                  ? 'Everything on this device will be cleared: tasks, goals, check-ins, reflections, and the rest of the state. A copy already on the Supabase server stays there. The app cannot delete it.'
+                  : isLv
+                  ? 'Viss šajā ierīcē tiks iztīrīts: uzdevumi, mērķi, dienas atzīmes, refleksijas un pārējais stāvoklis. Kopija, kas jau ir Supabase serverī, tur paliek. Lietotne to nevar izdzēst.'
+                  : 'Alles auf diesem Gerät wird geleert: Aufgaben, Ziele, Check-ins, Reflexionen und der übrige Stand. Eine Kopie, die schon auf dem Supabase-Server liegt, bleibt dort. Die App kann sie nicht löschen.')}
             </p>
 
             <div className="flex justify-end gap-2">

@@ -349,8 +349,12 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? 'Keine automatischen Posts:' : 'Zero automatic posts:'}</strong>{' '}
-                      {isDe ? 'Deine Tagebuch-Notizen, Check-ins und privaten Daten verbleiben bei dir. Nichts wird ungefragt an Skool oder externe Server gesendet.' : 'Your journal notes, check-ins, and personal data stay with you. Nothing is broadcast to Skool or third parties.'}
+                      <strong>{isDe ? 'Keine automatischen Posts:' : isLv ? 'Nav automātisku ierakstu:' : 'No automatic posts:'}</strong>{' '}
+                      {isDe
+                        ? 'Nichts wird von selbst an Skool geschickt. Ohne Anmeldung bleiben Notizen, Check-ins und Reflexionen auf diesem Gerät. Mit Konto wird der App-Stand auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        : isLv
+                        ? 'Nekas pats netiek sūtīts uz Skool. Bez konta piezīmes, dienas atzīmes un refleksijas paliek šajā ierīcē. Ar kontu lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
+                        : 'Nothing is sent to Skool on its own. Without an account, notes, check-ins, and reflections stay on this device. With an account, the app state syncs to the Supabase server in the EU (Frankfurt).'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -363,8 +367,12 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                   <li className="flex items-start gap-2">
                     <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isDe ? '100% Datenerhalt:' : '100% data preservation:'}</strong>{' '}
-                      {isDe ? 'Bestehende Routinen, Notizen und persönliche Profile werden niemals gelöscht oder ungefragt migriert.' : 'Existing routines, notes, and profiles are never deleted or silently overwritten.'}
+                      <strong>{isDe ? 'Beim Start des Resets:' : isLv ? 'Uzsākot resetu:' : 'When the reset starts:'}</strong>{' '}
+                      {isDe
+                        ? 'Bestehende Routinen, Notizen und dein Profil werden dabei nicht gelöscht und nicht still überschrieben.'
+                        : isLv
+                        ? 'Esošās rutīnas, piezīmes un profils netiek izdzēsti un netiek klusi pārrakstīti.'
+                        : 'Your existing routines, notes, and profile are not deleted and not silently overwritten.'}
                     </span>
                   </li>
                 </ul>
