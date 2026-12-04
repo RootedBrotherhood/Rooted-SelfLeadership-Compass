@@ -63,7 +63,7 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
     { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
     { id: 'goals' as const, label: t.tabGoals, icon: Target },
     { id: 'tree' as const, label: t.tabTree, icon: Compass },
-    { id: 'book' as const, label: isEn ? 'Book & Audio' : isLv ? 'Grāmata un audio' : 'Buch & Hörbuch', icon: BookOpen },
+    { id: 'book' as const, label: isEn ? 'Learning World' : isLv ? 'Mācību pasaule' : 'Lernwelt', icon: BookOpen },
     { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
   ];
 

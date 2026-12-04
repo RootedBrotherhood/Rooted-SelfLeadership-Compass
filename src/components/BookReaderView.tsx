@@ -71,6 +71,9 @@ interface BookReaderViewProps {
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
   onOpenTour?: () => void;
+  onBackToLernwelt?: () => void;
+  onOpenChapterLesson?: (chapterId: string) => void;
+  onOpenChapterLexikon?: (chapterId: string) => void;
 }
 
 type MarkdownBlock =
@@ -315,8 +318,17 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onAddHabit,
   onNavigateToSkillTree,
   onOpenTour,
+  onBackToLernwelt,
+  onOpenChapterLesson,
+  onOpenChapterLexikon,
 }) => {
   const [selectedChapterId, setSelectedChapterId] = useState<string>(initialChapterId);
+
+  useEffect(() => {
+    if (initialChapterId) {
+      setSelectedChapterId(initialChapterId);
+    }
+  }, [initialChapterId]);
   const [settings, setSettings] = useState<ReaderSettings>(() => {
     try {
       const stored = localStorage.getItem('rooted_reader_settings');
@@ -812,6 +824,18 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
           {/* Action Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {onBackToLernwelt && (
+              <button
+                type="button"
+                onClick={onBackToLernwelt}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/90 hover:bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3] transition-colors cursor-pointer"
+                title="Zurück zur Lernwelt (Lernpfad, Wiki & Glossar)"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Lernwelt (Pfad & Wiki)</span>
+              </button>
+            )}
+
             {/* Audio Listen Button */}
             <button
               type="button"
@@ -1478,6 +1502,42 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             </div>
           )}
         </section>
+
+        {/* LERNWELT BRIDGE LINKS (Issue #30) */}
+        {(onOpenChapterLesson || onOpenChapterLexikon) && (
+          <section className="mt-8 p-4 sm:p-5 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E4736] block">
+                Brücke in die Lernwelt
+              </span>
+              <p className="text-xs text-stone-600">
+                Vertiefe dieses Kapitel als geführte Kurz-Lektion oder schlage die Kernbegriffe im freien Wiki & Glossar nach.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onOpenChapterLesson && (
+                <button
+                  type="button"
+                  onClick={() => onOpenChapterLesson(chapter.id)}
+                  className="px-3.5 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>Als 5-Min.-Lektion üben</span>
+                </button>
+              )}
+              {onOpenChapterLexikon && (
+                <button
+                  type="button"
+                  onClick={() => onOpenChapterLexikon(chapter.id)}
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>Themen im Lexikon</span>
+                </button>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* BOTTOM COMPLETION & CHAPTER SWITCHER */}
         <footer className="mt-12 pt-6 border-t border-[#DDD6C8]/60 space-y-6">

@@ -235,4 +235,115 @@ describe('JSON backup', () => {
       )
     ).toBeNull();
   });
+
+  it('loads legacy version-1 state without lernwelt while keeping habits, reset, and bookProgress intact', () => {
+    const legacyState = userState();
+    delete legacyState.lernwelt;
+    legacyState.resetSettings = {
+      enabled: true,
+      currentDay: 4,
+      level: 1,
+      completedDays: [1, 2, 3],
+      lastActiveDate: '2026-05-02',
+    };
+    legacyState.bookProgress = {
+      'chapter-1': {
+        chapterId: 'chapter-1',
+        readProgressPercent: 100,
+        isCompleted: true,
+        completedAt: '2026-05-02T10:00:00.000Z',
+        questCompleted: true,
+        userNotes: 'Ruhiger Atem als Anker.',
+      },
+    };
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        store.set(key, val);
+      },
+    });
+
+    try {
+      saveRootedState(legacyState);
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.habits).toMatchObject(legacyState.habits);
+      expect(loaded.resetSettings?.currentDay).toBe(4);
+      expect(loaded.resetSettings?.completedDays).toEqual([1, 2, 3]);
+      expect(loaded.bookProgress).toEqual(legacyState.bookProgress);
+      expect(loaded.lernwelt).toEqual({
+        lessonProgress: {},
+        collectedTopicIds: [],
+        videoProgress: {},
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('preserves bookProgress and lernwelt across saveRootedState -> loadRootedState and JSON backup roundtrip', () => {
+    const state = userState();
+    state.bookProgress = {
+      'chapter-5': {
+        chapterId: 'chapter-5',
+        readProgressPercent: 85,
+        isCompleted: true,
+        completedAt: '2026-05-02T12:00:00.000Z',
+        questCompleted: false,
+        userNotes: 'Meditation im Alltag.',
+      },
+    };
+    state.lernwelt = {
+      lessonProgress: {
+        'meditation-lesson-1': {
+          lessonId: 'meditation-lesson-1',
+          isCompleted: true,
+          completedAt: '2026-05-02T09:00:00.000Z',
+          lastAudioPositionSeconds: 185,
+          resonanceNote: 'Drei Atemzüge vor dem Öffnen des Laptops.',
+          challengeAdoptedAs: 'experiment',
+          experimentCompletedDates: ['2026-05-02'],
+        },
+      },
+      collectedTopicIds: ['topic-ankerpunkt', 'topic-nervensystem-regulation'],
+      videoProgress: {
+        'reset-video-day-1': {
+          videoId: 'reset-video-day-1',
+          resetDay: 1,
+          lastPositionSeconds: 142,
+          isCompleted: true,
+          updatedAt: '2026-05-02T08:30:00.000Z',
+        },
+      },
+      lastActiveWorldId: 'world-meditation',
+      lastActiveLessonId: 'meditation-lesson-1',
+      dismissedTodayHint: false,
+    };
+
+    const { json } = exportBackup(state);
+    const restoredFromBackup = validateAndParseBackup(json);
+    expect(restoredFromBackup?.bookProgress).toEqual(state.bookProgress);
+    expect(restoredFromBackup?.lernwelt).toEqual(state.lernwelt);
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        store.set(key, val);
+      },
+    });
+
+    try {
+      saveRootedState(state);
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.bookProgress).toEqual(state.bookProgress);
+      expect(loaded.lernwelt).toEqual(state.lernwelt);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
+
