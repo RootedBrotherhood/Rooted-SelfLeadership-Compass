@@ -23,6 +23,7 @@ import {
   requestGoogleCalendarToken,
   fetchGoogleCalendarEvents,
   parseIcsCalendarFile,
+  getEffectiveGoogleClientId,
 } from '../utils/googleCalendar';
 import {
   testSupabaseConnection,
@@ -399,23 +400,24 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
   // Google Calendar Handlers
   const handleConnectGoogleCalendar = async () => {
-    if (!gcalClientId.trim()) {
+    const effectiveId = getEffectiveGoogleClientId(gcalClientId);
+    if (!effectiveId) {
       alert(
         isEn
-          ? 'Please enter your Google Client ID first or use the Demo Sync below.'
+          ? 'Please use the .ics Calendar Import or Demo Sync below (or configure VITE_GOOGLE_CLIENT_ID as app operator).'
           : isLv
-          ? 'Lūdzu, vispirms ievadiet savu Google Client ID vai izmantojiet demonstrācijas sinhronizāciju.'
-          : 'Bitte gib zuerst deine Google Client-ID ein oder nutze unten die Demo-Synchronisation.'
+          ? 'Lūdzu, izmantojiet .ics kalendāra importu vai demonstrācijas sinhronizāciju zemāk.'
+          : 'Bitte nutze den direkten .ics Kalender-Import oder die Demo-Vorschau unten.'
       );
       return;
     }
 
     setGcalLoading(true);
     try {
-      const token = await requestGoogleCalendarToken(gcalClientId.trim());
+      const token = await requestGoogleCalendarToken(effectiveId);
       setGcalAccessToken(token);
       onUpdateGoogleCalendar?.({
-        clientId: gcalClientId.trim(),
+        clientId: effectiveId,
         connected: true,
       });
 
@@ -1023,30 +1025,32 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
           )}
         </p>
 
-        {/* Google OAuth Client Box */}
+        {/* Google OAuth & Demo Box (Client ID input hidden for regular users, only shown in Developer mode) */}
         <div className="p-4 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8] space-y-3">
-          <div>
-            <label className="block text-xs font-semibold text-[#556358] mb-1">
-              Google Cloud OAuth Client ID
-            </label>
-            <input
-              type="text"
-              value={gcalClientId}
-              onChange={(e) => setGcalClientId(e.target.value)}
-              placeholder={isEn ? 'e.g. 123456789-abc.apps.googleusercontent.com' : 'z.B. 123456789-abc.apps.googleusercontent.com'}
-              className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-            />
-            <p className="text-[10px] text-[#7C8B80] mt-1">
-              {isEn ? (
-                <>Requires a free Client ID from Google Cloud Console with authorized origin <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.</>
-              ) : (
-                <>Benötigt eine kostenlose Client-ID aus der Google Cloud Console mit autorisierter Herkunft <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.</>
-              )}
-            </p>
-          </div>
+          {isFeatureEnabled('enableDeveloperSettings') && (
+            <div>
+              <label className="block text-xs font-semibold text-[#556358] mb-1">
+                Google Cloud OAuth Client ID (Admin / Entwickler)
+              </label>
+              <input
+                type="text"
+                value={gcalClientId}
+                onChange={(e) => setGcalClientId(e.target.value)}
+                placeholder={isEn ? 'e.g. 123456789-abc.apps.googleusercontent.com' : 'z.B. 123456789-abc.apps.googleusercontent.com'}
+                className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
+              />
+              <p className="text-[10px] text-[#7C8B80] mt-1">
+                {isEn ? (
+                  <>Set centrally via <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">VITE_GOOGLE_CLIENT_ID</code> for <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>.</>
+                ) : (
+                  <>Zentral für alle Nutzer über <code className="bg-[#EDE8DE] px-1 py-0.5 rounded">VITE_GOOGLE_CLIENT_ID</code> hinterlegbar (<code className="bg-[#EDE8DE] px-1 py-0.5 rounded">{window.location.origin}</code>).</>
+                )}
+              </p>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2 pt-1">
-            {!state.googleCalendar?.connected ? (
+            {getEffectiveGoogleClientId(gcalClientId) && !state.googleCalendar?.connected && (
               <button
                 type="button"
                 onClick={handleConnectGoogleCalendar}
@@ -1060,7 +1064,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 )}
                 <span>{isEn ? 'Connect Google Calendar' : isLv ? 'Savienot Google Calendar' : 'Mit Google Kalender verbinden'}</span>
               </button>
-            ) : (
+            )}
+            {state.googleCalendar?.connected && (
               <>
                 <button
                   type="button"

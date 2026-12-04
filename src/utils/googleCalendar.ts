@@ -10,6 +10,16 @@ declare global {
 const GIS_SCRIPT_ID = 'google-gis-script';
 
 /**
+ * Zentrale Google Cloud OAuth Client ID (vom App-Betreiber via VITE_GOOGLE_CLIENT_ID gesetzt)
+ */
+export const DEFAULT_GOOGLE_CLIENT_ID =
+  ((import.meta as any).env?.VITE_GOOGLE_CLIENT_ID as string) || '';
+
+export function getEffectiveGoogleClientId(customClientId?: string): string {
+  return (customClientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+}
+
+/**
  * Lädt das offizielle Google Identity Services Skript dynamisch
  */
 export function loadGoogleGisScript(): Promise<void> {
@@ -33,13 +43,17 @@ export function loadGoogleGisScript(): Promise<void> {
 /**
  * Startet den OAuth 2.0 Single-Sign-On Token Flow direkt im Browser
  */
-export async function requestGoogleCalendarToken(clientId: string): Promise<string> {
+export async function requestGoogleCalendarToken(clientId?: string): Promise<string> {
+  const effectiveId = getEffectiveGoogleClientId(clientId);
+  if (!effectiveId) {
+    throw new Error('Keine Google OAuth Client-ID konfiguriert.');
+  }
   await loadGoogleGisScript();
 
   return new Promise((resolve, reject) => {
     try {
       const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
+        client_id: effectiveId,
         scope: 'https://www.googleapis.com/auth/calendar.events.readonly',
         callback: (response: any) => {
           if (response.error) {
