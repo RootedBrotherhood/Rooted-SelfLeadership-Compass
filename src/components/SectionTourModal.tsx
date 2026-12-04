@@ -608,14 +608,14 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs text-stone-500 pt-2">
-                <Check className="w-4 h-4 text-[#2E4736]" />
+              <div className="flex items-start gap-2 text-xs text-stone-500 pt-2">
+                <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
                 <span>
                   {isDe
-                    ? 'Werbefrei. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert.'
+                    ? 'Werbefrei. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert. Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Spracheingabe (Groq, OpenAI) senden Daten nur mit eigenem API-Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal auf diesem Gerät und Spracheingaben nutzen die Web Speech API des Browsers.'
                     : isLv
-                    ? 'Bez reklāmām. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte).'
-                    : 'Ad-free. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt).'}
+                    ? 'Bez reklāmām. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper balss ievade (Groq, OpenAI) datus sūta tikai ar savu API atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli šajā ierīcē un balss ievade izmanto pārlūka Web Speech API.'
+                    : 'Ad-free. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper voice input (Groq, OpenAI) only send data with your own API key and consent; without a key, impulses stay local on this device and voice input uses your browser’s Web Speech API.'}
                 </span>
               </div>
             </div>

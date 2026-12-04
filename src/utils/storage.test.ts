@@ -8,6 +8,12 @@ import {
   saveRootedState,
   validateAndParseBackup,
 } from './storage';
+import {
+  stripSecretsForCloudSync,
+  mergeDownloadedStatePreservingLocalSecrets,
+  shouldPreferLocalStateOverRemote,
+} from './supabaseClient';
+import { buildAiImpulseExplanation } from './ai';
 
 function exportBackup(state: RootedState): { json: string; filename: string } {
   const attrs: Record<string, string> = {};
@@ -344,6 +350,71 @@ describe('JSON backup', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('strips AI and Whisper API keys before cloud sync and preserves local keys on download (#38)', () => {
+    const local = userState();
+    local.aiSettings = {
+      provider: 'openrouter',
+      model: 'google/gemini-2.0-flash-001',
+      apiKey: 'sk-or-v1-secret-ai-key',
+      whisperApiKey: 'gsk_secret_whisper_key',
+      whisperProvider: 'groq',
+      consentGivenProvider: 'openrouter',
+    };
+    local.aiConsent = {
+      provider: 'openrouter',
+      consentedAt: '2026-05-02T10:00:00.000Z',
+      whisperConsented: true,
+    };
+
+    const scrubbed = stripSecretsForCloudSync(local);
+    expect(scrubbed.aiSettings.apiKey).toBe('');
+    expect(scrubbed.aiSettings.whisperApiKey).toBe('');
+    expect(scrubbed.aiSettings.provider).toBe('openrouter');
+    // Original state must not be mutated
+    expect(local.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
+    expect(local.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(scrubbed, local);
+    expect(merged.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
+    expect(merged.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
+    expect(merged.aiSettings.consentGivenProvider).toBe('openrouter');
+    expect(merged.aiConsent).toEqual(local.aiConsent);
+  });
+
+  it('detects when local state has meaningful data and is newer than remote (#39)', () => {
+    const local = userState();
+    local.lastModifiedAt = '2026-05-03T12:00:00.000Z';
+
+    const olderRemote = userState();
+    olderRemote.lastModifiedAt = '2026-05-02T12:00:00.000Z';
+
+    expect(
+      shouldPreferLocalStateOverRemote(local, olderRemote, '2026-05-02T12:00:00.000Z')
+    ).toBe(true);
+    expect(
+      shouldPreferLocalStateOverRemote(local, olderRemote, '2026-05-04T12:00:00.000Z')
+    ).toBe(false);
+  });
+
+  it('labels AI vs local compass impulses and lists only check-in inputs in Why text (#41, #44)', () => {
+    const checkIn = {
+      date: '2026-05-02',
+      energyLevel: 'medium' as const,
+      presentAndNeeded: 'Ruhiger Fokus',
+      keyStep: '15 Min Schreiben',
+      updatedAt: '2026-05-02T08:00:00.000Z',
+    };
+
+    const cloudExp = buildAiImpulseExplanation(checkIn, true, 'OpenRouter', 'de');
+    expect(cloudExp.badgeLabel).toBe('KI-Impuls (OpenRouter)');
+    expect(cloudExp.whyText).toContain('Mittel (6/10)');
+    expect(cloudExp.whyText).toContain('Ruhiger Fokus');
+    expect(cloudExp.whyText).toContain('15 Min Schreiben');
+
+    const localExp = buildAiImpulseExplanation(checkIn, false, '', 'de');
+    expect(localExp.badgeLabel).toBe('Lokaler Kompass-Impuls (auf diesem Gerät)');
   });
 });
 

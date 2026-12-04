@@ -8,9 +8,9 @@
 
 Rooted ist bewusst als **Local-First Single Page Application (SPA)** konzipiert. Die Leitprinzipien:
 
-1. **Wo der Stand liegt:** Ohne Anmeldung bleibt der App-Stand im Browser (`localStorage`). Nach der Anmeldung mit Google oder E-Mail wird dieser Stand auf einen Supabase-Server in der EU (Region Frankfurt) synchronisiert, damit er auf anderen Geräten da ist. Gespeichert werden Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision und Identität, der Reset, Notizen und ein in den Einstellungen hinterlegter KI- oder Whisper-Schlüssel. Die App enthält kein Analyse- oder Werbe-Tracking. Die Zeilen werden in der App nicht zusätzlich verschlüsselt; der Transport läuft über HTTPS.
+1. **Wo der Stand liegt:** Ohne Anmeldung bleibt der App-Stand im Browser (`localStorage`). Nach der Anmeldung mit Google oder E-Mail wird dieser Stand auf einen Supabase-Server in der EU (Region Frankfurt, `eu-central-1`) synchronisiert, damit er auf anderen Geräten da ist. Gespeichert werden Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision und Identität, der Reset und Notizen. Persönliche API-Schlüssel (für KI, Whisper oder TTS) bleiben ausschließlich lokal auf dem jeweiligen Gerät und werden vor dem Cloud-Sync herausgefiltert. Die App enthält kein Analyse- oder Werbe-Tracking. Der Transport läuft über HTTPS.
 2. **Offline:** Der gespeicherte Stand (Minimal-Modus, Aufgaben, Tagesfokus, Reflexion, JSON-Backup) bleibt ohne Internet nutzbar. Hörbuch-Dateien und die Synchronisation brauchen eine Verbindung.
-3. **Multi-Device nach der Anmeldung (Supabase):** Mit einem Konto wird der Stand nach Supabase PostgreSQL übertragen. Das mitgelieferte SQL-Skript sieht Row-Level Security vor. Eine Löschung der Server-Kopie oder des Kontos gibt es in der App nicht. JSON-Export und „Alles zurücksetzen“ betreffen die Kopie auf dem Gerät. Abmelden beendet die weitere Synchronisation.
+3. **Multi-Device nach der Anmeldung (Supabase):** Mit einem Konto wird der Stand nach Supabase PostgreSQL übertragen (`public.rooted_sync`). Das SQL-Skript (`supabase/schema.sql`) erzwingt Row-Level Security (`auth.uid() = user_id`) und bietet eine RPC-Funktion (`public.delete_own_user`), mit der Nutzer in den Einstellungen sowohl ihre Cloud-Daten als auch ihr Konto selbstständig löschen können.
 4. **Zero-OAuth Kalender-Pushen:** Direkte mobile Push-Erinnerungen auf iPhone & Android ohne bürokratische Google Cloud OAuth-Verifizierung.
 
 ```
@@ -106,21 +106,16 @@ Rooted nutzt zwei elegante, barrierefreie Wege:
 
 ## 4. KI-Coach & Audio-Transkription
 
-### 4.1 KI Sparringspartner (`ai.ts`)
-- **Modelle:** Unterstützt OpenRouter (z. B. `anthropic/claude-3.5-sonnet`, `deepseek/deepseek-chat`) sowie direkte OpenAI-Endpoints.
-- **Kontext-Injektion:** Der KI-Coach erhält beim Öffnen den aktuellen Tageskontext:
-  - Aktueller Identitätsanker & Kernwerte
-  - Tagesfokus & nächste Aktion
-  - Offene Prioritäten (Buch, YouTube, Männer, Zeit für mich)
-  - Abendreflexion
-- **Ton & Haltung:** Ruhig, geerdet, fordernd aber niemals beschämend. Fokus auf den nächsten realen Schritt.
+### 4.1 Tages-KI-Impuls & KI Sparringspartner (`ai.ts` & `AiChatDrawer.tsx`)
+- **Modelle:** Unterstützt OpenRouter (z. B. `google/gemini-2.0-flash-001`, `anthropic/claude-3.5-sonnet`) sowie direkte OpenAI-Endpoints (`gpt-4o-mini`). Ohne hinterlegten API-Key nutzt Rooted eine rein lokale, deterministische Impuls-Synthese auf dem Gerät.
+- **Datenminimierung beim Tages-Impuls:** `fetchPersonalizedAiAdvice` in `src/utils/ai.ts` überträgt nach ausdrücklicher Einwilligung (`aiConsentGiven`) ausschließlich die **3 tagesaktuellen Angaben** (Energie-Level, aktueller Zustand `presentAndNeeded`, geplanter Kernschritt `keyStep`) sowie die gewählte Sprache (`de`/`en`/`lv`).
+- **Ton & Haltung:** Ruhig, geerdet, würdevoll und niemals beschämend. Fokus auf den nächsten machbaren Schritt; jeder Impuls ist über „Warum dieser Impuls?“ erklärbar und per 1-Klick („Passt nicht“) verwerfbar.
 
 ### 4.2 Whisper Speech-to-Text (`whisper.ts`)
-- Erlaubt das freihändige Diktieren von nächsten Schritten oder Reflexionen.
-- Verwendet `MediaRecorder` im Browser (WebM/WAV) und sendet das Audio an den OpenAI Whisper oder Groq Whisper Endpoint.
-- KI- und Whisper-Schlüssel liegen im App-Stand (`aiSettings`). Ohne Anmeldung bleiben sie in diesem Browser. Nach der Anmeldung wird der ganze Stand, einschließlich dieser Schlüssel, nach Supabase synchronisiert. Beim Nutzen gehen sie an den gewählten Anbieter (OpenRouter, OpenAI oder Groq).
-- Schlüssel für OpenAI-TTS und ElevenLabs liegen in eigenen `localStorage`-Einträgen und gehören nicht zum synchronisierten Stand. Zum Vorlesen werden sie an den jeweiligen Anbieter gesendet.
-- Fertige Hörbuch-Kapitel werden als Dateien aus dem Supabase-Storage geladen. Das sind die Kapitel, nicht die Einträge der Nutzer.
+- Erlaubt das freihändige Diktieren von nächsten Schritten oder Reflexionen (Standard-Fallback ohne Key: Browser Web Speech API).
+- Verwendet `MediaRecorder` im Browser (WebM/WAV) und sendet das Audio nach aktiver Einwilligung an den OpenAI Whisper oder Groq Whisper Endpoint.
+- **Lokale Schlüssel-Isolierung:** KI-, Whisper-, OpenAI-TTS- und ElevenLabs-Schlüssel bleiben ausschließlich im lokalen Browser (`localStorage`) auf dem Gerät und werden **nicht** nach Supabase synchronisiert.
+- Fertige Hörbuch-Kapitel werden als statische `.mp3`-Dateien aus dem öffentlichen Supabase-Storage (`Audiobook` Bucket) geladen. Das sind die Buchkapitel, nicht die Einträge der Nutzer.
 
 ---
 
@@ -149,13 +144,13 @@ sequenceDiagram
     participant State as React State Engine
     participant Local as localStorage
     participant Cal as Google Calendar Web Intent
-    participant Cloud as Supabase Postgres
-    participant AI as KI Coach (OpenRouter)
+    participant Cloud as Supabase Postgres (EU Frankfurt)
+    participant AI as KI-Impuls / Coach (OpenRouter / OpenAI)
 
     User->>UI: Trägt Tagesfokus & nächste Aktion ein
     UI->>State: updateAction("Kapitel 3 Entwurf schreiben")
-    State->>Local: persistState() [Sofort]
-    State-->>Cloud: debouncedSync(state) [nach 2s Ruhe]
+    State->>Local: persistState() [Sofort inkl. lokaler Keys]
+    State-->>Cloud: debouncedSync(sanitizedState) [nach 2,5s Ruhe, ohne API-Keys]
     
     opt Erinnerung gewünscht
         User->>UI: Klickt "📅 In Google Kalender"
@@ -163,9 +158,21 @@ sequenceDiagram
         Cal-->>User: Kalender-Event mit nativer Push-Notification gespeichert
     end
 
-    opt KI Sparring
-        User->>UI: Öffnet KI Coach Drawer & fragt um Klarheit
-        UI->>AI: sendPrompt(query, currentContext)
-        AI-->>UI: Ruhige, geerdete Sparring-Antwort
+    opt Optionaler KI-Impuls (nach Consent)
+        User->>UI: Klickt "Impuls anfordern"
+        UI->>AI: sendMinimizedFields(energyLevel, presentAndNeeded, keyStep)
+        AI-->>UI: Ruhige, geerdete 2-3 Sätze Reflexion (mit "Passt nicht"-Option)
     end
 ```
+
+---
+
+## 7. Weiterführende Compliance-, Ethik- & KI-Dokumentation
+
+Für detaillierte Nachweise zu Datenschutz, EU AI Act, Vorurteilsfreiheit und Vereins-Governance siehe:
+
+- 🗺️ **[`DATENFLUSS_UND_ANBIETERLISTE.md`](./DATENFLUSS_UND_ANBIETERLISTE.md)** — Vollständiges Verzeichnis aller Datenflüsse, externen Anbieter (Vercel, Supabase Frankfurt, OpenAI/OpenRouter, Groq/Whisper, ElevenLabs), AVV/DPF-Status und Prüfvermerk zum Ausschluss von Modelltraining (Issues #40 & #48).
+- ⚖️ **[`KI_RISIKOKLASSEN_EU_AI_ACT.md`](./KI_RISIKOKLASSEN_EU_AI_ACT.md)** — Arbeitseinordnung der 3 optionalen KI-Funktionen (Tages-Impuls, Coach, Spracheingabe) in die Risikopyramide des EU AI Act (Issue #42).
+- 🧪 **[`KI_BIAS_TESTKATALOG.md`](./KI_BIAS_TESTKATALOG.md)** — Synthetischer Testkatalog (9 fiktive Testfälle über 3 sensible Szenarien in `DE`, `EN`, `LV`) inkl. Prüf-Rubrik und Audit-Vorlage (Issue #43).
+- 🌿 **[`ETHIK_LEITSAETZE.md`](./ETHIK_LEITSAETZE.md)** — Die 6 verbindlichen Ethik-Leitsätze von Rooted für Speicher-Transparenz, Zweckbindung, Erklärbarkeit, Souveränität und Würde (Issues #45 & #48).
+- 🛡️ **[`KI_RICHTLINIE.md`](./KI_RICHTLINIE.md)** — Kompakte interne KI- & Bot-Richtlinie mit Positivliste, Negativliste (No-Gos) und Sandbox-Regeln (Issue #46).

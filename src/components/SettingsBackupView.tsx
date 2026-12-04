@@ -30,7 +30,11 @@ import {
   fetchStateFromSupabase,
   getEffectiveSupabaseConfig,
   DEFAULT_SUPABASE_URL,
+  deleteCloudSyncRow,
+  deleteSupabaseUserAccount,
+  mergeDownloadedStatePreservingLocalSecrets,
 } from '../utils/supabaseClient';
+import { setAiProviderConsent } from './DailyCheckInCard';
 import { getLocalDateString } from '../utils/date';
 import rootedSyncSchemaSql from '../../supabase/schema.sql?raw';
 import {
@@ -61,6 +65,7 @@ import {
   Flame,
   Compass,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
 
 interface SettingsBackupViewProps {
@@ -135,6 +140,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     state.aiSettings?.whisperProvider || 'groq'
   );
   const [aiSavedNotice, setAiSavedNotice] = useState(false);
+  const [aiConsentRevokedNotice, setAiConsentRevokedNotice] = useState(false);
 
   // Google Calendar State
   const [gcalClientId, setGcalClientId] = useState(state.googleCalendar?.clientId || '');
@@ -142,6 +148,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [gcalAccessToken, setGcalAccessToken] = useState<string | null>(null);
 
   const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(true);
+  const [isEthicsPrinciplesOpen, setIsEthicsPrinciplesOpen] = useState(true);
   const [isPwaWalkthroughOpen, setIsPwaWalkthroughOpen] = useState(true);
   const [pwaWalkthroughCopied, setPwaWalkthroughCopied] = useState(false);
 
@@ -153,6 +160,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [supabaseAutoSync, setSupabaseAutoSync] = useState(state.supabaseSettings?.autoSync ?? false);
   const [supabaseTesting, setSupabaseTesting] = useState(false);
   const [supabaseSyncing, setSupabaseSyncing] = useState(false);
+  const [supabaseDeleting, setSupabaseDeleting] = useState(false);
   const [supabaseTestMsg, setSupabaseTestMsg] = useState<{ success: boolean; message: string } | null>(null);
   const [sqlCopied, setSqlCopied] = useState(false);
   const [showSqlGuide, setShowSqlGuide] = useState(false);
@@ -238,10 +246,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     if (
       !window.confirm(
         isEn
-          ? 'Do you want to load your state from Supabase? Unsaved local data will be overwritten.'
+          ? 'Do you want to load your state from Supabase? Unsaved local data will be overwritten (your local API keys are preserved).'
           : isLv
-          ? 'Vai vēlaties ielādēt datus no Supabase? Nesaglabātie vietējie dati tiks pārrakstīti.'
-          : 'Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben.'
+          ? 'Vai vēlaties ielādēt datus no Supabase? Nesaglabātie vietējie dati tiks pārrakstīti (lokālās API atslēgas tiek saglabātas).'
+          : 'Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben (deine lokalen API-Schlüssel bleiben erhalten).'
       )
     ) {
       return;
@@ -250,12 +258,80 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     const res = await fetchStateFromSupabase(state.supabaseSettings);
     setSupabaseSyncing(false);
     if (res.success && res.state) {
-      onRestoreState(res.state);
+      const merged = mergeDownloadedStatePreservingLocalSecrets(res.state, state);
+      onRestoreState(merged);
       setStatusMsg(isEn ? 'Data successfully restored from Supabase Cloud!' : isLv ? 'Dati veiksmīgi atjaunoti no Supabase!' : 'Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
     } else {
       setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
     setTimeout(() => setStatusMsg(null), 4000);
+  };
+
+  const handleDeleteCloudCopy = async () => {
+    if (
+      !window.confirm(
+        isEn
+          ? 'Delete your server copy in Supabase (rooted_sync) now and turn off Auto-Sync? Your local data on this device will remain untouched.'
+          : isLv
+          ? 'Vai dzēst servera kopiju Supabase (rooted_sync) un izslēgt automātisko sinhronizāciju? Lokālie dati šajā ierīcē paliks neskarti.'
+          : 'Möchtest du deine Server-Kopie in Supabase (rooted_sync) jetzt löschen und Auto-Sync deaktivieren? Deine Daten auf diesem Gerät bleiben vollständig erhalten.'
+      )
+    ) {
+      return;
+    }
+    setSupabaseDeleting(true);
+    const res = await deleteCloudSyncRow(state.supabaseSettings);
+    setSupabaseDeleting(false);
+    setSupabaseAutoSync(false);
+    if (onUpdateSupabaseSettings && state.supabaseSettings) {
+      onUpdateSupabaseSettings({
+        ...state.supabaseSettings,
+        autoSync: false,
+      });
+    }
+    setSupabaseTestMsg(res);
+    setStatusMsg(res.message);
+    setTimeout(() => setStatusMsg(null), 4500);
+  };
+
+  const handleDeleteAccountAndServerData = async () => {
+    if (
+      !window.confirm(
+        isEn
+          ? 'Permanently delete your server data in Supabase AND your account? Your local state on this device will stay, and you will be signed out.'
+          : isLv
+          ? 'Neatgriezeniski dzēst servera datus Supabase UN savu kontu? Lokālais stāvoklis šajā ierīcē paliks, un jūs tiksiet izrakstīts.'
+          : 'Möchtest du deine Server-Daten in Supabase UND dein Benutzerkonto endgültig löschen? Dein lokaler Stand auf diesem Gerät bleibt erhalten und du wirst abgemeldet.'
+      )
+    ) {
+      return;
+    }
+    setSupabaseDeleting(true);
+    const res = await deleteSupabaseUserAccount(state.supabaseSettings);
+    setSupabaseDeleting(false);
+    setSupabaseAutoSync(false);
+    onSignOut?.();
+    setSupabaseTestMsg(res);
+    setStatusMsg(res.message);
+    setTimeout(() => setStatusMsg(null), 5000);
+  };
+
+  const handleRevokeAiConsent = () => {
+    setAiProviderConsent('openrouter', false);
+    setAiProviderConsent('openai', false);
+    try {
+      localStorage.removeItem('rooted_whisper_consent_groq');
+      localStorage.removeItem('rooted_whisper_consent_openai');
+    } catch {
+      // Ignore storage errors
+    }
+    onUpdateAiSettings?.({
+      ...state.aiSettings,
+      provider: aiProvider,
+      consentGivenProvider: undefined,
+    });
+    setAiConsentRevokedNotice(true);
+    setTimeout(() => setAiConsentRevokedNotice(false), 3000);
   };
 
   const handleExport = () => {
@@ -314,6 +390,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       model: aiModel.trim() || undefined,
       whisperApiKey: whisperApiKey.trim() || undefined,
       whisperProvider: whisperProvider,
+      consentGivenProvider: state.aiSettings?.consentGivenProvider,
     };
     onUpdateAiSettings?.(updated);
     setAiSavedNotice(true);
@@ -1183,10 +1260,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             />
             <p className="text-[11px] text-[#7C8B80] mt-1">
               {isEn
-                ? 'This key and the Whisper key live in the app state on this device. Without an account they stay here. After you sign in, the whole state — including these keys — syncs to the Supabase server. When you use the companion or Whisper, the key is sent to the provider you chose.'
+                ? 'Your API keys (OpenRouter / OpenAI and Groq / OpenAI Whisper) stay exclusively on this device (localStorage) and are stripped out before any Supabase cloud sync. Only when you use an AI feature or Whisper with your consent are the relevant inputs sent to your chosen provider (OpenRouter, OpenAI, or Groq); without a Whisper key, voice input uses your browser’s Web Speech API.'
                 : isLv
-                ? 'Šī atslēga un Whisper atslēga ir lietotnes stāvoklī šajā ierīcē. Bez konta tās paliek šeit. Pēc pieteikšanās viss stāvoklis, ieskaitot atslēgas, tiek sinhronizēts ar Supabase serveri. Lietojot pavadoni vai Whisper, atslēga aiziet pie izvēlētā sniedzēja.'
-                : 'Dieser Schlüssel und der Whisper-Schlüssel liegen im App-Stand auf diesem Gerät. Ohne Anmeldung bleiben sie hier. Nach der Anmeldung wird der ganze Stand — einschließlich der Schlüssel — zum Supabase-Server synchronisiert. Beim Nutzen der KI oder von Whisper geht der Schlüssel an den Anbieter, den du gewählt hast.'}
+                ? 'Jūsu API atslēgas (OpenRouter / OpenAI un Groq / OpenAI Whisper) paliek tikai šajā ierīcē (localStorage) un tiek izfiltrētas pirms Supabase mākoņa sinhronizācijas. Tikai lietojot AI vai Whisper ar jūsu piekrišanu, dati tiek sūtīti izvēlētajam sniedzējam (OpenRouter, OpenAI vai Groq); bez Whisper atslēgas balss ievade izmanto pārlūka Web Speech API.'
+                : 'Deine API-Schlüssel (OpenRouter / OpenAI sowie Groq / OpenAI Whisper) bleiben ausschließlich auf diesem Gerät (localStorage) und werden vor einer Supabase-Cloud-Synchronisation herausgefiltert. Erst wenn du KI-Funktionen oder Whisper mit deiner Einwilligung nutzt, gehen die jeweiligen Eingaben an den gewählten Anbieter (OpenRouter, OpenAI oder Groq); ohne Whisper-Schlüssel nutzt die Spracheingabe die Web Speech API deines Browsers.'}
             </p>
           </div>
 
@@ -1200,9 +1277,11 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             </div>
             <p className="text-[11px] text-[#556358] leading-relaxed">
               {isEn ? (
-                <>Standard browser dictation often cuts off or makes mistakes. With <strong>Whisper</strong>, voice notes are recorded via microphone and accurately transcribed.</>
+                <>Standard browser dictation uses the Web Speech API. With an optional <strong>Whisper</strong> key (Groq or OpenAI), voice notes are recorded via microphone and transcribed after your consent.</>
+              ) : isLv ? (
+                <>Standarta pārlūka diktāts izmanto Web Speech API. Ar izvēles <strong>Whisper</strong> atslēgu (Groq vai OpenAI) balss piezīmes tiek transkribētas pēc jūsu piekrišanas.</>
               ) : (
-                <>Standard-Browser-Diktat bricht oft ab oder macht Fehler. Mit <strong>Whisper</strong> werden Audionotizen per Mikrofon aufgenommen und fehlerfrei transkribiert.</>
+                <>Standard-Browser-Diktat nutzt die Web Speech API. Mit optionalem <strong>Whisper</strong>-Schlüssel (Groq oder OpenAI) werden Audionotizen nach deiner Einwilligung präzise transkribiert.</>
               )}
             </p>
 
@@ -1243,7 +1322,25 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             </p>
           </div>
 
-          <div className="flex justify-end pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleRevokeAiConsent}
+              className="px-3 py-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[11px] font-semibold text-[#556358] hover:text-[#1C261F] transition-colors cursor-pointer"
+            >
+              {aiConsentRevokedNotice
+                ? isEn
+                  ? '✓ AI & Whisper consent revoked'
+                  : isLv
+                  ? '✓ AI un Whisper piekrišana atsaukta'
+                  : '✓ KI- & Whisper-Einwilligung widerrufen'
+                : isEn
+                ? 'Revoke AI & Whisper consent'
+                : isLv
+                ? 'Atsaukt AI un Whisper piekrišanu'
+                : 'KI- & Whisper-Einwilligung widerrufen'}
+            </button>
+
             <button
               type="submit"
               className="rooted-btn-primary px-4 py-2 text-xs cursor-pointer shadow-sm"
@@ -1283,11 +1380,11 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn ? (
-            <>Without an account, your state stays on this device. With an account (Google or email) it is sent to the Supabase server in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, and your notes. An AI or Whisper key saved in settings is part of this state. You can turn automatic sync off here.</>
+            <>Without an account, your state stays on this device. With an account (Google or email) it is sent to the Supabase server in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, and your notes. Personal AI or Whisper API keys stay exclusively on this device and are excluded from cloud sync. You can turn automatic sync off or delete your server copy at any time.</>
           ) : isLv ? (
-            <>Bez konta stāvoklis paliek šajā ierīcē. Ar kontu (Google vai e-pasts) tas tiek sūtīts uz Supabase serveri ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets un piezīmes. Iestatījumos saglabāta AI vai Whisper atslēga ir daļa no šī stāvokļa. Automātisko sinhronizāciju vari šeit izslēgt.</>
+            <>Bez konta stāvoklis paliek šajā ierīcē. Ar kontu (Google vai e-pasts) tas tiek sūtīts uz Supabase serveri ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets un piezīmes. Personīgās AI un Whisper API atslēgas paliek tikai šajā ierīcē un netiek sinhronizētas mākonī. Automātisko sinhronizāciju vari izslēgt vai dzēst servera kopiju jebkurā laikā.</>
           ) : (
-            <>Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto (Google oder E-Mail) wird er auf den Supabase-Server in der EU (Frankfurt) übertragen, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset und deine Notizen. Ein KI- oder Whisper-Schlüssel aus den Einstellungen gehört zu diesem Stand. Die automatische Übertragung kannst du hier ausstellen.</>
+            <>Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto (Google oder E-Mail) wird er auf den Supabase-Server in der EU (Frankfurt) übertragen, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset und deine Notizen. Eigene KI- oder Whisper-API-Schlüssel bleiben ausschließlich auf diesem Gerät und sind vom Cloud-Sync ausgenommen. Du kannst die automatische Übertragung jederzeit ausschalten oder deine Server-Kopie löschen.</>
           )}
         </p>
 
@@ -1380,6 +1477,52 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 <Download className="w-3.5 h-3.5 text-amber-800" />
                 <span>{isEn ? 'Load from Cloud' : isLv ? 'Ielādēt no mākoņa' : 'Aus Cloud laden'}</span>
               </button>
+            </div>
+          </div>
+
+          {/* #36 Delete Server Copy & Delete Account Buttons */}
+          <div className="pt-2.5 border-t border-[#DDD6C8]/60 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] text-[#556358]">
+              {isEn
+                ? 'Server data control (GDPR):'
+                : isLv
+                ? 'Servera datu kontrole (VDAR):'
+                : 'Kontrolle über deine Server-Daten:'}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={supabaseDeleting}
+                onClick={handleDeleteCloudCopy}
+                className="px-3 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-amber-800" />
+                <span>
+                  {isEn
+                    ? 'Delete server copy in Supabase'
+                    : isLv
+                    ? 'Dzēst servera kopiju Supabase'
+                    : 'Server-Kopie in Supabase löschen'}
+                </span>
+              </button>
+
+              {state.supabaseSettings?.userEmail && (
+                <button
+                  type="button"
+                  disabled={supabaseDeleting}
+                  onClick={handleDeleteAccountAndServerData}
+                  className="px-3 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-red-700" />
+                  <span>
+                    {isEn
+                      ? 'Delete account & server data'
+                      : isLv
+                      ? 'Dzēst kontu un servera datus'
+                      : 'Konto & Server-Daten löschen'}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -1587,10 +1730,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         </div>
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn
-            ? 'Download a JSON file of your state here and restore it later if you want your own copy. “Reset everything” below clears the state on this device only. The app has no way to delete the copy on the Supabase server or the account. Signing out stops further sync; what is already on the server stays there. Chapter audiobook files are loaded separately from Supabase Storage — those are the chapters, not your entries.'
+            ? 'Download a JSON file of your state here and restore it later if you want your own copy. “Reset everything” below clears the state on this device only. To delete your server copy in Supabase or your account, use the deletion buttons in the Rooted Cloud section above. Chapter audiobook files are loaded separately from Supabase Storage — those are the chapters, not your entries.'
             : isLv
-            ? 'Šeit vari lejupielādēt sava stāvokļa JSON failu un vēlāk to atjaunot. “Atiestatīt visu” zemāk iztīra tikai šo ierīci. Lietotnei nav veida, kā dzēst kopiju Supabase serverī vai pašu kontu. Izrakstīšanās aptur tālāko sinhronizāciju; tas, kas jau ir serverī, tur paliek. Nodaļu audiogrāmatas faili tiek ielādēti atsevišķi no Supabase krātuves — tās ir nodaļas, nevis tavi ieraksti.'
-            : 'Hier lädst du eine JSON-Datei deines Stands herunter und kannst sie später wieder einspielen. „Alles zurücksetzen“ weiter unten leert den Stand nur auf diesem Gerät. Die App hat keinen Weg, die Kopie auf dem Supabase-Server oder das Konto zu löschen. Abmelden beendet die weitere Synchronisation; was schon auf dem Server liegt, bleibt dort. Die Hörbuch-Dateien der Kapitel kommen getrennt aus dem Supabase-Speicher — das sind die Kapitel, nicht deine Einträge.'}
+            ? 'Šeit vari lejupielādēt sava stāvokļa JSON failu un vēlāk to atjaunot. “Atiestatīt visu” zemāk iztīra tikai šo ierīci. Lai dzēstu savu kopiju Supabase serverī vai kontu, izmanto dzēšanas pogas Rooted Cloud sadaļā augstāk. Nodaļu audiogrāmatas faili tiek ielādēti atsevišķi no Supabase krātuves — tās ir nodaļas, nevis tavi ieraksti.'
+            : 'Hier lädst du eine JSON-Datei deines Stands herunter und kannst sie später wieder einspielen. „Alles zurücksetzen“ weiter unten leert den Stand nur auf diesem Gerät. Um deine Server-Kopie in Supabase oder dein Konto zu löschen, nutze die Lösch-Buttons im Bereich „Rooted Cloud“ direkt darüber. Die Hörbuch-Dateien der Kapitel kommen getrennt aus dem Supabase-Speicher — das sind die Kapitel, nicht deine Einträge.'}
         </p>
 
         <div className="flex flex-wrap gap-2.5 pt-1">
@@ -1661,7 +1804,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         <button
           type="button"
           onClick={() => setIsCalendarInfoOpen((prev) => !prev)}
-          className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors"
+          className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#556358]" />
@@ -1706,6 +1849,155 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 </p>
               </>
             )}
+          </div>
+        )}
+      </div>
+
+      {/* 6. Ethik-Leitsätze & KI-Transparenz (Rooted) — Issue #45 */}
+      <div className="rooted-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setIsEthicsPrinciplesOpen((prev) => !prev)}
+          aria-expanded={isEthicsPrinciplesOpen}
+          className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#2E4736]" />
+            <span className="text-xs font-bold text-[#1C261F] font-serif">
+              {isEn
+                ? 'Ethics Principles & AI Transparency (Rooted)'
+                : isLv
+                ? 'Ētikas vadlīnijas un AI caurspīdīgums (Rooted)'
+                : 'Ethik-Leitsätze & KI-Transparenz (Rooted)'}
+            </span>
+          </div>
+          {isEthicsPrinciplesOpen ? (
+            <ChevronUp className="w-4 h-4 text-[#556358]" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-[#556358]" />
+          )}
+        </button>
+
+        {isEthicsPrinciplesOpen && (
+          <div className="px-6 pb-5 pt-3 text-xs text-[#556358] space-y-3 border-t border-[#DDD6C8]/60 leading-relaxed">
+            <p className="text-[11px]">
+              {isEn
+                ? 'Our 6 binding ethical guardrails for data, AI impulses, and human self-leadership in Rooted:'
+                : isLv
+                ? 'Mūsu 6 saistošās ētikas vadlīnijas datiem, AI impulsiem un cilvēka pašvadībai Rooted:'
+                : 'Unsere 6 verbindlichen ethischen Leitplanken für Daten, KI-Impulse und menschliche Selbstführung in Rooted:'}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(isEn
+                ? [
+                    {
+                      num: '1.',
+                      title: 'Openness about Storage & AI',
+                      desc: 'We state clearly when data stays on your device, when it syncs in the EU (Frankfurt), and when an external AI provider (OpenRouter, OpenAI, Groq) is involved.',
+                    },
+                    {
+                      num: '2.',
+                      title: 'Purpose Limitation & No Model Training',
+                      desc: 'Your reflections serve only your own compass. Rooted never uses them for its own AI model training or external profiling (no function creep).',
+                    },
+                    {
+                      num: '3.',
+                      title: 'Explainable Impulses',
+                      desc: 'Every impulse transparently displays the 2 to 3 inputs (Energy, Today’s State, Key Step) on which it is based (“Why this impulse?”).',
+                    },
+                    {
+                      num: '4.',
+                      title: 'Human Sovereignty',
+                      desc: 'You decide. Every impulse is a voluntary draft suggestion you can adopt, adapt, or dismiss with one click (“Does not fit”).',
+                    },
+                    {
+                      num: '5.',
+                      title: 'Dignity without Loss Mechanics',
+                      desc: 'A quiet day or a pause is never a failure. There are no punishment streaks, no point deductions, and no leaderboards.',
+                    },
+                    {
+                      num: '6.',
+                      title: 'Accountability & Correction',
+                      desc: 'We take responsibility for unfitting impulses and maintain a clear feedback and improvement path.',
+                    },
+                  ]
+                : isLv
+                ? [
+                    {
+                      num: '1.',
+                      title: 'Atklātība par datu glabāšanu un AI',
+                      desc: 'Mēs skaidri norādām, kad dati paliek tavā ierīcē, kad tie tiek sinhronizēti ES (Frankfurte) un kad ir iesaistīts AI sniedzējs (OpenRouter, OpenAI, Groq).',
+                    },
+                    {
+                      num: '2.',
+                      title: 'Mērķa ierobežojums bez modeļu apmācības',
+                      desc: 'Tavas refleksijas kalpo tikai tavam kompasam. Rooted tās neizmanto savu AI modeļu apmācībai vai svešiem mērķiem.',
+                    },
+                    {
+                      num: '3.',
+                      title: 'Izskaidrojami impulsi',
+                      desc: 'Katrs impulss caurspīdīgi parāda 2 līdz 3 ievades (Enerģija, Stāvoklis, Galvenais solis), uz kurām tas balstās („Kāpēc šis impulss?“).',
+                    },
+                    {
+                      num: '4.',
+                      title: 'Cilvēka suverenitāte',
+                      desc: 'Tu izlem. Katrs impulss ir brīvprātīgs melnraksts, ko vari pieņemt, pielāgot vai ar vienu klikšķi („Neder“) noraidīt.',
+                    },
+                    {
+                      num: '5.',
+                      title: 'Cieņa bez zaudējumu mehānikas',
+                      desc: 'Klusa diena vai pauze nav neveiksme. Nav sodu par sērijām, punktu atņemšanas vai reitingu tabulu.',
+                    },
+                    {
+                      num: '6.',
+                      title: 'Atbildība un korekcija',
+                      desc: 'Mēs uzņemamies atbildību par nepiemērotiem impulsiem un nodrošinām skaidru atgriezeniskās saites un uzlabošanas ceļu.',
+                    },
+                  ]
+                : [
+                    {
+                      num: '1.',
+                      title: 'Offenheit über Speicher & KI',
+                      desc: 'Wir sagen klar, wann Daten auf deinem Gerät bleiben, wann sie in der EU (Frankfurt) synchronisiert werden und wann ein KI-Anbieter (OpenRouter, OpenAI, Groq) beteiligt ist.',
+                    },
+                    {
+                      num: '2.',
+                      title: 'Zweckbindung ohne eigenes Modelltraining',
+                      desc: 'Deine Reflexionen dienen ausschließlich deinem eigenen Kompass. Rooted nutzt sie nicht für eigenes KI-Training oder fremde Zwecke (kein Function Creep).',
+                    },
+                    {
+                      num: '3.',
+                      title: 'Erklärbare Impulse',
+                      desc: 'Jeder Impuls zeigt transparent die 2 bis 3 Angaben (Energie, Zustand, Kernschritt), auf denen er beruht („Warum dieser Impuls?“).',
+                    },
+                    {
+                      num: '4.',
+                      title: 'Menschliche Souveränität',
+                      desc: 'Du entscheidest. Jeder Impuls ist ein freiwilliger Vorschlag (Entwurf), den du annehmen, anpassen oder mit einem Klick („Passt nicht“) verwerfen kannst.',
+                    },
+                    {
+                      num: '5.',
+                      title: 'Würde ohne Verlustmechanik',
+                      desc: 'Ein stiller Tag oder eine Pause ist kein Scheitern. Es gibt keine Straf-Streaks, keinen Punkteabzug und keine Ranglisten.',
+                    },
+                    {
+                      num: '6.',
+                      title: 'Verantwortung & Korrektur',
+                      desc: 'Wir übernehmen Verantwortung für unpassende Impulse und halten einen klaren Melde- und Verbesserungsweg bereit.',
+                    },
+                  ]
+              ).map((item) => (
+                <div
+                  key={item.num}
+                  className="p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] space-y-1"
+                >
+                  <div className="text-xs font-bold text-[#1C261F]">
+                    {item.num} {item.title}
+                  </div>
+                  <p className="text-[11px] text-[#556358] leading-snug">{item.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>

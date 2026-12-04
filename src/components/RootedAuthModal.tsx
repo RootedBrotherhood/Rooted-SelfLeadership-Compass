@@ -25,6 +25,7 @@ export interface RootedAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   language: Language;
+  initialTab?: 'signup' | 'login';
   supabaseSettings?: SupabaseSettings;
   syncStatus?: 'idle' | 'syncing' | 'synced' | 'error';
   onSyncNow?: () => void;
@@ -40,6 +41,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   isOpen,
   onClose,
   language = 'en',
+  initialTab = 'signup',
   supabaseSettings,
   syncStatus = 'idle',
   onSyncNow,
@@ -47,8 +49,9 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   onSuccess,
   onContinueAsGuest,
 }) => {
-  const [tab, setTab] = useState<'signup' | 'login'>('signup');
+  const [tab, setTab] = useState<'signup' | 'login'>(initialTab);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
+  const [showPrivacyDetails, setShowPrivacyDetails] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,6 +59,12 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
 
   if (!isOpen) return null;
 
@@ -68,10 +77,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const t = {
     modalTitle: isDe ? 'Rooted Account' : isLv ? 'Rooted Konts' : 'Rooted Account',
     modalSub: isDe
-      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto ist er auch auf deinen anderen Geräten da.'
+      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto wird er in der EU (Frankfurt) synchronisiert; optionale KI-/Sprachdienste (OpenRouter, OpenAI, Groq) werden nur mit eigenem API-Schlüssel und Einwilligung genutzt.'
       : isLv
-      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas ir arī citās ierīcēs.'
-      : 'Without an account, your state stays on this device. With an account, it is there on your other devices too.',
+      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas tiek sinhronizēts ES (Frankfurte); izvēles AI/balss pakalpojumi (OpenRouter, OpenAI, Groq) tiek izmantoti tikai ar savu API atslēgu un piekrišanu.'
+      : 'Without an account, your state stays on this device. With an account, it syncs in the EU (Frankfurt); optional AI/voice services (OpenRouter, OpenAI, Groq) are only used with your own API key and consent.',
     tabSignup: isDe ? 'Account erstellen' : isLv ? 'Izveidot kontu' : 'Create Account',
     tabLogin: isDe ? 'Anmelden' : isLv ? 'Pieslēgties' : 'Log In',
     emailLabel: isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address',
@@ -106,14 +115,19 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
     syncActive: isDe ? 'Cloud-Sync aktiv' : isLv ? 'Mākoņa sinhronizācija aktīva' : 'Cloud Sync Active',
     syncDesc: isDe
-      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen: Gewohnheiten, Ziele, Check-ins, Reflexionen und der übrige Stand. So ist er auf deinen anderen Geräten da.'
+      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen (API-Schlüssel bleiben lokal auf diesem Gerät). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Diktat (Groq, OpenAI) senden Daten nur mit eigenem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API.'
       : isLv
-      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte): ieradumi, mērķi, dienas atzīmes, refleksijas un pārējais. Tā tas ir arī citās ierīcēs.'
-      : 'Your state is sent to the Supabase server in the EU (Frankfurt): habits, goals, check-ins, reflections, and the rest. That is how it reaches your other devices.',
+      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte) (API atslēgas paliek lokāli šajā ierīcē). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper diktāts (Groq, OpenAI) datus sūta tikai ar savu atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto Web Speech API.'
+      : 'Your state is synced to the Supabase server in the EU (Frankfurt) (personal API keys stay local on this device). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper dictation (Groq, OpenAI) only send data with your own key and consent; without a key, impulses stay local and voice input uses the Web Speech API.',
     btnSyncNow: isDe ? 'Jetzt synchronisieren' : isLv ? 'Sinhronizēt tagad' : 'Sync Now',
     btnSwitchAccount: isDe ? 'Anderes Konto' : isLv ? 'Pārslēgt kontu' : 'Switch Account',
     btnSignOut: isDe ? 'Abmelden' : isLv ? 'Izrakstīties' : 'Log Out',
     lastSync: isDe ? 'Zuletzt synchronisiert' : isLv ? 'Pēdējā sinhronizācija' : 'Last synchronized',
+    privacyToggleLabel: isDe
+      ? 'Datenschutz & KI-Hinweise'
+      : isLv
+      ? 'Privātuma un AI norādes'
+      : 'Privacy & AI Notice',
   };
 
   const handleGoogleSignIn = async () => {
@@ -559,12 +573,49 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                   <button
                     type="button"
                     onClick={onContinueAsGuest}
-                    className="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer"
+                    className="text-xs text-stone-600 hover:text-stone-900 underline font-medium cursor-pointer"
                   >
                     {t.guestBtn}
                   </button>
                 </div>
               )}
+
+              {/* Clickable Datenschutz & KI-Hinweise Toggle Box (#34 & #52) */}
+              <div className="pt-2 border-t border-[#DDD6C8]/50">
+                <button
+                  type="button"
+                  onClick={() => setShowPrivacyDetails((prev) => !prev)}
+                  aria-expanded={showPrivacyDetails}
+                  className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2E4736] hover:underline py-1 cursor-pointer"
+                >
+                  <span>{t.privacyToggleLabel}</span>
+                  <span>{showPrivacyDetails ? '−' : '+'}</span>
+                </button>
+                {showPrivacyDetails && (
+                  <div className="mt-2 p-3 rounded-xl bg-white border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
+                    <p>
+                      <strong className="text-[#1C261F]">
+                        {isDe ? 'Lokal vs. EU-Cloud:' : isLv ? 'Lokāli vai ES mākonis:' : 'Local vs. EU Cloud:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Als Gast bleibt dein gesamter Stand lokal auf diesem Gerät (localStorage). Mit Konto (Google/E-Mail) wird er auf einen Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        : isLv
+                        ? 'Kā viesim viss stāvoklis paliek lokāli šajā ierīcē (localStorage). Ar kontu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
+                        : 'As a guest, your entire state stays locally on this device (localStorage). With an account (Google/email), it syncs to a Supabase server in the EU (Frankfurt).'}
+                    </p>
+                    <p>
+                      <strong className="text-[#1C261F]">
+                        {isDe ? 'KI & Spracheingabe:' : isLv ? 'AI un balss ievade:' : 'AI & Voice Input:'}
+                      </strong>{' '}
+                      {isDe
+                        ? 'Eigene API-Schlüssel bleiben ausschließlich auf diesem Gerät (werden vor dem Cloud-Sync entfernt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Diktat (Groq, OpenAI) senden Daten nur bei hinterlegtem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API deines Browsers.'
+                        : isLv
+                        ? 'Personīgās API atslēgas paliek tikai šajā ierīcē (pirms mākoņa sinhronizācijas tiek izfiltrētas). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper diktāts (Groq, OpenAI) sūta datus tikai ar atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto pārlūka Web Speech API.'
+                        : 'Personal API keys stay strictly on this device (stripped before cloud sync). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper dictation (Groq, OpenAI) only send data when a key is configured and consented to; without a key, impulses stay local and voice input uses your browser’s Web Speech API.'}
+                    </p>
+                  </div>
+                )}
+              </div>
             </form>
           </>
         )}

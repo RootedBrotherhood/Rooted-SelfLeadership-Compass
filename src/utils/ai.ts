@@ -1,17 +1,93 @@
-import { AiSettings, IdentityProfile, EnergyLevel, Language } from '../types';
+import { AiSettings, IdentityProfile, EnergyLevel, Language, DailyCheckIn } from '../types';
 
 interface AiAdviceParams {
   aiSettings: AiSettings;
-  identity: IdentityProfile;
+  identity?: IdentityProfile;
   energyLevel?: EnergyLevel;
   presentAndNeeded: string;
   keyStep: string;
   language: Language;
 }
 
+/**
+ * Erzeugt die transparente Herkunfts-Kennzeichnung (#41) sowie die
+ * "Warum dieser Impuls?"-Erklärung (#44) auf Basis der tatsächlich verwendeten
+ * heutigen Check-in-Felder (Energie, heutiger Zustand, geplanter Kernschritt).
+ * Es werden niemals Name, Werte oder Glaubenssätze behauptet.
+ */
+export function buildAiImpulseExplanation(
+  checkIn: DailyCheckIn | undefined,
+  isCloudAi: boolean,
+  providerName: string,
+  language: Language
+): { badgeLabel: string; whyText: string } {
+  const cleanProvider =
+    providerName && providerName.trim()
+      ? providerName.trim()
+      : 'OpenRouter / OpenAI';
+
+  const energyRaw = checkIn?.energyLevel;
+  const feelingRaw = (checkIn?.presentAndNeeded || checkIn?.feeling || '').trim();
+  const keyStepRaw = (checkIn?.keyStep || '').trim();
+
+  if (language === 'en') {
+    const badgeLabel = isCloudAi
+      ? `AI Impulse (${cleanProvider})`
+      : 'Local Compass Impulse (on this device)';
+    const energyLabel =
+      energyRaw === 'low'
+        ? 'Low (3/10)'
+        : energyRaw === 'medium'
+        ? 'Medium (6/10)'
+        : energyRaw === 'high'
+        ? 'High (9/10)'
+        : 'not specified';
+    const feelingLabel = feelingRaw ? `“${feelingRaw.slice(0, 60)}”` : 'not specified';
+    const stepLabel = keyStepRaw ? `“${keyStepRaw.slice(0, 60)}”` : 'not specified';
+    const whyText = `Why this impulse? Based on: Energy (${energyLabel}), State (${feelingLabel}) and Key Step (${stepLabel}).`;
+    return { badgeLabel, whyText };
+  }
+
+  if (language === 'lv') {
+    const badgeLabel = isCloudAi
+      ? `AI impulss (${cleanProvider})`
+      : 'Lokāls kompasa impulss (šajā ierīcē)';
+    const energyLabel =
+      energyRaw === 'low'
+        ? 'Zems (3/10)'
+        : energyRaw === 'medium'
+        ? 'Vidējs (6/10)'
+        : energyRaw === 'high'
+        ? 'Augsts (9/10)'
+        : 'nav norādīts';
+    const feelingLabel = feelingRaw ? `„${feelingRaw.slice(0, 60)}“` : 'nav norādīts';
+    const stepLabel = keyStepRaw ? `„${keyStepRaw.slice(0, 60)}“` : 'nav norādīts';
+    const whyText = `Kāpēc šis impulss? Balstīts uz: Enerģiju (${energyLabel}), Stāvokli (${feelingLabel}) un Galveno soli (${stepLabel}).`;
+    return { badgeLabel, whyText };
+  }
+
+  const badgeLabel = isCloudAi
+    ? `KI-Impuls (${cleanProvider})`
+    : 'Lokaler Kompass-Impuls (auf diesem Gerät)';
+
+  const energyLabel =
+    energyRaw === 'low'
+      ? 'Niedrig (3/10)'
+      : energyRaw === 'medium'
+      ? 'Mittel (6/10)'
+      : energyRaw === 'high'
+      ? 'Hoch (9/10)'
+      : 'nicht angegeben';
+  const feelingLabel = feelingRaw ? `„${feelingRaw.slice(0, 60)}“` : 'nicht angegeben';
+  const stepLabel = keyStepRaw ? `„${keyStepRaw.slice(0, 60)}“` : 'nicht angegeben';
+
+  const whyText = `Warum dieser Impuls? Basierend auf: Energie (${energyLabel}), Zustand (${feelingLabel}) und Kernschritt (${stepLabel}).`;
+
+  return { badgeLabel, whyText };
+}
+
 export async function fetchPersonalizedAiAdvice({
   aiSettings,
-  identity,
   energyLevel,
   presentAndNeeded,
   keyStep,
@@ -26,7 +102,7 @@ export async function fetchPersonalizedAiAdvice({
       ? language === 'de' ? 'Hoch (tatkräftig & voller Power)' : language === 'lv' ? 'Augsts (spēcīgs)' : 'High (energized)'
       : 'Nicht angegeben';
 
-  // Fall 1: Echter API-Call wenn API-Key vorhanden
+  // Fall 1: Echter API-Call wenn API-Key vorhanden (Datenminimierung #37: Keine Identitäts-, Namens- oder Glaubenssatzdaten!)
   if (aiSettings.apiKey && aiSettings.apiKey.trim().length > 5) {
     try {
       const isCustomOpenRouter = aiSettings.provider === 'openrouter' || aiSettings.apiKey.startsWith('sk-or-');
@@ -40,22 +116,15 @@ export async function fetchPersonalizedAiAdvice({
 Your goal is to guide the user into calm alignment, inner strength, and clarity without overwhelming them.
 Language to reply in: ${language === 'de' ? 'German' : language === 'lv' ? 'Latvian' : 'English'}.
 
-User Profile:
-- Name: ${identity.name || 'Friend'}
-- Core Values: ${identity.values.join(', ') || 'Clarity, Presence'}
-- Target Identity (Who they are becoming): ${identity.targetIdentity || 'Living with calm confidence'}
-- Empowering Beliefs: ${identity.empoweringBeliefs || 'I move forward one true step at a time'}
-- Old Patterns being shed: ${identity.limitingBeliefs || 'None stated'}
+Today's State (data-minimized — no personal name or belief profile included):
+- Energy (Energie): ${energyLabel}
+- Present Feeling & Need Today (heutiger Zustand): ${presentAndNeeded || 'Not specified'}
+- Single Key Step planned (geplanter Kernschritt): ${keyStep || 'Not specified'}
 
-Today's State:
-- Energy: ${energyLabel}
-- Present & Needed: ${presentAndNeeded || 'Not specified'}
-- Single Key Step planned: ${keyStep || 'Not specified'}
-
-Instructions:
-Give a short, powerful, grounding reflection (2 to 3 sentences maximum).
-Anchor them in their target identity, honor their energy, and remind them that this single step is enough.
-No corporate buzzwords, no guilt, no pressure.`;
+Style & Ethics Instructions:
+- Give a short, grounded, non-judgmental reflection (2 to 3 sentences maximum).
+- Honor their current energy and remind them that this single doable step is enough.
+- Core principle: Pause ist kein Scheitern, kein Druck, keine Scham (a pause is never a failure, no pressure, no shame, no guilt, no corporate buzzwords).`;
 
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -70,7 +139,7 @@ No corporate buzzwords, no guilt, no pressure.`;
             { role: 'system', content: systemPrompt },
             {
               role: 'user',
-              content: `Please give me my personalized grounding guidance for today.`,
+              content: `Please give me my grounded guidance for today based only on today's state and key step.`,
             },
           ],
           temperature: 0.7,
@@ -95,30 +164,28 @@ No corporate buzzwords, no guilt, no pressure.`;
     }
   }
 
-  // Fall 2: Lokale, intelligente Grounding-Synthese basierend auf Identität & Energie
-  const name = identity.name ? `${identity.name}, ` : '';
-  
+  // Fall 2: Lokale, intelligente Grounding-Synthese auf diesem Gerät (ohne Namen-Pflicht #37)
   if (language === 'de') {
     if (energyLevel === 'low') {
-      return `${name}heute darf es sanft sein. Dein Schritt „${keyStep || 'dein Vorhaben'}“ reicht vollkommen aus – ehre dein Tempo und erlaube dir bewusste Pausen, ohne deinen Wert daran zu messen.`;
+      return `Heute darf es sanft sein. Dein Schritt „${keyStep || 'dein Vorhaben'}“ reicht vollkommen aus – ehre dein Tempo und erlaube dir bewusste Pausen, ohne deinen Wert daran zu messen.`;
     } else if (energyLevel === 'high') {
-      return `${name}nutze diesen kraftvollen Rückenwind gezielt. Halte den Fokus eng auf „${keyStep || 'deinen Kernschritt'}“ und lass dich von der Energie nicht in fünf Richtungen gleichzeitig tragen.`;
+      return `Nutze diesen kraftvollen Rückenwind gezielt. Halte den Fokus eng auf „${keyStep || 'deinen Kernschritt'}“ und lass dich von der Energie nicht in fünf Richtungen gleichzeitig tragen.`;
     }
-    return `${name}erinnere dich an deine Ausrichtung: Du musst heute nicht alles schaffen, sondern nur treu zu dir bleiben. Bring ruhige Präsenz in „${keyStep || 'deinen heutigen Schritt'}“.`;
+    return `Erinnere dich an deine Ausrichtung: Du musst heute nicht alles schaffen, sondern nur treu bei dir bleiben. Bring ruhige Präsenz in „${keyStep || 'deinen heutigen Schritt'}“.`;
   } else if (language === 'lv') {
     if (energyLevel === 'low') {
-      return `${name}šodien atļauj sev būt saudzīgam. Ar soli „${keyStep || 'tavu nodomu'}“ pilnīgi pietiek – cieni savu ritmu un atceries, ka miers ir spēks.`;
+      return `Šodien atļauj sev būt saudzīgam. Ar soli „${keyStep || 'tavu nodomu'}“ pilnīgi pietiek – cieni savu ritmu un atceries, ka miers ir spēks.`;
     } else if (energyLevel === 'high') {
-      return `${name}izmanto šo spēka vilni apzināti. Saglabā skaidru fokusu uz „${keyStep || 'savu galveno soli'}“ un neizkliedē savu uzmanību.`;
+      return `Izmanto šo spēka vilni apzināti. Saglabā skaidru fokusu uz „${keyStep || 'savu galveno soli'}“ un neizkliedē savu uzmanību.`;
     }
-    return `${name}atceries savu pamatu: tev šodien nav jāpaveic viss, bet gan jāsaglabā iekšējs miers un klātbūtne solī „${keyStep || 'šodienas uzdevumā'}“.`;
+    return `Atceries savu pamatu: tev šodien nav jāpaveic viss, bet gan jāsaglabā iekšējs miers un klātbūtne solī „${keyStep || 'šodienas uzdevumā'}“.`;
   } else {
     // Englisch
     if (energyLevel === 'low') {
-      return `${name}honor your gentle energy today. Your step "${keyStep || 'your focus'}" is more than enough – grant yourself space and rest without attaching your worth to output.`;
+      return `Honor your gentle energy today. Your step "${keyStep || 'your focus'}" is more than enough – grant yourself space and rest without attaching your worth to output.`;
     } else if (energyLevel === 'high') {
-      return `${name}harness this vibrant momentum with precision. Direct all that vitality into "${keyStep || 'your key step'}" rather than scattering it across a dozen fronts.`;
+      return `Harness this vibrant momentum with precision. Direct all that vitality into "${keyStep || 'your key step'}" rather than scattering it across a dozen fronts.`;
     }
-    return `${name}remember who you are stepping into: you do not need to conquer everything today. Bring calm presence to "${keyStep || 'your step today'}" and trust the process.`;
+    return `Remember your grounded focus: you do not need to conquer everything today. Bring calm presence to "${keyStep || 'your step today'}" and trust the process.`;
   }
 }
