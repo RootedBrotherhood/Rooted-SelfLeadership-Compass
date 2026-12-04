@@ -3,6 +3,26 @@
  * Unterstützt Groq Whisper (ultra-schnell & extrem günstig) und OpenAI Whisper
  */
 
+export function hasWhisperConsent(provider: 'groq' | 'openai' = 'groq'): boolean {
+  try {
+    return localStorage.getItem(`rooted_whisper_consent_${provider}`) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setWhisperConsent(provider: 'groq' | 'openai' = 'groq', consented = true): void {
+  try {
+    if (consented) {
+      localStorage.setItem(`rooted_whisper_consent_${provider}`, 'true');
+    } else {
+      localStorage.removeItem(`rooted_whisper_consent_${provider}`);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 interface TranscribeAudioParams {
   audioBlob: Blob;
   apiKey: string;

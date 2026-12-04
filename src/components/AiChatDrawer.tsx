@@ -36,8 +36,8 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Kontext-Auswahl: Der Nutzer entscheidet transparent, was mitgesendet wird
-  const [includeIdentity, setIncludeIdentity] = useState(true);
+  // Kontext-Auswahl: Der Nutzer entscheidet transparent, was mitgesendet wird (Datenminimierung #37: Identität standardmäßig aus)
+  const [includeIdentity, setIncludeIdentity] = useState(false);
   const [includeTodayCheckIn, setIncludeTodayCheckIn] = useState(true);
   const [includeCommitments, setIncludeCommitments] = useState(true);
   const [includeDailyAnchor, setIncludeDailyAnchor] = useState(true);
@@ -149,6 +149,41 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
       return;
     }
 
+    const isCustomOpenRouter =
+      state.aiSettings.provider === 'openrouter' || state.aiSettings.apiKey?.startsWith('sk-or-');
+    const providerKey = isCustomOpenRouter ? 'openrouter' : 'openai';
+    const providerDisplayName = isCustomOpenRouter ? 'OpenRouter' : 'OpenAI';
+    const consentStorageKey = `rooted_ai_consent_${providerKey}`;
+
+    const hasConsented =
+      state.aiConsent?.provider === providerKey ||
+      state.aiSettings?.consentGivenProvider === providerKey ||
+      (() => {
+        try {
+          return localStorage.getItem(consentStorageKey) === 'true';
+        } catch {
+          return false;
+        }
+      })();
+
+    if (!hasConsented) {
+      const confirmed = window.confirm(
+        isEn
+          ? `External AI Service (${providerDisplayName}): Your message and selected context will be sent directly to ${providerDisplayName}. Rooted does not train its own models; provider policies depend on their terms and your API tier. Proceed?`
+          : isLv
+          ? `Ārējais AI pakalpojums (${providerDisplayName}): Jūsu ziņojums un izvēlētais konteksts tiks nosūtīts tieši uz ${providerDisplayName}. Turpināt?`
+          : `Externer KI-Dienst (${providerDisplayName}): Deine Nachricht und der ausgewählte Kontext werden direkt an ${providerDisplayName} übertragen. Rooted betreibt kein eigenes Modelltraining; die Verarbeitung beim Anbieter richtet sich nach dessen API-Bedingungen. Zustimmen und senden?`
+      );
+      if (!confirmed) {
+        return;
+      }
+      try {
+        localStorage.setItem(consentStorageKey, 'true');
+      } catch {
+        // Ignore storage error
+      }
+    }
+
     setErrorMessage(null);
     const userMsg: ChatMessage = {
       id: 'msg-' + Date.now(),
@@ -163,8 +198,6 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
     setIsLoading(true);
 
     try {
-      const isCustomOpenRouter =
-        state.aiSettings.provider === 'openrouter' || state.aiSettings.apiKey?.startsWith('sk-or-');
       const endpoint = isCustomOpenRouter
         ? 'https://openrouter.ai/api/v1/chat/completions'
         : 'https://api.openai.com/v1/chat/completions';
@@ -544,12 +577,12 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
               </button>
             </div>
           </div>
-          <p className="text-[10px] text-stone-400 dark:text-stone-500 mt-2 text-center">
+          <p className="text-[10px] text-stone-400 dark:text-stone-500 mt-2 text-center leading-relaxed">
             {isEn
-              ? 'Private direct API communication. Your data is never stored for AI training.'
+              ? 'Direct API connection to your chosen provider (OpenRouter or OpenAI). Rooted does not train its own models; provider retention and training policies depend on their terms and your API tier.'
               : isLv
-              ? 'Privāta tiešā API saziņa. Jūsu dati netiek glabāti AI apmācībai.'
-              : 'Private direkte API-Kommunikation. Deine Daten werden nicht für KI-Training gespeichert.'}
+              ? 'Tiešs API savienojums ar izvēlēto pakalpojumu sniedzēju (OpenRouter vai OpenAI). Rooted neveic savu modeļu apmācību; datu apstrāde pie pakalpojumu sniedzēja ir atkarīga no tā API noteikumiem.'
+              : 'Direkte API-Verbindung an deinen gewählten Anbieter (OpenRouter oder OpenAI). Rooted betreibt kein eigenes Modelltraining; die Verarbeitung beim Anbieter richtet sich nach dessen API-Bedingungen und deinem Tarif.'}
           </p>
         </div>
       </div>

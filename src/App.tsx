@@ -4,6 +4,7 @@ import {
   TimelineItem,
   Goal,
   Habit,
+  DailyCheckIn,
   DailyReview,
   Language,
   IdentityProfile,
@@ -56,6 +57,8 @@ import {
   getSupabaseUser,
   downloadStateFromSupabase,
   onSupabaseAuthStateChange,
+  mergeDownloadedStatePreservingLocalSecrets,
+  shouldPreferLocalStateOverRemote,
 } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
 import {
@@ -78,6 +81,8 @@ import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
+import { RootedLandingPage } from './components/RootedLandingPage';
+import { persistLandingLanguage } from './components/landing/landingCopy';
 import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
 import {
   mergeResetHabitsAndCommitments,
@@ -137,11 +142,16 @@ export const App: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(
-    state.hasCompletedOnboarding === false
-  );
+  const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>('signup');
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
+
+  const shouldShowLandingPage =
+    !state.hasCompletedOnboarding &&
+    !state.supabaseSettings?.userEmail &&
+    !hasDismissedLanding;
 
   const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
@@ -232,6 +242,65 @@ export const App: React.FC = () => {
     });
   }, [state.activeDays, state.language]);
 
+  // Hilfsfunktion für sicheren Cloud-Download ohne Verlust lokaler API-Keys (#38) oder neuerer lokaler Arbeit (#39)
+  const resolveAuthMergedState = (
+    localPrev: RootedState,
+    remoteState: RootedState,
+    user: { email: string; id: string },
+    remoteUpdatedAt?: string
+  ): { nextState: RootedState; shouldUploadLocal: boolean } => {
+    const userSyncKey = `user_${user.id}`;
+    const localIsNewer = shouldPreferLocalStateOverRemote(localPrev, remoteState, remoteUpdatedAt);
+
+    if (localIsNewer) {
+      const keepLocal =
+        typeof window !== 'undefined'
+          ? window.confirm(
+              localPrev.language === 'en'
+                ? 'Your local state on this device has newer entries than the server copy. Press OK to keep your newer local entries (and sync them to the cloud), or Cancel to load the older server copy.'
+                : localPrev.language === 'lv'
+                ? 'Šīs ierīces lokālais stāvoklis ir jaunāks par servera kopiju. Nospiediet Labi, lai paturētu jaunākos lokālos datus, vai Atcelt, lai ielādētu vecāko servera kopiju.'
+                : 'Dein lokaler Stand auf diesem Gerät enthält neuere Einträge als die Server-Kopie. Klicke auf OK, um deinen neueren lokalen Stand zu behalten (und in die Cloud zu synchronisieren), oder auf Abbrechen, um die ältere Server-Kopie zu laden.'
+            )
+          : true;
+
+      if (keepLocal) {
+        return {
+          nextState: {
+            ...localPrev,
+            hasCompletedOnboarding: true,
+            supabaseSettings: {
+              ...localPrev.supabaseSettings,
+              connected: true,
+              autoSync: true,
+              userEmail: user.email,
+              userId: user.id,
+              syncKey: userSyncKey,
+            },
+          },
+          shouldUploadLocal: true,
+        };
+      }
+    }
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(remoteState, localPrev);
+    return {
+      nextState: {
+        ...merged,
+        hasCompletedOnboarding: true,
+        supabaseSettings: {
+          ...merged.supabaseSettings,
+          connected: true,
+          autoSync: true,
+          userEmail: user.email,
+          userId: user.id,
+          syncKey: userSyncKey,
+        },
+      },
+      shouldUploadLocal: false,
+    };
+  };
+
   // Supabase Nutzer-Session beim Start abfragen & auf OAuth-Redirect (z. B. Google SSO) reagieren
   useEffect(() => {
     // 1. Initialer Check
@@ -263,19 +332,23 @@ export const App: React.FC = () => {
           try {
             const dlRes = await downloadStateFromSupabase(userSyncKey, state.supabaseSettings);
             if (dlRes.success && dlRes.state) {
-              setState({
-                ...dlRes.state,
-                hasCompletedOnboarding: true,
-                supabaseSettings: {
-                  ...dlRes.state.supabaseSettings,
-                  connected: true,
-                  autoSync: true,
-                  userEmail: user.email,
-                  userId: user.id,
-                  syncKey: userSyncKey,
-                },
+              const remoteState = dlRes.state;
+              setState((prev) => {
+                const { nextState, shouldUploadLocal } = resolveAuthMergedState(
+                  prev,
+                  remoteState,
+                  { email: user.email, id: user.id },
+                  dlRes.updatedAt
+                );
+                if (shouldUploadLocal) {
+                  uploadStateToSupabase(nextState).then((res) => {
+                    if (res.success) setSyncStatus('synced');
+                  });
+                } else {
+                  setSyncStatus('synced');
+                }
+                return nextState;
               });
-              setSyncStatus('synced');
             } else {
               setState((prev) => {
                 const updated: RootedState = {
@@ -317,20 +390,25 @@ export const App: React.FC = () => {
     downloadedState?: RootedState | null
   ) => {
     setIsAuthModalOpen(false);
+    setHasDismissedLanding(true);
+    setIsOnboardingOpen(false);
     if (downloadedState) {
-      setState({
-        ...downloadedState,
-        hasCompletedOnboarding: true,
-        supabaseSettings: {
-          ...downloadedState.supabaseSettings,
-          connected: true,
-          autoSync: true,
-          userEmail: user.email,
-          userId: user.id,
-          syncKey: `user_${user.id}`,
-        },
+      setState((prev) => {
+        const { nextState, shouldUploadLocal } = resolveAuthMergedState(
+          prev,
+          downloadedState,
+          user,
+          downloadedState.lastModifiedAt || downloadedState.supabaseSettings?.lastSyncedAt
+        );
+        if (shouldUploadLocal) {
+          uploadStateToSupabase(nextState).then((res) => {
+            if (res.success) setSyncStatus('synced');
+          });
+        } else {
+          setSyncStatus('synced');
+        }
+        return nextState;
       });
-      setSyncStatus('synced');
     } else {
       setState((prev) => {
         const updated: RootedState = {
@@ -385,6 +463,18 @@ export const App: React.FC = () => {
     setState((prev) => ({ ...prev, language: newLang }));
   };
 
+  // #52 Critical Fix: Skip / Close on Onboarding sets hasCompletedOnboarding: true so reloading never traps the user again
+  const handleSkipOrCloseOnboarding = () => {
+    setState((prev) => ({
+      ...prev,
+      hasCompletedOnboarding: true,
+      appMode: prev.appMode || 'minimal',
+      lastModifiedAt: new Date().toISOString(),
+    }));
+    setHasDismissedLanding(true);
+    setIsOnboardingOpen(false);
+  };
+
   const handleCompleteOnboarding = (
     selectedLanguage: Language,
     selectedMode: AppMode,
@@ -423,8 +513,8 @@ export const App: React.FC = () => {
         // 2. Im heutigen Morgen-Check-in eintragen
         const existingCheckIn = prev.checkIns[todayStr] || {
           date: todayStr,
-          energyLevel: 3,
-          readiness: 3,
+          presentAndNeeded: '',
+          keyStep: cleanStep,
           updatedAt: new Date().toISOString(),
         };
         updatedCheckIns = {
@@ -466,6 +556,7 @@ export const App: React.FC = () => {
         habits: updatedHabits,
         commitments: updatedCommitments,
         goals: updatedGoals,
+        lastModifiedAt: new Date().toISOString(),
         resetSettings: {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
           enabled: Boolean(startReset),
@@ -475,6 +566,7 @@ export const App: React.FC = () => {
         },
       };
     });
+    setHasDismissedLanding(true);
     setIsOnboardingOpen(false);
   };
 
@@ -772,13 +864,18 @@ export const App: React.FC = () => {
   };
 
   // Auto-Trigger per section on first visit (after main onboarding is complete)
-  // 4 Primary Tab Tours: 'today', 'habits', 'tree' (Unified Compass), 'book' (+ 'reset')
+  // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
   useEffect(() => {
-    if (state.hasCompletedOnboarding === false || isOnboardingOpen) return;
+    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
       activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
         ? 'tree'
         : (activeTab as TourSectionKey);
+
+    const isFirstSession = (state.activeDays?.length || 0) <= 1;
+    if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
+      return;
+    }
 
     if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
       if (!state.seenGuides?.[currentSection]) {
@@ -788,7 +885,14 @@ export const App: React.FC = () => {
         return () => clearTimeout(timer);
       }
     }
-  }, [activeTab, state.hasCompletedOnboarding, isOnboardingOpen, state.seenGuides]);
+  }, [
+    activeTab,
+    shouldShowLandingPage,
+    state.hasCompletedOnboarding,
+    isOnboardingOpen,
+    state.seenGuides,
+    state.activeDays,
+  ]);
 
   // --- Audiobook & Book Reader Handler ---
   useEffect(() => {
@@ -1553,14 +1657,15 @@ export const App: React.FC = () => {
 
       const existingCheckIn = prev.checkIns[selectedDate] || {
         date: selectedDate,
-        energyLevel: 3,
-        readiness: 3,
+        presentAndNeeded: '',
+        keyStep: cleanTitle,
         updatedAt: new Date().toISOString(),
       };
 
       return {
         ...prev,
         items: updatedItems,
+        lastModifiedAt: new Date().toISOString(),
         checkIns: {
           ...prev.checkIns,
           [selectedDate]: {
@@ -1574,9 +1679,48 @@ export const App: React.FC = () => {
     });
   };
 
+  const handleSaveCheckIn = (checkIn: DailyCheckIn) => {
+    const todayStr = getLocalDateString();
+    setState((prev) => ({
+      ...prev,
+      lastModifiedAt: new Date().toISOString(),
+      checkIns: {
+        ...prev.checkIns,
+        [checkIn.date]: checkIn,
+      },
+      todayFocusStep:
+        checkIn.date === todayStr && checkIn.keyStep?.trim()
+          ? checkIn.keyStep.trim()
+          : prev.todayFocusStep,
+    }));
+  };
+
+  const handleGiveAiConsent = (provider: 'openrouter' | 'openai') => {
+    const nowIso = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      aiSettings: {
+        ...(prev.aiSettings || { provider }),
+        consentGivenProvider: provider,
+      },
+      aiConsent: {
+        provider,
+        consentedAt: nowIso,
+      },
+    }));
+  };
+
+  const handleLogAiFeedback = (entry: { id: string; date: string; reason: string }) => {
+    setState((prev) => ({
+      ...prev,
+      aiFeedbackLog: [...(prev.aiFeedbackLog || []), entry],
+    }));
+  };
+
   const handleSaveReview = (review: DailyReview) => {
     setState((prev) => ({
       ...prev,
+      lastModifiedAt: new Date().toISOString(),
       reviews: {
         ...prev.reviews,
         [review.date]: review,
@@ -1823,6 +1967,55 @@ export const App: React.FC = () => {
         : 'Profil & Einstellungen'
       : primaryNavItems.find((item) => item.isActive)?.label || 'Rooted';
 
+  // #51 Public Landing Page Gate for first-time visitors (before any app chrome or onboarding modal)
+  if (shouldShowLandingPage) {
+    return (
+      <>
+        <RootedLandingPage
+          initialLanguage={state.language === 'en' ? 'en' : 'de'}
+          onLanguageChange={(lang) => {
+            persistLandingLanguage(lang);
+            handleUpdateLanguage(lang);
+          }}
+          onStartAsGuest={(lang) => {
+            persistLandingLanguage(lang);
+            handleUpdateLanguage(lang);
+            setHasDismissedLanding(true);
+            setIsOnboardingOpen(true);
+          }}
+          onCreateAccount={(lang) => {
+            persistLandingLanguage(lang);
+            handleUpdateLanguage(lang);
+            setAuthModalInitialTab('signup');
+            setIsAuthModalOpen(true);
+          }}
+          onSignIn={(lang) => {
+            persistLandingLanguage(lang);
+            handleUpdateLanguage(lang);
+            setAuthModalInitialTab('login');
+            setIsAuthModalOpen(true);
+          }}
+        />
+        <RootedAuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+          language={state.language}
+          initialTab={authModalInitialTab}
+          supabaseSettings={state.supabaseSettings}
+          syncStatus={syncStatus}
+          onSyncNow={handleTriggerSync}
+          onSignOut={handleSignOut}
+          onSuccess={handleAuthSuccess}
+          onContinueAsGuest={() => {
+            setIsAuthModalOpen(false);
+            setHasDismissedLanding(true);
+            setIsOnboardingOpen(true);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <div
       className="min-h-screen flex flex-col pb-24 min-[600px]:pb-16"
@@ -2007,6 +2200,9 @@ export const App: React.FC = () => {
             onSaveItem={handleSaveItem}
             onRestoreSampleItems={handleRestoreSampleItems}
             onSaveCheckInKeyStep={handleTransferKeyStep}
+            onSaveCheckIn={handleSaveCheckIn}
+            onGiveAiConsent={handleGiveAiConsent}
+            onLogAiFeedback={handleLogAiFeedback}
             onSaveReview={handleSaveReview}
             onSwitchToDashboard={() => setActiveTab('tree')}
             onOpenTodayTimeline={() => setActiveTab('today')}
@@ -2334,7 +2530,7 @@ export const App: React.FC = () => {
         onLanguageChange={handleUpdateLanguage}
         onAuthSuccess={handleAuthSuccess}
         onComplete={handleCompleteOnboarding}
-        onClose={() => setIsOnboardingOpen(false)}
+        onClose={handleSkipOrCloseOnboarding}
       />
 
       {/* Supabase Account & Login Modal */}
@@ -2342,6 +2538,7 @@ export const App: React.FC = () => {
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         language={state.language}
+        initialTab={authModalInitialTab}
         supabaseSettings={state.supabaseSettings}
         syncStatus={syncStatus}
         onSyncNow={handleTriggerSync}

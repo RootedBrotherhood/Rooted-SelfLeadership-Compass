@@ -233,6 +233,89 @@ export async function testSupabaseConnection(
 }
 
 /**
+ * Entfernt sensible API-Schlüssel (AI & Whisper) vor dem Cloud-Sync,
+ * damit diese niemals in `rooted_sync.state_data` gespeichert werden (#38).
+ */
+export function stripSecretsForCloudSync(state: RootedState): RootedState {
+  return {
+    ...state,
+    aiSettings: {
+      ...(state.aiSettings || { provider: 'openrouter' }),
+      apiKey: '',
+      whisperApiKey: '',
+    },
+  };
+}
+
+/**
+ * Bewahrt beim Herunterladen eines Cloud-Standes die lokalen API-Schlüssel
+ * (`apiKey`, `whisperApiKey`, `consentGivenProvider`) auf diesem Gerät (#38).
+ */
+export function mergeDownloadedStatePreservingLocalSecrets(
+  remoteState: RootedState,
+  localState: RootedState
+): RootedState {
+  const localAi = localState?.aiSettings;
+  const remoteAi = remoteState?.aiSettings || { provider: 'openrouter' };
+  return {
+    ...remoteState,
+    aiSettings: {
+      ...remoteAi,
+      apiKey: localAi?.apiKey || remoteAi.apiKey || '',
+      whisperApiKey: localAi?.whisperApiKey || remoteAi.whisperApiKey || '',
+      ...(localAi?.consentGivenProvider
+        ? { consentGivenProvider: localAi.consentGivenProvider }
+        : {}),
+    },
+    ...(localState?.aiConsent && !remoteState?.aiConsent
+      ? { aiConsent: localState.aiConsent }
+      : {}),
+  };
+}
+
+/**
+ * Prüft vor dem Überschreiben durch Cloud-Daten, ob der lokale Stand relevante
+ * Nutzerdaten enthält UND neuer ist als der Cloud-Stand (#39).
+ */
+export function shouldPreferLocalStateOverRemote(
+  localState: RootedState,
+  remoteState: RootedState,
+  remoteUpdatedAt?: string
+): boolean {
+  if (!localState) return false;
+
+  const hasHabitCompletions = Boolean(
+    localState.habits?.some(
+      (h) => (h.completedDates?.length || 0) > 0 || (h.miniCompletedDates?.length || 0) > 0
+    )
+  );
+  const hasCheckIns = Object.keys(localState.checkIns || {}).length > 0;
+  const hasReviews = Object.keys(localState.reviews || {}).length > 0;
+  const hasGoals = (localState.goals?.length || 0) > 0;
+  const hasItems = (localState.items?.length || 0) > 0;
+
+  const hasMeaningfulLocalData =
+    hasHabitCompletions || hasCheckIns || hasReviews || hasGoals || hasItems;
+
+  if (!hasMeaningfulLocalData) {
+    return false;
+  }
+
+  const localTs = localState.lastModifiedAt ? Date.parse(localState.lastModifiedAt) : NaN;
+  const remoteRef =
+    remoteUpdatedAt ||
+    remoteState?.lastModifiedAt ||
+    remoteState?.supabaseSettings?.lastSyncedAt;
+  const remoteTs = remoteRef ? Date.parse(remoteRef) : NaN;
+
+  if (!Number.isNaN(localTs) && !Number.isNaN(remoteTs)) {
+    return localTs > remoteTs;
+  }
+
+  return false;
+}
+
+/**
  * Lädt den aktuellen Rooted-Zustand in Supabase hoch (Upsert in `rooted_sync`)
  */
 export async function uploadStateToSupabase(
@@ -245,16 +328,21 @@ export async function uploadStateToSupabase(
 
   try {
     const nowIso = new Date().toISOString();
+    const scrubbedState = stripSecretsForCloudSync(state);
     const stateForCloud: RootedState =
       access.mode === 'user'
         ? {
-            ...state,
+            ...scrubbedState,
+            lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
             supabaseSettings: {
-              ...(state.supabaseSettings || { connected: true }),
+              ...(scrubbedState.supabaseSettings || { connected: true }),
               syncKey: access.rowId,
             },
           }
-        : state;
+        : {
+            ...scrubbedState,
+            lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
+          };
 
     const payload = {
       id: access.rowId,
@@ -335,6 +423,116 @@ export async function fetchStateFromSupabase(
     return {
       success: false,
       message: `Download-Fehler: ${error.message || 'Netzwerkfehler'}`,
+    };
+  }
+}
+
+/**
+ * Löscht die eigene Zeile (`id = syncKey` bzw. `user_<uid>`) aus `public.rooted_sync`
+ * und deaktiviert `autoSync`, damit sie nicht stillschweigend erneut hochgeladen wird (#36).
+ */
+export async function deleteCloudSyncRow(
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; message: string }> {
+  const access = await resolveSyncAccess(settings);
+  if (!access.ok) {
+    return { success: false, message: access.message };
+  }
+
+  try {
+    const { error } = await access.client
+      .from('rooted_sync')
+      .delete()
+      .eq('id', access.rowId);
+
+    if (error) {
+      return {
+        success: false,
+        message: describeTableError(error, access.mode, 'Löschen der Server-Kopie fehlgeschlagen'),
+      };
+    }
+
+    if (settings) {
+      settings.autoSync = false;
+    }
+
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem('rooted_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            parsed.supabaseSettings = {
+              ...(parsed.supabaseSettings || {}),
+              autoSync: false,
+            };
+            localStorage.setItem('rooted_state_v1', JSON.stringify(parsed));
+          }
+        }
+      }
+    } catch {
+      // Ignore localStorage update errors
+    }
+
+    return {
+      success: true,
+      message: 'Server-Kopie in rooted_sync wurde gelöscht und Auto-Sync deaktiviert.',
+    };
+  } catch (err: unknown) {
+    const error = err as Error;
+    return {
+      success: false,
+      message: `Lösch-Fehler: ${error.message || 'Netzwerkfehler'}`,
+    };
+  }
+}
+
+/**
+ * Löscht zuerst den eigenen Cloud-Spielstand in `rooted_sync`, ruft anschließend
+ * `client.rpc('delete_own_user')` (falls eingerichtet) auf und beendet die Sitzung (#36).
+ */
+export async function deleteSupabaseUserAccount(
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; message: string }> {
+  const client = getSupabaseClient(settings);
+  if (!client) {
+    return { success: false, message: 'Supabase ist nicht konfiguriert.' };
+  }
+
+  try {
+    const rowResult = await deleteCloudSyncRow(settings);
+    let rpcDeleted = false;
+
+    try {
+      const { error: rpcError } = await client.rpc('delete_own_user');
+      if (!rpcError) {
+        rpcDeleted = true;
+      }
+    } catch {
+      rpcDeleted = false;
+    }
+
+    await client.auth.signOut();
+
+    if (rpcDeleted) {
+      return {
+        success: true,
+        message:
+          'Dein Cloud-Spielstand (rooted_sync) und dein Benutzerkonto wurden gelöscht und die Sitzung wurde beendet.',
+      };
+    }
+
+    return {
+      success: rowResult.success,
+      message: rowResult.success
+        ? 'Dein Cloud-Spielstand (rooted_sync) wurde gelöscht und die Sitzung beendet. (Hinweis: Für die endgültige Auth-Kontolöschung ist die Datenbank-Funktion delete_own_user erforderlich.)'
+        : `Sitzung beendet, aber Cloud-Spielstand konnte nicht bestätigt gelöscht werden: ${rowResult.message}`,
+    };
+  } catch (err: unknown) {
+    const error = err as Error;
+    return {
+      success: false,
+      message: `Konto-Löschung fehlgeschlagen: ${error.message || 'Unbekannter Fehler'}`,
     };
   }
 }
@@ -472,6 +670,3 @@ export function onSupabaseAuthStateChange(
  * Alias für fetchStateFromSupabase
  */
 export const downloadStateFromSupabase = fetchStateFromSupabase;
-
-
-

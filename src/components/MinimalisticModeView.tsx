@@ -3,10 +3,12 @@ import {
   RootedState,
   Commitment,
   CommitmentLog,
+  DailyCheckIn,
   DailyReview,
   TimelineItem,
   ResetSettings,
   Habit,
+  AiSettings,
 } from '../types';
 import {
   formatHumanDate,
@@ -15,6 +17,7 @@ import {
 } from '../utils/date';
 import { getGoogleCalendarIntentUrl } from '../utils/googleCalendar';
 import { getT } from '../utils/i18n';
+import { buildAiImpulseExplanation, fetchPersonalizedAiAdvice } from '../utils/ai';
 import { hapticTap, hapticSuccess, hapticSelection } from '../utils/haptics';
 import {
   isHabitDoneOnDate,
@@ -52,11 +55,15 @@ import {
   ListTodo,
   Flame,
   Shield,
+  ShieldCheck,
   Sun,
   Moon,
   Repeat,
+  X,
+  Loader2,
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
+import { DailyCheckInCard, hasAiProviderConsent, setAiProviderConsent } from './DailyCheckInCard';
 import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
@@ -80,6 +87,9 @@ interface MinimalisticModeViewProps {
   onSaveItem: (item: Partial<TimelineItem>) => void;
   onRestoreSampleItems: (targetDate?: string) => void;
   onSaveCheckInKeyStep: (keyStep: string) => void;
+  onSaveCheckIn?: (checkIn: DailyCheckIn) => void;
+  onGiveAiConsent?: (provider: 'openrouter' | 'openai') => void;
+  onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
   onSaveReview: (review: DailyReview) => void;
   onSwitchToDashboard: () => void;
   onOpenTodayTimeline: () => void;
@@ -112,6 +122,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onSaveItem,
   onRestoreSampleItems,
   onSaveCheckInKeyStep,
+  onSaveCheckIn,
+  onGiveAiConsent,
+  onLogAiFeedback,
   onSaveReview,
   onSwitchToDashboard,
   onOpenTodayTimeline,
@@ -135,6 +148,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
   const [isEditingKeyStep, setIsEditingKeyStep] = useState(false);
   const [keyStepInput, setKeyStepInput] = useState('');
+  const [isCheckInExpanded, setIsCheckInExpanded] = useState(false);
+  const [isGeneratingImpulse, setIsGeneratingImpulse] = useState(false);
+  const [showImpulseConsentPrompt, setShowImpulseConsentPrompt] = useState(false);
+  const [impulseDismissedMsg, setImpulseDismissedMsg] = useState(false);
+  const [usedLocalImpulseFallback, setUsedLocalImpulseFallback] = useState(false);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isTasksOpen, setIsTasksOpen] = useState(true);
   const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
@@ -1129,7 +1147,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                           hapticSuccess();
                           handleKeyStepSubmit(text);
                         }}
-                        whisperApiKey={state.aiSettings?.whisperApiKey || state.aiSettings?.apiKey}
+                        whisperApiKey={state.aiSettings?.whisperApiKey}
                         whisperProvider={state.aiSettings?.whisperProvider || 'groq'}
                       />
                       <button
@@ -1146,6 +1164,267 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     </div>
                   </div>
                 )}
+
+                {/* TAGES-IMPULS & MORGEN-CHECK-IN (Issues #35, #41, #44, #47) */}
+                {(() => {
+                  const hasConfiguredApiKey = Boolean(
+                    state.aiSettings?.apiKey && state.aiSettings.apiKey.trim().length > 5
+                  );
+                  const isCustomOpenRouter =
+                    state.aiSettings?.provider === 'openrouter' ||
+                    Boolean(state.aiSettings?.apiKey?.startsWith('sk-or-'));
+                  const providerKey: 'openrouter' | 'openai' = isCustomOpenRouter
+                    ? 'openrouter'
+                    : 'openai';
+                  const providerDisplayName = isCustomOpenRouter ? 'OpenRouter' : 'OpenAI';
+
+                  const isCloudAiActive =
+                    hasConfiguredApiKey &&
+                    !usedLocalImpulseFallback &&
+                    hasAiProviderConsent(providerKey, state.aiSettings, state.aiConsent);
+
+                  const effectiveCheckIn: DailyCheckIn = checkIn || {
+                    date: selectedDate,
+                    presentAndNeeded: '',
+                    keyStep: displayStepText,
+                    updatedAt: '',
+                  };
+
+                  const explanation = buildAiImpulseExplanation(
+                    {
+                      ...effectiveCheckIn,
+                      keyStep: effectiveCheckIn.keyStep || displayStepText,
+                    },
+                    isCloudAiActive,
+                    providerDisplayName,
+                    lang
+                  );
+
+                  const runImpulse = async (allowCloud: boolean) => {
+                    setIsGeneratingImpulse(true);
+                    setImpulseDismissedMsg(false);
+                    try {
+                      const effectiveAi: AiSettings =
+                        allowCloud && state.aiSettings
+                          ? state.aiSettings
+                          : { provider: state.aiSettings?.provider || 'openrouter', apiKey: '' };
+
+                      setUsedLocalImpulseFallback(!allowCloud || !hasConfiguredApiKey);
+
+                      const advice = await fetchPersonalizedAiAdvice({
+                        aiSettings: effectiveAi,
+                        energyLevel: effectiveCheckIn.energyLevel,
+                        presentAndNeeded:
+                          effectiveCheckIn.presentAndNeeded || effectiveCheckIn.feeling || '',
+                        keyStep: effectiveCheckIn.keyStep || displayStepText,
+                        language: lang,
+                      });
+
+                      onSaveCheckIn?.({
+                        ...effectiveCheckIn,
+                        keyStep: effectiveCheckIn.keyStep || displayStepText,
+                        aiAdvice: advice,
+                        updatedAt: new Date().toISOString(),
+                      });
+                    } finally {
+                      setIsGeneratingImpulse(false);
+                    }
+                  };
+
+                  const handleImpulseClick = () => {
+                    if (
+                      hasConfiguredApiKey &&
+                      !hasAiProviderConsent(providerKey, state.aiSettings, state.aiConsent)
+                    ) {
+                      setShowImpulseConsentPrompt(true);
+                      return;
+                    }
+                    runImpulse(hasConfiguredApiKey);
+                  };
+
+                  const handleDismissTodayImpulse = () => {
+                    setImpulseDismissedMsg(true);
+                    onSaveCheckIn?.({
+                      ...effectiveCheckIn,
+                      aiAdvice: undefined,
+                      updatedAt: new Date().toISOString(),
+                    });
+                    onLogAiFeedback?.({
+                      id: `feedback-${selectedDate}-${Date.now()}`,
+                      date: selectedDate,
+                      reason: 'dismissed',
+                    });
+                  };
+
+                  return (
+                    <div className="pt-2 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={handleImpulseClick}
+                            disabled={isGeneratingImpulse}
+                            className="px-3 py-1.5 rounded-xl bg-[#EAF0EB] hover:bg-[#D5E3D8] text-[#2E4736] border border-[#BFD4C3] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {isGeneratingImpulse ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3.5 h-3.5 text-[#2E4736]" />
+                            )}
+                            <span>{isGeneratingImpulse ? t.aiAdviceLoading : t.aiAdviceBtn}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setIsCheckInExpanded((prev) => !prev)}
+                            aria-expanded={isCheckInExpanded}
+                            className="text-xs font-medium text-[#556358] hover:text-[#1C261F] underline underline-offset-2 cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <span>
+                              {isEn
+                                ? 'Morning Check-in (Energy & State)'
+                                : isLv
+                                ? 'Rīta čekins (Enerģija un stāvoklis)'
+                                : 'Morgen-Check-in (Energie & Zustand)'}
+                            </span>
+                            {isCheckInExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* #35 Explicit Consent Prompt */}
+                      {showImpulseConsentPrompt && (
+                        <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#2E4736]/40 space-y-2.5 text-xs animate-fade-in">
+                          <div className="flex items-start gap-2">
+                            <ShieldCheck className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
+                            <div className="space-y-1">
+                              <p className="font-bold text-[#1C261F]">
+                                {isEn
+                                  ? `Consent for External AI Impulse (${providerDisplayName})`
+                                  : isLv
+                                  ? `Piekrišana ārējam AI impulsam (${providerDisplayName})`
+                                  : `Einwilligung für externen KI-Impuls (${providerDisplayName})`}
+                              </p>
+                              <p className="text-[11px] text-[#556358] leading-relaxed">
+                                {isEn
+                                  ? `Only these 3 fields from today are sent to ${providerDisplayName}: Energy (Energie), Today's State (Heutiger Zustand), and Key Step (Kernschritt). Your name, values, and beliefs are never sent.`
+                                  : isLv
+                                  ? `Uz ${providerDisplayName} tiek nosūtīti tikai šie 3 šodienas lauki: Enerģija (Energie), Šodienas stāvoklis (Heutiger Zustand) un Galvenais solis (Kernschritt).`
+                                  : `Es werden ausschließlich diese 3 heutigen Angaben an ${providerDisplayName} gesendet: Energie, Heutiger Zustand und Kernschritt (ohne Namen, Werte oder Glaubenssätze).`}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAiProviderConsent(providerKey, true);
+                                onGiveAiConsent?.(providerKey);
+                                setShowImpulseConsentPrompt(false);
+                                runImpulse(true);
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold cursor-pointer"
+                            >
+                              {isEn
+                                ? `Consent & send to ${providerDisplayName}`
+                                : isLv
+                                ? `Piekrist un sūtīt uz ${providerDisplayName}`
+                                : `Zustimmen & an ${providerDisplayName} senden`}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowImpulseConsentPrompt(false);
+                                runImpulse(false);
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:bg-[#EDE8DE] text-[#1C261F] text-xs font-medium cursor-pointer"
+                            >
+                              {isEn
+                                ? 'Use local impulse instead'
+                                : isLv
+                                ? 'Izmantot lokālo impulsu'
+                                : 'Stattdessen lokalen Impuls nutzen'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* #47 Calm confirmation when dismissed */}
+                      {impulseDismissedMsg && !checkIn?.aiAdvice && (
+                        <div className="p-2.5 rounded-xl bg-stone-100 border border-[#DDD6C8] text-[11px] text-[#556358] flex items-center justify-between">
+                          <span>
+                            {isEn
+                              ? 'Impulse dismissed — thank you for your note.'
+                              : isLv
+                              ? 'Impulss noraidīts — paldies par norādi.'
+                              : 'Impuls verworfen — danke für den Hinweis'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setImpulseDismissedMsg(false)}
+                            className="text-stone-400 hover:text-stone-700 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+
+                      {/* #41 Badge, #44 Warum dieser Impuls? & #47 Passt nicht */}
+                      {checkIn?.aiAdvice && !isCheckInExpanded && (
+                        <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#BFD4C3] space-y-2 animate-fade-in">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3]">
+                                {explanation.badgeLabel}
+                              </span>
+                              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white text-[#556358] border border-[#DDD6C8]">
+                                {isEn ? 'Draft suggestion' : isLv ? 'Melnraksts' : 'Entwurf / Vorschlag'}
+                              </span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={handleDismissTodayImpulse}
+                              className="text-[11px] font-medium text-stone-500 hover:text-rose-700 bg-white hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-[#DDD6C8] transition-colors cursor-pointer inline-flex items-center gap-1"
+                            >
+                              <X className="w-3 h-3" />
+                              <span>{isEn ? 'Does not fit' : isLv ? 'Neder' : 'Passt nicht'}</span>
+                            </button>
+                          </div>
+
+                          <p className="text-xs sm:text-sm font-serif italic text-[#1C261F] leading-relaxed">
+                            „{checkIn.aiAdvice}“
+                          </p>
+
+                          <p className="text-[11px] text-[#556358] leading-snug pt-1 border-t border-[#DDD6C8]/60">
+                            {explanation.whyText}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Collapsible Full DailyCheckInCard */}
+                      {isCheckInExpanded && onSaveCheckIn && (
+                        <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] animate-fade-in">
+                          <DailyCheckInCard
+                            date={selectedDate}
+                            checkIn={checkIn}
+                            language={lang}
+                            aiSettings={state.aiSettings}
+                            aiConsent={state.aiConsent}
+                            onSaveCheckIn={onSaveCheckIn}
+                            onTransferKeyStep={onSaveCheckInKeyStep}
+                            onGiveAiConsent={onGiveAiConsent}
+                            onLogAiFeedback={onLogAiFeedback}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* 2B. SCHEDULED ROUTINES & CORE COMMITMENTS */}

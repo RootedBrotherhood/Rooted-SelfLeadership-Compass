@@ -119,6 +119,7 @@ export interface AiSettings {
   model?: string;
   whisperApiKey?: string; // Für hochpräzises Diktat via Whisper
   whisperProvider?: 'groq' | 'openai';
+  consentGivenProvider?: string;
 }
 
 export type RoutineType =
@@ -286,6 +287,9 @@ export interface RootedState {
   seenGuides?: Record<string, boolean>; // Status der seitenbezogenen Willkommens-Touren (today, reset, habits, goals, tree, book)
   shadowPatterns?: ShadowPattern[];
   shadowObservations?: ShadowObservation[];
+  lastModifiedAt?: string;
+  aiConsent?: { provider: string; consentedAt: string; whisperConsented?: boolean };
+  aiFeedbackLog?: Array<{ id: string; date: string; reason: string }>;
 }
 
 export * from './book';

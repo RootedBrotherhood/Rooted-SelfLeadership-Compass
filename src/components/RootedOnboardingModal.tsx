@@ -61,12 +61,13 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   onLanguageChange,
   onClose,
 }) => {
-  const [step, setStep] = useState<Station>(1);
+  const [step, setStep] = useState<Station>(6);
   const [selectedLang, setSelectedLang] = useState<Language>(initialLanguage);
   const [selectedMode, setSelectedMode] = useState<AppMode>(initialMode);
   const [todayFocusInput, setTodayFocusInput] = useState<string>('');
   const [startResetTrack, setStartResetTrack] = useState<boolean>(false);
   const [treeZoneFilter, setTreeZoneFilter] = useState<'all' | 'crown' | 'trunk' | 'roots'>('all');
+  const [showPrivacyDetails, setShowPrivacyDetails] = useState<boolean>(false);
 
   // Auth State (für Station 6)
   const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
@@ -90,7 +91,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setStep(1);
+      setStep(6);
       setTreeZoneFilter('all');
       setAuthError(null);
       setAuthInfo(null);
@@ -115,7 +116,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   const isLv = selectedLang === 'lv';
 
   const t = {
-    skip: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
+    skip: isDe ? 'Überspringen / Schließen' : isLv ? 'Izlaist / Aizvērt' : 'Skip / Close',
     btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
     btnStart: startResetTrack
@@ -125,15 +126,15 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         ? 'Sākt resetu'
         : 'Start reset'
       : isDe
-      ? 'Als Gast fortfahren'
+      ? 'Als Gast starten'
       : isLv
-      ? 'Turpināt kā viesis'
-      : 'Continue as guest',
+      ? 'Sākt kā viesis'
+      : 'Start as guest',
     guestBtn: isDe
-      ? 'Als Gast fortfahren — dein Stand bleibt auf diesem Gerät'
+      ? 'Als Gast starten — Stand bleibt auf diesem Gerät'
       : isLv
-      ? 'Turpināt kā viesis — stāvoklis paliek šajā ierīcē'
-      : 'Continue as a guest — your state stays on this device',
+      ? 'Sākt kā viesis — stāvoklis paliek šajā ierīcē'
+      : 'Start as a guest — your state stays on this device',
   };
 
   const stationsMeta = [
@@ -1371,33 +1372,58 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             </div>
           )}
 
-          {/* STATION 6: START & ACCOUNT */}
+          {/* STATION 6: KURZER FUNKTIONALER START & ACCOUNT (#52 & #34) */}
           {step === 6 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-200">
-              <div className="text-center space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF0EB] text-[#2E4736] rounded-full text-[11px] font-semibold">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>
-                    {isDe
-                      ? 'Station 6 — Dein Start'
-                      : isLv
-                      ? '6. stacija — Tavs sākums'
-                      : 'Station 6 — Your Start'}
-                  </span>
+              {/* Compact Language Bar */}
+              <div className="flex items-center justify-between gap-2 p-2.5 bg-white rounded-2xl border border-[#DDD6C8]">
+                <span className="text-xs font-semibold text-stone-700 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#2E4736]" />
+                  <span>{isDe ? 'Sprache:' : isLv ? 'Valoda:' : 'Language:'}</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { code: 'de' as const, flag: '🇩🇪', label: 'DE' },
+                    { code: 'en' as const, flag: '🇬🇧', label: 'EN' },
+                    { code: 'lv' as const, flag: '🇱🇻', label: 'LV' },
+                  ].map((lang) => {
+                    const isSelected = selectedLang === lang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        onClick={() => {
+                          setSelectedLang(lang.code);
+                          onLanguageChange?.(lang.code);
+                        }}
+                        className={`py-1 px-2.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                          isSelected
+                            ? 'border-[#2E4736] bg-[#EAF0EB] text-[#2E4736]'
+                            : 'border-[#DDD6C8] bg-[#FAF7F2] text-stone-600 hover:border-[#BFD4C3]'
+                        }`}
+                      >
+                        <span>{lang.flag}</span>
+                        <span>{lang.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <h2 className="text-xl font-bold font-serif text-[#1C261F] pt-1">
+              </div>
+
+              <div className="text-center space-y-1">
+                <h2 className="text-xl font-bold font-serif text-[#1C261F]">
                   {isDe
-                    ? '6. Dein persönlicher Einstieg'
+                    ? 'Dein persönlicher Einstieg'
                     : isLv
-                    ? '6. Tavs personīgais sākums'
-                    : '6. Your Personal Start'}
+                    ? 'Tavs personīgais sākums'
+                    : 'Your Personal Start'}
                 </h2>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {isDe
-                    ? 'Wähle deinen Erfahrungspfad und wie du deine Daten speichern möchtest.'
+                    ? 'Wähle deinen Pfad und starte direkt als Gast auf diesem Gerät oder mit einem EU-Cloud-Konto.'
                     : isLv
-                    ? 'Izvēlies savu ceļu un kā vēlies saglabāt savus datus.'
-                    : 'Choose your journey and how you want to keep your data.'}
+                    ? 'Izvēlies savu ceļu un sāc uzreiz kā viesis šajā ierīcē vai ar ES mākoņa kontu.'
+                    : 'Choose your path and start right away as a guest on this device or with an EU cloud account.'}
                 </p>
               </div>
 
@@ -1469,6 +1495,62 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </div>
               </div>
 
+              {/* PROMINENT GUEST START CTA AT THE TOP/MIDDLE (#52) */}
+              <div className="p-3.5 rounded-2xl bg-[#EAF0EB] border border-[#BFD4C3] space-y-2">
+                <button
+                  type="button"
+                  onClick={handleFinish}
+                  className="w-full py-3 px-4 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-[0.99]"
+                >
+                  <Sparkles className="w-4 h-4 text-emerald-200 shrink-0" />
+                  <span>{t.guestBtn}</span>
+                </button>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#203626] px-1">
+                  <span>
+                    {isDe
+                      ? 'Kein Konto nötig. Sofort im Heute-Kompass starten.'
+                      : isLv
+                      ? 'Konts nav vajadzīgs. Sāciet uzreiz Šodienas kompasā.'
+                      : 'No account required. Jump straight into Today.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="font-semibold text-[#2E4736] underline underline-offset-2 hover:text-[#1C261F] cursor-pointer"
+                  >
+                    {isDe
+                      ? 'Mehr erfahren: Die 5 Prinzipien (Spiegel, Wurzel-Baum, Reflexion) →'
+                      : isLv
+                      ? 'Uzzināt vairāk: 5 principi (Spogulis, Koks, Refleksija) →'
+                      : 'Learn more: The 5 Principles (Mirror, Tree, Reflection) →'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Optionaler erster Fokus-Schritt */}
+              <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8] space-y-1.5">
+                <label className="text-xs font-bold text-[#1C261F] block">
+                  {isDe
+                    ? 'Dein Fokus-Schritt für heute (optional):'
+                    : isLv
+                    ? 'Tavs šodienas fokusa solis (neobligāti):'
+                    : 'Your focus step for today (optional):'}
+                </label>
+                <input
+                  type="text"
+                  value={todayFocusInput}
+                  onChange={(e) => setTodayFocusInput(e.target.value)}
+                  placeholder={
+                    isDe
+                      ? 'z.B. 1 Seite schreiben, 2 Min Spaziergang, Fokus-Block...'
+                      : isLv
+                      ? 'piem., uzrakstīt 1 lapaspusi, 2 min pastaiga, fokusa bloks...'
+                      : 'e.g. Write 1 page, 2 min walk, focus block...'
+                  }
+                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                />
+              </div>
+
               {/* 2. Modus-Auswahl */}
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-stone-700">
@@ -1537,16 +1619,20 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                 </div>
               </div>
 
-              {/* 3. Account & Datenspeicherung mit prominentem Google SSO */}
+              {/* 3. Account & Datenspeicherung (Optional) */}
               <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#1C261F]">
-                    {isDe ? '3. Account & Datenspeicherung' : isLv ? '3. Konts un datu glabāšana' : '3. Account & Data Storage'}
+                    {isDe
+                      ? '3. Optional: Konto für Geräte-Sync (EU Frankfurt)'
+                      : isLv
+                      ? '3. Neobligāti: Konts ierīču sinhronizācijai (ES Frankfurte)'
+                      : '3. Optional: Account for Device Sync (EU Frankfurt)'}
                   </span>
                   <span className="text-[10px] text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full font-medium">
                     {loggedInUser
                       ? (isDe ? 'Synchronisation aktiv' : isLv ? 'Sinhronizācija aktīva' : 'Sync active')
-                      : (isDe ? 'Lokal / Cloud' : isLv ? 'Lokāli / Mākonis' : 'Local / Cloud')}
+                      : (isDe ? 'Optional' : isLv ? 'Neobligāti' : 'Optional')}
                   </span>
                 </div>
 
@@ -1612,7 +1698,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       <span>
                         {googleLoading
                           ? (isDe ? 'Verbinde mit Google...' : isLv ? 'Savienojas ar Google...' : 'Connecting to Google...')
-                          : (isDe ? 'Mit Google fortfahren (Empfohlen)' : isLv ? 'Turpināt ar Google (Ieteikts)' : 'Continue with Google (Recommended)')}
+                          : (isDe ? 'Mit Google fortfahren' : isLv ? 'Turpināt ar Google' : 'Continue with Google')}
                       </span>
                     </button>
 
@@ -1695,39 +1781,68 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </form>
                     </div>
 
-                    <div className="text-[10px] text-stone-500 text-center pt-0.5">
+                    <div className="text-[10px] text-stone-500 text-center pt-0.5 leading-relaxed">
                       {isDe
-                        ? 'Ohne Account bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        ? 'Ohne Account bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf den Supabase-Server in der EU (Frankfurt) synchronisiert. Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Diktat (Groq, OpenAI) senden Daten nur mit eigenem API-Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API.'
                         : isLv
-                        ? 'Bez konta stāvoklis paliek šajā ierīcē. Ar Google vai e-pastu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
-                        : 'Without an account, your state stays on this device. With Google or email it syncs to the Supabase server in the EU (Frankfurt).'}
+                        ? 'Bez konta stāvoklis paliek šajā ierīcē. Ar Google vai e-pastu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper diktāts (Groq, OpenAI) datus sūta tikai ar savu API atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto Web Speech API.'
+                        : 'Without an account, your state stays on this device. With Google or email it syncs to the Supabase server in the EU (Frankfurt). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper dictation (Groq, OpenAI) only send data with your own API key and consent; without a key, impulses stay local and voice input uses the Web Speech API.'}
                     </div>
                   </div>
                 )}
-              </div>
 
-              {/* Optionaler erster Fokus-Schritt */}
-              <div className="p-3 bg-white rounded-2xl border border-[#DDD6C8] space-y-1.5">
-                <label className="text-xs font-bold text-[#1C261F] block">
-                  {isDe
-                    ? 'Dein Fokus-Schritt für heute (optional):'
-                    : isLv
-                    ? 'Tavs šodienas fokusa solis (neobligāti):'
-                    : 'Your focus step for today (optional):'}
-                </label>
-                <input
-                  type="text"
-                  value={todayFocusInput}
-                  onChange={(e) => setTodayFocusInput(e.target.value)}
-                  placeholder={
-                    isDe
-                      ? 'z.B. 1 Seite schreiben, 2 Min Spaziergang, Fokus-Block...'
-                      : isLv
-                      ? 'piem., uzrakstīt 1 lapaspusi, 2 min pastaiga, fokusa bloks...'
-                      : 'e.g. Write 1 page, 2 min walk, focus block...'
-                  }
-                  className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                />
+                {/* Clickable Datenschutz & KI-Hinweise Toggle Box (#34 & #52) */}
+                <div className="pt-2 border-t border-[#DDD6C8]/60">
+                  <button
+                    type="button"
+                    onClick={() => setShowPrivacyDetails((prev) => !prev)}
+                    aria-expanded={showPrivacyDetails}
+                    className="w-full flex items-center justify-between text-[11px] font-semibold text-[#2E4736] hover:underline py-1 cursor-pointer"
+                  >
+                    <span>
+                      {isDe
+                        ? 'Datenschutz & KI-Hinweise'
+                        : isLv
+                        ? 'Privātuma un AI norādes'
+                        : 'Privacy & AI Notice'}
+                    </span>
+                    <span>{showPrivacyDetails ? '−' : '+'}</span>
+                  </button>
+                  {showPrivacyDetails && (
+                    <div className="mt-2 p-3 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
+                      <p>
+                        <strong className="text-[#1C261F]">
+                          {isDe ? 'Ohne Konto (Lokal):' : isLv ? 'Bez konta (Lokāli):' : 'Without Account (Local):'}
+                        </strong>{' '}
+                        {isDe
+                          ? 'Als Gast bleibt dein gesamter Stand lokal auf diesem Gerät (localStorage). Es wird nichts an einen Server übertragen.'
+                          : isLv
+                          ? 'Kā viesim viss stāvoklis paliek lokāli šajā ierīcē (localStorage). Nekas netiek sūtīts uz serveri.'
+                          : 'As a guest, your entire state stays locally on this device (localStorage). Nothing is transmitted to any server.'}
+                      </p>
+                      <p>
+                        <strong className="text-[#1C261F]">
+                          {isDe ? 'Mit Konto (EU Frankfurt):' : isLv ? 'Ar kontu (ES Frankfurte):' : 'With Account (EU Frankfurt):'}
+                        </strong>{' '}
+                        {isDe
+                          ? 'Bei Anmeldung mit Google oder E-Mail wird dein Stand auf einen Supabase-Server in der EU (Frankfurt) synchronisiert. Eigene API-Schlüssel werden vor dem Cloud-Sync entfernt und bleiben ausschließlich auf diesem Gerät.'
+                          : isLv
+                          ? 'Piesakoties ar Google vai e-pastu, stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte). Personīgās API atslēgas tiek izfiltrētas pirms sinhronizācijas un paliek tikai šajā ierīcē.'
+                          : 'When signed in with Google or email, your state syncs to a Supabase server in the EU (Frankfurt). Personal API keys are stripped before cloud sync and stay strictly on this device.'}
+                      </p>
+                      <p>
+                        <strong className="text-[#1C261F]">
+                          {isDe ? 'KI & Spracheingabe:' : isLv ? 'AI un balss ievade:' : 'AI & Voice Input:'}
+                        </strong>{' '}
+                        {isDe
+                          ? 'Ohne API-Schlüssel bleiben Tagesimpulse komplett lokal auf diesem Gerät und Spracheingaben nutzen die Web Speech API des Browsers. Erst mit eigenem Schlüssel und deiner Einwilligung werden Eingaben an OpenRouter, OpenAI oder Groq (Whisper) gesendet.'
+                          : isLv
+                          ? 'Bez API atslēgas impulsi paliek lokāli šajā ierīcē un balss ievade izmanto pārlūka Web Speech API. Tikai ar savu atslēgu un piekrišanu dati tiek sūtīti uz OpenRouter, OpenAI vai Groq (Whisper).'
+                          : 'Without an API key, daily impulses stay completely local on this device and voice input uses your browser’s Web Speech API. Only with your own key and consent are inputs sent to OpenRouter, OpenAI, or Groq (Whisper).'}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -1735,7 +1850,22 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
         {/* Footer Navigation */}
         <div className="px-4 sm:px-6 pt-3 pb-[max(1.125rem,env(safe-area-inset-bottom))] sm:py-3.5 bg-white/98 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-20">
-          {step > 1 ? (
+          {step === 6 ? (
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="px-3 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-stone-700 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>
+                {isDe
+                  ? '5 Prinzipien ansehen'
+                  : isLv
+                  ? 'Skatīt 5 principus'
+                  : 'View 5 Principles'}
+              </span>
+            </button>
+          ) : step > 1 ? (
             <button
               type="button"
               onClick={() => setStep((s) => (s - 1) as Station)}
@@ -1745,19 +1875,36 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
               <span>{t.btnBack}</span>
             </button>
           ) : (
-            <div />
+            <button
+              type="button"
+              onClick={() => setStep(6)}
+              className="px-3 py-2 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#2E4736] flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+            >
+              <span>{isDe ? 'Direkt zum Start →' : isLv ? 'Tieši uz sākumu →' : 'Jump to Start →'}</span>
+            </button>
           )}
 
           <div className="flex items-center gap-2">
             {step < 6 ? (
-              <button
-                type="button"
-                onClick={() => setStep((s) => (s + 1) as Station)}
-                className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
-              >
-                <span>{t.btnNext}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <>
+                {step > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep(6)}
+                    className="px-3 py-2 rounded-xl text-xs font-semibold text-[#2E4736] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
+                  >
+                    {isDe ? 'Zum Start' : isLv ? 'Uz sākumu' : 'To Start'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => (s + 1) as Station)}
+                  className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#24382B] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
+                >
+                  <span>{t.btnNext}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </>
             ) : (
               <button
                 type="button"

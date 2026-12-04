@@ -435,6 +435,14 @@ export function loadRootedState(): RootedState {
       shadowObservations: Array.isArray(parsed.shadowObservations)
         ? parsed.shadowObservations.filter((o) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
         : [],
+      ...(typeof parsed.lastModifiedAt === 'string' ? { lastModifiedAt: parsed.lastModifiedAt } : {}),
+      ...(parsed.aiConsent &&
+      typeof parsed.aiConsent === 'object' &&
+      typeof parsed.aiConsent.provider === 'string' &&
+      typeof parsed.aiConsent.consentedAt === 'string'
+        ? { aiConsent: parsed.aiConsent }
+        : {}),
+      ...(Array.isArray(parsed.aiFeedbackLog) ? { aiFeedbackLog: parsed.aiFeedbackLog } : {}),
     };
 
     saveRootedState(state);
@@ -447,7 +455,10 @@ export function loadRootedState(): RootedState {
 
 export function saveRootedState(state: RootedState): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const stateToPersist: RootedState = state.lastModifiedAt
+      ? state
+      : { ...state, lastModifiedAt: new Date().toISOString() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
   } catch (e) {
     console.error('Fehler beim Speichern in localStorage:', e);
   }
@@ -588,6 +599,14 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         shadowObservations: Array.isArray(data.shadowObservations)
           ? data.shadowObservations.filter((o: any) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
           : [],
+        ...(typeof data.lastModifiedAt === 'string' ? { lastModifiedAt: data.lastModifiedAt } : {}),
+        ...(data.aiConsent &&
+        typeof data.aiConsent === 'object' &&
+        typeof data.aiConsent.provider === 'string' &&
+        typeof data.aiConsent.consentedAt === 'string'
+          ? { aiConsent: data.aiConsent }
+          : {}),
+        ...(Array.isArray(data.aiFeedbackLog) ? { aiFeedbackLog: data.aiFeedbackLog } : {}),
       };
     }
     return null;

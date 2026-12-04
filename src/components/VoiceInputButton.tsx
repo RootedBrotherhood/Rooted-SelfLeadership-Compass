@@ -82,7 +82,41 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
     };
   }, [language, onTranscript]);
 
+  const ensureWhisperConsent = (): boolean => {
+    const consentKey = `rooted_whisper_consent_${whisperProvider}`;
+    try {
+      if (localStorage.getItem(consentKey) === 'true') {
+        return true;
+      }
+    } catch {
+      // Fallback to prompt
+    }
+
+    const providerLabel = whisperProvider === 'openai' ? 'OpenAI' : 'Groq';
+    const confirmed = window.confirm(
+      isEn
+        ? `AI Voice Input (${providerLabel} Whisper): Your voice recording will be sent directly to ${providerLabel} for transcription. Do you consent to sending voice recordings to ${providerLabel}?`
+        : isLv
+        ? `AI balss ievade (${providerLabel} Whisper): Jūsu balss ieraksts tiks nosūtīts ${providerLabel} transkripcijai. Vai piekrītat balss ieraksta nosūtīšanai uz ${providerLabel}?`
+        : `KI-Spracheingabe (${providerLabel} Whisper): Deine Sprachaufnahme wird zur Transkription direkt an ${providerLabel} gesendet. Möchtest du der Übertragung an ${providerLabel} zustimmen?`
+    );
+
+    if (confirmed) {
+      try {
+        localStorage.setItem(consentKey, 'true');
+      } catch {
+        // Ignore storage error
+      }
+      return true;
+    }
+    return false;
+  };
+
   const startWhisperRecording = async () => {
+    if (!ensureWhisperConsent()) {
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioChunksRef.current = [];
@@ -100,6 +134,9 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
 
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         if (audioBlob.size > 1000) {
+          if (localStorage.getItem(`rooted_whisper_consent_${whisperProvider}`) !== 'true') {
+            return;
+          }
           setIsTranscribing(true);
           try {
             const text = await transcribeAudioWithWhisper({
@@ -195,19 +232,23 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
   }
 
   const isWhisperActive = Boolean(whisperApiKey && whisperApiKey.trim());
+  const whisperModeLabel = `KI-Spracheingabe (${whisperProvider === 'openai' ? 'OpenAI Whisper' : 'Groq Whisper'})`;
+  const browserModeLabel = 'Browser-Spracheingabe (Web Speech API)';
+  const modeLabel = isWhisperActive ? whisperModeLabel : browserModeLabel;
 
   return (
     <button
       type="button"
       onClick={toggleRecording}
       disabled={isTranscribing}
+      aria-label={modeLabel}
       title={
         isTranscribing
           ? isEn
-            ? 'Whisper AI is transcribing your words...'
+            ? `${whisperModeLabel} — Transcribing your words...`
             : isLv
-            ? 'Whisper AI transkribē jūsu vārdus...'
-            : 'Whisper KI transkribiert deine Worte...'
+            ? `${whisperModeLabel} — Transkribē jūsu vārdus...`
+            : `${whisperModeLabel} — Transkribiert deine Worte...`
           : isRecording
           ? isEn
             ? 'Stop recording & insert'
@@ -215,16 +256,8 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
             ? 'Apturēt ierakstu un ievietot'
             : 'Aufnahme beenden & einfügen'
           : isWhisperActive
-          ? isEn
-            ? 'Dictate with Whisper AI (high precision)'
-            : isLv
-            ? 'Diktēt ar Whisper AI (augsta precizitāte)'
-            : 'Mit Whisper KI diktieren (hochpräzise)'
-          : isEn
-          ? `${resolvedTitle} (Tip: Enable Whisper in Settings for 10x better quality)`
-          : isLv
-          ? `${resolvedTitle} (Padoms: aktivizējiet Whisper iestatījumos)`
-          : `${resolvedTitle} (Tipp: In Einstellungen Whisper für 10x bessere Qualität aktivieren)`
+          ? `${whisperModeLabel} — ${resolvedTitle}`
+          : `${browserModeLabel} — ${resolvedTitle}`
       }
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
         isTranscribing
@@ -257,16 +290,12 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
           {isWhisperActive && <Sparkles className="w-2.5 h-2.5 text-emerald-600 -ml-0.5" />}
           <span className="text-[11px] hidden sm:inline">
             {isWhisperActive
-              ? isEn
-                ? 'Whisper Dictation'
-                : isLv
-                ? 'Whisper diktāts'
-                : 'Whisper Diktat'
+              ? whisperModeLabel
               : isEn
-              ? 'Dictate'
+              ? 'Browser Speech (Web Speech API)'
               : isLv
-              ? 'Diktēt'
-              : 'Diktieren'}
+              ? 'Pārlūka balss (Web Speech API)'
+              : browserModeLabel}
           </span>
         </>
       )}

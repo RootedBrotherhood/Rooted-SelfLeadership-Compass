@@ -635,10 +635,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Täglicher Check-in in der WhatsApp-Gruppe (Tiefe und Video freiwillig, keine Skool-Pflicht, keine automatischen Posts).'
+                        ? 'Täglicher Check-in in der WhatsApp-Gruppe (Tiefe und Video freiwillig, keine Skool-Pflicht, keine automatischen Posts). Ohne Konto bleibt dein Stand auf diesem Gerät; mit Konto synchronisiert er in der EU (Frankfurt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) oder Whisper-Diktat (Groq, OpenAI) senden Daten nur mit API-Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API.'
                         : isLv
-                        ? 'Ikdienas čekins WhatsApp grupā (dziļums un video brīvprātīgi, bez Skool pienākuma, nav automātisku ierakstu).'
-                        : 'Daily check-in in the WhatsApp group (depth and video voluntary, no Skool obligation, no automatic posts).'}
+                        ? 'Ikdienas čekins WhatsApp grupā (dziļums un video brīvprātīgi, bez Skool pienākuma, nav automātisku ierakstu). Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) vai Whisper diktāts (Groq, OpenAI) datus sūta tikai ar API atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto Web Speech API.'
+                        : 'Daily check-in in the WhatsApp group (depth and video voluntary, no Skool obligation, no automatic posts). Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt). Optional AI impulses/coach (OpenRouter, OpenAI) or Whisper dictation (Groq, OpenAI) only send data with an API key and consent; without a key, impulses stay local and voice input uses the Web Speech API.'}
                     </span>
                   </li>
                 </ul>
