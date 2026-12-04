@@ -174,7 +174,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   };
 
   const handleCopyPwaWalkthrough = () => {
-    const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://rooted-app.vercel.app';
+    const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://rootedcompass.app';
     const text = isEn
       ? `Rooted — iPhone & Mobile: Add App to Home Screen (5 Steps)\nLink: ${appOrigin}\n\n1. Open the link in Safari (do not stay inside the Instagram or WhatsApp in-app browser).\n2. Tap Share at the bottom → Add to Home Screen → Add.\n3. Open the app directly via the new Rooted icon on your Home Screen (full screen without browser bar).\n4. Choose your language (e.g. Deutsch / English), start as guest, and start the 10-Day Reset if needed.\n5. Only create an account (Email / Google) if you want to sync your state between phone and desktop.`
       : isLv
