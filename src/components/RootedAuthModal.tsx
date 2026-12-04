@@ -68,10 +68,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const t = {
     modalTitle: isDe ? 'Rooted Account' : isLv ? 'Rooted Konts' : 'Rooted Account',
     modalSub: isDe
-      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto ist er auch auf deinen anderen Geräten da.'
+      ? 'Du meldest dich mit Google oder mit einem Link per E-Mail an. Danach wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen.'
       : isLv
-      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas ir arī citās ierīcēs.'
-      : 'Without an account, your state stays on this device. With an account, it is there on your other devices too.',
+      ? 'Tu pieslēdzies ar Google vai ar saiti e-pastā. Pēc tam tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte). „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, glabāta atsevišķi un nekad nav atvasināta no pieteikšanās e-pasta. Impulss un pavadonis iet uz OpenRouter vai OpenAI, Whisper uz Groq vai OpenAI. Bez atslēgas impulss paliek ierīcē, un balss ievade var izmantot pārlūka Web Speech API.'
+      : 'You sign in with Google or with a link by email. After that, your state syncs with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API.',
     tabSignup: isDe ? 'Account erstellen' : isLv ? 'Izveidot kontu' : 'Create Account',
     tabLogin: isDe ? 'Anmelden' : isLv ? 'Pieslēgties' : 'Log In',
     emailLabel: isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address',
@@ -87,12 +87,12 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       ? 'Tūlītēja 1 klikšķa piekļuve – parole nav vajadzīga'
       : 'Instant 1-click access – no password needed',
     orDivider: isDe ? 'oder mit E-Mail' : isLv ? 'vai ar e-pastu' : 'or with email',
-    orGuest: isDe ? 'oder als Gast fortfahren' : isLv ? 'vai turpināt kā viesis' : 'or continue as guest',
+    orGuest: isDe ? 'oder mit E-Mail-Link' : isLv ? 'vai ar e-pasta saiti' : 'or with an email link',
     guestBtn: isDe
-      ? 'Ohne Account fortfahren — dein Stand bleibt auf diesem Gerät'
+      ? 'Ohne Account fortfahren'
       : isLv
-      ? 'Turpināt bez konta — stāvoklis paliek šajā ierīcē'
-      : 'Continue without an account — your state stays on this device',
+      ? 'Turpināt bez konta'
+      : 'Continue without an account',
     alreadyHaveAccount: isDe ? 'Bereits registriert? Hier anmelden' : isLv ? 'Jau ir konts? Pieslēgties' : 'Already have an account? Log in',
     dontHaveAccount: isDe ? 'Noch kein Account? Jetzt erstellen' : isLv ? 'Vēl nav konta? Reģistrēties' : "Don't have an account? Sign up",
     signupSuccess: isDe
@@ -106,10 +106,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
     syncActive: isDe ? 'Cloud-Sync aktiv' : isLv ? 'Mākoņa sinhronizācija aktīva' : 'Cloud Sync Active',
     syncDesc: isDe
-      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen: Gewohnheiten, Ziele, Check-ins, Reflexionen und der übrige Stand. So ist er auf deinen anderen Geräten da.'
+      ? 'Nach der Anmeldung mit Google oder einem E-Mail-Link wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert: Gewohnheiten, Ziele, Check-ins, Reflexionen und der übrige Stand. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet.'
       : isLv
-      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte): ieradumi, mērķi, dienas atzīmes, refleksijas un pārējais. Tā tas ir arī citās ierīcēs.'
-      : 'Your state is sent to the Supabase server in the EU (Frankfurt): habits, goals, check-ins, reflections, and the rest. That is how it reaches your other devices.',
+      ? 'Pēc pieteikšanās ar Google vai e-pasta saiti tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte): ieradumi, mērķi, dienas atzīmes, refleksijas un pārējais. „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, glabāta atsevišķi un nekad nav atvasināta no pieteikšanās e-pasta.'
+      : 'After you sign in with Google or an email link, your state syncs with Supabase in the EU (Frankfurt): habits, goals, check-ins, reflections, and the rest. “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email.',
     btnSyncNow: isDe ? 'Jetzt synchronisieren' : isLv ? 'Sinhronizēt tagad' : 'Sync Now',
     btnSwitchAccount: isDe ? 'Anderes Konto' : isLv ? 'Pārslēgt kontu' : 'Switch Account',
     btnSignOut: isDe ? 'Abmelden' : isLv ? 'Izrakstīties' : 'Log Out',

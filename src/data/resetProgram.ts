@@ -181,7 +181,7 @@ export const RESET_HEALTH_SAFETY_BOUNDARIES = {
       },
       {
         heading: 'Speicher & Freiwilligkeit',
-        text: 'Notizen, Check-ins und Reflexionen liegen im App-Stand. Ohne Anmeldung bleiben sie auf diesem Gerät. Nach der Anmeldung werden sie auf den Supabase-Server in der EU (Frankfurt) synchronisiert. Der private Brief wird in der App nicht gespeichert. Das Teilen in der Brotherhood bleibt freiwillig; die App schickt nichts von selbst an Skool.',
+        text: 'Du meldest dich mit Google oder mit einem Link per E-Mail an. Danach werden Notizen, Check-ins und Reflexionen mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. Der private Brief wird in der App nicht gespeichert. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen. Das Teilen in der Brotherhood bleibt freiwillig; die App schickt nichts von selbst an Skool.',
       },
     ],
   },
@@ -203,7 +203,7 @@ export const RESET_HEALTH_SAFETY_BOUNDARIES = {
       },
       {
         heading: 'Storage & voluntary sharing',
-        text: 'Notes, check-ins, and reflections live in the app state. Without an account they stay on this device. After you sign in they sync to the Supabase server in the EU (Frankfurt). The private letter is not saved in the app. Sharing in the Brotherhood stays voluntary; the app does not send anything to Skool on its own.',
+        text: 'You sign in with Google or with a link by email. After that, notes, check-ins, and reflections sync with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email. The private letter is not saved in the app. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API. Sharing in the Brotherhood stays voluntary; the app does not send anything to Skool on its own.',
       },
     ],
   },

@@ -118,10 +118,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     btnNext: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
     btnStart: isDe ? 'Reise beginnen' : isLv ? 'Sākt ceļojumu' : 'Begin Journey',
     guestBtn: isDe
-      ? 'Als Gast fortfahren — dein Stand bleibt auf diesem Gerät'
+      ? 'Du meldest dich mit Google oder mit einem Link per E-Mail an.'
       : isLv
-      ? 'Turpināt kā viesis — stāvoklis paliek šajā ierīcē'
-      : 'Continue as a guest — your state stays on this device',
+      ? 'Tu pieslēdzies ar Google vai ar saiti e-pastā.'
+      : 'You sign in with Google or with a link by email.',
   };
 
   const stationsMeta = [
@@ -1517,10 +1517,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                       </span>
                       <div className="text-[10px] text-stone-600 mt-0.5">
                         {isDe
-                          ? 'Dein Stand geht auf den Supabase-Server in der EU (Frankfurt), damit er auf deinen anderen Geräten da ist.'
+                          ? 'Dein Stand wird mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, und wird nie aus der Login-E-Mail abgeleitet.'
                           : isLv
-                          ? 'Tavs stāvoklis nonāk Supabase serverī ES (Frankfurte), lai tas būtu arī citās ierīcēs.'
-                          : 'Your state goes to the Supabase server in the EU (Frankfurt), so it is there on your other devices.'}
+                          ? 'Tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte). „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, un nekad nav atvasināta no pieteikšanās e-pasta.'
+                          : 'Your state syncs with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, and is never taken from your login email.'}
                       </div>
                     </div>
                     <Check className="w-4 h-4 text-[#2E4736]" />
@@ -1655,10 +1655,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
 
                     <div className="text-[10px] text-stone-500 text-center pt-0.5">
                       {isDe
-                        ? 'Ohne Account bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        ? 'Du meldest dich mit Google oder mit einem Link per E-Mail an. Danach wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen.'
                         : isLv
-                        ? 'Bez konta stāvoklis paliek šajā ierīcē. Ar Google vai e-pastu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
-                        : 'Without an account, your state stays on this device. With Google or email it syncs to the Supabase server in the EU (Frankfurt).'}
+                        ? 'Tu pieslēdzies ar Google vai ar saiti e-pastā. Pēc tam tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte). „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, glabāta atsevišķi un nekad nav atvasināta no pieteikšanās e-pasta. Impulss un pavadonis iet uz OpenRouter vai OpenAI, Whisper uz Groq vai OpenAI. Bez atslēgas impulss paliek ierīcē, un balss ievade var izmantot pārlūka Web Speech API.'
+                        : 'You sign in with Google or with a link by email. After that, your state syncs with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API.'}
                     </div>
                   </div>
                 )}

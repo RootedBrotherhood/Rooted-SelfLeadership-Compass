@@ -50,7 +50,7 @@ flowchart TD
   - Dreisprachig (`de`, `en`, `lv`).
   - **Reiter 1 (Zeitmodell & Gruppe):** Mo–Fr Taktung, freiwillige Check-ins (Text, Audio, Video; keine Pflicht zu intimen Details), Sa/So Prinzip, Pilot-Hinweis (Kickoff Sonntag).
   - **Reiter 2 (Standards & Plan):** Lasses Kernstandards (Meditation, 3 Morgenseiten, Fastenfenster, Clean Shield) vs. Erlaubnis für individuellen Plan.
-  - **Reiter 3 (Schutz & Gesundheit):** Kein eigenmächtiges Absetzen von Medikamenten, keine Heilsversprechen. Nichts geht von selbst an Skool. Ohne Anmeldung bleibt der Stand auf dem Gerät; mit Konto wird er nach Supabase (EU, Frankfurt) synchronisiert.
+  - **Reiter 3 (Schutz & Gesundheit):** Kein eigenmächtiges Absetzen von Medikamenten, keine Heilsversprechen. Nichts geht von selbst an Skool. Anmeldung mit Google oder E-Mail-Link, danach Sync mit Supabase (EU, Frankfurt). Die Checkbox „Schick mir Updates per Mail“ ist standardmäßig aus, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Anbieter: OpenRouter, OpenAI, Groq; ohne Schlüssel bleibt der Impuls auf dem Gerät, die Spracheingabe kann die Web Speech API nutzen.
 - **Kickoff & Migration ([`ResetKickoffModal.tsx`](../src/components/ResetKickoffModal.tsx) & [`resetKickoff.ts`](../src/utils/resetKickoff.ts)):**
   - Beim Start des Resets bleiben bestehende Gewohnheiten erhalten und werden nicht überschrieben.
   - Expliziter Bestätigungsschritt mit Sicherheits-Checkbox vor der Reset-Aktivierung.
@@ -68,7 +68,7 @@ flowchart TD
   - Interaktive Präsentation der Baummetapher vor der Zieldefinition.
 
 ### 2.3. Datenhaltung, Authentifizierung & Schnittstellen
-- **Gast-Modus & Local-First:** Vollständig funktional ohne Login.
+- **Anmeldung:** Google oder E-Mail-Link. Danach Sync mit Supabase (EU, Frankfurt). Kein Gastweg. Die Checkbox „Schick mir Updates per Mail“ ist standardmäßig aus und wird nie aus der Login-E-Mail abgeleitet.
 - **Supabase Cloud Sync:**
   - Synchronisation über `public.rooted_sync` via Upsert auf `user_id`.
   - Row Level Security (RLS) mit `auth.uid() = user_id`.
@@ -89,12 +89,12 @@ sequenceDiagram
     participant Local as localStorage
     participant Supa as Supabase Auth & DB
 
-    User->>App: Öffnet App (Gast-Modus)
+    User->>App: Öffnet die App und meldet sich an
     App->>Local: Rehydriert State (Habits, ResetDay, Identity)
     Local-->>App: Lokale Daten geladen
 
-    opt Optional: Login / Sign In
-        User->>App: Login via E-Mail / Magic Link / Google SSO
+    opt Anmeldung
+        User->>App: Anmeldung mit Google oder E-Mail-Link
         App->>Supa: Authenticate
         Supa-->>App: Session JWT (auth.uid)
         App->>Supa: Fetch Remote Backup (rooted_sync)
@@ -117,7 +117,7 @@ sequenceDiagram
 
 Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen folgende 4 Test-Blöcke (Smoke- & Edge-Case-Tests) auf der Live-URL durchgeführt werden:
 
-### Test-Block 1: Gast-Modus (Stand bleibt auf dem Gerät)
+### Test-Block 1: Anmeldung und Stand auf dem Server
 - [ ] **Szenario 1.1: Frischer Gast-Besuch**
   - App in Inkognito-Fenster aufrufen.
   - Onboarding durchlaufen (Englisch prüfen).
@@ -130,7 +130,7 @@ Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen fol
 
 ### Test-Block 2: Reset Kickoff & Regelsicherheit
 - [ ] **Szenario 2.1: Kickoff mit bestehenden Routinen**
-  - Als Gast 3 eigene Habits anlegen (z.B. "Lesen", "Sport", "Kaffee").
+  - Angemeldet 3 eigene Habits anlegen (z.B. "Lesen", "Sport", "Kaffee").
   - Auf der Heute-Seite auf *„Reset starten“* klicken.
   - Prüfen: Zeigt der Schritt an, dass die 3 bestehenden Gewohnheiten beim Start des Resets erhalten bleiben und nicht überschrieben werden?
   - Kickoff abschließen -> Prüfen: Sind die 3 alten Habits + die neuen Reset-Habits vorhanden? (Kein Überschreiben).

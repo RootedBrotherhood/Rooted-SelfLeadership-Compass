@@ -351,10 +351,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                     <span>
                       <strong>{isDe ? 'Keine automatischen Posts:' : isLv ? 'Nav automātisku ierakstu:' : 'No automatic posts:'}</strong>{' '}
                       {isDe
-                        ? 'Nichts wird von selbst an Skool geschickt. Ohne Anmeldung bleiben Notizen, Check-ins und Reflexionen auf diesem Gerät. Mit Konto wird der App-Stand auf den Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        ? 'Nichts wird von selbst an Skool geschickt. Du meldest dich mit Google oder mit einem Link per E-Mail an. Danach wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen.'
                         : isLv
-                        ? 'Nekas pats netiek sūtīts uz Skool. Bez konta piezīmes, dienas atzīmes un refleksijas paliek šajā ierīcē. Ar kontu lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
-                        : 'Nothing is sent to Skool on its own. Without an account, notes, check-ins, and reflections stay on this device. With an account, the app state syncs to the Supabase server in the EU (Frankfurt).'}
+                        ? 'Nekas pats netiek sūtīts uz Skool. Tu pieslēdzies ar Google vai ar saiti e-pastā. Pēc tam tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte). „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, glabāta atsevišķi un nekad nav atvasināta no pieteikšanās e-pasta. Impulss un pavadonis iet uz OpenRouter vai OpenAI, Whisper uz Groq vai OpenAI. Bez atslēgas impulss paliek ierīcē, un balss ievade var izmantot pārlūka Web Speech API.'
+                        : 'Nothing is sent to Skool on its own. You sign in with Google or with a link by email. After that, your state syncs with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-2">

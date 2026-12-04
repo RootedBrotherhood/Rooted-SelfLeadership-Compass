@@ -1,7 +1,7 @@
 # 🌱 Rooted — Self-Leadership Compass (Game of Life)
 
 > **A calm, grounded self-leadership companion.**  
-> Designed to align vision, identity, commitments, and daily action without the overwhelm, guilt, or maintenance overhead of conventional productivity apps. Your entries stay on the device until you sign in.
+> Designed to align vision, identity, commitments, and daily action without the overwhelm, guilt, or maintenance overhead of conventional productivity apps. You sign in with Google or an email link; then your entries sync.
 
 [![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -41,7 +41,7 @@ Every morning, Rooted helps answer four fundamental questions in under 2 minutes
 * **Recording $\neq$ Publishing:** Actions with distinct creative friction (e.g. recording a video vs. editing/publishing it) are strictly decoupled.
 * **Mini-Versions for Hard Days:** Low energy is honored, not punished. Choosing a defined "Mini-Version" (e.g. a 2-minute voice reflection, 1 sentence written, 5 minutes of breathing) is a conscious choice, logged honestly without fake full completion.
 * **Self-Care is Foundation, Not a Reward:** Time for oneself is an intentional priority, not something that must be earned only after exhaustion.
-* **Where your entries live:** Without an account, the app state stays in this browser (`localStorage`). After you sign in with Google or email, that state is synced to a Supabase server in the EU (Frankfurt) so it is available on your other devices. The state holds habits, goals, check-ins, reflections, commitments, vision and identity, the reset, notes, and any AI or Whisper key saved in settings. Chapter audiobook files are loaded separately from Supabase Storage; they are the chapters, not your entries. There is no in-app analytics or ad tracking. A JSON backup can be downloaded and restored from Settings. “Reset everything” clears the copy on this device only. The app has no control that deletes the server copy or the account. Signing out stops further sync and leaves the copy already stored on the server.
+* **Where your entries live:** You sign in with Google or with a link by email. After that, the app state syncs with Supabase in the EU (Frankfurt) so it is available on your other devices. The state holds habits, goals, check-ins, reflections, commitments, vision and identity, the reset, notes, and any AI or Whisper key saved in settings. “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from the login email. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API. Chapter audiobook files are loaded separately from Supabase Storage; they are the chapters, not your entries. There is no in-app analytics or ad tracking. A JSON backup can be downloaded and restored from Settings. “Reset everything” clears the copy on this device only. The app has no control that deletes the server copy or the account. Signing out stops further sync and leaves the copy already stored on the server.
 
 ---
 

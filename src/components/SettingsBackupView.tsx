@@ -747,10 +747,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             <div className="flex items-center justify-between">
               <span className="text-[10px] text-[#7C8B80]">
                 {isEn
-                  ? 'The letter itself is not saved in the app. The sentence for the circle is part of your state: on this device until you sign in, then on the Supabase server.'
+                  ? 'The letter itself is not saved in the app. The sentence for the circle is part of your state and, after you sign in with Google or an email link, syncs with Supabase in the EU (Frankfurt).'
                   : isLv
-                  ? 'Pati vēstule lietotnē netiek saglabāta. Teikums lokam ir daļa no stāvokļa: šajā ierīcē, līdz pieslēdzies, pēc tam Supabase serverī.'
-                  : 'Der Brief selbst wird in der App nicht gespeichert. Der Satz für den Kreis gehört zum Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'}
+                  ? 'Pati vēstule lietotnē netiek saglabāta. Teikums lokam ir daļa no stāvokļa un pēc pieteikšanās ar Google vai e-pasta saiti tiek sinhronizēts ar Supabase ES (Frankfurte).'
+                  : 'Der Brief selbst wird in der App nicht gespeichert. Der Satz für den Kreis gehört zum Stand und wird nach der Anmeldung mit Google oder einem E-Mail-Link mit Supabase in der EU (Frankfurt) synchronisiert.'}
               </span>
               <button
                 type="button"
@@ -1059,10 +1059,10 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
             />
             <p className="text-[11px] text-[#7C8B80] mt-1">
               {isEn
-                ? 'This key and the Whisper key live in the app state on this device. Without an account they stay here. After you sign in, the whole state — including these keys — syncs to the Supabase server. When you use the companion or Whisper, the key is sent to the provider you chose.'
+                ? 'This key and the Whisper key are part of the app state. After you sign in with Google or an email link, the state — including these keys — syncs with Supabase in the EU (Frankfurt). The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API.'
                 : isLv
-                ? 'Šī atslēga un Whisper atslēga ir lietotnes stāvoklī šajā ierīcē. Bez konta tās paliek šeit. Pēc pieteikšanās viss stāvoklis, ieskaitot atslēgas, tiek sinhronizēts ar Supabase serveri. Lietojot pavadoni vai Whisper, atslēga aiziet pie izvēlētā sniedzēja.'
-                : 'Dieser Schlüssel und der Whisper-Schlüssel liegen im App-Stand auf diesem Gerät. Ohne Anmeldung bleiben sie hier. Nach der Anmeldung wird der ganze Stand — einschließlich der Schlüssel — zum Supabase-Server synchronisiert. Beim Nutzen der KI oder von Whisper geht der Schlüssel an den Anbieter, den du gewählt hast.'}
+                ? 'Šī atslēga un Whisper atslēga ir daļa no lietotnes stāvokļa. Pēc pieteikšanās ar Google vai e-pasta saiti stāvoklis, ieskaitot atslēgas, tiek sinhronizēts ar Supabase ES (Frankfurte). Impulss un pavadonis iet uz OpenRouter vai OpenAI, Whisper uz Groq vai OpenAI. Bez atslēgas impulss paliek ierīcē, un balss ievade var izmantot pārlūka Web Speech API.'
+                : 'Dieser Schlüssel und der Whisper-Schlüssel gehören zum App-Stand. Nach der Anmeldung mit Google oder einem E-Mail-Link wird der Stand, einschließlich der Schlüssel, mit Supabase in der EU (Frankfurt) synchronisiert. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen.'}
             </p>
           </div>
 
@@ -1159,11 +1159,11 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
 
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn ? (
-            <>Without an account, your state stays on this device. With an account (Google or email) it is sent to the Supabase server in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, and your notes. An AI or Whisper key saved in settings is part of this state. You can turn automatic sync off here.</>
+            <>You sign in with Google or with a link by email. After that, your state syncs with Supabase in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, notes, and an AI or Whisper key saved here. “Send me updates by email” is its own checkbox, off by default, stored separately, and never taken from your login email. The impulse and the coach go to OpenRouter or OpenAI; Whisper goes to Groq or OpenAI. Without a key, the impulse stays on the device, and voice input can use the browser’s Web Speech API. You can turn automatic sync off here.</>
           ) : isLv ? (
-            <>Bez konta stāvoklis paliek šajā ierīcē. Ar kontu (Google vai e-pasts) tas tiek sūtīts uz Supabase serveri ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets un piezīmes. Iestatījumos saglabāta AI vai Whisper atslēga ir daļa no šī stāvokļa. Automātisko sinhronizāciju vari šeit izslēgt.</>
+            <>Tu pieslēdzies ar Google vai ar saiti e-pastā. Pēc tam tavs stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets, piezīmes un šeit saglabāta AI vai Whisper atslēga. „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, glabāta atsevišķi un nekad nav atvasināta no pieteikšanās e-pasta. Impulss un pavadonis iet uz OpenRouter vai OpenAI, Whisper uz Groq vai OpenAI. Bez atslēgas impulss paliek ierīcē, un balss ievade var izmantot pārlūka Web Speech API. Automātisko sinhronizāciju vari šeit izslēgt.</>
           ) : (
-            <>Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto (Google oder E-Mail) wird er auf den Supabase-Server in der EU (Frankfurt) übertragen, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset und deine Notizen. Ein KI- oder Whisper-Schlüssel aus den Einstellungen gehört zu diesem Stand. Die automatische Übertragung kannst du hier ausstellen.</>
+            <>Du meldest dich mit Google oder mit einem Link per E-Mail an. Danach wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset, deine Notizen und ein KI- oder Whisper-Schlüssel aus diesen Einstellungen. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen. Die automatische Übertragung kannst du hier ausstellen.</>
           )}
         </p>
 
@@ -1182,8 +1182,8 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 </div>
                 <div className="text-[11px] text-[#556358]">
                   {state.supabaseSettings?.userEmail
-                    ? isEn ? 'Your state is stored with this account on the Supabase server in the EU (Frankfurt).' : isLv ? 'Tavs stāvoklis tiek glabāts ar šo kontu Supabase serverī ES (Frankfurte).' : 'Dein Stand liegt mit diesem Konto auf dem Supabase-Server in der EU (Frankfurt).'
-                    : isEn ? 'Sign in with Google or email when you want this device and your others to share the same state.' : isLv ? 'Pieslēdzies ar Google vai e-pastu, ja vēlies, lai šī un citas ierīces dala vienu stāvokli.' : 'Melde dich mit Google oder E-Mail an, wenn dieses Gerät und deine anderen denselben Stand teilen sollen.'}
+                    ? isEn ? 'Signed in with Google or an email link, your state syncs with Supabase in the EU (Frankfurt). “Send me updates by email” is its own checkbox, off by default, and is never taken from your login email.' : isLv ? 'Pēc pieteikšanās ar Google vai e-pasta saiti stāvoklis tiek sinhronizēts ar Supabase ES (Frankfurte). „Sūti man jaunumus pa e-pastu“ ir atsevišķa atzīme, pēc noklusējuma izslēgta, un nekad nav atvasināta no pieteikšanās e-pasta.' : 'Nach der Anmeldung mit Google oder einem E-Mail-Link wird dein Stand mit Supabase in der EU (Frankfurt) synchronisiert. „Schick mir Updates per Mail“ ist ein eigener Haken, standardmäßig nicht gesetzt, und wird nie aus der Login-E-Mail abgeleitet.'
+                    : isEn ? 'Sign in with Google or an email link. After that, this device and your others share the same state.' : isLv ? 'Pieslēdzies ar Google vai e-pasta saiti. Pēc tam šī un citas ierīces dala vienu stāvokli.' : 'Melde dich mit Google oder einem E-Mail-Link an. Danach teilen sich dieses Gerät und deine anderen denselben Stand.'}
                 </div>
               </div>
             </div>
@@ -1347,16 +1347,16 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-[#556358]">
-                      {isEn ? 'Manual Guest Sync Key (Alternative without account)' : 'Manueller Gast-Sync-Schlüssel (Alternative ohne Account)'}
+                      {isEn ? 'Sync key (developer)' : 'Sync-Schlüssel (Entwicklung)'}
                     </label>
                     <button
                       type="button"
                       onClick={() => setSupabaseSyncKey(generateRandomSyncKey())}
                       className="text-[10px] text-[#2E4736] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                      title={isEn ? 'Generate new random guest ID' : 'Neue zufällige Gast-ID erstellen'}
+                      title={isEn ? 'Generate a new sync key' : isLv ? 'Ģenerēt jaunu sinhronizācijas atslēgu' : 'Neuen Sync-Schlüssel erzeugen'}
                     >
                       <Sparkles className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isEn ? 'Roll new Guest ID' : 'Neue Gast-ID würfeln'}</span>
+                      <span>{isEn ? 'New sync key' : isLv ? 'Jauna atslēga' : 'Neuer Schlüssel'}</span>
                     </button>
                   </div>
                   <input
@@ -1553,7 +1553,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   For a single appointment you can save an <strong>.ics file</strong> and bring it into Apple or Google Calendar yourself.
                 </p>
                 <p>
-                  If you connect Google Calendar, the app reads the events you fetch into your timeline. It does not quietly change your Google Calendar in return. Appointments kept in Rooted follow the same path as the rest of your state: on this device until you sign in, then on the Supabase server.
+                  If you connect Google Calendar, the app reads the events you fetch into your timeline. It does not quietly change your Google Calendar in return. Appointments kept in Rooted are part of the state and, after you sign in with Google or an email link, sync with Supabase in the EU (Frankfurt).
                 </p>
               </>
             ) : isLv ? (
@@ -1562,7 +1562,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   Atsevišķam notikumam vari saglabāt <strong>.ics failu</strong> un pats to ienest Apple vai Google kalendārā.
                 </p>
                 <p>
-                  Ja savieno Google Calendar, lietotne nolasa notikumus, kurus tu pieprasi, tavā laika joslā. Tā klusi nemaina tavu Google kalendāru pretī. Notikumi Rooted iet pa to pašu ceļu kā pārējais stāvoklis: šajā ierīcē, līdz pieslēdzies, pēc tam Supabase serverī.
+                  Ja savieno Google Calendar, lietotne nolasa notikumus, kurus tu pieprasi, tavā laika joslā. Tā klusi nemaina tavu Google kalendāru pretī. Notikumi Rooted ir daļa no stāvokļa un pēc pieteikšanās ar Google vai e-pasta saiti tiek sinhronizēti ar Supabase ES (Frankfurte).
                 </p>
               </>
             ) : (
@@ -1571,7 +1571,7 @@ WITH CHECK (id = auth.uid()::text OR id = ('user_' || auth.uid()::text));`;
                   Für einen einzelnen Termin kannst du eine <strong>.ics-Datei</strong> speichern und sie selbst in den Apple- oder Google-Kalender übernehmen.
                 </p>
                 <p>
-                  Wenn du Google Kalender verbindest, liest die App die Termine, die du abrufst, in deine Timeline. Sie verändert deinen Google-Kalender nicht still im Gegenzug. Termine in Rooted folgen demselben Weg wie der übrige Stand: auf diesem Gerät, bis du dich anmeldest, danach auf dem Supabase-Server.
+                  Wenn du Google Kalender verbindest, liest die App die Termine, die du abrufst, in deine Timeline. Sie verändert deinen Google-Kalender nicht still im Gegenzug. Termine in Rooted gehören zum Stand und werden nach der Anmeldung mit Google oder einem E-Mail-Link mit Supabase in der EU (Frankfurt) synchronisiert.
                 </p>
               </>
             )}
