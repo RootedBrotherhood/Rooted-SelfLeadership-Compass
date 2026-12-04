@@ -69,6 +69,7 @@ import {
   toggleHabitMiniOnDate,
 } from './utils/habitSteps';
 import { calculateSkillTree } from './utils/skillTree';
+import { clearAiConsentFromState } from './utils/aiConsent';
 import { TreeIdentityView } from './components/TreeIdentityView';
 import { HabitsView } from './components/HabitsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
@@ -670,6 +671,10 @@ export const App: React.FC = () => {
 
   const handleUpdateAiSettings = (aiSettings: AiSettings) => {
     setState((prev) => ({ ...prev, aiSettings }));
+  };
+
+  const handleRevokeAiConsent = () => {
+    setState((prev) => clearAiConsentFromState(prev));
   };
 
   const handleUpdateChatMessages = (chatMessages: ChatMessage[]) => {
@@ -2373,6 +2378,7 @@ export const App: React.FC = () => {
               onRestoreState={handleRestoreState}
               onUpdateLanguage={handleUpdateLanguage}
               onUpdateAiSettings={handleUpdateAiSettings}
+              onRevokeAiConsent={handleRevokeAiConsent}
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}

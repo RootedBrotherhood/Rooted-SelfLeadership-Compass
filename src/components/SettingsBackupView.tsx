@@ -35,7 +35,7 @@ import {
   deleteSupabaseUserAccount,
   mergeDownloadedStatePreservingLocalSecrets,
 } from '../utils/supabaseClient';
-import { setAiProviderConsent } from './DailyCheckInCard';
+import { setAiProviderConsent } from '../utils/aiConsent';
 import { getLocalDateString } from '../utils/date';
 import rootedSyncSchemaSql from '../../supabase/schema.sql?raw';
 import {
@@ -74,6 +74,7 @@ interface SettingsBackupViewProps {
   onRestoreState: (newState: RootedState) => void;
   onUpdateLanguage: (language: Language) => void;
   onUpdateAiSettings?: (aiSettings: AiSettings) => void;
+  onRevokeAiConsent: () => void;
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
@@ -88,6 +89,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onRestoreState,
   onUpdateLanguage,
   onUpdateAiSettings,
+  onRevokeAiConsent,
   onUpdateGoogleCalendar,
   onUpdateSupabaseSettings,
   onImportItems,
@@ -326,11 +328,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     } catch {
       // Ignore storage errors
     }
-    onUpdateAiSettings?.({
-      ...state.aiSettings,
-      provider: aiProvider,
-      consentGivenProvider: undefined,
-    });
+    onRevokeAiConsent();
     setAiConsentRevokedNotice(true);
     setTimeout(() => setAiConsentRevokedNotice(false), 3000);
   };
