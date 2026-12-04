@@ -243,13 +243,15 @@ export function stripSecretsForCloudSync(state: RootedState): RootedState {
       ...(state.aiSettings || { provider: 'openrouter' }),
       apiKey: '',
       whisperApiKey: '',
+      consentGivenProvider: undefined,
     },
+    aiConsent: undefined,
   };
 }
 
 /**
- * Bewahrt beim Herunterladen eines Cloud-Standes die lokalen API-Schlüssel
- * (`apiKey`, `whisperApiKey`, `consentGivenProvider`) auf diesem Gerät (#38).
+ * Bewahrt beim Herunterladen eines Cloud-Standes lokale API-Schlüssel und
+ * Anbietereinwilligungen auf diesem Gerät (#35, #38).
  */
 export function mergeDownloadedStatePreservingLocalSecrets(
   remoteState: RootedState,
@@ -263,13 +265,9 @@ export function mergeDownloadedStatePreservingLocalSecrets(
       ...remoteAi,
       apiKey: localAi?.apiKey || remoteAi.apiKey || '',
       whisperApiKey: localAi?.whisperApiKey || remoteAi.whisperApiKey || '',
-      ...(localAi?.consentGivenProvider
-        ? { consentGivenProvider: localAi.consentGivenProvider }
-        : {}),
+      consentGivenProvider: localAi?.consentGivenProvider,
     },
-    ...(localState?.aiConsent && !remoteState?.aiConsent
-      ? { aiConsent: localState.aiConsent }
-      : {}),
+    aiConsent: localState?.aiConsent,
   };
 }
 
