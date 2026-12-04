@@ -25,6 +25,7 @@ import {
   FileText,
   Target,
   BookmarkCheck,
+  PlayCircle,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
@@ -40,6 +41,7 @@ interface ResetDayCardProps {
   onOpenGuide?: () => void;
   onOpenGuidelines?: () => void;
   onOpenTour?: () => void;
+  onOpenResetVideo?: (day: number) => void;
 }
 
 export const ResetDayCard: React.FC<ResetDayCardProps> = ({
@@ -53,6 +55,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenGuide,
   onOpenGuidelines,
   onOpenTour,
+  onOpenResetVideo,
 }) => {
   const isDe = language === 'de';
   const isLv = language === 'lv';
@@ -956,7 +959,27 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {currentDayNum >= 1 && currentDayNum <= 10 && onOpenResetVideo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    onOpenResetVideo(currentDayNum);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                >
+                  <PlayCircle className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>
+                    {isDe
+                      ? `Tages-Video in der Lernwelt öffnen (Tag ${currentDayNum})`
+                      : isLv
+                      ? `Atvērt dienas video Mācību pasaulē (${currentDayNum}. diena)`
+                      : `Open Daily Video in Learning World (Day ${currentDayNum})`}
+                  </span>
+                </button>
+              )}
+
               {officialSkoolUrl ? (
                 <button
                   type="button"

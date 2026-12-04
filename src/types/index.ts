@@ -282,9 +282,12 @@ export interface RootedState {
   customSkills?: SkillNode[];
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
   bookProgress?: Record<string, import('./book').ReadingProgress>; // Fortschritt im Buch & Quests
+  lernwelt?: import('./lernwelt').LernweltUserState; // Lernwelt: Lektionen, Themen-Regal & Reset-Videos
   seenGuides?: Record<string, boolean>; // Status der seitenbezogenen Willkommens-Touren (today, reset, habits, goals, tree, book)
   shadowPatterns?: ShadowPattern[];
   shadowObservations?: ShadowObservation[];
 }
 
 export * from './book';
+export * from './lernwelt';
+

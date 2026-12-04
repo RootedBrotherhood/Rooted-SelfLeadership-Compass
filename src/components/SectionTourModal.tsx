@@ -421,55 +421,59 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
       case 'book':
         return {
           icon: BookOpen,
-          badge: isDe ? 'Buch & Hörbuch' : isLv ? 'Grāmata & Audio' : 'Book & Audiobook',
-          title: isDe ? 'Die vergessene Beziehung' : isLv ? 'Aizmirstās attiecības' : 'The Forgotten Relationship',
+          badge: isDe ? 'Lernwelt · Pfad, Wiki & Buch' : isLv ? 'Mācību pasaule' : 'Learning World · Path, Wiki & Book',
+          title: isDe ? 'Willkommen in der Lernwelt' : isLv ? 'Laipni lūdzam Mācību pasaulē' : 'Welcome to the Learning World',
           subtitle: isDe
-            ? 'Das Handbuch zur Selbstführung von Lasse Laube – als Essenz, Volltext und Audio.'
+            ? '3–8-Minuten-Lektionen & Pilot Meditation, frei zugängliches Wiki & Glossar mit deinem Regal, Reset-Videos (Tag 1–10) sowie Buch & Hörbuch.'
             : isLv
-            ? 'Lases Laubes pašvadības rokasgrāmata — kopsavilkums, pilns teksts un audio.'
-            : 'The self-leadership companion by Lasse Laube — in essence, full chapter, and audio.',
-          philosophyTitle: isDe ? 'Essenz oder Vertiefung – du entscheidest' : isLv ? 'Būtība vai pilns teksts' : 'Essence or In-Depth – You Decide',
+            ? 'Lektiju ceļš un meditācija, brīvi pieejama vikipēdija un glosārijs ar tavu plauktu, 1.–10. dienas Reset video un grāmata ar audio.'
+            : '3–8 min lessons & Pilot Meditation, freely accessible Wiki & Glossary with your personal shelf, Reset Videos (Days 1–10), plus Book & Audiobook.',
+          philosophyTitle: isDe
+            ? 'Lernen durch Erleben – frei zugänglich & ohne Verlustmechanik'
+            : isLv
+            ? 'Mācīšanās caur pieredzi — brīvi pieejama'
+            : 'Learning Through Experience – Freely Accessible & Loss-Free',
           philosophyText: isDe
-            ? 'Unter dem Kapitelkopf kannst du jederzeit umschalten: Wähle „Essenz / Kompakt“ für die Kern-Erkenntnis und 1 machbaren Mikroschritt in 2 Minuten, oder „Vollständiges Kapitel“ für die tiefe Lektüre mit Quests und Hörbuch-Synthese.'
+            ? 'In der Lernwelt findest du vier vernetzte Zugänge: 1) Den Lektionspfad mit unserem Pilot „Meditation, Atmung & Nervensystem“ (in 4 ruhigen Karten samt Übungstimer & Wenn-Dann-Alltagsbrücke), 2) Das frei zugängliche Wiki & Glossar mit deinem persönlichen Sammel-Regal („In deinem Regal“), 3) Die begleitenden Reset-Videos für Tag 1–10 und 4) Das vollständige Buch & Hörbuch „Die vergessene Beziehung“.'
             : isLv
-            ? 'Zem virsraksta vari pārslēgt: "Kopsavilkums" ātrai izpratnei un 1 solim, vai "Pilna nodaļa" dziļai lasīšanai un audio.'
-            : 'Switch anytime under the chapter title: choose "Essence" for key takeaways and 1 doable micro-step in 2 minutes, or "Full Chapter" for in-depth immersion with quests and voice playback.',
-          workflowTitle: isDe ? 'Wie du das Buch nutzt' : isLv ? 'Kā lietot grāmatu' : 'How to Use the Book',
+            ? 'Mācību pasaulē atradīsi četrus savienotus ceļus: lektiju ceļu ar meditācijas pilotu, brīvi pieejamu vikipēdiju un glosāriju ar tavu plauktu, 1.–10. dienas Reset video un pilnu grāmatu ar audiogrāmatu.'
+            : 'In the Learning World you have four connected paths: 1) The Lesson Path with our Pilot "Meditation, Breath & Nervous System" (4 calm cards with practice timer & When-Then daily bridge), 2) The freely accessible Wiki & Glossary with your personal shelf ("On your shelf"), 3) Reset Videos for Days 1–10, and 4) The complete Book & Audiobook.',
+          workflowTitle: isDe ? 'Die 4 Säulen der Lernwelt' : isLv ? '4 Mācību pasaules pīlāri' : 'The 4 Pillars of the Learning World',
           workflowPoints: isDe
             ? [
                 {
-                  label: '1. Essenz für den Alltag:',
-                  desc: 'Ideal am Morgen: Lies die Kern-Erkenntnis und übernimm den Mikroschritt mit 1 Klick als Tagespraxis.',
+                  label: '1. Lektionspfad & Pilot Meditation (3–8 Min.):',
+                  desc: 'Erkunde kompakte 4-Karten-Lektionen (Alltagseinstieg, Kernlehre, geführte Praxis mit Timer & Wenn-Dann-Übernahme für Heute oder als Routine).',
                 },
                 {
-                  label: '2. Volltext & Hörbuch am Abend:',
-                  desc: 'Nimm dir 15 Minuten Zeit, lausche der Sprachausgabe oder lies in Ruhe mit anpassbarer Schrift.',
+                  label: '2. Frei zugängliches Wiki & Glossar + Sammel-Regal:',
+                  desc: 'Alle Artikel und Begriffe sind jederzeit offen nachschlagbar (Answer-first). Erkundete Themen landen dauerhaft in deinem persönlichen Regal.',
                 },
                 {
-                  label: '3. Kapitel-Quests:',
-                  desc: 'Schließe am Ende jedes Kapitels die Aktion ab, um das Gelernte sofort im echten Leben zu verankern.',
+                  label: '3. Reset-Videos (Tag 1–10) & Buch / Hörbuch:',
+                  desc: 'Schau das begleitende Tages-Video zum 10-Tage-Reset oder lies und höre die Buchkapitel – mit direkter Brücke zwischen Kapitel, Lektion und Lexikon.',
                 },
               ]
             : [
                 {
-                  label: '1. Essence for daily life:',
-                  desc: 'Perfect in the morning: read the core insight and adopt the micro-step into today’s focus.',
+                  label: '1. Lesson Path & Pilot Meditation (3–8 min):',
+                  desc: 'Explore compact 4-card lessons (everyday entry, core teaching, guided practice with timer & When-Then bridge to Today or Routines).',
                 },
                 {
-                  label: '2. Full text & Audio in the evening:',
-                  desc: 'Take 15 minutes, listen to the narrated voice, or read with calm typography.',
+                  label: '2. Open Wiki & Glossary + Personal Shelf:',
+                  desc: 'Every article and term is freely accessible anytime (Answer-first). Explored topics stay permanently on your personal shelf.',
                 },
                 {
-                  label: '3. Chapter Quests:',
-                  desc: 'Complete the reflection or habit draft at the bottom of each chapter to embody the insight.',
+                  label: '3. Reset Videos (Days 1–10) & Book / Audiobook:',
+                  desc: 'Watch the daily companion videos for the 10-Day Reset or read and listen to book chapters — seamlessly linked with lessons and wiki topics.',
                 },
               ],
-          actionTitle: isDe ? 'Deine Lese-Präferenz' : isLv ? 'Tava lasīšanas izvēle' : 'Your Reading Preference',
+          actionTitle: isDe ? 'Deine Lese-Präferenz für das Buch' : isLv ? 'Tava lasīšanas izvēle' : 'Your Reading Preference for the Book',
           actionPrompt: isDe
-            ? 'Wie möchtest du Kapitel standardmäßig öffnen?'
+            ? 'Wie möchtest du Buchkapitel im Reader standardmäßig öffnen?'
             : isLv
             ? 'Kā tu vēlētos atvērt nodaļas pēc noklusējuma?'
-            : 'How would you prefer to open chapters by default?',
+            : 'How would you prefer to open book chapters in the reader by default?',
         };
     }
   };

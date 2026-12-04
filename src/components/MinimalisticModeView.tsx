@@ -93,6 +93,9 @@ interface MinimalisticModeViewProps {
     commitments: Commitment[]
   ) => void;
   onOpenTour?: (section: 'today' | 'reset') => void;
+  onOpenResetVideo?: (day: number) => void;
+  onOpenTodayLernweltImpulse?: () => void;
+  onToggleDismissTodayHint?: (dismissed: boolean) => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -117,6 +120,9 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenSettings,
   onKickoffReset,
   onOpenTour,
+  onOpenResetVideo,
+  onOpenTodayLernweltImpulse,
+  onToggleDismissTodayHint,
 }) => {
   const lang = state.language || 'de';
   const t = getT(lang);
@@ -790,18 +796,19 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             {state.resetSettings?.enabled ? (
               <ResetDayCard
                 resetSettings={state.resetSettings}
-            language={state.language}
-            onUpdateResetSettings={onUpdateResetSettings || (() => {})}
-            onSetKeyStep={onSaveCheckInKeyStep}
-            onOpenSettings={onOpenSettings}
-            onOpenKickoff={() => setIsKickoffModalOpen(true)}
-            onOpenGuide={() => setIsWorkflowGuideOpen(true)}
-            onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
-            onOpenTour={() => onOpenTour?.('reset')}
-            onSwitchToFreeMode={() =>
-              onUpdateResetSettings?.({ enabled: false })
-            }
-          />
+                language={state.language}
+                onUpdateResetSettings={onUpdateResetSettings || (() => {})}
+                onSetKeyStep={onSaveCheckInKeyStep}
+                onOpenSettings={onOpenSettings}
+                onOpenKickoff={() => setIsKickoffModalOpen(true)}
+                onOpenGuide={() => setIsWorkflowGuideOpen(true)}
+                onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
+                onOpenTour={() => onOpenTour?.('reset')}
+                onOpenResetVideo={onOpenResetVideo}
+                onSwitchToFreeMode={() =>
+                  onUpdateResetSettings?.({ enabled: false })
+                }
+              />
       ) : (
         <div className="rooted-card-premium p-4 bg-gradient-to-r from-[#FAF7F2] to-[#EAF0EB] border border-[#BFD4C3]/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
@@ -1836,6 +1843,81 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </p>
         </div>
       </div>
+
+      {/* 7b. DISMISSIBLE TODAY LERNWELT IMPULSE (Issue #30 — always at the bottom, never before check-in) */}
+      {onOpenTodayLernweltImpulse && (
+        state.lernwelt?.dismissedTodayHint ? (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap();
+                onToggleDismissTodayHint?.(false);
+              }}
+              className="text-[11px] font-medium text-[#556358] hover:text-[#2E4736] underline underline-offset-2 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>
+                {isEn
+                  ? 'Show Learning World impulse again'
+                  : isLv
+                  ? 'Atkal rādīt Mācību pasaules impulsu'
+                  : 'Lernwelt-Impuls wieder einblenden'}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8]/85 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-[#EAF0EB] text-[#2E4736] shrink-0 mt-0.5">
+                <BookOpen className="w-4 h-4 text-[#2E4736]" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[#1C261F]">
+                  {isEn
+                    ? 'Next Impulse in Learning World: Pilot Meditation & Breath (4 min)'
+                    : isLv
+                    ? 'Nākamais impulss Mācību pasaulē: Meditācija un elpošana (4 min)'
+                    : 'Nächster Impuls in der Lernwelt: Pilot Meditation & Atmung (4 Min.)'}
+                </p>
+                <p className="text-[11px] text-[#556358] leading-relaxed">
+                  {isEn
+                    ? 'Optional 4-card lesson with guided practice timer and gentle When-Then daily bridge.'
+                    : isLv
+                    ? 'Neobligāta 4 kāršu nodarbība ar prakses taimeri un ikdienas tiltu.'
+                    : 'Freiwillige 4-Karten-Lektion mit Übungstimer und sanfter Wenn-Dann-Alltagsbrücke.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  onOpenTodayLernweltImpulse();
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              >
+                <span>{isEn ? 'Open lesson' : isLv ? 'Atvērt nodarbību' : 'Lektion öffnen'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              {onToggleDismissTodayHint && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticTap();
+                    onToggleDismissTodayHint(true);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg text-[11px] text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+                >
+                  {isEn ? 'Dismiss' : isLv ? 'Paslēpt' : 'Ausblenden'}
+                </button>
+              )}
+            </div>
+          </div>
+        )
+      )}
 
       {/* 8. RESET KICKOFF MODAL */}
       <ResetKickoffModal

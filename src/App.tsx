@@ -18,10 +18,14 @@ import {
   ResetSettings,
   ShadowPattern,
   ShadowObservation,
+  LernweltLesson,
+  ChapterWorld,
 } from './types';
 import { BookChapter, ReadingProgress } from './types/book';
 import { BOOK_CHAPTERS, getNextChapter, getPrevChapter } from './data/bookChapters';
 import { BookReaderView } from './components/BookReaderView';
+import { LernweltView } from './components/LernweltView';
+import { LernweltLessonPlayerModal } from './components/LernweltLessonPlayerModal';
 import { AudiobookPlayer } from './components/AudiobookPlayer';
 import { WebSpeechNarrator } from './services/elevenlabs';
 import { isFeatureEnabled } from './config/features';
@@ -30,7 +34,22 @@ import {
   saveRootedState,
   SAMPLE_GOALS,
   DEFAULT_RESET_SETTINGS,
+  DEFAULT_LERNWELT_STATE,
 } from './utils/storage';
+import {
+  markLessonCompleted,
+  collectTopic,
+  recordLessonChallengeAdoption,
+  logExperimentPracticeDate,
+  updateVideoLessonProgress,
+} from './utils/lernweltProgress';
+import {
+  CHAPTER_WORLDS,
+  KNOWLEDGE_TOPICS,
+  PILOT_MEDITATION_WORLD_ID,
+  getChapterWorldById,
+  getChapterWorldBySourceChapterId,
+} from './data/lernweltCatalog';
 import {
   uploadStateToSupabase,
   signOutSupabase,
@@ -79,6 +98,7 @@ import {
   Repeat,
   Sun,
   Moon,
+  ArrowLeft,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -89,6 +109,16 @@ export const App: React.FC = () => {
   >('today');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
+
+  // Lernwelt Navigation & Lesson Player Modal State (Issues #23–#32)
+  const [lernweltDisplayMode, setLernweltDisplayMode] = useState<'lernwelt' | 'bookReader'>('lernwelt');
+  const [lernweltSubView, setLernweltSubView] = useState<'path' | 'lexikon' | 'videos'>('path');
+  const [lernweltInitialTopicId, setLernweltInitialTopicId] = useState<string | null>(null);
+  const [lernweltInitialVideoDay, setLernweltInitialVideoDay] = useState<number | null>(null);
+  const [activeLessonModal, setActiveLessonModal] = useState<{
+    lesson: LernweltLesson;
+    world?: ChapterWorld;
+  } | null>(null);
 
   // Global Audiobook Player State
   const [currentPlayingChapter, setCurrentPlayingChapter] = useState<BookChapter | null>(null);
@@ -950,7 +980,253 @@ export const App: React.FC = () => {
     if (state.appMode === 'minimal') {
       handleToggleAppMode('dashboard');
     }
+    setLernweltDisplayMode('bookReader');
     setActiveTab('book');
+  };
+
+  // --- Lernwelt End-to-End Callbacks (Issues #23–#32) ---
+  const handleOpenLessonModal = (lesson: LernweltLesson, world?: ChapterWorld) => {
+    const resolvedWorld = world || getChapterWorldById(lesson.worldId);
+    setActiveLessonModal({ lesson, world: resolvedWorld });
+    setState((prev) => ({
+      ...prev,
+      lernwelt: {
+        ...(prev.lernwelt || DEFAULT_LERNWELT_STATE),
+        lastActiveWorldId: resolvedWorld?.id || lesson.worldId,
+        lastActiveLessonId: lesson.id,
+      },
+    }));
+  };
+
+  const handleOpenChapterLesson = (chapterId: string) => {
+    const world =
+      getChapterWorldBySourceChapterId(chapterId) ||
+      getChapterWorldById(PILOT_MEDITATION_WORLD_ID) ||
+      CHAPTER_WORLDS[0];
+    if (!world || world.lessons.length === 0) return;
+    const progressMap = state.lernwelt?.lessonProgress || {};
+    const nextLesson =
+      world.lessons.find((l) => !progressMap[l.id]?.isCompleted) || world.lessons[0];
+    handleOpenLessonModal(nextLesson, world);
+  };
+
+  const handleOpenChapterLexikon = (chapterId: string) => {
+    const matchingTopic = KNOWLEDGE_TOPICS.find((t) => t.sourceChapterId === chapterId);
+    setLernweltInitialTopicId(matchingTopic ? matchingTopic.id : null);
+    setLernweltSubView('lexikon');
+    setLernweltDisplayMode('lernwelt');
+    setActiveTab('book');
+  };
+
+  const handleOpenResetVideo = (day: number) => {
+    setLernweltInitialVideoDay(day);
+    setLernweltSubView('videos');
+    setLernweltDisplayMode('lernwelt');
+    setActiveTab('book');
+  };
+
+  const handleOpenTodayLernweltImpulse = () => {
+    const pilotWorld =
+      getChapterWorldById(PILOT_MEDITATION_WORLD_ID) || CHAPTER_WORLDS[0];
+    if (!pilotWorld || pilotWorld.lessons.length === 0) return;
+    const progressMap = state.lernwelt?.lessonProgress || {};
+    const nextLesson =
+      pilotWorld.lessons.find((l) => !progressMap[l.id]?.isCompleted) ||
+      pilotWorld.lessons[0];
+    handleOpenLessonModal(nextLesson, pilotWorld);
+  };
+
+  const handleToggleDismissTodayHint = (dismissed: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      lernwelt: {
+        ...(prev.lernwelt || DEFAULT_LERNWELT_STATE),
+        dismissedTodayHint: dismissed,
+      },
+    }));
+  };
+
+  const handleSaveLessonAudioPosition = (lessonId: string, seconds: number) => {
+    setState((prev) => {
+      const base = prev.lernwelt || DEFAULT_LERNWELT_STATE;
+      const existing = base.lessonProgress?.[lessonId];
+      return {
+        ...prev,
+        lernwelt: {
+          ...base,
+          lessonProgress: {
+            ...(base.lessonProgress || {}),
+            [lessonId]: {
+              ...existing,
+              lessonId,
+              isCompleted: existing?.isCompleted ?? false,
+              lastAudioPositionSeconds: Math.max(0, Math.round(seconds)),
+            },
+          },
+        },
+      };
+    });
+  };
+
+  const handleCompleteLesson = (lesson: LernweltLesson, resonanceNote?: string) => {
+    setState((prev) => ({
+      ...prev,
+      lernwelt: markLessonCompleted(prev.lernwelt, lesson, resonanceNote),
+    }));
+  };
+
+  const handleCollectTopic = (topicId: string) => {
+    setState((prev) => ({
+      ...prev,
+      lernwelt: collectTopic(prev.lernwelt, topicId),
+    }));
+  };
+
+  const handleUpdateVideoProgress = (
+    videoId: string,
+    resetDay: number,
+    positionSeconds: number,
+    isCompleted?: boolean
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      lernwelt: updateVideoLessonProgress(
+        prev.lernwelt,
+        videoId,
+        resetDay,
+        positionSeconds,
+        isCompleted
+      ),
+    }));
+  };
+
+  const handleAdoptChallengeToToday = (
+    lesson: LernweltLesson,
+    customWhenThen: string,
+    useMini: boolean
+  ) => {
+    const itemTitle = useMini
+      ? `${lesson.practice.title} (Mini: ${lesson.practice.miniVersion})`
+      : customWhenThen;
+    const itemNotes = `Lernwelt-Impuls aus: ${lesson.title} (${lesson.id})`;
+
+    setState((prev) => {
+      const alreadyExists = (prev.items || []).some(
+        (it) =>
+          it.date === selectedDate &&
+          (it.id.includes(lesson.id) ||
+            Boolean(it.notes && it.notes.includes(lesson.id)) ||
+            it.title.trim().toLowerCase() === itemTitle.trim().toLowerCase())
+      );
+
+      let nextItems = prev.items || [];
+      if (!alreadyExists) {
+        const newItem = {
+          id: `item-${lesson.id}-${selectedDate}`,
+          title: itemTitle,
+          notes: itemNotes,
+          type: 'task' as const,
+          date: selectedDate,
+          isCompleted: false,
+          category: 'clarity',
+          linkedSkillId: lesson.practice.linkedSkillId || 'skill-grounding',
+          createdAt: new Date().toISOString(),
+        } as TimelineItem;
+        nextItems = [newItem, ...nextItems];
+      }
+
+      return {
+        ...prev,
+        items: nextItems,
+        lernwelt: recordLessonChallengeAdoption(
+          prev.lernwelt,
+          lesson.id,
+          'today',
+          lesson.linkedTopicIds
+        ),
+      };
+    });
+  };
+
+  const handleAdoptChallengeAsRoutine = (
+    lesson: LernweltLesson,
+    customWhenThen: string,
+    anchorMoment: string
+  ) => {
+    setState((prev) => {
+      const practiceTitleLower = lesson.practice.title.trim().toLowerCase();
+      const alreadyExists = (prev.habits || []).some(
+        (h) =>
+          h.id.includes(lesson.id) ||
+          (lesson.practice.id && h.id.includes(lesson.practice.id)) ||
+          h.title.trim().toLowerCase() === practiceTitleLower
+      );
+
+      let nextHabits = prev.habits || [];
+      if (!alreadyExists) {
+        const newHabit: Habit = {
+          id: `habit-${lesson.id}`,
+          title: lesson.practice.title,
+          description: customWhenThen,
+          anchorMoment: anchorMoment || lesson.practice.defaultAnchorMoment,
+          smallVersion: lesson.practice.miniVersion,
+          category: lesson.practice.routineCategory || 'grounding',
+          routineType: 'grounding',
+          frequency: 'daily',
+          linkedSkillId: lesson.practice.linkedSkillId || 'skill-grounding',
+          completedDates: [],
+          createdAt: new Date().toISOString(),
+        };
+        nextHabits = [newHabit, ...nextHabits];
+      }
+
+      return {
+        ...prev,
+        habits: nextHabits,
+        lernwelt: recordLessonChallengeAdoption(
+          prev.lernwelt,
+          lesson.id,
+          'routine',
+          lesson.linkedTopicIds
+        ),
+      };
+    });
+  };
+
+  const handleLogExperimentDay = (
+    lesson: LernweltLesson,
+    dateStr: string,
+    note?: string
+  ) => {
+    setState((prev) => {
+      const afterAdopt = recordLessonChallengeAdoption(
+        prev.lernwelt,
+        lesson.id,
+        'experiment',
+        lesson.linkedTopicIds
+      );
+      const afterDate = logExperimentPracticeDate(afterAdopt, lesson.id, dateStr);
+      if (note && note.trim()) {
+        const existing = afterDate.lessonProgress[lesson.id];
+        return {
+          ...prev,
+          lernwelt: {
+            ...afterDate,
+            lessonProgress: {
+              ...afterDate.lessonProgress,
+              [lesson.id]: {
+                ...existing,
+                resonanceNote: note.trim(),
+              },
+            },
+          },
+        };
+      }
+      return {
+        ...prev,
+        lernwelt: afterDate,
+      };
+    });
   };
 
   // --- Aktionen für Commitments & Handlungen ---
@@ -1532,7 +1808,7 @@ export const App: React.FC = () => {
     },
     {
       id: 'book' as const,
-      label: isEn ? 'Book' : isLv ? 'Grāmata' : 'Buch',
+      label: isEn ? 'Learning World' : isLv ? 'Mācību pasaule' : 'Lernwelt',
       icon: BookOpen,
       isActive: activeTab === 'book',
     },
@@ -1740,6 +2016,9 @@ export const App: React.FC = () => {
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
             onOpenTour={(sec) => handleOpenTour(sec)}
+            onOpenResetVideo={handleOpenResetVideo}
+            onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
+            onToggleDismissTodayHint={handleToggleDismissTodayHint}
           />
         )}
 
@@ -1810,40 +2089,83 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tab: Buch & Hörbuch (Editorial Reader & Synchronized Audiobook) */}
+        {/* Tab: Lernwelt (Lernpfad · Wiki & Glossar · Reset-Videos · Buch & Hörbuch) */}
         {activeTab === 'book' && (
           <div className="animate-fade-in">
-            <BookReaderView
-              initialChapterId={selectedBookChapterId}
-              readingProgressRecord={state.bookProgress || {}}
-              onSaveProgress={handleSaveBookProgress}
-              onStartAudiobook={handleStartAudiobook}
-              currentPlayingChapterId={currentPlayingChapter?.id}
-              audioCurrentTime={audioCurrentTime}
-              isAudioPlaying={isAudioPlaying}
-              onSeekAudio={handleSeekAudio}
-              onOpenTour={() => handleOpenTour('book')}
-              onAddHabit={(habitDraft) => {
-                const newHabit: Habit = {
-                  id: `h-book-${Date.now()}`,
-                  title: habitDraft.title || 'Neue Routine',
-                  routineType: habitDraft.routineType || 'personal',
-                  category: habitDraft.category || 'grounding',
-                  frequency: habitDraft.frequency || 'daily',
-                  smallVersion: habitDraft.smallVersion || '',
-                  returnPlan: habitDraft.returnPlan || '',
-                  completedDates: [],
-                  createdAt: new Date().toISOString(),
-                };
-                setState((prev) => ({
-                  ...prev,
-                  habits: [newHabit, ...prev.habits],
-                }));
-              }}
-              onNavigateToSkillTree={() => {
-                setActiveTab('tree');
-              }}
-            />
+            {lernweltDisplayMode === 'lernwelt' ? (
+              <LernweltView
+                lernweltState={state.lernwelt || DEFAULT_LERNWELT_STATE}
+                habits={state.habits}
+                todayItems={state.items.filter((it) => it.date === selectedDate)}
+                resetCurrentDay={
+                  state.resetSettings?.enabled ? state.resetSettings.currentDay : undefined
+                }
+                language={state.language}
+                initialSubView={lernweltSubView}
+                initialTopicId={lernweltInitialTopicId}
+                initialVideoDay={lernweltInitialVideoDay}
+                onOpenLesson={handleOpenLessonModal}
+                onOpenBookReader={(chapterId) => {
+                  if (chapterId) {
+                    setSelectedBookChapterId(chapterId);
+                  }
+                  setLernweltDisplayMode('bookReader');
+                }}
+                onCollectTopic={handleCollectTopic}
+                onUpdateVideoProgress={handleUpdateVideoProgress}
+              />
+            ) : (
+              <div className="space-y-3">
+                <div className="px-4 py-2.5 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLernweltDisplayMode('lernwelt')}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2E4736] hover:underline cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>← Zurück zur Lernwelt (Pfad, Wiki & Glossar)</span>
+                  </button>
+                  <span className="text-[11px] text-stone-500 hidden sm:inline">
+                    Buch & Hörbuch · Die vergessene Beziehung
+                  </span>
+                </div>
+
+                <BookReaderView
+                  initialChapterId={selectedBookChapterId}
+                  readingProgressRecord={state.bookProgress || {}}
+                  onSaveProgress={handleSaveBookProgress}
+                  onStartAudiobook={handleStartAudiobook}
+                  currentPlayingChapterId={currentPlayingChapter?.id}
+                  audioCurrentTime={audioCurrentTime}
+                  isAudioPlaying={isAudioPlaying}
+                  onSeekAudio={handleSeekAudio}
+                  onOpenTour={() => handleOpenTour('book')}
+                  onBackToLernwelt={() => setLernweltDisplayMode('lernwelt')}
+                  onOpenChapterLesson={handleOpenChapterLesson}
+                  onOpenChapterLexikon={handleOpenChapterLexikon}
+                  onAddHabit={(habitDraft) => {
+                    const newHabit: Habit = {
+                      id: `h-book-${Date.now()}`,
+                      title: habitDraft.title || 'Neue Routine',
+                      routineType: habitDraft.routineType || 'personal',
+                      category: habitDraft.category || 'grounding',
+                      frequency: habitDraft.frequency || 'daily',
+                      smallVersion: habitDraft.smallVersion || '',
+                      returnPlan: habitDraft.returnPlan || '',
+                      completedDates: [],
+                      createdAt: new Date().toISOString(),
+                    };
+                    setState((prev) => ({
+                      ...prev,
+                      habits: [newHabit, ...prev.habits],
+                    }));
+                  }}
+                  onNavigateToSkillTree={() => {
+                    setActiveTab('tree');
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
 
@@ -1867,6 +2189,38 @@ export const App: React.FC = () => {
         )}
         </main>
       </div>
+
+      {/* Global Lernwelt 4-Card Lesson Player Modal (Issues #25–#29) */}
+      {activeLessonModal && (
+        <LernweltLessonPlayerModal
+          lesson={activeLessonModal.lesson}
+          world={activeLessonModal.world}
+          progress={state.lernwelt?.lessonProgress?.[activeLessonModal.lesson.id]}
+          collectedTopicIds={state.lernwelt?.collectedTopicIds || []}
+          existingHabits={state.habits}
+          existingTodayItems={state.items.filter((it) => it.date === selectedDate)}
+          language={state.language}
+          onClose={() => setActiveLessonModal(null)}
+          onSaveAudioPosition={handleSaveLessonAudioPosition}
+          onCompleteLesson={handleCompleteLesson}
+          onAdoptChallengeToToday={handleAdoptChallengeToToday}
+          onAdoptChallengeAsRoutine={handleAdoptChallengeAsRoutine}
+          onLogExperimentDay={handleLogExperimentDay}
+          onOpenTopic={(topicId) => {
+            setActiveLessonModal(null);
+            setLernweltInitialTopicId(topicId);
+            setLernweltSubView('lexikon');
+            setLernweltDisplayMode('lernwelt');
+            setActiveTab('book');
+          }}
+          onOpenBookChapter={(chapterId) => {
+            setActiveLessonModal(null);
+            setSelectedBookChapterId(chapterId);
+            setLernweltDisplayMode('bookReader');
+            setActiveTab('book');
+          }}
+        />
+      )}
 
 
 

@@ -9,6 +9,7 @@ import {
   AiSettings,
   SupabaseSettings,
   ResetSettings,
+  LernweltUserState,
 } from '../types';
 import { getLocalDateString } from './date';
 import { resolveLanguage } from './i18n';
@@ -215,6 +216,34 @@ export const DEFAULT_RESET_SETTINGS: ResetSettings = {
   hasDismissedPauseBanner: false,
 };
 
+export const DEFAULT_LERNWELT_STATE: LernweltUserState = {
+  lessonProgress: {},
+  collectedTopicIds: [],
+  videoProgress: {},
+};
+
+export function normalizeLernweltState(raw?: Partial<LernweltUserState> | null): LernweltUserState {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      lessonProgress: {},
+      collectedTopicIds: [],
+      videoProgress: {},
+    };
+  }
+  return {
+    lessonProgress:
+      raw.lessonProgress && typeof raw.lessonProgress === 'object' ? raw.lessonProgress : {},
+    collectedTopicIds: Array.isArray(raw.collectedTopicIds)
+      ? Array.from(new Set(raw.collectedTopicIds.filter((id): id is string => typeof id === 'string')))
+      : [],
+    videoProgress:
+      raw.videoProgress && typeof raw.videoProgress === 'object' ? raw.videoProgress : {},
+    ...(typeof raw.lastActiveWorldId === 'string' ? { lastActiveWorldId: raw.lastActiveWorldId } : {}),
+    ...(typeof raw.lastActiveLessonId === 'string' ? { lastActiveLessonId: raw.lastActiveLessonId } : {}),
+    ...(typeof raw.dismissedTodayHint === 'boolean' ? { dismissedTodayHint: raw.dismissedTodayHint } : {}),
+  };
+}
+
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
@@ -235,6 +264,8 @@ export const INITIAL_EMPTY_STATE: RootedState = {
   activeDays: [getLocalDateString()],
   hasCompletedOnboarding: false,
   resetSettings: DEFAULT_RESET_SETTINGS,
+  bookProgress: {},
+  lernwelt: DEFAULT_LERNWELT_STATE,
   seenGuides: {},
   shadowPatterns: [],
   shadowObservations: [],
@@ -392,6 +423,11 @@ export function loadRootedState(): RootedState {
               DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
           }
         : DEFAULT_RESET_SETTINGS,
+      bookProgress:
+        parsed.bookProgress && typeof parsed.bookProgress === 'object'
+          ? parsed.bookProgress
+          : {},
+      lernwelt: normalizeLernweltState(parsed.lernwelt),
       seenGuides: parsed.seenGuides || {},
       shadowPatterns: Array.isArray(parsed.shadowPatterns)
         ? parsed.shadowPatterns.filter((p) => p && typeof p.id === 'string' && typeof p.title === 'string')
@@ -530,6 +566,22 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         checkIns: data.checkIns,
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
+        ...(data.resetSettings && typeof data.resetSettings === 'object'
+          ? {
+              resetSettings: {
+                ...DEFAULT_RESET_SETTINGS,
+                ...data.resetSettings,
+                skoolCommunityUrl:
+                  data.resetSettings.skoolCommunityUrl ||
+                  DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
+              },
+            }
+          : {}),
+        bookProgress:
+          data.bookProgress && typeof data.bookProgress === 'object'
+            ? data.bookProgress
+            : {},
+        lernwelt: normalizeLernweltState(data.lernwelt),
         shadowPatterns: Array.isArray(data.shadowPatterns)
           ? data.shadowPatterns.filter((p: any) => p && typeof p.id === 'string' && typeof p.title === 'string')
           : [],

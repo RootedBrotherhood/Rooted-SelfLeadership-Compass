@@ -44,7 +44,7 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
     },
     {
       id: 'book',
-      label: isEn ? 'Book' : isLv ? 'Grāmata' : 'Buch',
+      label: isEn ? 'Learning World' : isLv ? 'Mācību pasaule' : 'Lernwelt',
       icon: BookOpen,
       isActive: activeTab === 'book',
     },

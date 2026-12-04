@@ -24,6 +24,24 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
     });
   });
 
+  // Lernwelt-Fortschritt sanft & verlustfrei einbeziehen (abgeschlossene Lektionen & Experiment-Tage)
+  const lernweltLessons = Object.values(state.lernwelt?.lessonProgress || {});
+  const completedLernweltCount = lernweltLessons.filter((lp) => lp.isCompleted).length;
+  const experimentPracticeDays = lernweltLessons.reduce(
+    (acc, lp) => acc + (lp.experimentCompletedDates?.length || 0),
+    0
+  );
+  if (completedLernweltCount > 0 || experimentPracticeDays > 0) {
+    completionsBySkillId['skill-grounding'] =
+      (completionsBySkillId['skill-grounding'] || 0) +
+      completedLernweltCount * 2 +
+      experimentPracticeDays;
+    completionsBySkillId['skill-book'] =
+      (completionsBySkillId['skill-book'] || 0) + completedLernweltCount;
+    completionsBySkillId['skill-consistency'] =
+      (completionsBySkillId['skill-consistency'] || 0) + experimentPracticeDays;
+  }
+
   // Habit Completions mit verknüpften Kernwerten (Identity Values)
   const valueHabitCompletions = habits.reduce((acc, h) => {
     if (h.linkedValueIds && h.linkedValueIds.length > 0) {
