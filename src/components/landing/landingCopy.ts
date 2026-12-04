@@ -178,7 +178,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       items: [
         {
           heading: 'Ohne Konto: Auf diesem Gerät',
-          body: 'Wenn du als Gast startest, bleibt dein gesamter Stand im lokalen Speicher deines Browsers (localStorage) auf diesem Gerät. Es wird kein Konto angelegt und nichts an einen Server übertragen.',
+          body: 'Als Gast bleiben deine App-Daten im Browser auf diesem Gerät und werden nicht mit einem Rooted-Konto synchronisiert. Spracheingaben können die Web Speech API deines Browsers nutzen.',
         },
         {
           heading: 'Mit Konto: Synchronisation in der EU (Frankfurt)',
@@ -273,7 +273,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       items: [
         {
           heading: 'Without an account: On this device',
-          body: 'When you start as a guest, your entire state remains in your browser’s local storage (localStorage) on this device. No account is created and nothing is transmitted to a server.',
+          body: 'As a guest, Rooted app data stays in this browser on this device and is not synced to a Rooted account. Voice input may use your browser’s Web Speech API.',
         },
         {
           heading: 'With an account: Sync in the EU (Frankfurt)',

@@ -1815,10 +1815,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
                           {isDe ? 'Ohne Konto (Lokal):' : isLv ? 'Bez konta (Lokāli):' : 'Without Account (Local):'}
                         </strong>{' '}
                         {isDe
-                          ? 'Als Gast bleibt dein gesamter Stand lokal auf diesem Gerät (localStorage). Es wird nichts an einen Server übertragen.'
+                          ? 'Als Gast bleiben deine App-Daten im Browser auf diesem Gerät und werden nicht mit einem Rooted-Konto synchronisiert. Spracheingaben können die Web Speech API deines Browsers nutzen.'
                           : isLv
-                          ? 'Kā viesim viss stāvoklis paliek lokāli šajā ierīcē (localStorage). Nekas netiek sūtīts uz serveri.'
-                          : 'As a guest, your entire state stays locally on this device (localStorage). Nothing is transmitted to any server.'}
+                          ? 'Viesa režīmā lietotnes dati paliek šīs ierīces pārlūkā un netiek sinhronizēti ar Rooted kontu. Balss ievade var izmantot pārlūka Web Speech API.'
+                          : 'As a guest, Rooted app data stays in this browser on this device and is not synced to a Rooted account. Voice input may use your browser’s Web Speech API.'}
                       </p>
                       <p>
                         <strong className="text-[#1C261F]">
