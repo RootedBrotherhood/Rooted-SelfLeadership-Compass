@@ -369,8 +369,8 @@ describe('JSON backup', () => {
     };
 
     const scrubbed = stripSecretsForCloudSync(local);
-    expect(scrubbed.aiSettings.apiKey).toBe('');
-    expect(scrubbed.aiSettings.whisperApiKey).toBe('');
+    expect(scrubbed.aiSettings).not.toHaveProperty('apiKey');
+    expect(scrubbed.aiSettings).not.toHaveProperty('whisperApiKey');
     expect(scrubbed.aiSettings.provider).toBe('openrouter');
     // Original state must not be mutated
     expect(local.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
@@ -381,6 +381,20 @@ describe('JSON backup', () => {
     expect(merged.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
     expect(merged.aiSettings.consentGivenProvider).toBe('openrouter');
     expect(merged.aiConsent).toEqual(local.aiConsent);
+  });
+
+  it('does not restore legacy API keys from remote state when this device has none', () => {
+    const remote = userState();
+    remote.aiSettings = {
+      provider: 'openrouter',
+      apiKey: 'legacy-remote-key',
+      whisperApiKey: 'legacy-remote-whisper-key',
+    };
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(remote, userState());
+
+    expect(merged.aiSettings).not.toHaveProperty('apiKey');
+    expect(merged.aiSettings).not.toHaveProperty('whisperApiKey');
   });
 
   it('detects when local state has meaningful data and is newer than remote (#39)', () => {

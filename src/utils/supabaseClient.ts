@@ -237,13 +237,13 @@ export async function testSupabaseConnection(
  * damit diese niemals in `rooted_sync.state_data` gespeichert werden (#38).
  */
 export function stripSecretsForCloudSync(state: RootedState): RootedState {
+  const aiSettings = { ...(state.aiSettings || { provider: 'openrouter' }) };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+
   return {
     ...state,
-    aiSettings: {
-      ...(state.aiSettings || { provider: 'openrouter' }),
-      apiKey: '',
-      whisperApiKey: '',
-    },
+    aiSettings,
   };
 }
 
@@ -257,16 +257,15 @@ export function mergeDownloadedStatePreservingLocalSecrets(
 ): RootedState {
   const localAi = localState?.aiSettings;
   const remoteAi = remoteState?.aiSettings || { provider: 'openrouter' };
+  const aiSettings = { ...remoteAi };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+  if (localAi?.apiKey) aiSettings.apiKey = localAi.apiKey;
+  if (localAi?.whisperApiKey) aiSettings.whisperApiKey = localAi.whisperApiKey;
+
   return {
     ...remoteState,
-    aiSettings: {
-      ...remoteAi,
-      apiKey: localAi?.apiKey || remoteAi.apiKey || '',
-      whisperApiKey: localAi?.whisperApiKey || remoteAi.whisperApiKey || '',
-      ...(localAi?.consentGivenProvider
-        ? { consentGivenProvider: localAi.consentGivenProvider }
-        : {}),
-    },
+    aiSettings,
     ...(localState?.aiConsent && !remoteState?.aiConsent
       ? { aiConsent: localState.aiConsent }
       : {}),
