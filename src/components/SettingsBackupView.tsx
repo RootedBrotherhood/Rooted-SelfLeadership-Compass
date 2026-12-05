@@ -663,6 +663,38 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         </div>
       </div>
 
+      <div className="rooted-card p-6 space-y-3">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#2E4736]" />
+          <h3 className="text-sm font-bold text-[#1C261F] font-serif">
+            {isEn ? 'Privacy & AI' : isLv ? 'Privātums un AI' : 'Datenschutz & KI'}
+          </h3>
+        </div>
+        <ul className="space-y-2 text-xs leading-relaxed text-[#556358]">
+          <li>
+            {isEn
+              ? 'Ad-free. Without an account, your data stays on this device; with an account, you can sync it in the EU (Frankfurt).'
+              : isLv
+              ? 'Bez reklāmām. Bez konta dati paliek šajā ierīcē; ar kontu vari tos sinhronizēt ES (Frankfurte).'
+              : 'Werbefrei. Ohne Konto bleibt dein Stand auf diesem Gerät; mit Konto kannst du ihn in der EU (Frankfurt) synchronisieren.'}
+          </li>
+          <li>
+            {isEn
+              ? 'AI is optional. With your key and consent, inputs go to OpenRouter or OpenAI; Whisper uses Groq or OpenAI.'
+              : isLv
+              ? 'AI nav obligāts. Ar tavu atslēgu un piekrišanu ievade tiek sūtīta OpenRouter vai OpenAI; Whisper izmanto Groq vai OpenAI.'
+              : 'KI ist optional. Mit deinem Schlüssel und deiner Einwilligung gehen Eingaben an OpenRouter oder OpenAI; Whisper nutzt Groq oder OpenAI.'}
+          </li>
+          <li>
+            {isEn
+              ? 'Without a key, AI impulses stay local; voice input uses your browser’s Web Speech API.'
+              : isLv
+              ? 'Bez atslēgas AI impulsi paliek lokāli; balss ievade izmanto pārlūka Web Speech API.'
+              : 'Ohne Schlüssel bleiben KI-Impulse lokal; Spracheingabe nutzt die Web Speech API deines Browsers.'}
+          </li>
+        </ul>
+      </div>
+
       {/* iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte) */}
       <div className="rooted-card overflow-hidden">
         <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">

@@ -808,75 +808,6 @@ export const App: React.FC = () => {
     setActiveTourSection(null);
   };
 
-  const handleSaveTourAction = (actionData: {
-    section: TourSectionKey;
-    focusStep?: string;
-    resetIntention?: string;
-    resetLevel?: 1 | 2;
-    habitTitle?: string;
-    goalTitle?: string;
-    coreValue?: string;
-    bookMode?: 'essence' | 'full';
-  }) => {
-    setState((prev) => {
-      const next = { ...prev };
-      next.seenGuides = {
-        ...(prev.seenGuides || {}),
-        [actionData.section]: true,
-      };
-
-      if (actionData.section === 'today' && actionData.focusStep) {
-        next.todayFocusStep = actionData.focusStep;
-      }
-      if (actionData.section === 'reset') {
-        next.resetSettings = {
-          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          enabled: true,
-          level: actionData.resetLevel || prev.resetSettings?.level || 1,
-          day1Intention: actionData.resetIntention || prev.resetSettings?.day1Intention,
-        };
-      }
-      if (actionData.section === 'habits' && actionData.habitTitle) {
-        const newHabit: Habit = {
-          id: `h-tour-${Date.now()}`,
-          title: actionData.habitTitle,
-          routineType: 'wellbeing',
-          category: 'grounding',
-          frequency: 'daily',
-          smallVersion: '',
-          returnPlan: '',
-          completedDates: [],
-          createdAt: new Date().toISOString(),
-        };
-        next.habits = [newHabit, ...prev.habits];
-      }
-      if (actionData.section === 'goals' && actionData.goalTitle) {
-        const newGoal: Goal = {
-          id: `g-tour-${Date.now()}`,
-          title: actionData.goalTitle,
-          whyItMatters: '',
-          createdAt: new Date().toISOString(),
-        };
-        next.goals = [newGoal, ...prev.goals];
-      }
-      if (actionData.section === 'tree' && actionData.coreValue) {
-        next.identity = {
-          ...(prev.identity || {
-            name: '',
-            values: [],
-            targetIdentity: '',
-            currentIdentity: '',
-            empoweringBeliefs: '',
-            limitingBeliefs: '',
-            longTermVision: '',
-          }),
-          values: Array.from(new Set([...(prev.identity?.values || []), actionData.coreValue])),
-        };
-      }
-      return next;
-    });
-  };
-
   // Auto-Trigger per section on first visit (after main onboarding is complete)
   // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
   useEffect(() => {
@@ -2517,9 +2448,7 @@ export const App: React.FC = () => {
         isOpen={!!activeTourSection}
         section={activeTourSection || 'today'}
         language={state.language}
-        state={state}
         onClose={handleCloseTour}
-        onSaveStepAction={handleSaveTourAction}
       />
     </div>
   );
