@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { commitment, habit } from '../test/fixtures';
 import {
+  getResetChallengeHabits,
   getResetCommitments,
   getResetHabitsForLevel,
   mergeResetHabitsAndCommitments,
+  resolveResetChallengeId,
 } from './resetKickoff';
+import { getSelectedResetChallengeIds } from './resetGame';
 
 describe('reset kickoff', () => {
   it('adds missing reset routines without replacing an existing habit or its history', () => {
@@ -98,5 +101,36 @@ describe('reset kickoff', () => {
     ]);
     expect(added.commitments.find((item) => item.id === mine.id)).toEqual(mine);
     expect(kept.commitments).toEqual([customizedReset]);
+  });
+
+  it('maps legacy mandatory habit titles without replacing saved habits or their history', () => {
+    const legacy = habit({
+      id: 'reset-habit-stillness',
+      title: 'Morgenstille & Meditation (15 Min)',
+      completedDates: ['2026-03-01'],
+    });
+    const selected = getSelectedResetChallengeIds();
+    const challengeHabits = getResetChallengeHabits(selected, [], 'de');
+    const { habits } = mergeResetHabitsAndCommitments([legacy], [], challengeHabits, []);
+
+    expect(resolveResetChallengeId(legacy)).toBe('morning-routine');
+    expect(habits.find((item) => item.id === legacy.id)).toEqual(legacy);
+    expect(habits.find((item) => item.id === legacy.id)?.completedDates).toEqual(['2026-03-01']);
+    expect(challengeHabits.map((item) => item.id)).toEqual([
+      'reset-habit-stillness',
+      'reset-habit-reflection',
+      'reset-habit-abstinence',
+    ]);
+  });
+
+  it('keeps optional challenges off until selected and includes custom points', () => {
+    const custom = { id: 'reset-custom-own', title: 'Eigener Punkt', stat: 'discipline' as const };
+    const selected = getSelectedResetChallengeIds(['cold-shower']);
+    const habits = getResetChallengeHabits(selected, [custom], 'de');
+
+    expect(selected).not.toContain('reading');
+    expect(habits.map((item) => item.id)).toContain('reset-challenge-cold-shower');
+    expect(habits.map((item) => item.id)).not.toContain('reset-challenge-reading');
+    expect(habits.map((item) => item.id)).toContain(custom.id);
   });
 });

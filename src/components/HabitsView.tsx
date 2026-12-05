@@ -23,7 +23,6 @@ import {
   Trash2,
   Edit2,
   Check,
-  Compass,
   Heart,
   Users,
   Target,
@@ -53,7 +52,6 @@ interface HabitsViewProps {
   onToggleHabitDate: (habitId: string, date: string) => void;
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
   onToggleHabitMini?: (habitId: string, date: string) => void;
-  onOpenTour?: () => void;
   onImportResetRoutines?: () => void;
 }
 
@@ -68,7 +66,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onToggleHabitDate,
   onToggleHabitStep,
   onToggleHabitMini,
-  onOpenTour,
   onImportResetRoutines,
 }) => {
   const t = getT(language);
@@ -390,18 +387,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
-          {onOpenTour && (
-            <button
-              type="button"
-              onClick={onOpenTour}
-              className="px-3 py-2.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-              title={isEn ? 'How Routines work' : isLv ? 'Kā darbojas rutīnas' : 'Wie funktionieren Routinen?'}
-            >
-              <Compass className="w-4 h-4 text-[#2E4736]" />
-              <span className="hidden sm:inline">{isEn ? 'Guide' : isLv ? 'Ceļvedis' : 'Tour'}</span>
-            </button>
-          )}
-
           {onImportResetRoutines && (
             <button
               type="button"

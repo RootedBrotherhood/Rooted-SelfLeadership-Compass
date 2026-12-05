@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RootedState,
   TimelineItem,
@@ -17,6 +17,7 @@ import {
   ChatMessage,
   SkillNode,
   ResetSettings,
+  ResetCustomChallenge,
   ShadowPattern,
   ShadowObservation,
   LernweltLesson,
@@ -85,6 +86,13 @@ import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
 import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
 import {
+  AppTab,
+  CompassLevel,
+  PrimaryTab,
+  getInitialNavigation,
+  resolveAppTab,
+} from './utils/compassNavigation';
+import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
   getResetHabitTemplates,
@@ -106,17 +114,34 @@ import {
 export const App: React.FC = () => {
   const [state, setState] = useState<RootedState>(() => loadRootedState());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
-  const [activeTab, setActiveTab] = useState<
-    'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
-  >('today');
+  const [initialRoute] = useState(() => {
+    if (typeof window === 'undefined') return resolveAppTab('today');
+    return getInitialNavigation(window.location.search, window.location.hash);
+  });
+  const [activeTab, setActiveTabState] = useState<PrimaryTab | 'settings'>(initialRoute.tab);
+  const [activeCompassLevel, setActiveCompassLevel] = useState<CompassLevel | null>(
+    initialRoute.level
+  );
+  const setActiveTab = (
+    nextTab: AppTab | ((currentTab: PrimaryTab | 'settings') => AppTab)
+  ) => {
+    const target = resolveAppTab(typeof nextTab === 'function' ? nextTab(activeTab) : nextTab);
+    setActiveTabState(target.tab);
+    setActiveCompassLevel(target.level);
+  };
+  const openCompassLevel = useCallback((level: CompassLevel) => {
+    setActiveTabState('tree');
+    setActiveCompassLevel(level);
+  }, []);
+  const closeCompassLevel = useCallback(() => setActiveCompassLevel(null), []);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
 
   // Lernwelt Navigation & Lesson Player Modal State (Issues #23–#32)
   const [lernweltDisplayMode, setLernweltDisplayMode] = useState<'lernwelt' | 'bookReader'>('lernwelt');
-  const [lernweltSubView, setLernweltSubView] = useState<'path' | 'lexikon' | 'videos'>('path');
+  const [lernweltSubView, setLernweltSubView] = useState<'home' | 'path' | 'lexikon' | 'videos'>('home');
   const [lernweltInitialTopicId, setLernweltInitialTopicId] = useState<string | null>(null);
-  const [lernweltInitialVideoDay, setLernweltInitialVideoDay] = useState<number | null>(null);
+  const lernweltInitialVideoDay: number | null = null;
   const [activeLessonModal, setActiveLessonModal] = useState<{
     lesson: LernweltLesson;
     world?: ChapterWorld;
@@ -570,7 +595,9 @@ export const App: React.FC = () => {
   const handleKickoffReset = (
     level: 1 | 2,
     habitsToApply: Habit[],
-    commitmentsToApply: Commitment[]
+    commitmentsToApply: Commitment[],
+    selectedChallengeIds: string[],
+    customChallenges: ResetCustomChallenge[]
   ) => {
     const todayStr = getLocalDateString();
     setState((prev) => {
@@ -593,6 +620,8 @@ export const App: React.FC = () => {
           startDate: prev.resetSettings?.startDate || todayStr,
           currentDay: prev.resetSettings?.currentDay ?? 1,
           lastActiveDate: todayStr,
+          selectedChallengeIds,
+          customChallenges,
         },
       };
     });
@@ -784,83 +813,12 @@ export const App: React.FC = () => {
     setActiveTourSection(null);
   };
 
-  const handleSaveTourAction = (actionData: {
-    section: TourSectionKey;
-    focusStep?: string;
-    resetIntention?: string;
-    resetLevel?: 1 | 2;
-    habitTitle?: string;
-    goalTitle?: string;
-    coreValue?: string;
-    bookMode?: 'essence' | 'full';
-  }) => {
-    setState((prev) => {
-      const next = { ...prev };
-      next.seenGuides = {
-        ...(prev.seenGuides || {}),
-        [actionData.section]: true,
-      };
-
-      if (actionData.section === 'today' && actionData.focusStep) {
-        next.todayFocusStep = actionData.focusStep;
-      }
-      if (actionData.section === 'reset') {
-        next.resetSettings = {
-          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          enabled: true,
-          level: actionData.resetLevel || prev.resetSettings?.level || 1,
-          day1Intention: actionData.resetIntention || prev.resetSettings?.day1Intention,
-        };
-      }
-      if (actionData.section === 'habits' && actionData.habitTitle) {
-        const newHabit: Habit = {
-          id: `h-tour-${Date.now()}`,
-          title: actionData.habitTitle,
-          routineType: 'wellbeing',
-          category: 'grounding',
-          frequency: 'daily',
-          smallVersion: '',
-          returnPlan: '',
-          completedDates: [],
-          createdAt: new Date().toISOString(),
-        };
-        next.habits = [newHabit, ...prev.habits];
-      }
-      if (actionData.section === 'goals' && actionData.goalTitle) {
-        const newGoal: Goal = {
-          id: `g-tour-${Date.now()}`,
-          title: actionData.goalTitle,
-          whyItMatters: '',
-          createdAt: new Date().toISOString(),
-        };
-        next.goals = [newGoal, ...prev.goals];
-      }
-      if (actionData.section === 'tree' && actionData.coreValue) {
-        next.identity = {
-          ...(prev.identity || {
-            name: '',
-            values: [],
-            targetIdentity: '',
-            currentIdentity: '',
-            empoweringBeliefs: '',
-            limitingBeliefs: '',
-            longTermVision: '',
-          }),
-          values: Array.from(new Set([...(prev.identity?.values || []), actionData.coreValue])),
-        };
-      }
-      return next;
-    });
-  };
-
   // Auto-Trigger per section on first visit (after main onboarding is complete)
   // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
   useEffect(() => {
     if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
-      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
-        ? 'tree'
-        : (activeTab as TourSectionKey);
+      activeTab === 'tree' ? 'tree' : activeTab === 'book' ? 'book' : 'today';
 
     const isFirstSession = (state.activeDays?.length || 0) <= 1;
     if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
@@ -1105,13 +1063,6 @@ export const App: React.FC = () => {
     const matchingTopic = KNOWLEDGE_TOPICS.find((t) => t.sourceChapterId === chapterId);
     setLernweltInitialTopicId(matchingTopic ? matchingTopic.id : null);
     setLernweltSubView('lexikon');
-    setLernweltDisplayMode('lernwelt');
-    setActiveTab('book');
-  };
-
-  const handleOpenResetVideo = (day: number) => {
-    setLernweltInitialVideoDay(day);
-    setLernweltSubView('videos');
     setLernweltDisplayMode('lernwelt');
     setActiveTab('book');
   };
@@ -1929,12 +1880,7 @@ export const App: React.FC = () => {
       id: 'tree' as const,
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive:
-        activeTab === 'tree' ||
-        activeTab === 'habits' ||
-        activeTab === 'commitments' ||
-        activeTab === 'goals' ||
-        activeTab === 'vision',
+      isActive: activeTab === 'tree',
     },
     {
       id: 'book' as const,
@@ -2162,26 +2108,37 @@ export const App: React.FC = () => {
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
             onOpenTour={(sec) => handleOpenTour(sec)}
-            onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
           />
         )}
 
-        {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
-        {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
+        {/* Kompass: Baum mit Ebenen */}
+        {activeTab === 'tree' && (
           <TreeIdentityView
             state={state}
             activeDaysCount={state.activeDays.length}
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab={
-              activeTab === 'goals' || activeTab === 'vision'
-                ? 'goals'
-                : activeTab === 'tree'
-                ? 'tree'
-                : 'identity'
+            initialSubTab="tree"
+            activeCompassLevel={activeCompassLevel}
+            onOpenCompassLevel={openCompassLevel}
+            onCloseCompassLevel={closeCompassLevel}
+            habitsNode={
+              <HabitsView
+                habits={state.habits}
+                goals={state.goals}
+                identity={state.identity}
+                skills={skills}
+                language={state.language}
+                onSaveHabit={handleSaveHabit}
+                onDeleteHabit={handleDeleteHabit}
+                onToggleHabitDate={handleToggleHabitForDate}
+                onToggleHabitStep={handleToggleHabitStep}
+                onToggleHabitMini={handleToggleHabitMini}
+                onImportResetRoutines={handleImportResetRoutines}
+              />
             }
             goalsVisionNode={
               <GoalsVisionView
@@ -2192,7 +2149,7 @@ export const App: React.FC = () => {
                 commitments={state.commitments}
                 identityValues={state.identity.values}
                 language={state.language}
-                initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
+                section={activeCompassLevel === 'crown' ? 'vision' : 'goals'}
                 onSaveGoal={handleSaveGoal}
                 onDeleteGoal={handleDeleteGoal}
                 onCreateStepForGoal={handleCreateStepForGoal}
@@ -2205,41 +2162,18 @@ export const App: React.FC = () => {
                 onDeleteVisionItem={handleDeleteVisionItem}
                 onSetDailyAnchor={handleSetDailyAnchor}
                 onReorderVisionItems={handleReorderVisionItems}
-                onOpenTour={() => handleOpenTour('goals')}
               />
             }
             onSaveIdentity={handleSaveIdentity}
-            onOpenHabits={() => setActiveTab('habits')}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
             onSaveShadowPattern={handleSaveShadowPattern}
             onDeleteShadowPattern={handleDeleteShadowPattern}
             onSaveShadowObservation={handleSaveShadowObservation}
             onDeleteShadowObservation={handleDeleteShadowObservation}
             onTransferPatternStepToToday={handleTransferPatternStepToToday}
           />
-        )}
-
-        {/* Tab 4: Routinen & Gewohnheiten */}
-        {activeTab === 'habits' && (
-          <div className="animate-fade-in">
-            <HabitsView
-              habits={state.habits}
-              goals={state.goals}
-              identity={state.identity}
-              skills={skills}
-              language={state.language}
-              onSaveHabit={handleSaveHabit}
-              onDeleteHabit={handleDeleteHabit}
-              onToggleHabitDate={handleToggleHabitForDate}
-              onToggleHabitStep={handleToggleHabitStep}
-              onToggleHabitMini={handleToggleHabitMini}
-              onOpenTour={() => handleOpenTour('habits')}
-              onImportResetRoutines={handleImportResetRoutines}
-            />
-          </div>
         )}
 
         {/* Tab: Lernwelt (Lernpfad · Wiki & Glossar · Reset-Videos · Buch & Hörbuch) */}
@@ -2335,6 +2269,7 @@ export const App: React.FC = () => {
               onImportItems={handleImportItems}
               onUpdateTheme={(theme) => setState((prev) => ({ ...prev, theme }))}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
               onUpdateResetSettings={handleUpdateResetSettings}
@@ -2510,9 +2445,7 @@ export const App: React.FC = () => {
         isOpen={!!activeTourSection}
         section={activeTourSection || 'today'}
         language={state.language}
-        state={state}
         onClose={handleCloseTour}
-        onSaveStepAction={handleSaveTourAction}
       />
     </div>
   );

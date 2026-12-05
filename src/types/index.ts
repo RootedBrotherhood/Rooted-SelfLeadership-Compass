@@ -207,6 +207,7 @@ export interface SkillNode {
   unlocked: boolean;
   iconName?: string;
   reflectionPrompt?: string;
+  valueIds?: string[];
   linkedPillar?: 'book' | 'brotherhood' | 'youtube' | 'selfcare' | 'identity' | 'habits';
   custom?: boolean;
   scope?: 'reset' | 'expansion' | 'personal';
@@ -229,6 +230,23 @@ export interface ResetSettings {
   day5SimplifyNote?: string; // Tag 5: Halbzeit-Spiegel (Was darf einfacher sein)
   day10IdentityVision?: string; // Tag 10: Reset-Abschluss & Vision für das Weitergehen
   day10AnchoredPractice?: string; // Tag 10: Der eine Anker für die nächsten 30 Tage
+  selectedChallengeIds?: string[];
+  customChallenges?: ResetCustomChallenge[];
+  gameProgress?: ResetGameProgress;
+}
+
+export type ResetGameStat = 'body' | 'mind' | 'discipline' | 'connection';
+
+export interface ResetCustomChallenge {
+  id: string;
+  title: string;
+  stat: ResetGameStat;
+}
+
+export interface ResetGameProgress {
+  xp: Record<ResetGameStat, number>;
+  awardedMissions: string[];
+  completedMissionsByDate: Record<string, string[]>;
 }
 
 export interface ShadowPattern {
@@ -294,4 +312,3 @@ export interface RootedState {
 
 export * from './book';
 export * from './lernwelt';
-
