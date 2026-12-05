@@ -167,6 +167,16 @@ describe('JSON backup', () => {
 
   it('round-trips Atomic Habits fields (#9, #10, #11, #12) through backup and localStorage', () => {
     const state = userState();
+    state.resetSettings = {
+      ...state.resetSettings!,
+      enabled: false,
+      gameProgress: {
+        xp: { body: 2, mind: 0, discipline: 0, connection: 0 },
+        awardedMissions: [],
+        completedMissionsByDate: {},
+      },
+      awardedHabitXp: { '2026-05-02:morning-routine': 2 },
+    };
     state.habits = [
       habit({
         id: 'morning-routine',
@@ -207,6 +217,10 @@ describe('JSON backup', () => {
       const loaded = loadRootedState();
       expect(loaded.version).toBe(1);
       expect(loaded.habits[0]).toEqual(state.habits[0]);
+      expect(loaded.resetSettings?.enabled).toBe(false);
+      expect(loaded.resetSettings?.awardedHabitXp).toEqual({
+        '2026-05-02:morning-routine': 2,
+      });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -279,6 +293,7 @@ describe('JSON backup', () => {
       expect(loaded.resetSettings?.currentDay).toBe(4);
       expect(loaded.resetSettings?.completedDays).toEqual([1, 2, 3]);
       expect(loaded.resetSettings?.gameProgress).toBeUndefined();
+      expect(loaded.resetSettings?.awardedHabitXp).toBeUndefined();
       expect(loaded.resetSettings?.selectedChallengeIds).toBeUndefined();
       expect(loaded.habits[0].completedDates).toEqual(['2026-05-01', '2026-05-02']);
       expect(loaded.bookProgress).toEqual(legacyState.bookProgress);
