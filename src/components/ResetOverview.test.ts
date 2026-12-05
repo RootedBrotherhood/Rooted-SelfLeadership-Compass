@@ -1,8 +1,12 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { ResetKickoffModal } from './ResetKickoffModal';
+
+vi.mock('./RootedSheet', () => ({
+  RootedSheet: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 describe('reset overview', () => {
   it('shows the time and complete two-week model in both entry points', () => {

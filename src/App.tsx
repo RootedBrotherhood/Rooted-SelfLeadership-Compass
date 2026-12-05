@@ -100,6 +100,7 @@ import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
+import { ResetKickoffModal } from './components/ResetKickoffModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
 import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
@@ -256,6 +257,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     Boolean(appInitialization.entryAction)
   );
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
+  const [isResetKickoffOpen, setIsResetKickoffOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(Boolean(appInitialization.entryAction));
   const [isSportSheetOpen, setIsSportSheetOpen] = useState(false);
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>(
@@ -585,24 +587,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         };
       }
 
-      let updatedHabits = prev.habits || [];
-      let updatedCommitments = prev.commitments || [];
-      let updatedGoals = prev.goals || [];
-
-      if (startReset) {
-        const defaultResetHabits = getResetHabitsForLevel(1, selectedLanguage);
-        const defaultResetCommitments = getResetCommitments(selectedLanguage);
-        const merged = mergeResetHabitsAndCommitments(
-          updatedHabits,
-          updatedCommitments,
-          defaultResetHabits,
-          defaultResetCommitments
-        );
-        updatedHabits = merged.habits;
-        updatedCommitments = merged.commitments;
-        updatedGoals = mergeResetGoal(updatedGoals, selectedLanguage);
-      }
-
       return {
         ...prev,
         hasCompletedOnboarding: true,
@@ -615,21 +599,12 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         todayFocusStep: cleanStep || prev.todayFocusStep,
         items: updatedItems,
         checkIns: updatedCheckIns,
-        habits: updatedHabits,
-        commitments: updatedCommitments,
-        goals: updatedGoals,
         lastModifiedAt: new Date().toISOString(),
-        resetSettings: {
-          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          enabled: Boolean(startReset),
-          startDate: Boolean(startReset)
-            ? prev.resetSettings?.startDate || todayStr
-            : prev.resetSettings?.startDate,
-        },
       };
     });
     setHasDismissedLanding(true);
     setIsOnboardingOpen(false);
+    if (startReset) setIsResetKickoffOpen(true);
   };
 
   const handleKickoffReset = (
@@ -668,6 +643,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   };
 
   const handleImportResetRoutines = () => {
+    if (!state.resetSettings?.enabled) {
+      setIsResetKickoffOpen(true);
+      return;
+    }
     const todayStr = getLocalDateString();
     setState((prev) => {
       const lang = prev.language || 'de';
@@ -698,6 +677,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   };
 
   const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
+    if (updated.enabled === true && !state.resetSettings?.enabled) {
+      setIsResetKickoffOpen(true);
+      return;
+    }
     setState((prev) => {
       const lang = prev.language || 'de';
       const nextLevel = updated.level || prev.resetSettings?.level || 1;
@@ -906,7 +889,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   // Auto-Trigger per section on first visit (after main onboarding is complete)
   // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
   useEffect(() => {
-    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
+    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen || isResetKickoffOpen) return;
     const currentSection: TourSectionKey =
       activeTab === 'tree' ? 'tree' : activeTab === 'book' ? 'book' : 'today';
 
@@ -928,6 +911,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     shouldShowLandingPage,
     state.hasCompletedOnboarding,
     isOnboardingOpen,
+    isResetKickoffOpen,
     state.seenGuides,
     state.activeDays,
   ]);
@@ -941,6 +925,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     goalTitle?: string;
     coreValue?: string;
   }) => {
+    if (actionData.section === 'reset' && !state.resetSettings?.enabled) {
+      setIsResetKickoffOpen(true);
+    }
     setState((prev) => {
       const next = { ...prev };
       next.seenGuides = {
@@ -954,7 +941,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       if (actionData.section === 'reset') {
         next.resetSettings = {
           ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          enabled: true,
           level: actionData.resetLevel || prev.resetSettings?.level || 1,
           day1Intention: actionData.resetIntention || prev.resetSettings?.day1Intention,
         };
@@ -2674,6 +2660,16 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         initialMode={state.appMode || 'minimal'}
         onComplete={handleCompleteOnboarding}
         onClose={handleSkipOrCloseOnboarding}
+      />
+      <ResetKickoffModal
+        isOpen={isResetKickoffOpen}
+        onClose={() => setIsResetKickoffOpen(false)}
+        canCancel
+        language={state.language}
+        currentLevel={state.resetSettings?.level || 1}
+        initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
+        initialCustomChallenges={state.resetSettings?.customChallenges}
+        onConfirmKickoff={handleKickoffReset}
       />
 
       {/* Supabase Account & Login Modal */}
