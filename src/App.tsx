@@ -36,6 +36,8 @@ import {
   SAMPLE_GOALS,
   DEFAULT_RESET_SETTINGS,
   DEFAULT_LERNWELT_STATE,
+  backupRootedState,
+  stampChangedEntries,
 } from './utils/storage';
 import {
   markLessonCompleted,
@@ -60,6 +62,8 @@ import {
   mergeDownloadedStatePreservingLocalSecrets,
 } from './utils/supabaseClient';
 import { getLocalDateString } from './utils/date';
+import { SyncGate } from './utils/syncGate';
+import { getT } from './utils/i18n';
 import {
   recalculateCompletedDatesForCurrentSteps,
   wouldCreateAnchorCycle,
@@ -106,7 +110,23 @@ import {
 } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [state, setState] = useState<RootedState>(() => loadRootedState());
+  const [state, setReactState] = useState<RootedState>(() => loadRootedState());
+  const stateRef = useRef(state);
+  const setState = (action: React.SetStateAction<RootedState>) => {
+    const previous = stateRef.current;
+    const next = typeof action === 'function' ? action(previous) : action;
+    if (next === previous) return;
+    const updated = stampChangedEntries(previous, next, new Date().toISOString());
+    stateRef.current = updated;
+    setReactState(updated);
+  };
+  const setSyncedState = (next: RootedState) => {
+    if (JSON.stringify(stateRef.current) === JSON.stringify(next)) return;
+    stateRef.current = next;
+    setReactState(next);
+  };
+  const [syncUser, setSyncUser] = useState<string | null>(null);
+  const syncGate = useRef(new SyncGate());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [activeTab, setActiveTab] = useState<
     'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
@@ -198,24 +218,48 @@ export const App: React.FC = () => {
     state.hasSeenAccountPrompt,
   ]);
 
+  const performSync = async (direction: 'upload' | 'download') => {
+    const snapshot = stateRef.current;
+    const userId = snapshot.supabaseSettings?.userId;
+    const generation = syncGate.current.currentGeneration();
+    if (!syncGate.current.canSync(userId, generation)) {
+      return { success: false, message: 'Der Konto-Download ist noch nicht abgeschlossen.' };
+    }
+    setSyncStatus('syncing');
+    const res = direction === 'upload'
+      ? await uploadStateToSupabase(snapshot)
+      : await downloadStateFromSupabase(snapshot.supabaseSettings);
+    if (!syncGate.current.canSync(userId, generation)) {
+      return { success: false, message: 'Das angemeldete Konto hat sich geändert.' };
+    }
+    if (res.success && res.state) {
+      try {
+        const current = stateRef.current;
+        backupRootedState(current);
+        backupRootedState(res.state);
+        setSyncedState(mergeDownloadedStatePreservingLocalSecrets(res.state, current));
+      } catch {
+        setSyncStatus('error');
+        return { success: false, message: 'Das Backup konnte nicht gespeichert werden.' };
+      }
+    }
+    setSyncStatus(res.success ? 'synced' : 'error');
+    return res;
+  };
+
   // Auto-Sync zu Supabase Cloud mit Debounce (2.5 Sekunden nach Änderungen)
   useEffect(() => {
-    if (!state.supabaseSettings?.connected || state.supabaseSettings?.autoSync === false) {
+    if (!syncUser || syncUser !== state.supabaseSettings?.userId ||
+        !state.supabaseSettings?.connected || state.supabaseSettings?.autoSync === false) {
       return;
     }
 
     const timer = setTimeout(async () => {
-      setSyncStatus('syncing');
-      const res = await uploadStateToSupabase(state);
-      if (res.success) {
-        setSyncStatus('synced');
-      } else {
-        setSyncStatus('error');
-      }
+      if (syncGate.current.canSync(syncUser)) await performSync('upload');
     }, 2500);
 
     return () => clearTimeout(timer);
-  }, [state]);
+  }, [state, syncUser]);
 
   // Tagesbesuch registrieren (für Baum-Wachstum) & Legacy-Reset-Routinen-Texte aktualisieren
   useEffect(() => {
@@ -257,103 +301,96 @@ export const App: React.FC = () => {
     });
   }, [state.activeDays, state.language]);
 
-  // Combining account data is additive; neither the local nor cloud copy is discarded.
-  const resolveAuthMergedState = (
-    localPrev: RootedState,
-    remoteState: RootedState,
-    user: { email: string; id: string }
-  ): RootedState => {
-    const userSyncKey = `user_${user.id}`;
-    const merged = mergeDownloadedStatePreservingLocalSecrets(remoteState, localPrev);
-    return {
-      ...merged,
-      hasCompletedOnboarding: Boolean(
-        localPrev.hasCompletedOnboarding || remoteState.hasCompletedOnboarding
-      ),
-      hasSeenAccountPrompt: true,
-      supabaseSettings: {
-        ...merged.supabaseSettings,
-        connected: true,
-        autoSync: true,
-        userEmail: user.email,
-        userId: user.id,
-        syncKey: userSyncKey,
-      },
-    };
-  };
-
-  // Load account data after email-link or Google sign-in, preserving both local and cloud entries.
   useEffect(() => {
-    const processAuthenticatedUser = async (user: { email?: string; id: string }) => {
+    let generation = syncGate.current.currentGeneration();
+    const initialGeneration = generation;
+    let disposed = false;
+    const processAuthenticatedUser = async (user: { email?: string; id: string }, currentGeneration: number) => {
       if (!user.email) return;
       const currentUser = { email: user.email, id: user.id };
-      let download;
+      setSyncUser(null);
       try {
-        download = await downloadStateFromSupabase(state.supabaseSettings);
-      } catch (error) {
-        console.error('Cloud-Spielstand konnte nicht geladen werden:', error);
-      }
-
-      if (!download?.success) {
-        setState((prev) => ({
-          ...prev,
+        const before = stateRef.current;
+        backupRootedState(before);
+        if (before.supabaseSettings?.userId && before.supabaseSettings.userId !== currentUser.id &&
+            !window.confirm(getT(before.language).switchAccountConfirm)) {
+          throw new Error('Der Kontowechsel wurde abgebrochen.');
+        }
+        const download = await downloadStateFromSupabase(before.supabaseSettings);
+        if (disposed || generation !== currentGeneration || !syncGate.current.isCurrent(currentGeneration)) return;
+        if (!download.success) throw new Error(download.message);
+        const current = stateRef.current;
+        backupRootedState(current);
+        if (download.state) backupRootedState(download.state);
+        const merged = download.state
+          ? mergeDownloadedStatePreservingLocalSecrets(download.state, current)
+          : current;
+        setSyncedState({
+          ...merged,
+          hasCompletedOnboarding: Boolean(current.hasCompletedOnboarding || download.state?.hasCompletedOnboarding),
           hasSeenAccountPrompt: true,
           supabaseSettings: {
-            ...prev.supabaseSettings,
-            connected: false,
-            autoSync: false,
+            ...current.supabaseSettings,
+            connected: true,
+            autoSync: current.supabaseSettings?.userId ? current.supabaseSettings.autoSync : true,
             userEmail: currentUser.email,
             userId: currentUser.id,
+            syncKey: `user_${currentUser.id}`,
           },
-        }));
-        setSyncStatus('error');
-      } else {
-        const remoteState = download.state || state;
-        setState((prev) => resolveAuthMergedState(prev, remoteState, currentUser));
-      }
-      setIsAuthModalOpen(false);
-      setHasDismissedLanding(true);
-      if (!state.hasCompletedOnboarding && !download?.state?.hasCompletedOnboarding) {
-        setIsOnboardingOpen(true);
-      }
-      if (window.location.hash && window.location.hash.includes('access_token')) {
-        window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        });
+        syncGate.current.finish(currentGeneration, currentUser.id);
+        setSyncUser(currentUser.id);
+        setIsAuthModalOpen(false);
+        setHasDismissedLanding(true);
+        if (!current.hasCompletedOnboarding && !download.state?.hasCompletedOnboarding) {
+          setIsOnboardingOpen(true);
+        }
+        if (window.location.hash && window.location.hash.includes('access_token')) {
+          window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        }
+      } catch {
+        if (!disposed && generation === currentGeneration) setSyncStatus('error');
       }
     };
 
-    getSupabaseUser(state.supabaseSettings)
+    getSupabaseUser(stateRef.current.supabaseSettings)
       .then((user) => {
-        if (user) return processAuthenticatedUser(user);
+        if (user && syncGate.current.isCurrent(initialGeneration) && !disposed) {
+          generation = syncGate.current.begin();
+          return processAuthenticatedUser(user, generation);
+        }
       })
       .catch((error: unknown) => {
         console.error('Supabase-Sitzung konnte nicht geladen werden:', error);
       });
 
-    const subscription = onSupabaseAuthStateChange(async (event, session) => {
-      if (session?.user && session.user.email) {
-        if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'INITIAL_SESSION') {
-          await processAuthenticatedUser(session.user);
+    const subscription = onSupabaseAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'INITIAL_SESSION') {
+        const nextGeneration = syncGate.current.begin();
+        generation = nextGeneration;
+        setSyncUser(null);
+        if (session?.user?.email) {
+          setTimeout(() => {
+            if (!disposed && generation === nextGeneration) void processAuthenticatedUser(session.user, nextGeneration);
+          }, 0);
         }
       }
-    }, state.supabaseSettings);
+    }, stateRef.current.supabaseSettings);
 
     return () => {
+      disposed = true;
+      generation = syncGate.current.begin();
       subscription?.unsubscribe();
     };
   }, []);
 
   const handleTriggerSync = async () => {
-    if (!state.supabaseSettings?.connected) return;
-    setSyncStatus('syncing');
-    const res = await uploadStateToSupabase(state);
-    if (res.success) {
-      setSyncStatus('synced');
-    } else {
-      setSyncStatus('error');
-    }
+    await performSync('upload');
   };
 
   const handleSignOut = async () => {
+    syncGate.current.begin();
+    setSyncUser(null);
     await signOutSupabase(state.supabaseSettings);
     setState((prev) => ({
       ...prev,
@@ -363,7 +400,6 @@ export const App: React.FC = () => {
             connected: false,
             autoSync: false,
             userEmail: undefined,
-            userId: undefined,
           }
         : undefined,
     }));
@@ -2252,6 +2288,7 @@ export const App: React.FC = () => {
             <SettingsBackupView
               state={state}
               onRestoreState={handleRestoreState}
+              onSync={performSync}
               onUpdateLanguage={handleUpdateLanguage}
               onUpdateAiSettings={handleUpdateAiSettings}
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}

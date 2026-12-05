@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { RootedState, SupabaseSettings } from '../types';
+import { backupRootedState, INITIAL_EMPTY_STATE } from './storage';
 
 let cachedClient: SupabaseClient | null = null;
 let cachedKey = '';
@@ -153,6 +154,7 @@ export async function testSupabaseConnection(
  * damit diese niemals in `rooted_sync.state_data` gespeichert werden (#38).
  */
 export function stripSecretsForCloudSync(state: RootedState): RootedState {
+  const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
   return {
     ...state,
     aiSettings: {
@@ -160,6 +162,7 @@ export function stripSecretsForCloudSync(state: RootedState): RootedState {
       apiKey: '',
       whisperApiKey: '',
     },
+    supabaseSettings,
   };
 }
 
@@ -173,11 +176,26 @@ export function mergeDownloadedStatePreservingLocalSecrets(
 ): RootedState {
   const localTimestamp = localState.lastModifiedAt ? Date.parse(localState.lastModifiedAt) : NaN;
   const remoteTimestamp = remoteState.lastModifiedAt ? Date.parse(remoteState.lastModifiedAt) : NaN;
-  const preferLocal =
-    Number.isNaN(remoteTimestamp) ||
-    (!Number.isNaN(localTimestamp) && localTimestamp >= remoteTimestamp);
+  const preferLocal = !Number.isNaN(localTimestamp) &&
+    (Number.isNaN(remoteTimestamp) || localTimestamp > remoteTimestamp);
+  const fieldTimes: Record<string, string> = {};
 
-  const mergeValue = (remote: unknown, local: unknown): unknown => {
+  const mergeValue = (
+    remote: unknown, local: unknown, preferLocalValue = preferLocal,
+    inEntry = false, initial?: unknown, path = ''
+  ): unknown => {
+    if (!inEntry && initial !== undefined && (Array.isArray(initial) || typeof initial !== 'object')) {
+      if (!localState.fieldModifiedAt?.[path] &&
+          JSON.stringify(local) === JSON.stringify(initial) && JSON.stringify(remote) !== JSON.stringify(initial)) {
+        if (remoteState.fieldModifiedAt?.[path]) fieldTimes[path] = remoteState.fieldModifiedAt[path];
+        return remote;
+      }
+      if (!remoteState.fieldModifiedAt?.[path] &&
+          JSON.stringify(remote) === JSON.stringify(initial) && JSON.stringify(local) !== JSON.stringify(initial)) {
+        if (localState.fieldModifiedAt?.[path]) fieldTimes[path] = localState.fieldModifiedAt[path];
+        return local;
+      }
+    }
     if (Array.isArray(remote) && Array.isArray(local)) {
       const merged: unknown[] = [];
       const indexes = new Map<string, number>();
@@ -195,7 +213,7 @@ export function mergeDownloadedStatePreservingLocalSecrets(
           indexes.set(key, merged.length);
           merged.push(value);
         } else {
-          merged[existingIndex] = mergeValue(merged[existingIndex], value);
+          merged[existingIndex] = mergeValue(merged[existingIndex], value, preferLocalValue, inEntry, undefined, path);
         }
       };
       remote.forEach(add);
@@ -213,22 +231,60 @@ export function mergeDownloadedStatePreservingLocalSecrets(
     ) {
       const remoteRecord = remote as Record<string, unknown>;
       const localRecord = local as Record<string, unknown>;
-      const result: Record<string, unknown> = {};
+      let winningTime: string | undefined;
+      if (
+        (typeof remoteRecord.id === 'string' && remoteRecord.id === localRecord.id) ||
+        (typeof remoteRecord.date === 'string' && remoteRecord.date === localRecord.date)
+      ) {
+        inEntry = true;
+        const remoteTime = typeof remoteRecord.updatedAt === 'string'
+          ? Date.parse(remoteRecord.updatedAt) : remoteTimestamp;
+        const localTime = typeof localRecord.updatedAt === 'string'
+          ? Date.parse(localRecord.updatedAt) : localTimestamp;
+        const effectiveRemote = Number.isNaN(remoteTime) ? remoteTimestamp : remoteTime;
+        const effectiveLocal = Number.isNaN(localTime) ? localTimestamp : localTime;
+        preferLocalValue = !Number.isNaN(effectiveLocal) &&
+          (Number.isNaN(effectiveRemote) || effectiveLocal > effectiveRemote);
+        const winner = preferLocalValue ? localRecord : remoteRecord;
+        const fallback = preferLocalValue ? localState.lastModifiedAt : remoteState.lastModifiedAt;
+        const candidate = typeof winner.updatedAt === 'string' ? winner.updatedAt : fallback;
+        winningTime = candidate && !Number.isNaN(Date.parse(candidate)) ? candidate : fallback;
+      }
+      const result: Record<string, unknown> = Object.create(null);
       for (const key of new Set([...Object.keys(remoteRecord), ...Object.keys(localRecord)])) {
+        if (!path && key === 'fieldModifiedAt') continue;
         result[key] =
           key in remoteRecord && key in localRecord
-            ? mergeValue(remoteRecord[key], localRecord[key])
+            ? mergeValue(
+                remoteRecord[key], localRecord[key], preferLocalValue, inEntry,
+                initial && typeof initial === 'object' && !Array.isArray(initial)
+                  ? (initial as Record<string, unknown>)[key] : undefined,
+                `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`
+              )
             : key in localRecord
               ? localRecord[key]
               : remoteRecord[key];
       }
+      if (inEntry && winningTime) result.updatedAt = winningTime;
       return result;
     }
 
-    return preferLocal ? (local === undefined ? remote : local) : (remote === undefined ? local : remote);
+    if (local === undefined || (!inEntry && local === '' && !localState.fieldModifiedAt?.[path])) return remote;
+    if (remote === undefined || (!inEntry && remote === '' && !remoteState.fieldModifiedAt?.[path])) return local;
+    if (!inEntry) {
+      const localValue = localState.fieldModifiedAt?.[path] || localState.lastModifiedAt;
+      const remoteValue = remoteState.fieldModifiedAt?.[path] || remoteState.lastModifiedAt;
+      const localTime = localValue ? Date.parse(localValue) : NaN;
+      const remoteTime = remoteValue ? Date.parse(remoteValue) : NaN;
+      preferLocalValue = !Number.isNaN(localTime) &&
+        (Number.isNaN(remoteTime) || localTime > remoteTime);
+      const winnerTime = preferLocalValue ? localValue : remoteValue;
+      if (winnerTime && !Number.isNaN(Date.parse(winnerTime))) fieldTimes[path] = winnerTime;
+    }
+    return preferLocalValue ? local : remote;
   };
 
-  const merged = mergeValue(remoteState, localState) as RootedState;
+  const merged = mergeValue(remoteState, localState, preferLocal, false, INITIAL_EMPTY_STATE) as RootedState;
   const timestamps = [localState.lastModifiedAt, remoteState.lastModifiedAt]
     .filter((timestamp): timestamp is string => Boolean(timestamp))
     .sort((a, b) => Date.parse(b) - Date.parse(a));
@@ -240,7 +296,10 @@ export function mergeDownloadedStatePreservingLocalSecrets(
       ...merged.aiSettings,
       apiKey: localState.aiSettings?.apiKey || '',
       whisperApiKey: localState.aiSettings?.whisperApiKey || '',
+      consentGivenProvider: localState.aiSettings?.consentGivenProvider,
     },
+    supabaseSettings: localState.supabaseSettings,
+    fieldModifiedAt: { ...remoteState.fieldModifiedAt, ...localState.fieldModifiedAt, ...fieldTimes },
     lastModifiedAt: timestamps[0] || merged.lastModifiedAt,
   };
 }
@@ -292,15 +351,34 @@ export function shouldPreferLocalStateOverRemote(
  */
 export async function uploadStateToSupabase(
   state: RootedState
-): Promise<{ success: boolean; message: string; timestamp?: string }> {
+): Promise<{ success: boolean; message: string; timestamp?: string; state?: RootedState }> {
   const access = await resolveSyncAccess(state.supabaseSettings);
   if (!access.ok) {
     return { success: false, message: access.message };
   }
 
   try {
-    const nowIso = new Date().toISOString();
-    const scrubbedState = stripSecretsForCloudSync(state);
+    if (state.supabaseSettings?.userId && access.rowId !== `user_${state.supabaseSettings.userId}`) {
+      return { success: false, message: 'Das angemeldete Konto hat sich geändert. Bitte erneut synchronisieren.' };
+    }
+    const { data: current, error: readError } = await access.client
+      .from('rooted_sync')
+      .select('state_data, updated_at')
+      .eq('id', access.rowId)
+      .maybeSingle();
+    if (readError) return { success: false, message: describeTableError(readError, 'Download fehlgeschlagen') };
+
+    backupRootedState(state);
+    if (current?.state_data) backupRootedState(current.state_data as RootedState);
+    const merged = current?.state_data
+      ? mergeDownloadedStatePreservingLocalSecrets(current.state_data as RootedState, state)
+      : state;
+    const previousTime = current ? Date.parse(current.updated_at) : NaN;
+    if (current && Number.isNaN(previousTime)) {
+      return { success: false, message: 'Der Server-Zeitpunkt ist ungültig. Bitte erneut synchronisieren.' };
+    }
+    const nowIso = new Date(Math.max(Date.now(), current ? previousTime + 1 : 0)).toISOString();
+    const scrubbedState = stripSecretsForCloudSync(merged);
     const stateForCloud: RootedState = {
       ...scrubbedState,
       lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
@@ -316,18 +394,26 @@ export async function uploadStateToSupabase(
       updated_at: nowIso,
     };
 
-    const { error } = await access.client
-      .from('rooted_sync')
-      .upsert(payload, { onConflict: 'id' });
+    const { data: written, error } = current
+      ? await access.client.from('rooted_sync')
+          .update({ state_data: stateForCloud, updated_at: nowIso })
+          .eq('id', access.rowId)
+          .eq('updated_at', current.updated_at)
+          .select('id')
+      : await access.client.from('rooted_sync').insert(payload).select('id');
 
     if (error) {
       return { success: false, message: describeTableError(error, 'Upload fehlgeschlagen') };
+    }
+    if (!written?.length) {
+      return { success: false, message: 'Der Server-Stand hat sich geändert. Bitte erneut synchronisieren.' };
     }
 
     return {
       success: true,
       message: 'Erfolgreich in Supabase Cloud gesichert.',
       timestamp: nowIso,
+      state: merged,
     };
   } catch (err: unknown) {
     const error = err as Error;

@@ -15,6 +15,114 @@ import { getLocalDateString } from './date';
 import { DEFAULT_LANGUAGE, resolveLanguage } from './i18n';
 
 const STORAGE_KEY = 'rooted_state_v1';
+const BACKUP_PREFIX = 'rooted_backup_';
+
+export function listLocalBackups(): string[] {
+  return Object.keys(localStorage).filter((key) => key.startsWith(BACKUP_PREFIX)).sort().reverse();
+}
+
+export function backupRootedState(state: RootedState): string {
+  const json = JSON.stringify(state);
+  const existing = listLocalBackups().find((key) => localStorage.getItem(key) === json);
+  if (existing) return existing;
+  const prefix = `${BACKUP_PREFIX}${new Date().toISOString()}`;
+  let key = prefix;
+  let suffix = 0;
+  while (localStorage.getItem(key) !== null) key = `${prefix}_${++suffix}`;
+  localStorage.setItem(key, json);
+  if (localStorage.getItem(key) !== json) throw new Error('Backup konnte nicht gespeichert werden.');
+  return key;
+}
+
+export function readLocalBackup(key: string): RootedState | null {
+  if (!key.startsWith(BACKUP_PREFIX)) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (
+      data?.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.goals) ||
+      !Array.isArray(data.habits) || !Array.isArray(data.commitments) ||
+      !Array.isArray(data.visionItems) || !data.identity || !data.aiSettings ||
+      !data.checkIns || !data.reviews || !Array.isArray(data.activeDays)
+    ) return null;
+    return data as RootedState;
+  } catch {
+    return null;
+  }
+}
+
+export function stampChangedEntries(previous: RootedState, next: RootedState, timestamp: string): RootedState {
+  if (previous === next) return next;
+  const result = { ...next } as RootedState;
+  const laterThan = (old?: string) => {
+    const oldTime = old ? Date.parse(old) : NaN;
+    return new Date(Math.max(Date.parse(timestamp), Number.isNaN(oldTime) ? 0 : oldTime + 1)).toISOString();
+  };
+  const ignored = new Set(['lastModifiedAt', 'fieldModifiedAt', 'supabaseSettings', 'googleCalendar',
+    'aiSettings', 'activeDays', 'theme', 'language', 'appMode', 'hasSeenAccountPrompt', 'seenGuides']);
+  const entryKey = (value: unknown) => {
+    if (!value || typeof value !== 'object') return undefined;
+    const record = value as Record<string, unknown>;
+    if (typeof record.id === 'string') return `id:${record.id}`;
+    if (typeof record.date === 'string') return `date:${record.date}`;
+    return undefined;
+  };
+  const stampEntries = (old: unknown, value: unknown): unknown => {
+    if (JSON.stringify(old) === JSON.stringify(value)) return value;
+    if (Array.isArray(value)) {
+      const oldArray = Array.isArray(old) ? old : [];
+      const byId = new Map(oldArray.map((entry) => [entryKey(entry), entry]));
+      return value.map((entry, index) => stampEntries(
+        entryKey(entry) ? byId.get(entryKey(entry)) : oldArray[index], entry
+      ));
+    }
+    if (!value || typeof value !== 'object') return value;
+    const record = value as Record<string, unknown>;
+    const oldRecord = old && typeof old === 'object' && !Array.isArray(old)
+      ? old as Record<string, unknown> : {};
+    const updated = Object.fromEntries(Object.keys(record).map((key) => [
+      key, stampEntries(oldRecord[key], record[key]),
+    ]));
+    if (entryKey(value)) {
+      updated.updatedAt = laterThan(typeof oldRecord.updatedAt === 'string' ? oldRecord.updatedAt : undefined);
+    }
+    return updated;
+  };
+  const fields = { ...next.fieldModifiedAt };
+  const stampFields = (old: unknown, value: unknown, path: string) => {
+    if (Array.isArray(value)) return;
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      if (typeof record.id === 'string' || typeof record.date === 'string') return;
+      const oldRecord = old && typeof old === 'object' && !Array.isArray(old)
+        ? old as Record<string, unknown> : {};
+      for (const key of Object.keys(record)) {
+        stampFields(oldRecord[key], record[key], `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
+      }
+    } else {
+      if (JSON.stringify(old) !== JSON.stringify(value)) {
+        fields[path] = laterThan(previous.fieldModifiedAt?.[path]);
+      } else if (old !== undefined && !fields[path]) {
+        fields[path] = previous.lastModifiedAt || '1970-01-01T00:00:00.000Z';
+      }
+    }
+  };
+  const oldRecord = previous as unknown as Record<string, unknown>;
+  const newRecord = next as unknown as Record<string, unknown>;
+  const keysChanged = Object.keys(next).some((key) =>
+    !ignored.has(key) && JSON.stringify(oldRecord[key]) !== JSON.stringify(newRecord[key])
+  );
+  for (const key of Object.keys(next)) {
+    if (!ignored.has(key)) {
+      stampFields(oldRecord[key], newRecord[key], `/${key}`);
+      (result as unknown as Record<string, unknown>)[key] = stampEntries(oldRecord[key], newRecord[key]);
+    }
+  }
+  if (Object.keys(fields).length) result.fieldModifiedAt = fields;
+  result.lastModifiedAt = keysChanged ? laterThan(previous.lastModifiedAt) : previous.lastModifiedAt;
+  return result;
+}
 
 export const DEFAULT_IDENTITY: IdentityProfile = {
   name: '',
@@ -399,6 +507,7 @@ export function loadRootedState(): RootedState {
       typeof parsed.marketingConsent.at === 'string'
         ? { marketingConsent: parsed.marketingConsent }
         : {}),
+      ...(typeof parsed.todayFocusStep === 'string' ? { todayFocusStep: parsed.todayFocusStep } : {}),
       resetSettings: parsed.resetSettings
         ? {
             ...DEFAULT_RESET_SETTINGS,
@@ -421,6 +530,8 @@ export function loadRootedState(): RootedState {
         ? parsed.shadowObservations.filter((o) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
         : [],
       ...(typeof parsed.lastModifiedAt === 'string' ? { lastModifiedAt: parsed.lastModifiedAt } : {}),
+      ...(parsed.fieldModifiedAt && typeof parsed.fieldModifiedAt === 'object'
+        ? { fieldModifiedAt: parsed.fieldModifiedAt } : {}),
       ...(parsed.aiConsent &&
       typeof parsed.aiConsent === 'object' &&
       typeof parsed.aiConsent.provider === 'string' &&
@@ -562,6 +673,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         checkIns: data.checkIns,
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
+        ...(typeof data.todayFocusStep === 'string' ? { todayFocusStep: data.todayFocusStep } : {}),
         ...(data.resetSettings && typeof data.resetSettings === 'object'
           ? {
               resetSettings: {
@@ -585,6 +697,8 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
           ? data.shadowObservations.filter((o: any) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
           : [],
         ...(typeof data.lastModifiedAt === 'string' ? { lastModifiedAt: data.lastModifiedAt } : {}),
+        ...(data.fieldModifiedAt && typeof data.fieldModifiedAt === 'object'
+          ? { fieldModifiedAt: data.fieldModifiedAt } : {}),
         ...(data.aiConsent &&
         typeof data.aiConsent === 'object' &&
         typeof data.aiConsent.provider === 'string' &&
