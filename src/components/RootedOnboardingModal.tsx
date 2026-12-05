@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { AppMode, Language } from '../types';
+import { RootedSheet } from './RootedSheet';
 
 interface RootedOnboardingModalProps {
   isOpen: boolean;
@@ -60,6 +61,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   };
 
   return (
+    <RootedSheet
+      labelledBy="rooted-onboarding-title"
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-6">
       <section
         role="dialog"
@@ -161,5 +166,6 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </footer>
       </section>
     </div>
+    </RootedSheet>
   );
 };

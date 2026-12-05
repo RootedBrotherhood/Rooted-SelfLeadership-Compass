@@ -783,6 +783,27 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     setActiveTourSection(section);
   };
 
+  useEffect(() => {
+    if (
+      shouldShowLandingPage ||
+      state.hasCompletedOnboarding === false ||
+      isOnboardingOpen ||
+      activeTab !== 'today' ||
+      state.seenGuides?.today
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => handleOpenTour('today'), 500);
+    return () => clearTimeout(timer);
+  }, [
+    activeTab,
+    isOnboardingOpen,
+    shouldShowLandingPage,
+    state.hasCompletedOnboarding,
+    state.seenGuides?.today,
+  ]);
+
   const handleCloseTour = () => {
     if (activeTourSection) {
       const section = activeTourSection;
@@ -2196,7 +2217,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onUpdateResetSettings={handleUpdateResetSettings}
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
-            onOpenTour={(sec) => handleOpenTour(sec)}
             onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
@@ -2234,14 +2254,12 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 onDeleteVisionItem={handleDeleteVisionItem}
                 onSetDailyAnchor={handleSetDailyAnchor}
                 onReorderVisionItems={handleReorderVisionItems}
-                onOpenTour={() => handleOpenTour('goals')}
               />
             }
             onSaveIdentity={handleSaveIdentity}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
             onSaveShadowPattern={handleSaveShadowPattern}
             onDeleteShadowPattern={handleDeleteShadowPattern}
             onSaveShadowObservation={handleSaveShadowObservation}
@@ -2264,7 +2282,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onToggleHabitDate={handleToggleHabitForDate}
               onToggleHabitStep={handleToggleHabitStep}
               onToggleHabitMini={handleToggleHabitMini}
-              onOpenTour={() => handleOpenTour('habits')}
               onImportResetRoutines={handleImportResetRoutines}
             />
           </div>
@@ -2320,7 +2337,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                   audioCurrentTime={audioCurrentTime}
                   isAudioPlaying={isAudioPlaying}
                   onSeekAudio={handleSeekAudio}
-                  onOpenTour={() => handleOpenTour('book')}
                   onBackToLernwelt={() => setLernweltDisplayMode('lernwelt')}
                   onOpenChapterLesson={handleOpenChapterLesson}
                   onOpenChapterLexikon={handleOpenChapterLexikon}
@@ -2364,6 +2380,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
               onUpdateResetSettings={handleUpdateResetSettings}

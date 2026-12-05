@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { Language, SupabaseSettings } from '../types';
+import { RootedSheet } from './RootedSheet';
 import {
   signInWithEmailLink,
   signInWithGoogle,
@@ -203,6 +204,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   };
 
   return (
+    <RootedSheet
+      ariaLabel={isLoggedIn ? t.accountOverview : t.modalTitle}
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/65 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="min-h-[100dvh] max-h-[100dvh] bg-[#FAF7F2] border-[#DDD6C8] rounded-none sm:min-h-0 sm:border sm:rounded-3xl max-w-md w-full shadow-2xl overflow-y-auto sm:max-h-[90vh] flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
         {/* Header */}
@@ -549,5 +554,6 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
         )}
       </div>
     </div>
+    </RootedSheet>
   );
 };

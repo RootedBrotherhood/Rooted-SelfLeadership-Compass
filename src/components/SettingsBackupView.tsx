@@ -66,7 +66,9 @@ import {
   Compass,
   Smartphone,
   Trash2,
+  X,
 } from 'lucide-react';
+import { RootedSheet } from './RootedSheet';
 
 interface SettingsBackupViewProps {
   state: RootedState;
@@ -79,6 +81,7 @@ interface SettingsBackupViewProps {
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
   onOpenOnboarding?: () => void;
+  onOpenTour?: () => void;
   onOpenAuthModal?: () => void;
   onSignOut?: () => void;
   onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
@@ -95,6 +98,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateSupabaseSettings,
   onImportItems,
   onOpenOnboarding,
+  onOpenTour,
   onOpenAuthModal,
   onSignOut,
   onUpdateResetSettings,
@@ -152,9 +156,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const [gcalLoading, setGcalLoading] = useState(false);
   const [gcalAccessToken, setGcalAccessToken] = useState<string | null>(null);
 
-  const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(true);
-  const [isEthicsPrinciplesOpen, setIsEthicsPrinciplesOpen] = useState(true);
-  const [isPwaWalkthroughOpen, setIsPwaWalkthroughOpen] = useState(true);
+  const [isCalendarInfoOpen, setIsCalendarInfoOpen] = useState(false);
+  const [isEthicsPrinciplesOpen, setIsEthicsPrinciplesOpen] = useState(false);
+  const [isPwaWalkthroughOpen, setIsPwaWalkthroughOpen] = useState(false);
   const [pwaWalkthroughCopied, setPwaWalkthroughCopied] = useState(false);
 
   // Supabase State
@@ -556,10 +560,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         </h2>
         <p className="text-xs text-[#556358] mt-1">
           {isEn
-            ? 'Customize language, your optional AI key, calendar integration, and data backup.'
+            ? 'Language, AI, calendar, and data.'
             : isLv
-            ? 'Pielāgojiet valodu, AI atslēgu, kalendāra integrāciju un datu dublēšanu.'
-            : 'Passe Sprache, deinen optionalen KI-Schlüssel, Kalender-Integration und Datensicherung an.'}
+            ? 'Valoda, AI, kalendārs un dati.'
+            : 'Sprache, KI, Kalender und Daten.'}
         </p>
       </div>
 
@@ -608,12 +612,22 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>{isEn ? 'Open onboarding' : isLv ? 'Atvērt ievadu' : 'Onboarding öffnen'}</span>
+            </button>
+          )}
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={onOpenTour}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
               <span>
                 {state.language === 'en'
-                  ? 'Open Spiegel & Kompass Guide'
+                  ? 'See introduction again'
                   : state.language === 'lv'
-                  ? 'Atvērt „Spogulis un Kompass“ ceļvedi'
-                  : 'Spiegel & Kompass Einführung öffnen'}
+                  ? 'Skatīt ievadu vēlreiz'
+                  : 'Einführung erneut ansehen'}
               </span>
             </button>
           )}
@@ -625,7 +639,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setIsPwaWalkthroughOpen((prev) => !prev)}
+            onClick={() => setIsPwaWalkthroughOpen(true)}
+            aria-haspopup="dialog"
             className="flex items-center gap-2.5 text-left cursor-pointer flex-1 min-w-[220px]"
           >
             <div className="w-8 h-8 rounded-xl bg-[#EAF0EB] text-[#2E4736] flex items-center justify-center shrink-0">
@@ -673,23 +688,29 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 </>
               )}
             </button>
-            <button
-              type="button"
-              onClick={() => setIsPwaWalkthroughOpen((prev) => !prev)}
-              className="p-1.5 text-[#556358] hover:text-[#1C261F] rounded-lg hover:bg-[#FAF7F2] transition-colors cursor-pointer"
-              aria-label="Toggle walkthrough"
-            >
-              {isPwaWalkthroughOpen ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-            </button>
           </div>
         </div>
 
         {isPwaWalkthroughOpen && (
-          <div className="px-6 pb-5 pt-3 border-t border-[#DDD6C8]/60 bg-[#FAF7F2]/60 space-y-2.5 text-xs text-[#1C261F]">
+          <RootedSheet
+            ariaLabel={isEn ? 'Add app to Home Screen' : isLv ? 'Pievienot sākuma ekrānam' : 'App zum Home-Bildschirm hinzufügen'}
+            onClose={() => setIsPwaWalkthroughOpen(false)}
+          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="h-full w-full overflow-y-auto bg-[var(--bg-card)] p-6 text-[var(--text-main)]">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <h2 className="font-serif text-lg font-bold">
+                {isEn ? 'Add to Home Screen' : isLv ? 'Pievienot sākuma ekrānam' : 'Zum Home-Bildschirm hinzufügen'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsPwaWalkthroughOpen(false)}
+                aria-label={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
+                className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <ol className="list-decimal list-inside space-y-2 leading-relaxed text-[#556358]">
               {isEn ? (
                 <>
@@ -703,10 +724,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     Open the app directly via the new <strong className="text-[#1C261F]">Rooted icon on your Home Screen</strong> (full screen without browser bar).
                   </li>
                   <li>
-                    Sign in with <strong className="text-[#1C261F]">email or Google</strong>, then begin with one small step.
+                    Sign in with <strong className="text-[#1C261F]">email or Google</strong>.
                   </li>
                   <li>
-                    Only create an <strong className="text-[#1C261F]">account (Email / Google)</strong> if you want to sync your state between phone and desktop.
+                    Start the 10-Day Reset if you want a guided path.
                   </li>
                 </>
               ) : isLv ? (
@@ -721,10 +742,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     Atveriet lietotni tieši no jaunās <strong className="text-[#1C261F]">Rooted ikonas sākuma ekrānā</strong> (pilnekrāna režīmā bez pārlūka joslas).
                   </li>
                   <li>
-                    Piesakieties ar <strong className="text-[#1C261F]">e-pastu vai Google</strong> un sāciet ar mazu soli.
+                    Piesakieties ar <strong className="text-[#1C261F]">e-pastu vai Google</strong>.
                   </li>
                   <li>
-                    Sāciet ar vienu mazu soli; 10 dienu Reset nav obligāts.
+                    Ja vēlies, sāc 10 dienu Reset.
                   </li>
                 </>
               ) : (
@@ -739,15 +760,17 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     App direkt über das neue <strong className="text-[#1C261F]">Rooted-Icon vom Home-Bildschirm</strong> öffnen (Vollbild ohne Browserleiste).
                   </li>
                   <li>
-                    Mit <strong className="text-[#1C261F]">E-Mail oder Google anmelden</strong> und mit einem kleinen Schritt beginnen.
+                    Mit <strong className="text-[#1C261F]">E-Mail oder Google anmelden</strong>.
                   </li>
                   <li>
-                    Ein <strong className="text-[#1C261F]">Konto (E-Mail / Google)</strong> nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.
+                    Wenn du möchtest, starte den 10-Tage-Reset.
                   </li>
                 </>
               )}
             </ol>
           </div>
+          </div>
+          </RootedSheet>
         )}
       </div>
 
@@ -1802,7 +1825,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       <div className="rooted-card overflow-hidden">
         <button
           type="button"
-          onClick={() => setIsCalendarInfoOpen((prev) => !prev)}
+          onClick={() => setIsCalendarInfoOpen(true)}
+          aria-haspopup="dialog"
           className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2">
@@ -1811,15 +1835,29 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               {isEn ? 'Note: True Calendar Sync (Google / Apple)' : isLv ? 'Piezīme: Kalendāra sinhronizācija' : 'Hinweis: Echte Kalender-Synchronisation (Google / Apple)'}
             </span>
           </div>
-          {isCalendarInfoOpen ? (
-            <ChevronUp className="w-4 h-4 text-[#556358]" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-[#556358]" />
-          )}
         </button>
 
         {isCalendarInfoOpen && (
-          <div className="px-6 pb-5 pt-2 text-xs text-[#556358] space-y-2 border-t border-[#DDD6C8]/60 leading-relaxed">
+          <RootedSheet
+            ariaLabel={isEn ? 'Calendar information' : isLv ? 'Kalendāra informācija' : 'Kalender-Information'}
+            onClose={() => setIsCalendarInfoOpen(false)}
+          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="h-full w-full overflow-y-auto bg-[var(--bg-card)] p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <h2 className="font-serif text-lg font-bold">
+                {isEn ? 'Calendar information' : isLv ? 'Kalendāra informācija' : 'Kalender-Information'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsCalendarInfoOpen(false)}
+                aria-label={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
+                className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          <div className="text-xs text-[#556358] space-y-2 leading-relaxed">
             {isEn ? (
               <>
                 <p>
@@ -1849,6 +1887,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               </>
             )}
           </div>
+          </div>
+          </div>
+          </RootedSheet>
         )}
       </div>
 
@@ -1856,8 +1897,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       <div className="rooted-card overflow-hidden">
         <button
           type="button"
-          onClick={() => setIsEthicsPrinciplesOpen((prev) => !prev)}
-          aria-expanded={isEthicsPrinciplesOpen}
+          onClick={() => setIsEthicsPrinciplesOpen(true)}
+          aria-haspopup="dialog"
           className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2">
@@ -1870,14 +1911,28 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 : 'Ethik-Leitsätze & KI-Transparenz (Rooted)'}
             </span>
           </div>
-          {isEthicsPrinciplesOpen ? (
-            <ChevronUp className="w-4 h-4 text-[#556358]" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-[#556358]" />
-          )}
         </button>
 
         {isEthicsPrinciplesOpen && (
+          <RootedSheet
+            ariaLabel={isEn ? 'Ethics principles and AI transparency' : isLv ? 'Ētikas vadlīnijas un AI caurspīdīgums' : 'Ethik-Leitsätze und KI-Transparenz'}
+            onClose={() => setIsEthicsPrinciplesOpen(false)}
+          >
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="h-full w-full overflow-y-auto bg-[var(--bg-card)] p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <h2 className="font-serif text-lg font-bold">
+                {isEn ? 'Ethics and AI' : isLv ? 'Ētika un AI' : 'Ethik und KI'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsEthicsPrinciplesOpen(false)}
+                aria-label={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
+                className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           <div className="px-6 pb-5 pt-3 text-xs text-[#556358] space-y-3 border-t border-[#DDD6C8]/60 leading-relaxed">
             <p className="text-[11px]">
               {isEn
@@ -1998,11 +2053,22 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               ))}
             </div>
           </div>
+          </div>
+          </div>
+          </RootedSheet>
         )}
       </div>
 
       {/* Confirmation dialog for Import / Sample / Reset */}
       {confirmDialog && (
+        <RootedSheet
+          ariaLabel={confirmDialog.type === 'import'
+            ? isEn ? 'Restore backup?' : isLv ? 'Atjaunot dublējumu?' : 'Backup wiederherstellen?'
+            : confirmDialog.type === 'sample'
+            ? isEn ? 'Load sample data?' : isLv ? 'Ielādēt parauga datus?' : 'Beispieldaten laden?'
+            : isEn ? 'Really reset everything?' : isLv ? 'Tiešām atiestatīt visu?' : 'Wirklich alles zurücksetzen?'}
+          onClose={() => setConfirmDialog(null)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center gap-3 mb-3 text-[#2E4736]">
@@ -2057,6 +2123,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

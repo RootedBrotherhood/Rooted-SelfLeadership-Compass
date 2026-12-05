@@ -58,6 +58,7 @@ import {
   setStoredTtsProvider,
 } from '../services/openaiTts';
 import { AudiobookPlayer } from './AudiobookPlayer';
+import { RootedSheet } from './RootedSheet';
 
 interface BookReaderViewProps {
   initialChapterId?: string;
@@ -70,7 +71,6 @@ interface BookReaderViewProps {
   onSeekAudio?: (seconds: number) => void;
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
-  onOpenTour?: () => void;
   onBackToLernwelt?: () => void;
   onOpenChapterLesson?: (chapterId: string) => void;
   onOpenChapterLexikon?: (chapterId: string) => void;
@@ -317,7 +317,6 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onSeekAudio,
   onAddHabit,
   onNavigateToSkillTree,
-  onOpenTour,
   onBackToLernwelt,
   onOpenChapterLesson,
   onOpenChapterLexikon,
@@ -891,18 +890,6 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <FileDown className="w-4 h-4" />
             </button>
 
-            {/* Section Tour Guide */}
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={onOpenTour}
-                aria-label="Buch & Audio Tour öffnen"
-                className="p-2 rounded-xl text-[#2E4736] hover:text-[#1C261F] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
-                title="Buch & Audio Tour"
-              >
-                <Compass className="w-4 h-4 text-[#2E4736]" />
-              </button>
-            )}
           </div>
         </div>
 
@@ -1689,6 +1676,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
       {/* UNIFIED AUDIO & TTS SETTINGS MODAL */}
       {isAudioSettingsOpen && (
+        <RootedSheet
+          ariaLabel="Audio and voice settings"
+          onClose={() => setIsAudioSettingsOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDD6C8]/60 pb-3">
@@ -1988,6 +1979,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* INTEGRATED CLOUD TTS PLAYER (OpenAI TTS / ElevenLabs) */}

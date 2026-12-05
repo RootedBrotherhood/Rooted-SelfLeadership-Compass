@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { VisionItem, Goal, Language } from '../types';
+import { RootedSheet } from './RootedSheet';
 import {
   Plus,
   Trash2,
@@ -486,6 +487,12 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
 
       {/* Modal: Bild hinzufügen / bearbeiten */}
       {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingItem
+            ? isEn ? 'Edit vision entry' : isLv ? 'Rediģēt vīzijas ierakstu' : 'Vision-Eintrag bearbeiten'
+            : isEn ? 'Add vision entry' : isLv ? 'Pievienot vīzijas ierakstu' : 'Vision-Eintrag anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-lg p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button
@@ -725,6 +732,7 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );
