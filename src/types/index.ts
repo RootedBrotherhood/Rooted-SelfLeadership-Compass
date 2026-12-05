@@ -233,6 +233,7 @@ export interface ResetSettings {
   selectedChallengeIds?: string[];
   customChallenges?: ResetCustomChallenge[];
   gameProgress?: ResetGameProgress;
+  awardedHabitXp?: Record<string, number>;
 }
 
 export type ResetGameStat = 'body' | 'mind' | 'discipline' | 'connection';
