@@ -15,7 +15,6 @@ import {
   SupabaseSettings,
   AiSettings,
   ChatMessage,
-  SkillNode,
   ResetSettings,
   ShadowPattern,
   ShadowObservation,
@@ -69,7 +68,7 @@ import {
   toggleHabitMiniOnDate,
 } from './utils/habitSteps';
 import { calculateSkillTree } from './utils/skillTree';
-import { TreeIdentityView } from './components/TreeIdentityView';
+import { CompassTreeView } from './components/CompassTreeView';
 import { HabitsView } from './components/HabitsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
@@ -677,28 +676,6 @@ export const App: React.FC = () => {
     setState((prev) => ({ ...prev, identity }));
   };
 
-  const handleSaveCustomSkill = (skill: SkillNode) => {
-    setState((prev) => {
-      const existing = prev.customSkills || [];
-      const index = existing.findIndex((s) => s.id === skill.id);
-      let updated: SkillNode[];
-      if (index >= 0) {
-        updated = [...existing];
-        updated[index] = skill;
-      } else {
-        updated = [...existing, skill];
-      }
-      return { ...prev, customSkills: updated };
-    });
-  };
-
-  const handleDeleteCustomSkill = (skillId: string) => {
-    setState((prev) => ({
-      ...prev,
-      customSkills: (prev.customSkills || []).filter((s) => s.id !== skillId),
-    }));
-  };
-
   const handleSaveShadowPattern = (pattern: ShadowPattern) => {
     setState((prev) => {
       const existing = prev.shadowPatterns || [];
@@ -1065,14 +1042,6 @@ export const App: React.FC = () => {
         },
       };
     });
-  };
-
-  const handleOpenBook = (chapterId?: string) => {
-    if (chapterId) {
-      setSelectedBookChapterId(chapterId);
-    }
-    setLernweltDisplayMode('bookReader');
-    setActiveTab('book');
   };
 
   // --- Lernwelt End-to-End Callbacks (Issues #23–#32) ---
@@ -2168,23 +2137,40 @@ export const App: React.FC = () => {
           />
         )}
 
-        {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
-        {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
-          <TreeIdentityView
+        {/* Tab: Kompass – a single tree screen with one level per tree part */}
+        {(activeTab === 'tree' || activeTab === 'habits' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
+          <CompassTreeView
             state={state}
             activeDaysCount={state.activeDays.length}
-            activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab={
-              activeTab === 'goals' || activeTab === 'vision'
-                ? 'goals'
-                : activeTab === 'tree'
-                ? 'tree'
-                : 'identity'
+            initialPart={
+              activeTab === 'habits'
+                ? 'trunk'
+                : activeTab === 'goals'
+                ? 'branches'
+                : activeTab === 'vision'
+                ? 'crown'
+                : null
             }
-            goalsVisionNode={
+            habitsNode={
+              <HabitsView
+                habits={state.habits}
+                goals={state.goals}
+                identity={state.identity}
+                skills={skills}
+                language={state.language}
+                onSaveHabit={handleSaveHabit}
+                onDeleteHabit={handleDeleteHabit}
+                onToggleHabitDate={handleToggleHabitForDate}
+                onToggleHabitStep={handleToggleHabitStep}
+                onToggleHabitMini={handleToggleHabitMini}
+                onImportResetRoutines={handleImportResetRoutines}
+              />
+            }
+            goalsVisionNode={(part) => (
               <GoalsVisionView
+                display={part === 'branches' ? 'goals' : 'vision'}
                 goals={state.goals}
                 items={state.items}
                 visionItems={state.visionItems}
@@ -2192,7 +2178,6 @@ export const App: React.FC = () => {
                 commitments={state.commitments}
                 identityValues={state.identity.values}
                 language={state.language}
-                initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
                 onSaveGoal={handleSaveGoal}
                 onDeleteGoal={handleDeleteGoal}
                 onCreateStepForGoal={handleCreateStepForGoal}
@@ -2205,41 +2190,15 @@ export const App: React.FC = () => {
                 onDeleteVisionItem={handleDeleteVisionItem}
                 onSetDailyAnchor={handleSetDailyAnchor}
                 onReorderVisionItems={handleReorderVisionItems}
-                onOpenTour={() => handleOpenTour('goals')}
               />
-            }
+            )}
             onSaveIdentity={handleSaveIdentity}
-            onOpenHabits={() => setActiveTab('habits')}
-            onSaveCustomSkill={handleSaveCustomSkill}
-            onDeleteCustomSkill={handleDeleteCustomSkill}
-            onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
             onSaveShadowPattern={handleSaveShadowPattern}
             onDeleteShadowPattern={handleDeleteShadowPattern}
             onSaveShadowObservation={handleSaveShadowObservation}
             onDeleteShadowObservation={handleDeleteShadowObservation}
             onTransferPatternStepToToday={handleTransferPatternStepToToday}
           />
-        )}
-
-        {/* Tab 4: Routinen & Gewohnheiten */}
-        {activeTab === 'habits' && (
-          <div className="animate-fade-in">
-            <HabitsView
-              habits={state.habits}
-              goals={state.goals}
-              identity={state.identity}
-              skills={skills}
-              language={state.language}
-              onSaveHabit={handleSaveHabit}
-              onDeleteHabit={handleDeleteHabit}
-              onToggleHabitDate={handleToggleHabitForDate}
-              onToggleHabitStep={handleToggleHabitStep}
-              onToggleHabitMini={handleToggleHabitMini}
-              onOpenTour={() => handleOpenTour('habits')}
-              onImportResetRoutines={handleImportResetRoutines}
-            />
-          </div>
         )}
 
         {/* Tab: Lernwelt (Lernpfad · Wiki & Glossar · Reset-Videos · Buch & Hörbuch) */}

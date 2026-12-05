@@ -45,7 +45,6 @@ import {
 } from 'lucide-react';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { DailyReviewCard } from './DailyReviewCard';
-import { TreeMetaphor } from './TreeMetaphor';
 import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
@@ -511,12 +510,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </span>
         </button>
       </div>
-
-      {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
-      <TreeMetaphor
-        activeDaysCount={state.activeDays.length}
-        language={state.language}
-      />
 
       {/* 3. ZWEI KLARE BUTTONS: MORNING CHECK-IN & EVENING CHECK-IN (als Pop-up) */}
       <div className="grid grid-cols-2 gap-3">

@@ -399,6 +399,7 @@ export function loadRootedState(): RootedState {
       visionItems: Array.isArray(parsed.visionItems) ? parsed.visionItems : [],
       identity: normalizedIdentity,
       aiSettings: parsed.aiSettings || DEFAULT_AI_SETTINGS,
+      ...(Array.isArray(parsed.customSkills) ? { customSkills: parsed.customSkills } : {}),
       chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
       googleCalendar: parsed.googleCalendar || { connected: false },
       supabaseSettings: {
@@ -566,6 +567,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
           : SAMPLE_VISION_ITEMS,
         identity: data.identity || DEFAULT_IDENTITY,
         aiSettings: data.aiSettings || DEFAULT_AI_SETTINGS,
+        ...(Array.isArray(data.customSkills) ? { customSkills: data.customSkills } : {}),
         chatMessages: Array.isArray(data.chatMessages) ? data.chatMessages : [],
         googleCalendar: data.googleCalendar || { connected: false },
         supabaseSettings: {

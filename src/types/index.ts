@@ -195,6 +195,7 @@ export interface SupabaseSettings {
 }
 
 export type TreeZone = 'roots' | 'trunk' | 'crown';
+export type TreePart = 'soil' | 'roots' | 'trunk' | 'branches' | 'fruits' | 'crown';
 
 export interface SkillNode {
   id: string;

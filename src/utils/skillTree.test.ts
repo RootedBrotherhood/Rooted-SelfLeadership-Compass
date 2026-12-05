@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SkillNode } from '../types';
 import { baseState, completionDates, commitment, habit } from '../test/fixtures';
-import { calculateSkillTree } from './skillTree';
+import { calculateSkillTree, getAnnualRingProgress } from './skillTree';
 
 function node(nodes: SkillNode[], id: string): SkillNode {
   const found = nodes.find((skill) => skill.id === id);
@@ -27,6 +27,63 @@ describe('calculateSkillTree', () => {
     }
 
     expect(node(nodes, 'skill-consistency')).toMatchObject({ level: 1, progress: 0 });
+  });
+
+  describe('annual ring progress', () => {
+    it('derives persistent rings and next-ring progress without changing the skill', () => {
+      const skill: SkillNode = {
+        id: 'legacy-custom',
+        zone: 'trunk',
+        title: 'Atemraum',
+        category: 'Persönlich',
+        description: 'Eigener Übungsraum',
+        level: 3,
+        progress: 40,
+        unlocked: true,
+        custom: true,
+      };
+      const before = { ...skill };
+
+      expect(getAnnualRingProgress(skill)).toEqual({
+        completedRings: 2,
+        currentRingProgress: 40,
+        totalRings: 5,
+      });
+      expect(skill).toEqual(before);
+    });
+
+    it('clamps ring counts and treats level five as complete', () => {
+      expect(getAnnualRingProgress({ level: 5, progress: 20 })).toEqual({
+        completedRings: 4,
+        currentRingProgress: 100,
+        totalRings: 5,
+      });
+      expect(getAnnualRingProgress({ level: 0, progress: -10 })).toEqual({
+        completedRings: 0,
+        currentRingProgress: 0,
+        totalRings: 5,
+      });
+    });
+
+    describe('getAnnualRingProgress', () => {
+      it('represents existing skill levels as persistent rings', () => {
+        expect(getAnnualRingProgress({ level: 1, progress: 0 })).toEqual({
+          completedRings: 0,
+          currentRingProgress: 0,
+          totalRings: 5,
+        });
+        expect(getAnnualRingProgress({ level: 3, progress: 40 })).toEqual({
+          completedRings: 2,
+          currentRingProgress: 40,
+          totalRings: 5,
+        });
+        expect(getAnnualRingProgress({ level: 5, progress: 100 })).toEqual({
+          completedRings: 4,
+          currentRingProgress: 100,
+          totalRings: 5,
+        });
+      });
+    });
   });
 
   it('raises consistency as habit completions accumulate and caps mastery at level 5', () => {

@@ -306,6 +306,25 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
   return merged;
 };
 
+export interface AnnualRingProgress {
+  completedRings: number;
+  currentRingProgress: number;
+  totalRings: number;
+}
+
+export const getAnnualRingProgress = (
+  skill: Pick<SkillNode, 'level' | 'progress'>
+): AnnualRingProgress => {
+  const level = Math.min(5, Math.max(1, Math.floor(skill.level)));
+  const progress = Math.min(100, Math.max(0, Math.round(skill.progress || 0)));
+
+  return {
+    completedRings: level - 1,
+    currentRingProgress: level === 5 ? 100 : progress,
+    totalRings: 5,
+  };
+};
+
 /**
  * Berechnet Vitalitäts- und Nourishment-Statistiken der Kernwerte basierend auf echten Habit-Ausführungen
  * (letzte 7 Tage, 30 Tage, Gesamt)

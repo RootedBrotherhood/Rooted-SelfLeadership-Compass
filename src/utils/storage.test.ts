@@ -289,6 +289,92 @@ describe('JSON backup', () => {
     }
   });
 
+  it('preserves legacy custom skills and compass data without a migration', () => {
+    const legacyState = userState();
+    legacyState.version = 1;
+    legacyState.customSkills = [
+      {
+        id: 'legacy-custom-skill',
+        zone: 'trunk',
+        title: 'Atemraum',
+        category: 'Persönlich',
+        description: 'Eigener Übungsraum',
+        level: 3,
+        progress: 40,
+        unlocked: true,
+        custom: true,
+        scope: 'personal',
+      },
+    ];
+    legacyState.habits = [
+      habit({
+        id: 'value-linked-habit',
+        linkedValueIds: ['Präsenz'],
+        linkedSkillId: 'legacy-custom-skill',
+        linkedSkillIds: ['legacy-custom-skill'],
+        completedDates: ['2026-05-01'],
+      }),
+    ];
+    legacyState.goals[0].linkedValueIds = ['Präsenz'];
+    legacyState.identity.values = ['Präsenz', 'Mut'];
+    legacyState.identity.targetIdentity = 'Ruhig und klar';
+    legacyState.identity.longTermVision = 'Verwurzelt leben';
+    legacyState.shadowPatterns = [
+      {
+        id: 'pattern-1',
+        title: 'Rückzug',
+        createdAt: '2026-05-01T00:00:00.000Z',
+        updatedAt: '2026-05-01T00:00:00.000Z',
+      },
+    ];
+    legacyState.shadowObservations = [
+      {
+        id: 'observation-1',
+        patternId: 'pattern-1',
+        date: '2026-05-02',
+        reflection: 'Bemerkt und gehalten.',
+        createdAt: '2026-05-02T00:00:00.000Z',
+        updatedAt: '2026-05-02T00:00:00.000Z',
+      },
+    ];
+
+    const backup = exportBackup(legacyState);
+    expect(validateAndParseBackup(backup.json)?.customSkills).toEqual(legacyState.customSkills);
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, val: string) => {
+        store.set(key, val);
+      },
+    });
+
+    try {
+      saveRootedState(legacyState);
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.customSkills).toEqual(legacyState.customSkills);
+      expect(loaded.identity).toMatchObject({
+        values: legacyState.identity.values,
+        targetIdentity: legacyState.identity.targetIdentity,
+        longTermVision: legacyState.identity.longTermVision,
+      });
+      expect(loaded.habits[0]).toMatchObject({
+        id: legacyState.habits[0].id,
+        linkedValueIds: ['Präsenz'],
+        linkedSkillId: 'legacy-custom-skill',
+        linkedSkillIds: ['legacy-custom-skill'],
+        completedDates: ['2026-05-01'],
+      });
+      expect(loaded.goals).toEqual(legacyState.goals);
+      expect(loaded.visionItems).toEqual(legacyState.visionItems);
+      expect(loaded.shadowPatterns).toEqual(legacyState.shadowPatterns);
+      expect(loaded.shadowObservations).toEqual(legacyState.shadowObservations);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('preserves bookProgress and lernwelt across saveRootedState -> loadRootedState and JSON backup roundtrip', () => {
     const state = userState();
     state.bookProgress = {

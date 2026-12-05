@@ -12,6 +12,7 @@ interface GoalsVisionViewProps {
   identityValues?: string[];
   language?: Language;
   initialSubTab?: 'goals' | 'vision';
+  display?: 'all' | 'goals' | 'vision';
   onSaveGoal: (goal: Partial<Goal>) => void;
   onDeleteGoal: (goalId: string) => void;
   onCreateStepForGoal: (goalId: string, stepTitle: string, date: string) => void;
@@ -39,6 +40,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
   commitments,
   identityValues,
   language = 'de',
+  display = 'all',
   onSaveGoal,
   onDeleteGoal,
   onCreateStepForGoal,
@@ -55,7 +57,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
   return (
     <div className="space-y-8 animate-fade-in max-w-4xl mx-auto pb-12">
       {/* 1. Ziele & nächste Schritte */}
-      <GoalsView
+      {display !== 'vision' && <GoalsView
         goals={goals}
         items={items}
         habits={habits}
@@ -70,10 +72,10 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
         onSaveCommitment={onSaveCommitment}
         onDeleteCommitment={onDeleteCommitment}
         onToggleCommitmentAction={onToggleCommitmentAction}
-      />
+      />}
 
       {/* 2. Visuelles Vision Board & Tages-Anker (direkt darunter vereint, ohne zweiten Unterreiter) */}
-      <div className="pt-4 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+      {display !== 'goals' && <div className="pt-4 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
         <VisionBoardView
           visionItems={visionItems}
           goals={goals}
@@ -83,7 +85,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
           onSetDailyAnchor={onSetDailyAnchor}
           onReorderVisionItems={onReorderVisionItems}
         />
-      </div>
+      </div>}
     </div>
   );
 };
