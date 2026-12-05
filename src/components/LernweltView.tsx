@@ -43,12 +43,15 @@ import {
   RESET_VIDEO_LESSONS,
 } from '../data/lernweltCatalog';
 import { calculateWorldProgress } from '../utils/lernweltProgress';
+import type { SupabaseSettings } from '../types';
+import { StartHereList } from './RootedVideoSections';
 
 export interface LernweltViewProps {
   lernweltState: LernweltUserState;
   habits: Habit[];
   todayItems: TimelineItem[];
   resetCurrentDay?: number;
+  supabaseSettings?: SupabaseSettings;
   language: Language;
   initialSubView?: 'home' | 'path' | 'lexikon' | 'videos';
   initialTopicId?: string | null;
@@ -87,7 +90,7 @@ const CHAPTER_LABELS: Record<string, string> = {
 };
 
 function formatChapterLabel(chapterId?: string): string {
-  if (!chapterId) return 'Buch & Hörbuch öffnen';
+  if (!chapterId) return 'Buch öffnen';
   return CHAPTER_LABELS[chapterId] || `Buchkapitel (${chapterId})`;
 }
 
@@ -244,6 +247,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   habits,
   todayItems,
   resetCurrentDay,
+  supabaseSettings,
   language,
   initialSubView = 'home',
   initialTopicId = null,
@@ -355,7 +359,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     };
   }, [normalizedQuery]);
 
-  // Sortierte Kapitel-Welten: Pilot-Level Meditation immer prominent zuerst
+  // Sortierte Kapitel-Welten: Meditation immer prominent zuerst
   const orderedWorlds = useMemo(() => {
     return [...CHAPTER_WORLDS]
       .filter((w) => w.isPublished)
@@ -648,7 +652,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-900/50 hover:bg-amber-800/70 text-amber-100 border border-amber-700/50 transition-all"
             >
               <BookOpen className="w-4 h-4 text-amber-300" />
-              <span>Buch & Hörbuch lesen</span>
+              <span>Buch</span>
             </button>
           </div>
 
@@ -837,6 +841,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           ===================================================================== */}
       {activeSubView === 'path' && (
         <div className="space-y-6">
+          <StartHereList settings={supabaseSettings} />
           {/* Transparentes Fortschritts-Prinzip (kein XP-Abzug, keine Lock-Gates) */}
           <div className="bg-stone-100/90 border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -924,7 +929,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
 
                     <div className="space-y-1.5">
                       <h3 className="text-xl sm:text-2xl font-serif font-semibold text-stone-900">
-                        {isPilot ? `Pilot-Level: ${world.title}` : world.title}
+                        {world.title}
                       </h3>
                       <p className="text-sm font-medium text-stone-700">
                         {world.subtitle}
@@ -1418,6 +1423,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           ===================================================================== */}
       {activeSubView === 'videos' && (
         <div className="space-y-6">
+          <StartHereList settings={supabaseSettings} />
           {/* Ruhige Orientierung: Alle 10 Tage offen ohne Lock-Gate */}
           <div className="bg-stone-100/90 border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">

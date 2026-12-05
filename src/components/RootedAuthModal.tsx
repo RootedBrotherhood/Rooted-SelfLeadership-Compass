@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   X,
   Mail,
-  Lock,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -13,12 +12,11 @@ import {
   LogOut,
   ArrowRight,
 } from 'lucide-react';
-import { Language, RootedState, SupabaseSettings } from '../types';
+import { Language, SupabaseSettings } from '../types';
+import { RootedSheet } from './RootedSheet';
 import {
-  signUpWithEmail,
-  signInWithEmail,
+  signInWithEmailLink,
   signInWithGoogle,
-  downloadStateFromSupabase,
 } from '../utils/supabaseClient';
 
 export interface RootedAuthModalProps {
@@ -27,14 +25,11 @@ export interface RootedAuthModalProps {
   language: Language;
   initialTab?: 'signup' | 'login';
   supabaseSettings?: SupabaseSettings;
+  marketingConsent?: { granted: boolean; at: string };
   syncStatus?: 'idle' | 'syncing' | 'synced' | 'error';
   onSyncNow?: () => void;
   onSignOut?: () => void;
-  onSuccess: (
-    user: { email: string; id: string },
-    downloadedState?: RootedState | null
-  ) => void;
-  onContinueAsGuest?: () => void;
+  onMarketingConsentChange?: (consent: { granted: boolean; at: string }) => void;
 }
 
 export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
@@ -43,17 +38,18 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   language = 'en',
   initialTab = 'signup',
   supabaseSettings,
+  marketingConsent: savedMarketingConsent,
   syncStatus = 'idle',
   onSyncNow,
   onSignOut,
-  onSuccess,
-  onContinueAsGuest,
+  onMarketingConsentChange,
 }) => {
   const [tab, setTab] = useState<'signup' | 'login'>(initialTab);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [showPrivacyDetails, setShowPrivacyDetails] = useState(false);
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [marketingConsentTouched, setMarketingConsentTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [syncingNow, setSyncingNow] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -63,8 +59,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   React.useEffect(() => {
     if (isOpen) {
       setTab(initialTab);
+      setMarketingConsent(Boolean(savedMarketingConsent?.granted));
+      setMarketingConsentTouched(false);
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, savedMarketingConsent?.granted]);
 
   if (!isOpen) return null;
 
@@ -77,17 +75,15 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const t = {
     modalTitle: isDe ? 'Rooted Account' : isLv ? 'Rooted Konts' : 'Rooted Account',
     modalSub: isDe
-      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto wird er in der EU (Frankfurt) synchronisiert; optionale KI-/Sprachdienste (OpenRouter, OpenAI, Groq) werden nur mit eigenem API-Schlüssel und Einwilligung genutzt.'
+      ? 'Melde dich mit Google oder E-Mail-Link an. Dein Fortschritt wird in Frankfurt gesichert.'
       : isLv
-      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas tiek sinhronizēts ES (Frankfurte); izvēles AI/balss pakalpojumi (OpenRouter, OpenAI, Groq) tiek izmantoti tikai ar savu API atslēgu un piekrišanu.'
-      : 'Without an account, your state stays on this device. With an account, it syncs in the EU (Frankfurt); optional AI/voice services (OpenRouter, OpenAI, Groq) are only used with your own API key and consent.',
+      ? 'Piesakies ar Google vai e-pasta saiti. Tavs progress tiek saglabāts Frankfurtē.'
+      : 'Sign in with Google or an email link. Your progress is saved in Frankfurt.',
     tabSignup: isDe ? 'Account erstellen' : isLv ? 'Izveidot kontu' : 'Create Account',
     tabLogin: isDe ? 'Anmelden' : isLv ? 'Pieslēgties' : 'Log In',
     emailLabel: isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address',
-    passLabel: isDe ? 'Passwort' : isLv ? 'Parole' : 'Password',
-    passHint: isDe ? 'Mindestens 6 Zeichen' : isLv ? 'Vismaz 6 zīmes' : 'At least 6 characters',
-    btnSignup: isDe ? 'Kostenlos registrieren' : isLv ? 'Izveidot bezmaksas kontu' : 'Create Free Account',
-    btnLogin: isDe ? 'Bei Rooted anmelden' : isLv ? 'Pieslēgties Rooted' : 'Log In to Rooted',
+    btnSignup: isDe ? 'Link per E-Mail senden' : isLv ? 'Nosūtīt saiti e-pastā' : 'Send email link',
+    btnLogin: isDe ? 'Anmeldelink senden' : isLv ? 'Nosūtīt pieteikšanās saiti' : 'Send sign-in link',
     btnGoogle: isDe ? 'Mit Google fortfahren' : isLv ? 'Turpināt ar Google' : 'Continue with Google',
     googleRecommended: isDe ? '(Empfohlen)' : isLv ? '(Ieteikts)' : '(Recommended)',
     googleSub: isDe
@@ -96,20 +92,8 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       ? 'Tūlītēja 1 klikšķa piekļuve – parole nav vajadzīga'
       : 'Instant 1-click access – no password needed',
     orDivider: isDe ? 'oder mit E-Mail' : isLv ? 'vai ar e-pastu' : 'or with email',
-    orGuest: isDe ? 'oder als Gast fortfahren' : isLv ? 'vai turpināt kā viesis' : 'or continue as guest',
-    guestBtn: isDe
-      ? 'Ohne Account fortfahren — dein Stand bleibt auf diesem Gerät'
-      : isLv
-      ? 'Turpināt bez konta — stāvoklis paliek šajā ierīcē'
-      : 'Continue without an account — your state stays on this device',
     alreadyHaveAccount: isDe ? 'Bereits registriert? Hier anmelden' : isLv ? 'Jau ir konts? Pieslēgties' : 'Already have an account? Log in',
     dontHaveAccount: isDe ? 'Noch kein Account? Jetzt erstellen' : isLv ? 'Vēl nav konta? Reģistrēties' : "Don't have an account? Sign up",
-    signupSuccess: isDe
-      ? 'Account erfolgreich erstellt! Willkommen bei Rooted.'
-      : isLv
-      ? 'Konts veiksmīgi izveidots! Laipni lūdzam Rooted.'
-      : 'Account created successfully! Welcome to Rooted.',
-    loginSuccess: isDe ? 'Erfolgreich angemeldet!' : isLv ? 'Veiksmīgi pieslēdzies!' : 'Logged in successfully!',
     // Logged in view translations
     accountOverview: isDe ? 'Dein Profil & Sync' : isLv ? 'Tavs profils & sinhronizācija' : 'Profile & Cloud Sync',
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
@@ -128,12 +112,23 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       : isLv
       ? 'Privātuma un AI norādes'
       : 'Privacy & AI Notice',
+    privacyLink: isDe ? 'Datenschutz' : isLv ? 'Privātums' : 'Privacy',
+  };
+
+  const saveMarketingConsent = () => {
+    if (marketingConsentTouched) {
+      onMarketingConsentChange?.({
+        granted: marketingConsent,
+        at: new Date().toISOString(),
+      });
+    }
   };
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
     setLoading(true);
+    saveMarketingConsent();
     try {
       const res = await signInWithGoogle(supabaseSettings);
       if (!res.success) {
@@ -185,85 +180,22 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       return;
     }
 
-    if (!password || password.length < 6) {
-      setErrorMsg(
-        isDe
-          ? 'Das Passwort muss mindestens 6 Zeichen lang sein.'
-          : isLv
-          ? 'Parolei jābūt vismaz 6 zīmēm.'
-          : 'Password must have at least 6 characters.'
-      );
-      return;
-    }
-
     setLoading(true);
 
     try {
-      if (tab === 'signup') {
-        const res = await signUpWithEmail(cleanEmail, password, supabaseSettings);
-        if (!res.success) {
-          setErrorMsg(res.message || (isDe ? 'Registrierung fehlgeschlagen.' : 'Sign up failed.'));
-          setLoading(false);
-          return;
-        }
-
-        const userId = res.user?.id || `user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-
-        // Wenn Supabase Email-Bestätigung verlangt, ist session null
-        if (!res.session) {
-          setInfoMsg(
-            isDe
-              ? 'Account erstellt! Bitte bestätige die E-Mail in deinem Posteingang (oder nutze Google SSO für direkten Sofort-Zugang).'
-              : isLv
-              ? 'Konts izveidots! Lūdzu, apstipriniet saiti savā e-pastā (vai izmantojiet Google SSO tūlītējai piekļuvei).'
-              : 'Account created! Please check your email to confirm your account (or use Google SSO for instant access).'
-          );
-          setLoading(false);
-          return;
-        }
-
-        setSuccessMsg(t.signupSuccess);
-        setTimeout(() => {
-          onSuccess({ email: cleanEmail, id: userId }, null);
-          onClose();
-        }, 600);
-      } else {
-        const res = await signInWithEmail(cleanEmail, password, supabaseSettings);
-        if (!res.success) {
-          const isUnconfirmed = res.message?.toLowerCase().includes('email not confirmed');
-          setErrorMsg(
-            isUnconfirmed
-              ? (isDe
-                  ? 'E-Mail noch nicht bestätigt. Bitte prüfe deinen Posteingang & Spam-Ordner.'
-                  : isLv
-                  ? 'E-pasts vēl nav apstiprināts. Lūdzu, pārbaudiet savu e-pastu.'
-                  : 'Email not confirmed yet. Please check your inbox and spam folder.')
-              : (res.message || (isDe ? 'Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.' : 'Sign in failed. Please check credentials.'))
-          );
-          setLoading(false);
-          return;
-        }
-
-        const userId = res.user?.id || `user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-        setSuccessMsg(t.loginSuccess);
-
-        // Versuche vorhandene Cloud-Daten dieses Nutzers zu laden
-        const syncKey = `user_${userId}`;
-        let downloadedState: RootedState | null = null;
-        try {
-          const dlRes = await downloadStateFromSupabase(syncKey, supabaseSettings);
-          if (dlRes.success && dlRes.state) {
-            downloadedState = dlRes.state;
-          }
-        } catch {
-          // Keine vorhandenen Daten ist okay
-        }
-
-        setTimeout(() => {
-          onSuccess({ email: cleanEmail, id: userId }, downloadedState);
-          onClose();
-        }, 600);
+      saveMarketingConsent();
+      const res = await signInWithEmailLink(cleanEmail, supabaseSettings);
+      if (!res.success) {
+        setErrorMsg(res.message || (isDe ? 'E-Mail-Link konnte nicht gesendet werden.' : 'Could not send email link.'));
+        return;
       }
+      setInfoMsg(
+        isDe
+          ? 'Prüfe dein Postfach. Der Link meldet dich an.'
+          : isLv
+          ? 'Pārbaudiet savu e-pastu. Saite jūs pieteiks.'
+          : 'Check your inbox. The link will sign you in.'
+      );
     } catch (err: any) {
       setErrorMsg(err.message || (isDe ? 'Ein unerwarteter Fehler ist aufgetreten.' : 'An unexpected error occurred.'));
     } finally {
@@ -272,8 +204,12 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   };
 
   return (
+    <RootedSheet
+      ariaLabel={isLoggedIn ? t.accountOverview : t.modalTitle}
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/65 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-[#FAF7F2] border-t sm:border border-[#DDD6C8] rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-y-auto max-h-[92dvh] sm:max-h-[90vh] flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
+      <div className="min-h-[100dvh] max-h-[100dvh] bg-[#FAF7F2] border-[#DDD6C8] rounded-none sm:min-h-0 sm:border sm:rounded-3xl max-w-md w-full shadow-2xl overflow-y-auto sm:max-h-[90vh] flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-[#DDD6C8]/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -516,24 +452,34 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-stone-700 block">
-                  {t.passLabel}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="flex items-start justify-between gap-3 text-xs text-stone-600">
+                <label className="flex items-start gap-2">
                   <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-3 py-2.5 bg-white border border-[#DDD6C8] rounded-2xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] transition-colors"
+                    type="checkbox"
+                    checked={marketingConsent}
+                    onChange={(event) => {
+                      setMarketingConsent(event.target.checked);
+                      setMarketingConsentTouched(true);
+                    }}
+                    className="mt-0.5 accent-[#56705A]"
                   />
-                </div>
-                <span className="text-[10px] text-stone-500 block">
-                  {t.passHint}
-                </span>
+                  <span>
+                    {isDe
+                      ? 'Schick mir Updates per Mail'
+                      : isLv
+                      ? 'Sūtiet man jaunumus e-pastā'
+                      : 'Email me occasional updates'}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPrivacyDetails(true)}
+                  aria-controls="rooted-auth-privacy-details"
+                  aria-expanded={showPrivacyDetails}
+                  className="shrink-0 text-[#2E4736] underline underline-offset-2"
+                >
+                  {t.privacyLink}
+                </button>
               </div>
 
               <button
@@ -567,19 +513,6 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                 </button>
               </div>
 
-              {/* Guest Option */}
-              {onContinueAsGuest && (
-                <div className="pt-3 border-t border-[#DDD6C8]/60 text-center">
-                  <button
-                    type="button"
-                    onClick={onContinueAsGuest}
-                    className="text-xs text-stone-600 hover:text-stone-900 underline font-medium cursor-pointer"
-                  >
-                    {t.guestBtn}
-                  </button>
-                </div>
-              )}
-
               {/* Clickable Datenschutz & KI-Hinweise Toggle Box (#34 & #52) */}
               <div className="pt-2 border-t border-[#DDD6C8]/50">
                 <button
@@ -592,16 +525,16 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                   <span>{showPrivacyDetails ? '−' : '+'}</span>
                 </button>
                 {showPrivacyDetails && (
-                  <div className="mt-2 p-3 rounded-xl bg-white border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
+                  <div id="rooted-auth-privacy-details" className="mt-2 p-3 rounded-xl bg-white border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
                     <p>
                       <strong className="text-[#1C261F]">
                         {isDe ? 'Lokal vs. EU-Cloud:' : isLv ? 'Lokāli vai ES mākonis:' : 'Local vs. EU Cloud:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Als Gast bleibt dein gesamter Stand lokal auf diesem Gerät (localStorage). Mit Konto (Google/E-Mail) wird er auf einen Supabase-Server in der EU (Frankfurt) synchronisiert.'
+                        ? 'Dein Stand wird mit deinem Konto auf einem Supabase-Server in der EU (Frankfurt) synchronisiert.'
                         : isLv
-                        ? 'Kā viesim viss stāvoklis paliek lokāli šajā ierīcē (localStorage). Ar kontu tas tiek sinhronizēts ar Supabase serveri ES (Frankfurte).'
-                        : 'As a guest, your entire state stays locally on this device (localStorage). With an account (Google/email), it syncs to a Supabase server in the EU (Frankfurt).'}
+                        ? 'Tavs stāvoklis tiek sinhronizēts ar tavu kontu Supabase serverī ES (Frankfurte).'
+                        : 'Your state syncs to a Supabase server in the EU (Frankfurt) with your account.'}
                     </p>
                     <p>
                       <strong className="text-[#1C261F]">
@@ -621,5 +554,6 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
         )}
       </div>
     </div>
+    </RootedSheet>
   );
 };

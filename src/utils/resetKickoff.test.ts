@@ -10,6 +10,25 @@ import {
 import { getSelectedResetChallengeIds } from './resetGame';
 
 describe('reset kickoff', () => {
+  it('keeps the shared minimum required and personal modules optional in every language', () => {
+    const sharedMinimumIds = [
+      'reset-habit-stillness',
+      'reset-habit-reflection',
+      'reset-habit-abstinence',
+      'reset-habit-morningpages',
+    ];
+    const optionalModuleIds = ['reset-habit-coldwater', 'reset-habit-digitalsunset'];
+
+    for (const language of ['de', 'en', 'lv'] as const) {
+      const minimumIds = getResetHabitsForLevel(1, language).map((item) => item.id);
+      const expandedIds = getResetHabitsForLevel(2, language).map((item) => item.id);
+
+      expect(minimumIds).toEqual(expect.arrayContaining(sharedMinimumIds));
+      expect(minimumIds).not.toEqual(expect.arrayContaining(optionalModuleIds));
+      expect(expandedIds).toEqual(expect.arrayContaining([...sharedMinimumIds, ...optionalModuleIds]));
+    }
+  });
+
   it('adds missing reset routines without replacing an existing habit or its history', () => {
     const existing = habit({
       id: 'my-walk',

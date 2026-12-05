@@ -10,6 +10,7 @@ import {
 } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   isHabitDoneOnDate,
   isHabitMiniDoneOnDate,
@@ -40,6 +41,7 @@ import {
   ArrowUp,
   ArrowDown,
   ListChecks,
+  MoreHorizontal,
 } from 'lucide-react';
 
 interface HabitsViewProps {
@@ -74,6 +76,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -389,23 +392,32 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
           {onImportResetRoutines && (
-            <button
-              type="button"
-              onClick={onImportResetRoutines}
-              className="rooted-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
-              title={
-                isEn
-                  ? 'Import 10-Day Reset routines and Reset goal'
-                  : isLv
-                  ? 'Importēt 10 dienu Reset rutīnas'
-                  : '10-Tage-Reset Routinen & Reset-Ziel importieren'
-              }
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>
-                {isEn ? 'Import Reset Routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={isEn ? 'More routine actions' : isLv ? 'Citas rutīnu darbības' : 'Weitere Routinen-Aktionen'}
+                aria-expanded={isHeaderMenuOpen}
+                onClick={() => setIsHeaderMenuOpen((open) => !open)}
+                className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+              {isHeaderMenuOpen && (
+                <div className="absolute right-0 top-full z-20 mt-2 min-w-56 rooted-card p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsHeaderMenuOpen(false);
+                      onImportResetRoutines();
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-xs text-[var(--text-main)] hover:bg-[var(--bg-muted)] cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {isEn ? 'Import Reset routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           <button
@@ -1039,6 +1051,12 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
       {/* Modal zum Anlegen / Bearbeiten */}
       {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingHabit
+            ? isEn ? 'Edit routine' : isLv ? 'Rediģēt rutīnu' : 'Routine bearbeiten'
+            : isEn ? 'Create routine' : isLv ? 'Izveidot rutīnu' : 'Routine anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
           <div className="rooted-card w-full max-w-lg p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-[#DDD6C8]/60 bg-[#FAF7F2]">
@@ -1702,6 +1720,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

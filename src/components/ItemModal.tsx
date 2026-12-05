@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TimelineItem, Goal, Language } from '../types';
 import { X, Clock, Calendar as CalendarIcon, Tag, Sparkles } from 'lucide-react';
+import { RootedSheet } from './RootedSheet';
 
 interface ItemModalProps {
   isOpen: boolean;
@@ -95,12 +96,15 @@ export const ItemModal: React.FC<ItemModalProps> = ({
   };
 
   return (
+    <RootedSheet
+      ariaLabel={initialItem
+        ? isEn ? 'Edit entry' : isLv ? 'Rediģēt ierakstu' : 'Eintrag bearbeiten'
+        : isEn ? 'Plan new entry' : isLv ? 'Plānot jaunu ierakstu' : 'Neuen Eintrag planen'}
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sage-900/40 backdrop-blur-sm animate-fade-in">
       <div
         className="rooted-card w-full max-w-lg shadow-2xl overflow-hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-sand-200">
@@ -275,5 +279,6 @@ export const ItemModal: React.FC<ItemModalProps> = ({
         </form>
       </div>
     </div>
+    </RootedSheet>
   );
 };
