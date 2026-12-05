@@ -151,7 +151,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       {
         question: 'Brauche ich ein Konto?',
         answer:
-          'Ja. Mit Google oder E-Mail wird dein Stand auf einem Server in der EU (Frankfurt) synchronisiert, damit er auf deinen anderen Geräten da ist. Mehr dazu unter Datenschutz.',
+          'Ja. Melde dich mit Google oder E-Mail-Link an. Einen Gastmodus oder Passwort-Login gibt es nicht. Dein Stand wird auf einem Supabase-Server in der EU (Frankfurt) synchronisiert. Mehr dazu unter Datenschutz.',
       },
       {
         question: 'Verliere ich etwas, wenn ich einen Tag auslasse?',
@@ -178,8 +178,8 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         'Rooted verzichtet auf Werbe-Tracking und versteckte Analysen. Hier siehst du transparent, wo dein Stand liegt und wann externe Dienste einbezogen werden.',
       items: [
         {
-          heading: 'Vor der Anmeldung: Auf diesem Gerät',
-          body: 'Bis du dein Konto verbindest, bleibt dein Stand im lokalen Speicher deines Browsers auf diesem Gerät. Mit der Anmeldung wird er in der EU (Frankfurt) synchronisiert.',
+          heading: 'Lokaler Speicher',
+          body: 'Nicht synchronisierte Änderungen bleiben im lokalen Speicher deines Browsers auf diesem Gerät.',
         },
         {
           heading: 'Mit Konto: Synchronisation in der EU (Frankfurt)',
@@ -245,7 +245,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       {
         question: 'Do I need an account?',
         answer:
-          'Yes. With Google or email, your state syncs to a server in the EU (Frankfurt) so it is available on your other devices. More in Privacy.',
+          'Yes. Sign in with Google or an email link. Guest mode and password login are not available. Your state syncs to a Supabase server in the EU (Frankfurt). More in Privacy.',
       },
       {
         question: 'Do I lose something if I skip a day?',
@@ -272,8 +272,8 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         'Rooted does not use ad tracking or hidden analytics. Here is a transparent overview of where your state lives and when external services are involved.',
       items: [
         {
-          heading: 'Before sign-in: On this device',
-          body: 'Until you connect an account, your state stays in this browser on this device. Once you sign in, it syncs in the EU (Frankfurt).',
+          heading: 'Local storage',
+          body: 'Unsynced changes remain in your browser’s local storage on this device.',
         },
         {
           heading: 'With an account: Sync in the EU (Frankfurt)',
