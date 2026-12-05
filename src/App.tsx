@@ -36,7 +36,7 @@ import {
   SAMPLE_GOALS,
   DEFAULT_RESET_SETTINGS,
   DEFAULT_LERNWELT_STATE,
-  backupRootedState,
+  backupIfOverwritten,
   stampChangedEntries,
 } from './utils/storage';
 import {
@@ -161,6 +161,7 @@ export const App: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [storageError, setStorageError] = useState(false);
   const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -184,7 +185,7 @@ export const App: React.FC = () => {
 
   // Immer in LocalStorage persistieren bei State-Änderungen
   useEffect(() => {
-    saveRootedState(state);
+    setStorageError(!saveRootedState(state));
   }, [state]);
 
   // Theme-Token-Attribut auf <html> setzen ('natural' bleibt immer hell, nur explizites 'dark' wird dunkel)
@@ -235,9 +236,9 @@ export const App: React.FC = () => {
     if (res.success && res.state) {
       try {
         const current = stateRef.current;
-        backupRootedState(current);
-        backupRootedState(res.state);
-        setSyncedState(mergeDownloadedStatePreservingLocalSecrets(res.state, current));
+        const merged = mergeDownloadedStatePreservingLocalSecrets(res.state, current);
+        backupIfOverwritten(current, merged);
+        setSyncedState(merged);
       } catch {
         setSyncStatus('error');
         return { success: false, message: 'Das Backup konnte nicht gespeichert werden.' };
@@ -311,7 +312,6 @@ export const App: React.FC = () => {
       setSyncUser(null);
       try {
         const before = stateRef.current;
-        backupRootedState(before);
         if (before.supabaseSettings?.userId && before.supabaseSettings.userId !== currentUser.id &&
             !window.confirm(getT(before.language).switchAccountConfirm)) {
           throw new Error('Der Kontowechsel wurde abgebrochen.');
@@ -320,11 +320,10 @@ export const App: React.FC = () => {
         if (disposed || generation !== currentGeneration || !syncGate.current.isCurrent(currentGeneration)) return;
         if (!download.success) throw new Error(download.message);
         const current = stateRef.current;
-        backupRootedState(current);
-        if (download.state) backupRootedState(download.state);
         const merged = download.state
           ? mergeDownloadedStatePreservingLocalSecrets(download.state, current)
           : current;
+        backupIfOverwritten(current, merged, true);
         setSyncedState({
           ...merged,
           hasCompletedOnboarding: Boolean(current.hasCompletedOnboarding || download.state?.hasCompletedOnboarding),
@@ -1887,11 +1886,20 @@ export const App: React.FC = () => {
         ? 'Profils un iestatījumi'
         : 'Profil & Einstellungen'
       : primaryNavItems.find((item) => item.isActive)?.label || 'Rooted';
+  const storageWarning = storageError && (
+    <div role="alert" className="fixed inset-x-0 bottom-0 z-[100] p-4 rooted-card">
+      <p>{getT(state.language).storageSaveError}</p>
+      <button type="button" className="rooted-btn-secondary" onClick={() => setStorageError(!saveRootedState(stateRef.current))}>
+        {getT(state.language).storageRetry}
+      </button>
+    </div>
+  );
 
   // #51 Public Landing Page Gate for first-time visitors (before any app chrome or onboarding modal)
   if (shouldShowLandingPage) {
     return (
       <>
+        {storageWarning}
         <RootedLandingPage
           initialLanguage={state.language === 'en' ? 'en' : 'de'}
           onLanguageChange={(lang) => {
@@ -1938,6 +1946,7 @@ export const App: React.FC = () => {
       className="min-h-screen flex flex-col pb-24 min-[600px]:pb-16"
       style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-main)' }}
     >
+      {storageWarning}
       {/* Calm Header: Page Title + Subtle Profile Icon */}
       <header
         className="sticky top-0 z-20 backdrop-blur-md border-b"

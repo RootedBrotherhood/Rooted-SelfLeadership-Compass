@@ -14,7 +14,7 @@ import {
   getSampleState,
   INITIAL_EMPTY_STATE,
   DEFAULT_RESET_SETTINGS,
-  backupRootedState,
+  backupIfOverwritten,
   listLocalBackups,
   readLocalBackup,
 } from '../utils/storage';
@@ -341,9 +341,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     const restored = readLocalBackup(backupKey || listLocalBackups()[0] || '');
     if (!restored || !window.confirm(t.localBackupConfirm)) return;
     try {
-      backupRootedState(state);
-      setSupabaseAutoSync(false);
-      onRestoreState({
+      const next = {
         ...restored,
         supabaseSettings: { ...state.supabaseSettings, connected: state.supabaseSettings?.connected ?? false, autoSync: false },
         aiSettings: {
@@ -351,7 +349,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
           apiKey: restored.aiSettings.apiKey || state.aiSettings.apiKey,
           whisperApiKey: restored.aiSettings.whisperApiKey || state.aiSettings.whisperApiKey,
         },
-      });
+      };
+      backupIfOverwritten(state, next);
+      setSupabaseAutoSync(false);
+      onRestoreState(next);
       setStatusMsg(t.localBackupRestored);
       setTimeout(() => setStatusMsg(null), 3000);
     } catch {

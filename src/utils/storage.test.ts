@@ -8,6 +8,7 @@ import {
   saveRootedState,
   validateAndParseBackup,
   backupRootedState,
+  backupIfOverwritten,
   listLocalBackups,
   readLocalBackup,
   stampChangedEntries,
@@ -144,6 +145,90 @@ function userState(): RootedState {
 }
 
 describe('JSON backup', () => {
+  it('keeps the three latest backups and the oldest login backup', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    vi.useFakeTimers();
+    try {
+      const state = userState();
+      const keys: string[] = [];
+      for (let i = 1; i <= 6; i++) {
+        vi.setSystemTime(new Date(`2026-05-0${i}T00:00:00.000Z`));
+        keys.push(backupRootedState({ ...state, todayFocusStep: `${i}` }, i === 1 || i === 2));
+      }
+      expect(listLocalBackups()).toEqual([keys[5], keys[4], keys[3], keys[0]]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('prunes excess backups even when reusing an existing snapshot', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    try {
+      const state = userState();
+      const existing = backupRootedState(state);
+      storage['rooted_backup_2026-01-06T00:00:00.000Z'] = storage[existing];
+      delete storage[existing];
+      const login = 'rooted_backup_2026-01-01T00:00:00.000Z_login';
+      storage[login] = JSON.stringify({ ...state, todayFocusStep: 'login' });
+      for (let i = 2; i <= 5; i++) {
+        storage[`rooted_backup_2026-01-0${i}T00:00:00.000Z`] = JSON.stringify({ ...state, todayFocusStep: `${i}` });
+      }
+      expect(backupRootedState(state)).toBe('rooted_backup_2026-01-06T00:00:00.000Z');
+      expect(listLocalBackups()).toEqual([
+        'rooted_backup_2026-01-06T00:00:00.000Z',
+        'rooted_backup_2026-01-05T00:00:00.000Z',
+        'rooted_backup_2026-01-04T00:00:00.000Z',
+        login,
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('only backs up when existing content is overwritten', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    try {
+      const original = userState();
+      backupIfOverwritten(original, { ...original, items: [...original.items, { ...original.items[0], id: 'new' }] }, true);
+      expect(listLocalBackups()).toEqual([]);
+      backupIfOverwritten(original, { ...original, items: [{ ...original.items[0], title: 'Geändert' }] }, true);
+      expect(listLocalBackups()).toHaveLength(1);
+      expect(listLocalBackups()[0]).toMatch(/_login$/);
+      expect(readLocalBackup(listLocalBackups()[0])?.items[0].title).toBe(original.items[0].title);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reports a storage quota failure to the caller', () => {
+    vi.stubGlobal('localStorage', { setItem: () => { throw new DOMException('quota', 'QuotaExceededError'); } });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(saveRootedState(userState())).toBe(false);
+    } finally {
+      error.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
   it('stores dated snapshots without keys and restores the remaining state', () => {
     const storage: Record<string, string> = {};
     Object.defineProperties(storage, {

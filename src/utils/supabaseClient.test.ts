@@ -69,19 +69,20 @@ describe('guarded cloud upload', () => {
     Object.defineProperties(storage, {
       getItem: { value: (key: string) => storage[key] ?? null },
       setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
     });
     vi.stubGlobal('localStorage', storage);
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('backs up both versions and uploads the newer entry', async () => {
+  it('backs up the overwritten local version and uploads the newer entry', async () => {
     const local = state('Lokal', '2026-05-02T00:00:00Z');
     const remote = state('Server', '2026-05-03T00:00:00Z');
     db.row = { state_data: remote, updated_at: '2026-05-03T00:00:00Z' };
     const result = await uploadStateToSupabase(local);
     expect(result.success).toBe(true);
     expect(((db.row as { state_data: RootedState } | null)?.state_data)?.items[0].title).toBe('Server');
-    expect(listLocalBackups().map((key) => readLocalBackup(key)?.items[0].title)).toEqual(expect.arrayContaining(['Lokal', 'Server']));
+    expect(listLocalBackups().map((key) => readLocalBackup(key)?.items[0].title)).toEqual(['Lokal']);
   });
 
   it('backs up the older server version when the local entry is newer', async () => {
@@ -90,7 +91,7 @@ describe('guarded cloud upload', () => {
     db.row = { state_data: remote, updated_at: '2026-05-03T00:00:00Z' };
     expect((await uploadStateToSupabase(local)).success).toBe(true);
     expect((db.row?.state_data as RootedState).items[0].title).toBe('Lokal');
-    expect(listLocalBackups().map((key) => readLocalBackup(key)?.items[0].title)).toEqual(expect.arrayContaining(['Lokal', 'Server']));
+    expect(listLocalBackups().map((key) => readLocalBackup(key)?.items[0].title)).toEqual(['Server']);
   });
 
   it('does not send local API keys to the server', async () => {
@@ -139,8 +140,19 @@ describe('guarded cloud upload', () => {
   });
 
   it('does not write when backup storage fails', async () => {
+    db.row = { state_data: state('Server', '2026-05-03T00:00:00Z'), updated_at: '2026-05-03T00:00:00Z' };
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('quota'); } });
     expect((await uploadStateToSupabase(state('Lokal', '2026-05-02T00:00:00Z'))).success).toBe(false);
     expect(db.writes).toBe(0);
+  });
+
+  it('does not create snapshots for unchanged or additive syncs', async () => {
+    const local = state('Lokal', '2026-05-02T00:00:00Z');
+    db.row = { state_data: structuredClone(local), updated_at: '2026-05-02T00:00:00Z' };
+    expect((await uploadStateToSupabase(local)).success).toBe(true);
+    expect(listLocalBackups()).toEqual([]);
+    db.row = null;
+    expect((await uploadStateToSupabase(local)).success).toBe(true);
+    expect(listLocalBackups()).toEqual([]);
   });
 });

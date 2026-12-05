@@ -21,20 +21,67 @@ export function listLocalBackups(): string[] {
   return Object.keys(localStorage).filter((key) => key.startsWith(BACKUP_PREFIX)).sort().reverse();
 }
 
-export function backupRootedState(state: RootedState): string {
+export function backupRootedState(state: RootedState, login = false): string {
   const { apiKey: _apiKey, whisperApiKey: _whisperApiKey, ...aiSettings } =
     state.aiSettings || { provider: 'openrouter' as const };
   const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
   const json = JSON.stringify({ ...state, aiSettings, supabaseSettings });
-  const existing = listLocalBackups().find((key) => localStorage.getItem(key) === json);
-  if (existing) return existing;
-  const prefix = `${BACKUP_PREFIX}${new Date().toISOString()}`;
+  const backups = listLocalBackups();
+  const oldestLogin = [...backups].reverse().find((key) => /_login(?:_\d+)?$/.test(key));
+  const existing = backups.find((key) => localStorage.getItem(key) === json);
+  const retained = new Set([...backups.slice(0, 3), ...(oldestLogin ? [oldestLogin] : [])]);
+  if (existing && retained.has(existing) && (!login || oldestLogin || /_login(?:_\d+)?$/.test(existing))) {
+    for (const key of backups) {
+      if (!retained.has(key)) localStorage.removeItem(key);
+    }
+    return existing;
+  }
+  const keep = new Set([...backups.slice(0, 2), ...(oldestLogin ? [oldestLogin] : [])]);
+  for (const key of backups) {
+    if (!keep.has(key)) localStorage.removeItem(key);
+  }
+  const prefix = `${BACKUP_PREFIX}${new Date().toISOString()}${login && !oldestLogin ? '_login' : ''}`;
   let key = prefix;
   let suffix = 0;
   while (localStorage.getItem(key) !== null) key = `${prefix}_${++suffix}`;
   localStorage.setItem(key, json);
   if (localStorage.getItem(key) !== json) throw new Error('Backup konnte nicht gespeichert werden.');
   return key;
+}
+
+export function hasOverwrittenData(original: RootedState, merged: RootedState): boolean {
+  const ignored = new Set(['updatedAt', 'lastModifiedAt', 'fieldModifiedAt', 'supabaseSettings']);
+  const keyOf = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    const record = value as Record<string, unknown>;
+    if (typeof record.id === 'string') return `id:${record.id}`;
+    if (typeof record.date === 'string') return `date:${record.date}`;
+    return undefined;
+  };
+  const lost = (before: unknown, after: unknown, root = false): boolean => {
+    if (before === undefined || before === null || before === '') return false;
+    if (Array.isArray(before)) {
+      if (!Array.isArray(after)) return before.length > 0;
+      return before.some((entry) => {
+        const id = keyOf(entry);
+        const match = id ? after.find((item) => keyOf(item) === id) : after.find((item) => JSON.stringify(item) === JSON.stringify(entry));
+        return match === undefined || lost(entry, match);
+      });
+    }
+    if (typeof before === 'object') {
+      if (!after || typeof after !== 'object' || Array.isArray(after)) return true;
+      return Object.entries(before).some(([key, value]) =>
+        !(key === 'updatedAt' || key === 'apiKey' || key === 'whisperApiKey' || (root && ignored.has(key))) &&
+        lost(value, (after as Record<string, unknown>)[key])
+      );
+    }
+    return before !== after;
+  };
+  return lost(original, merged, true);
+}
+
+export function backupIfOverwritten(original: RootedState, merged: RootedState, login = false): void {
+  if (hasOverwrittenData(original, merged)) backupRootedState(original, login);
 }
 
 export function readLocalBackup(key: string): RootedState | null {
@@ -554,14 +601,16 @@ export function loadRootedState(): RootedState {
   }
 }
 
-export function saveRootedState(state: RootedState): void {
+export function saveRootedState(state: RootedState): boolean {
   try {
     const stateToPersist: RootedState = state.lastModifiedAt
       ? state
       : { ...state, lastModifiedAt: new Date().toISOString() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
+    return true;
   } catch (e) {
     console.error('Fehler beim Speichern in localStorage:', e);
+    return false;
   }
 }
 

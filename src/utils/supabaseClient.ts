@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { RootedState, SupabaseSettings } from '../types';
-import { backupRootedState, INITIAL_EMPTY_STATE } from './storage';
+import { backupIfOverwritten, INITIAL_EMPTY_STATE } from './storage';
 
 let cachedClient: SupabaseClient | null = null;
 let cachedKey = '';
@@ -368,11 +368,13 @@ export async function uploadStateToSupabase(
       .maybeSingle();
     if (readError) return { success: false, message: describeTableError(readError, 'Download fehlgeschlagen') };
 
-    backupRootedState(state);
-    if (current?.state_data) backupRootedState(current.state_data as RootedState);
     const merged = current?.state_data
       ? mergeDownloadedStatePreservingLocalSecrets(current.state_data as RootedState, state)
       : state;
+    if (current?.state_data) {
+      backupIfOverwritten(state, merged);
+      backupIfOverwritten(current.state_data as RootedState, merged);
+    }
     const previousTime = current ? Date.parse(current.updated_at) : NaN;
     if (current && Number.isNaN(previousTime)) {
       return { success: false, message: 'Der Server-Zeitpunkt ist ungültig. Bitte erneut synchronisieren.' };
