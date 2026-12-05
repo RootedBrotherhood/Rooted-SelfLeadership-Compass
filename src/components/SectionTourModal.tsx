@@ -1,32 +1,26 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import {
-  BookOpen,
-  CalendarDays,
   Compass,
+  CalendarDays,
   Flame,
   Repeat,
   Target,
+  BookOpen,
+  ArrowRight,
+  ArrowLeft,
+  Check,
   X,
+  Sparkles,
+  Film,
+  FileText,
+  Layers,
 } from 'lucide-react';
-import { Language } from '../types';
+import { Language, RootedState } from '../types';
+import { hapticSuccess, hapticSelection } from '../utils/haptics';
+import { RootedSheet } from './RootedSheet';
 
 export type TourSectionKey = 'today' | 'reset' | 'habits' | 'goals' | 'tree' | 'book';
-
-interface SectionTourModalProps {
-  isOpen: boolean;
-  section: TourSectionKey;
-  language: Language;
-  onClose: () => void;
-}
-
-const sectionIcons = {
-  today: CalendarDays,
-  reset: Flame,
-  habits: Repeat,
-  goals: Target,
-  tree: Compass,
-  book: BookOpen,
-};
+export type LernweltIntroDestination = 'path' | 'lexikon' | 'videos' | 'book';
 
 export const sectionContent = (
   section: TourSectionKey,
@@ -98,84 +92,1115 @@ export const sectionContent = (
   }
 };
 
+const lernweltIntroCopy = {
+  de: {
+    title: 'Die Lernwelt',
+    subtitle: 'Wähle einen Weg.',
+    tiles: [
+      { title: 'Lektionen', description: 'Meditation, Atem, Nervensystem.' },
+      { title: 'Wiki & Glossar', description: 'Nachschlagen, jederzeit.' },
+      { title: 'Reset-Videos', description: 'Tage 1–10.' },
+      { title: 'Buch', description: 'Lesen oder hören.' },
+    ],
+    start: 'Loslegen',
+    privacy: 'Datenschutz',
+    skip: 'Überspringen',
+  },
+  en: {
+    title: 'The Learning World',
+    subtitle: '',
+    tiles: [
+      { title: 'Lessons', description: 'Meditation, breath, nervous system.' },
+      { title: 'Wiki & Glossary', description: 'Look up, anytime.' },
+      { title: 'Reset videos', description: 'Days 1–10.' },
+      { title: 'Book', description: 'Read or listen.' },
+    ],
+    start: 'Get started',
+    privacy: 'Privacy',
+    skip: 'Skip',
+  },
+  lv: {
+    title: 'Mācību pasaule',
+    subtitle: 'Izvēlies ceļu.',
+    tiles: [
+      { title: 'Nodarbības', description: 'Meditācija, elpa, nervu sistēma.' },
+      { title: 'Viki un glosārijs', description: 'Meklē jebkurā laikā.' },
+      { title: 'Reset video', description: '1.–10. diena.' },
+      { title: 'Grāmata', description: 'Lasi vai klausies.' },
+    ],
+    start: 'Sākt',
+    privacy: 'Privātums',
+    skip: 'Izlaist',
+  },
+} as const;
+
+interface LernweltIntroSheetProps {
+  language: Language;
+  onClose: () => void;
+  onOpenArea: (area: LernweltIntroDestination) => void;
+  onOpenPrivacy: () => void;
+}
+
+const LernweltIntroSheet: React.FC<LernweltIntroSheetProps> = ({
+  language,
+  onClose,
+  onOpenArea,
+  onOpenPrivacy,
+}) => {
+  const copy = lernweltIntroCopy[language === 'de' ? 'de' : language === 'lv' ? 'lv' : 'en'];
+  const tileIcons = [Layers, FileText, Film, BookOpen];
+  const tileAreas: LernweltIntroDestination[] = ['path', 'lexikon', 'videos', 'book'];
+
+  const openArea = (area: LernweltIntroDestination) => {
+    onOpenArea(area);
+    onClose();
+  };
+
+  return (
+    <RootedSheet labelledBy="lernwelt-intro-title" onClose={onClose}>
+      <div className="lernwelt-intro-frame">
+        <div className="lernwelt-intro-content">
+          <header className="lernwelt-intro-header">
+            <div>
+              <h2 id="lernwelt-intro-title" tabIndex={-1} autoFocus>
+                {copy.title}
+              </h2>
+              {copy.subtitle && <p id="lernwelt-intro-subtitle">{copy.subtitle}</p>}
+            </div>
+            <button
+              type="button"
+              className="lernwelt-intro-skip"
+              onClick={onClose}
+              aria-label={copy.skip}
+              title={copy.skip}
+            >
+              <X aria-hidden="true" />
+            </button>
+          </header>
+
+          <div className="lernwelt-intro-tiles">
+            {copy.tiles.map((tile, index) => {
+              const Icon = tileIcons[index];
+              return (
+                <button
+                  key={tile.title}
+                  type="button"
+                  className="lernwelt-intro-tile"
+                  onClick={() => openArea(tileAreas[index])}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>
+                    <strong>{tile.title}</strong>
+                    <small>{tile.description}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <footer className="lernwelt-intro-footer">
+            <button
+              type="button"
+              className="lernwelt-intro-privacy"
+              onClick={() => {
+                onOpenPrivacy();
+                onClose();
+              }}
+            >
+              {copy.privacy}
+            </button>
+            <button
+              type="button"
+              className="rooted-btn-primary lernwelt-intro-start"
+              onClick={() => openArea('path')}
+            >
+              {copy.start}
+            </button>
+          </footer>
+        </div>
+      </div>
+    </RootedSheet>
+  );
+};
+
+interface SectionTourModalProps {
+  isOpen: boolean;
+  section: TourSectionKey;
+  language: Language;
+  state: RootedState;
+  onClose: () => void;
+  onSaveStepAction?: (actionData: {
+    section: TourSectionKey;
+    focusStep?: string;
+    resetIntention?: string;
+    resetLevel?: 1 | 2;
+    habitTitle?: string;
+    goalTitle?: string;
+    coreValue?: string;
+  }) => void;
+  onOpenLernweltArea: (area: LernweltIntroDestination) => void;
+  onOpenPrivacy: () => void;
+}
+
 export const SectionTourModal: React.FC<SectionTourModalProps> = ({
   isOpen,
   section,
   language = 'de',
+  state,
   onClose,
+  onSaveStepAction,
+  onOpenLernweltArea,
+  onOpenPrivacy,
 }) => {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
+
+  // Interactive Form Inputs for Station 3
+  const [todayFocusInput, setTodayFocusInput] = useState<string>(
+    state.todayFocusStep || ''
+  );
+  const [resetIntentionInput, setResetIntentionInput] = useState<string>(
+    state.resetSettings?.day1Intention || ''
+  );
+  const [resetLevel, setResetLevel] = useState<1 | 2>(
+    state.resetSettings?.level || 1
+  );
+  const [habitTitleInput, setHabitTitleInput] = useState<string>(
+    '5 Minuten Morgenstille'
+  );
+  const [goalTitleInput, setGoalTitleInput] = useState<string>(
+    state.goals?.[0]?.title || 'Innere Ruhe'
+  );
+  const [selectedCoreValue, setSelectedCoreValue] = useState<string>(
+    state.identity?.values?.[0] || 'Präsenz & Bodenhaftung'
+  );
+
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
 
   if (!isOpen) return null;
 
-  const Icon = sectionIcons[section];
-  const content = sectionContent(section, language);
-  const closeLabel =
-    language === 'en' ? 'Close' : language === 'lv' ? 'Aizvērt' : 'Schließen';
+  const handleNext = () => {
+    hapticSelection();
+    if (currentStep < 3) {
+      setCurrentStep((prev) => (prev + 1) as 1 | 2 | 3);
+    } else {
+      handleComplete();
+    }
+  };
+
+  const handlePrev = () => {
+    hapticSelection();
+    if (currentStep > 1) {
+      setCurrentStep((prev) => (prev - 1) as 1 | 2 | 3);
+    }
+  };
+
+  const handleComplete = () => {
+    hapticSuccess();
+    if (onSaveStepAction) {
+      onSaveStepAction({
+        section,
+        focusStep: todayFocusInput.trim(),
+        resetIntention: resetIntentionInput.trim(),
+        resetLevel,
+        habitTitle: habitTitleInput.trim(),
+        goalTitle: goalTitleInput.trim(),
+        coreValue: selectedCoreValue,
+      });
+    }
+    onClose();
+  };
+
+  // Section Specific Content & Metadata
+  const getSectionData = (sectionKey: Exclude<TourSectionKey, 'book'>) => {
+    switch (sectionKey) {
+      case 'today':
+        return {
+          icon: CalendarDays,
+          badge: isDe ? 'Heute & Tagesführung' : isLv ? 'Šodienas vadība' : 'Today & Daily Rhythm',
+          title: isDe
+            ? 'Dein ruhiger Kompass für den Tag'
+            : isLv
+            ? 'Tavs mierīgais dienas kompass'
+            : 'Your Calm Daily Compass',
+          subtitle: isDe
+            ? 'Kein überfüllter Aufgabenberg, sondern ein machbarer Rhythmus in 3 Zyklen.'
+            : isLv
+            ? 'Trīs vienkārši cikli skaidrībai un reālai rīcībai.'
+            : 'Not an overwhelming to-do mountain, but a doable 3-phase rhythm.',
+          // Step 1: Philosophy
+          philosophyTitle: isDe ? 'Das Prinzip: Weniger, aber wahrhaftig' : isLv ? 'Princips: Mazāk, bet īsti' : 'The Principle: Less, but True',
+          philosophyText: isDe
+            ? 'Rooted will dich nicht antreiben oder mit Notifications überfluten. Die Heute-Seite schenkt dir einen klaren Hafen: Ein 2-Minuten Morgen-Check-in zur Ausrichtung, deine Kern-Routinen als Anker und ein 90-Sekunden Abendspiegel zur Entlastung.'
+            : isLv
+            ? 'Rooted nemēģina tevi steidzināt. Tā dāvā skaidrību: 2 minūšu rīta pārbaude, tavas pamatrutīnas un 90 sekunžu vakara noslēgums.'
+            : 'Rooted is designed not to rush you. The Today view offers a grounded haven: a 2-minute morning alignment, core routine anchors, and a 90-second evening reflection.',
+          // Step 2: Daily Workflow
+          workflowTitle: isDe ? 'Wie du diese Seite im Alltag nutzt' : isLv ? 'Kā to lietot ikdienā' : 'How to Use It Daily',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Morgen (2 Min.):',
+                  desc: 'Öffne den Check-In. Spüre dein Energielevel, formuliere deinen EINEN machbaren Kernschritt.',
+                },
+                {
+                  label: '2. Tagsüber:',
+                  desc: 'Hake Routinen ab. Bei Stress oder Hektik: Nutze den Minimalist-Modus (Pfeilsymbol oben), um alle Reize auszublenden.',
+                },
+                {
+                  label: '3. Abend (90 Sek.):',
+                  desc: 'Kurzer Tagesabschluss: Was hat geholfen? Was darf morgen einfacher sein? Danach ist Feierabend.',
+                },
+              ]
+            : isLv
+            ? [
+                {
+                  label: '1. Rīts (2 min):',
+                  desc: 'Atver čekinu. Sajūti enerģiju un noformulē VIENU veicamu galveno soli.',
+                },
+                {
+                  label: '2. Dienas gaitā:',
+                  desc: 'Atzīmē rutīnas. Ja ir stress, ieslēdz minimālistisko režīmu, lai slāpētu stimulus.',
+                },
+                {
+                  label: '3. Vakars (90 sek):',
+                  desc: 'Īss noslēgums: kas palīdzēja? Kam rīt jābūt vienkāršākam? Tad diena ir galā.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Morning (2 min):',
+                  desc: 'Open the check-in. Sense your energy, set your ONE doable key step.',
+                },
+                {
+                  label: '2. During Day:',
+                  desc: 'Check off habits. If overwhelmed, tap Minimalist Mode to mute distractions.',
+                },
+                {
+                  label: '3. Evening (90 sec):',
+                  desc: 'Reflect gently: What helped? What can be simpler tomorrow? Then close the day.',
+                },
+              ],
+          // Step 3: Interactive Field
+          actionTitle: isDe ? 'Dein erster Schritt für heute' : isLv ? 'Tavs pirmais solis šodien' : 'Your First Step Today',
+          actionPrompt: isDe
+            ? 'Welcher einzige, machbare Schritt schenkt dir heute echte Erleichterung oder Klarheit?'
+            : isLv
+            ? 'Kāds viens reāls solis šodien tev dotu patiesu mieru vai skaidrību?'
+            : 'What single doable step would give you genuine relief or clarity today?',
+        };
+
+      case 'reset':
+        return {
+          icon: Flame,
+          badge: isDe ? '10-Tage-Reset · Vorbereitung' : isLv ? '10 Dienu Reset · Sagatavošanās' : '10-Day Reset · Preparation',
+          title: isDe
+            ? 'Gemeinsamer Auftakt: nächsten Sonntag'
+            : isLv
+            ? 'Kopīgs starts: Nākamās nedēļas svētdienā'
+            : 'Collective Kickoff: Next Week Sunday',
+          subtitle: isDe
+            ? '2-Wochen-Container (10 Praxistage mit Wochenende als Integrationspause & Kreis).'
+            : isLv
+            ? '2 nedēļu struktūra ar nedēļas nogales integrāciju un brālības apli.'
+            : '2-week container (10 practice days with weekend integration & brotherhood circle).',
+          philosophyTitle: isDe ? 'Früher Zugang & Vorbereitung' : isLv ? 'Agrā piekļuve & sagatavošanās' : 'Early Access & Preparation',
+          philosophyText: isDe
+            ? 'Die App ist vorab freigeschaltet, damit du dich in aller Ruhe orientieren, deine Routinen vorbereiten und dein Ziel für den Reset definieren kannst. Am Sonntag starten wir alle synchron als Brotherhood.'
+            : isLv
+            ? 'Lietotne ir atvērta iepriekš, lai tu varētu mierīgi orientēties, sagatavot savas rutīnas un noteikt mērķi pirms svētdienas kopīgā starta.'
+            : 'The app is unlocked early so you can explore calmly, set up your anchor routines, and define your reset intention before Sunday’s group kickoff.',
+          workflowTitle: isDe ? 'Struktur der 2 Wochen' : isLv ? '2 nedēļu struktūra' : 'Structure of the 2 Weeks',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: 'Woche 1 (Mo–Fr):',
+                  desc: 'Tage 1 bis 5: Wurzeln schlagen, Klarheit über Ablenkungen, Morgen- & Abend-Praxis.',
+                },
+                {
+                  label: 'Wochenende (Sa & So):',
+                  desc: 'Integrationspause & Reflexionskreis. Kein Leistungsdruck, Zeit zum Durchatmen.',
+                },
+                {
+                  label: 'Woche 2 (Mo–Fr):',
+                  desc: 'Tage 6 bis 10: Standards etablieren, Meilenstein-Abschluss und Vision für das Weitergehen.',
+                },
+              ]
+            : isLv
+            ? [
+                {
+                  label: '1. nedēļa (Pr–Pk):',
+                  desc: '1. līdz 5. diena: saknes, skaidrība par novirzēm, rīta un vakara prakse.',
+                },
+                {
+                  label: 'Nedēļas nogale (Se un Sv):',
+                  desc: 'Integrācijas pauze un refleksijas aplis. Bez snieguma spiediena.',
+                },
+                {
+                  label: '2. nedēļa (Pr–Pk):',
+                  desc: '6. līdz 10. diena: standarti, noslēguma pietura un skats uz turpinājumu.',
+                },
+              ]
+            : [
+                {
+                  label: 'Week 1 (Mon–Fri):',
+                  desc: 'Days 1 to 5: Grounding roots, clarity on distractions, morning & evening stillness.',
+                },
+                {
+                  label: 'Weekend (Sat & Sun):',
+                  desc: 'Integration pause & reflection circle. No performance pressure, room to breathe.',
+                },
+                {
+                  label: 'Week 2 (Mon–Fri):',
+                  desc: 'Days 6 to 10: Establishing standards, completion milestone & sustainable vision.',
+                },
+              ],
+          actionTitle: isDe ? 'Deine Reset-Intention & Level' : isLv ? 'Tava Reset intencija & līmenis' : 'Your Reset Intention & Level',
+          actionPrompt: isDe
+            ? 'Welche Absicht ruft dich für diesen Reset? Wähle auch dein Intensitäts-Level:'
+            : isLv
+            ? 'Kāds ir tavs nodoms šim Resetam? Izvēlies arī intensitātes līmeni:'
+            : 'What intention calls you for this Reset? Choose your intensity level:',
+        };
+
+      case 'habits':
+        return {
+          icon: Repeat,
+          badge: isDe ? 'Routinen & Gewohnheiten' : isLv ? 'Rutīnas un paradumi' : 'Routines & Habits',
+          title: isDe ? 'Gewohnheiten als Identitätsanker' : isLv ? 'Ieradumi kā identitātes enkurs' : 'Habits as Identity Anchors',
+          subtitle: isDe
+            ? 'Nicht für KPIs oder Selbstoptimierung, sondern um in deine Kraft zu treten.'
+            : isLv
+            ? 'Ne pašoptimizācijai, bet lai sajustu savu patieso spēku.'
+            : 'Not for rigid KPI tracking, but to step into your grounded strength.',
+          philosophyTitle: isDe ? 'Die 2-Minuten-Regel & Schamfreier Wiedereinstieg' : isLv ? '2 minūšu likums' : 'The 2-Minute Rule & Shame-Free Return',
+          philosophyText: isDe
+            ? 'Jede Routine besitzt eine Mini-Version für schwierige Tage (z. B. 2 Minuten ruhige Präsenz statt 30 Minuten Workout). Wenn du einen Tag verpasst, bricht kein Zähler zusammen: Du kehrst einfach am nächsten Tag freundlich zurück.'
+            : isLv
+            ? 'Katram ieradumam ir 2 minūšu mini-versija grūtām dienām. Ja izlaid dienu, nekas nesabrūk — tu vienkārši mierīgi atgriezies nākamajā dienā.'
+            : 'Every routine has a 2-minute micro-version for hard days. If you miss a day, nothing breaks: you simply return with self-compassion the next day.',
+          workflowTitle: isDe ? 'Wie du Routinen im Alltag lebst' : isLv ? 'Kā praktizēt ikdienā' : 'How to Live Routines Daily',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: 'Fokus auf 2–3 Kernanker:',
+                  desc: 'Überlade dich nicht mit 15 Gewohnheiten. 1 körperlicher, 1 geistiger und 1 Arbeits-Anker genügen.',
+                },
+                {
+                  label: 'Werte-Verknüpfung:',
+                  desc: 'Jede Gewohnheit nährt einen deiner Kernwerte im Lebenskompass.',
+                },
+                {
+                  label: 'Sanfter Rhythmus:',
+                  desc: 'Hake die Praxis morgens oder abends mit 1 Fingertipp ab. Du sammelst Vitalität für deinen Baum.',
+                },
+              ]
+            : [
+                {
+                  label: 'Focus on 2–3 core anchors:',
+                  desc: 'Do not overload yourself. 1 physical, 1 mental, and 1 clarity anchor are enough.',
+                },
+                {
+                  label: 'Value alignment:',
+                  desc: 'Each habit nourishes one of your core values in the Life Compass.',
+                },
+                {
+                  label: 'Gentle rhythm:',
+                  desc: 'Check off your practice with 1 tap. You nourish vitality for your tree.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein erster Identitäts-Anker' : isLv ? 'Tavs pirmais enkurs' : 'Your First Anchor Habit',
+          actionPrompt: isDe
+            ? 'Welche grundlegende Routine möchtest du heute verankern?'
+            : isLv
+            ? 'Kādu galveno rutīnu tu vēlies nostiprināt šodien?'
+            : 'Which foundational routine do you want to anchor today?',
+        };
+
+      case 'goals':
+        return {
+          icon: Target,
+          badge: isDe ? 'Ziele & Vision Board' : isLv ? 'Mērķi & vīzijas dēlis' : 'Goals & Vision Board',
+          title: isDe ? 'Klarer Horizont statt Druck' : isLv ? 'Skaidrs horizonts bez spiediena' : 'Clear Horizon without Pressure',
+          subtitle: isDe
+            ? '1–3 Leitsterne für dein Leben, untermalt mit visuellen Ankern und Fotos.'
+            : isLv
+            ? '1–3 vadošās zvaigznes tavai dzīvei un vizuālie enkuri.'
+            : '1–3 guiding stars for your life, accompanied by visual identity photos.',
+          philosophyTitle: isDe ? 'Warum Bilder und Identität zählen' : isLv ? 'Kāpēc bildes un identitāte ir svarīga' : 'Why Images & Identity Matter',
+          philosophyText: isDe
+            ? 'Unser Nervensystem reagiert auf Bilder und Haltung, nicht auf endlose To-Do-Listen. Auf dem Vision Board kannst du eigene Fotos direkt mit der Handykamera aufnehmen oder hochladen, um dein Zukunfts-Ich spürbar zu machen.'
+            : isLv
+            ? 'Mūsu nervu sistēma reaģē uz tēliem un sajūtām. Šeit vari augšupielādēt vai nofotografēt savus personīgos vīzijas attēlus.'
+            : 'Our nervous system responds to imagery and embodiment, not endless task lists. On your Vision Board, upload photos or take camera shots to make your future self tangible.',
+          workflowTitle: isDe ? 'Nutzung im Alltag' : isLv ? 'Lietošana ikdienā' : 'Daily Practice',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Wenige Ziele halten:',
+                  desc: 'Formuliere maximal 3 echte Ziele. Wichtig ist nicht das Was, sondern das „Warum mir das wichtig ist“.',
+                },
+                {
+                  label: '2. Visuelle Anker:',
+                  desc: 'Füge jedem Ziel oder deiner Identität ein bedeutsames Foto oder Symbol hinzu.',
+                },
+                {
+                  label: '3. Morgen-Verankerung:',
+                  desc: 'Wirf morgens 10 Sekunden lang einen ruhigen Blick auf dein Board, bevor du in den Tag startest.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Keep few goals:',
+                  desc: 'Hold at most 3 genuine goals. What matters most is "Why this matters to me".',
+                },
+                {
+                  label: '2. Visual anchors:',
+                  desc: 'Attach a meaningful photo or upload a camera snapshot for each anchor.',
+                },
+                {
+                  label: '3. Morning alignment:',
+                  desc: 'Take 10 seconds every morning to look at your anchors before the world asks for your attention.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein wichtigstes Ziel & Warum' : isLv ? 'Tavs galvenais mērķis' : 'Your Primary Goal & Why',
+          actionPrompt: isDe
+            ? 'Welches Ziel oder Leitbild soll deinen aktuellen Horizont erhellen?'
+            : isLv
+            ? 'Kāds mērķis vai vadmotīvs šobrīd ir vissvarīgākais?'
+            : 'What primary goal or guiding star illuminates your current horizon?',
+        };
+
+      case 'tree':
+        return {
+          icon: Compass,
+          badge: isDe ? 'Kompass · Identität, Ziele & Wurzel-Baum' : isLv ? 'Kompass' : 'Compass · Identity, Goals & Rooted Tree',
+          title: isDe ? 'Dein innerer Kompass' : isLv ? 'Tavs iekšējais kompass' : 'Your Inner Compass',
+          subtitle: isDe
+            ? 'Identität, Ziele & Visionen und dein Wurzel-Baum an einem ruhigen Ort vereint.'
+            : isLv
+            ? 'Identitāte, mērķi un sakņu koks vienā mierīgā vietā.'
+            : 'Identity, Goals & Visions, and your Rooted Tree united in one calm space.',
+          philosophyTitle: isDe ? 'Von innen nach außen führen' : isLv ? 'Vadība no iekšpuses' : 'Leading from the Inside Out',
+          philosophyText: isDe
+            ? 'Im Kompass findest du alles, was deiner Orientierung dient – getrennt vom täglichen To-Do-Vollzug: deine Identität & Bedürfnisse, deine Ziele & Visionen sowie deinen lebendigen Wurzel-Baum.'
+            : isLv
+            ? 'Kompasā atradīsi visu savai orientācijai: identitāti, mērķus un vīzijas, kā arī sakņu koku.'
+            : 'Your Compass holds everything that guides your direction — separate from daily task execution: your Identity & Needs, your Goals & Visions, and your living Rooted Tree.',
+          workflowTitle: isDe ? 'Die 3 Bereiche im Kompass' : isLv ? 'Trīs kompasa daļas' : 'The 3 Areas of Your Compass',
+          workflowPoints: isDe
+            ? [
+                {
+                  label: '1. Identität (Werte, Bedürfnisse & Muster):',
+                  desc: 'Verankere deine persönlichen Werte, Glaubenssätze, Grundbedürfnisse (Needs) und beobachte wiederkehrende Muster.',
+                },
+                {
+                  label: '2. Ziele & Visionen:',
+                  desc: 'Verbinde deine wichtigsten Ziele („Warum es zählt“) und konkreten nächsten Schritte direkt mit deinem visuellen Vision Board.',
+                },
+                {
+                  label: '3. Wurzel-Baum:',
+                  desc: 'Sieh auf einen Blick, wie deine täglichen Routinen deine Wurzeln, deinen Stamm und deine Krone nähren.',
+                },
+              ]
+            : [
+                {
+                  label: '1. Identity (Values, Needs & Patterns):',
+                  desc: 'Anchor your personal values, beliefs, core needs, and observe recurring patterns without judgment.',
+                },
+                {
+                  label: '2. Goals & Visions:',
+                  desc: 'Connect your meaningful goals ("Why it matters") and concrete next steps directly with your visual Vision Board.',
+                },
+                {
+                  label: '3. Rooted Tree:',
+                  desc: 'See at a glance how your daily routines nourish your Roots, Trunk, and Crown.',
+                },
+              ],
+          actionTitle: isDe ? 'Dein Kernwert für heute' : isLv ? 'Tava pamatvērtība šodien' : 'Your Core Value Today',
+          actionPrompt: isDe
+            ? 'Welchen Wert möchtest du heute als deine Wurzel nähren?'
+            : isLv
+            ? 'Kuru vērtību tu šodien vēlies barot kā savu sakni?'
+            : 'Which core value do you want to nourish today as your root?',
+        };
+
+    }
+  };
+
+  if (section === 'book') {
+    return (
+      <LernweltIntroSheet
+        language={language}
+        onClose={onClose}
+        onOpenArea={onOpenLernweltArea}
+        onOpenPrivacy={onOpenPrivacy}
+      />
+    );
+  }
+
+  const data = getSectionData(section);
+  const shortCopy: Record<Exclude<TourSectionKey, 'book'>, Record<Language, {
+    title: string;
+    subtitle: string;
+    philosophyTitle: string;
+    philosophyText: string;
+    workflowTitle: string;
+    workflowPoints: { label: string; desc: string }[];
+    actionTitle: string;
+    actionPrompt: string;
+  }>> = {
+    today: {
+      de: {
+        title: 'Heute',
+        subtitle: 'Ein Schritt. Ein Tag.',
+        philosophyTitle: 'Wähle einen Schritt',
+        philosophyText: 'Der Rest kann warten.',
+        workflowTitle: 'Dein Tagesrhythmus',
+        workflowPoints: [
+          { label: 'Morgen', desc: 'Wähle einen Schritt.' },
+          { label: 'Tagsüber', desc: 'Geh in deinem Tempo.' },
+          { label: 'Abends', desc: 'Schau freundlich zurück.' },
+        ],
+        actionTitle: 'Ein Schritt',
+        actionPrompt: 'Was ist heute machbar?',
+      },
+      en: {
+        title: 'Today',
+        subtitle: 'One step. One day.',
+        philosophyTitle: 'Choose one step',
+        philosophyText: 'The rest can wait.',
+        workflowTitle: 'Your daily rhythm',
+        workflowPoints: [
+          { label: 'Morning', desc: 'Choose one step.' },
+          { label: 'Daytime', desc: 'Go at your pace.' },
+          { label: 'Evening', desc: 'Reflect with kindness.' },
+        ],
+        actionTitle: 'One step',
+        actionPrompt: 'What feels doable today?',
+      },
+      lv: {
+        title: 'Šodien',
+        subtitle: 'Viens solis. Viena diena.',
+        philosophyTitle: 'Izvēlies vienu soli',
+        philosophyText: 'Pārējais var pagaidīt.',
+        workflowTitle: 'Tavs dienas ritms',
+        workflowPoints: [
+          { label: 'Rīts', desc: 'Izvēlies vienu soli.' },
+          { label: 'Diena', desc: 'Ej savā tempā.' },
+          { label: 'Vakars', desc: 'Atskaties ar labvēlību.' },
+        ],
+        actionTitle: 'Viens solis',
+        actionPrompt: 'Kas šodien ir paveicams?',
+      },
+    },
+    reset: {
+      de: {
+        title: 'Reset',
+        subtitle: 'Zehn Tage. Dein Tempo.',
+        philosophyTitle: 'Dein Reset',
+        philosophyText: 'Keine Strafen. Du bestimmst das Tempo.',
+        workflowTitle: 'Zehn Tage',
+        workflowPoints: [
+          { label: 'Tage 1–5', desc: 'Beginne in deinem Tempo.' },
+          { label: 'Wochenende', desc: 'Integriere, ohne Druck.' },
+          { label: 'Tage 6–10', desc: 'Setze freundlich fort.' },
+        ],
+        actionTitle: 'Deine Absicht',
+        actionPrompt: 'Was möchtest du stärken?',
+      },
+      en: {
+        title: 'Reset',
+        subtitle: 'Ten days. Your pace.',
+        philosophyTitle: 'Your reset',
+        philosophyText: 'No penalties. You set the pace.',
+        workflowTitle: 'Ten days',
+        workflowPoints: [
+          { label: 'Days 1–5', desc: 'Begin at your pace.' },
+          { label: 'Weekend', desc: 'Integrate without pressure.' },
+          { label: 'Days 6–10', desc: 'Continue gently.' },
+        ],
+        actionTitle: 'Your intention',
+        actionPrompt: 'What would you like to strengthen?',
+      },
+      lv: {
+        title: 'Atjaunotne',
+        subtitle: 'Desmit dienas. Tavā ritmā.',
+        philosophyTitle: 'Tava atjaunotne',
+        philosophyText: 'Bez sodiem. Ritmu nosaki tu.',
+        workflowTitle: 'Desmit dienas',
+        workflowPoints: [
+          { label: '1.–5. diena', desc: 'Sāc savā ritmā.' },
+          { label: 'Nedēļas nogale', desc: 'Integrē bez spiediena.' },
+          { label: '6.–10. diena', desc: 'Turpini saudzīgi.' },
+        ],
+        actionTitle: 'Tavs nodoms',
+        actionPrompt: 'Ko vēlies stiprināt?',
+      },
+    },
+    habits: {
+      de: {
+        title: 'Routinen',
+        subtitle: 'Klein anfangen. Pausen sind erlaubt.',
+        philosophyTitle: 'Klein beginnen',
+        philosophyText: 'Pausen sind erlaubt. Du kannst jederzeit zurückkehren.',
+        workflowTitle: 'Deine Routinen',
+        workflowPoints: [
+          { label: 'Beginne klein', desc: 'Wähle einen Anker.' },
+          { label: 'Verbinde ihn', desc: 'Mit einem deiner Werte.' },
+          { label: 'Kehre zurück', desc: 'Ohne etwas nachzuholen.' },
+        ],
+        actionTitle: 'Deine Routine',
+        actionPrompt: 'Womit möchtest du beginnen?',
+      },
+      en: {
+        title: 'Routines',
+        subtitle: 'Start small. Pauses are welcome.',
+        philosophyTitle: 'Start small',
+        philosophyText: 'Pauses are welcome. You can always return.',
+        workflowTitle: 'Your routines',
+        workflowPoints: [
+          { label: 'Start small', desc: 'Choose one anchor.' },
+          { label: 'Connect it', desc: 'To one of your values.' },
+          { label: 'Return anytime', desc: 'Nothing to catch up on.' },
+        ],
+        actionTitle: 'Your routine',
+        actionPrompt: 'What would you like to begin with?',
+      },
+      lv: {
+        title: 'Rutīnas',
+        subtitle: 'Sāc pamazām. Pauzes ir atļautas.',
+        philosophyTitle: 'Sāc pamazām',
+        philosophyText: 'Pauzes ir atļautas. Vari atgriezties jebkurā brīdī.',
+        workflowTitle: 'Tavas rutīnas',
+        workflowPoints: [
+          { label: 'Sāc pamazām', desc: 'Izvēlies vienu enkuru.' },
+          { label: 'Saisti to', desc: 'Ar kādu no savām vērtībām.' },
+          { label: 'Atgriezies', desc: 'Nekas nav jāatgūst.' },
+        ],
+        actionTitle: 'Tava rutīna',
+        actionPrompt: 'Ar ko vēlies sākt?',
+      },
+    },
+    goals: {
+      de: {
+        title: 'Ziele',
+        subtitle: 'Ein Ziel, das dir wichtig ist.',
+        philosophyTitle: 'Dein Horizont',
+        philosophyText: 'Wähle, was dir wirklich wichtig ist.',
+        workflowTitle: 'Ein klarer Fokus',
+        workflowPoints: [
+          { label: 'Wähle ein Ziel', desc: 'Weniger ist genug.' },
+          { label: 'Halte dein Warum fest', desc: 'Es gibt dir Richtung.' },
+          { label: 'Sieh es dir an', desc: 'Wenn du es brauchst.' },
+        ],
+        actionTitle: 'Dein Ziel',
+        actionPrompt: 'Was ist dir wichtig?',
+      },
+      en: {
+        title: 'Goals',
+        subtitle: 'A goal that matters to you.',
+        philosophyTitle: 'Your horizon',
+        philosophyText: 'Choose what truly matters to you.',
+        workflowTitle: 'A clear focus',
+        workflowPoints: [
+          { label: 'Choose one goal', desc: 'Less is enough.' },
+          { label: 'Keep your why', desc: 'It gives you direction.' },
+          { label: 'Look again', desc: 'Whenever you need to.' },
+        ],
+        actionTitle: 'Your goal',
+        actionPrompt: 'What matters to you?',
+      },
+      lv: {
+        title: 'Mērķi',
+        subtitle: 'Mērķis, kas tev ir svarīgs.',
+        philosophyTitle: 'Tavs horizonts',
+        philosophyText: 'Izvēlies to, kas tev patiesi svarīgs.',
+        workflowTitle: 'Skaidrs fokuss',
+        workflowPoints: [
+          { label: 'Izvēlies mērķi', desc: 'Mazāk ir pietiekami.' },
+          { label: 'Paturi savu kāpēc', desc: 'Tas rāda virzienu.' },
+          { label: 'Apskati to', desc: 'Kad tas vajadzīgs.' },
+        ],
+        actionTitle: 'Tavs mērķis',
+        actionPrompt: 'Kas tev ir svarīgs?',
+      },
+    },
+    tree: {
+      de: {
+        title: 'Kompass',
+        subtitle: 'Werte, Ziele und Routinen.',
+        philosophyTitle: 'Deine Orientierung',
+        philosophyText: 'Werte, Ziele und Routinen an einem Ort.',
+        workflowTitle: 'Dein Kompass',
+        workflowPoints: [
+          { label: 'Werte', desc: 'Deine Wurzeln.' },
+          { label: 'Routinen', desc: 'Dein Stamm.' },
+          { label: 'Ziele', desc: 'Deine Äste.' },
+        ],
+        actionTitle: 'Dein Wert',
+        actionPrompt: 'Was möchtest du nähren?',
+      },
+      en: {
+        title: 'Compass',
+        subtitle: 'Values, goals, and routines.',
+        philosophyTitle: 'Your direction',
+        philosophyText: 'Values, goals, and routines in one place.',
+        workflowTitle: 'Your compass',
+        workflowPoints: [
+          { label: 'Values', desc: 'Your roots.' },
+          { label: 'Routines', desc: 'Your trunk.' },
+          { label: 'Goals', desc: 'Your branches.' },
+        ],
+        actionTitle: 'Your value',
+        actionPrompt: 'What would you like to nourish?',
+      },
+      lv: {
+        title: 'Kompass',
+        subtitle: 'Vērtības, mērķi un rutīnas.',
+        philosophyTitle: 'Tavs virziens',
+        philosophyText: 'Vērtības, mērķi un rutīnas vienuviet.',
+        workflowTitle: 'Tavs kompass',
+        workflowPoints: [
+          { label: 'Vērtības', desc: 'Tavas saknes.' },
+          { label: 'Rutīnas', desc: 'Tavs stumbrs.' },
+          { label: 'Mērķi', desc: 'Tavi zari.' },
+        ],
+        actionTitle: 'Tava vērtība',
+        actionPrompt: 'Ko vēlies stiprināt?',
+      },
+    },
+  };
+  const content = { ...data, ...shortCopy[section][language] };
+  const SectionIcon = data.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="section-tour-title"
-        className="w-full max-w-lg rounded-3xl border border-[#D7CCB8] bg-[#FAF7F2] p-6 shadow-2xl sm:p-8"
-      >
-        <div className="flex items-start justify-between gap-4">
+    <RootedSheet ariaLabel={content.title} onClose={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-[#FAF7F2] rounded-3xl border-2 border-[#D7CCB8] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        {/* MODAL HEADER */}
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#FAF7F2] via-white to-[#FAF7F2] border-b border-[#DDD6C8]/70 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3">
-            <span className="rounded-2xl bg-[#2E4736] p-2.5 text-white">
-              <Icon className="h-5 w-5" aria-hidden="true" />
+            <span className="p-2.5 rounded-2xl bg-[#2E4736] text-white shrink-0 shadow-sm mt-0.5">
+              <SectionIcon className="w-5 h-5 text-emerald-200" />
             </span>
             <div>
-              <h2
-                id="section-tour-title"
-                className="font-serif text-xl font-bold text-[#1C261F]"
-              >
+              <div>
+                <span className="text-[11px] text-stone-500 font-medium">
+                  {isDe
+                    ? `Station ${currentStep} von 3`
+                    : isLv
+                    ? `${currentStep}. solis no 3`
+                    : `Step ${currentStep} of 3`}
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-serif font-bold text-[#1C261F] mt-1">
                 {content.title}
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#556358]">
-                {content.description}
+              <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                {content.subtitle}
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            aria-label={closeLabel}
-            className="rounded-xl p-2 text-[#556358] transition-colors hover:bg-[#EDE8DE]"
+            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+            title={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {content.entries && (
-          <ul className="mt-6 grid grid-cols-2 gap-3">
-            {content.entries.map((entry) => (
-              <li
-                key={entry}
-                className="rounded-2xl border border-[#DDD6C8] bg-white px-4 py-5 text-center text-sm font-semibold text-[#2E4736]"
-              >
-                {entry}
-              </li>
-            ))}
-          </ul>
-        )}
+        {/* STEP PROGRESS INDICATOR */}
+        <div className="px-6 py-2 bg-[#F3EDE2]/70 border-b border-[#DDD6C8]/50 text-xs font-semibold text-stone-600 shrink-0">
+          {isDe ? `Schritt ${currentStep} von 3` : isLv ? `${currentStep}. solis no 3` : `Step ${currentStep} of 3`}
+        </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-6 w-full rounded-xl bg-[#2E4736] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#203626]"
-        >
-          {closeLabel}
-        </button>
-      </section>
+        {/* MODAL BODY (SCROLLABLE) */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-5 text-[#1C261F]">
+          {/* STATION 1: PHILOSOPHY */}
+          {currentStep === 1 && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2E4736]">
+                  <Sparkles className="w-4 h-4 text-emerald-600" />
+                  <span>{content.philosophyTitle}</span>
+                </div>
+                <p className="text-sm font-serif italic text-stone-700 leading-relaxed">
+                  "{content.philosophyText}"
+                </p>
+              </div>
+
+            </div>
+          )}
+
+          {/* STATION 2: DAILY WORKFLOW */}
+          {currentStep === 2 && (
+            <div className="space-y-4 animate-fade-in">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
+                {content.workflowTitle}
+              </h3>
+
+              <div className="space-y-3">
+                {content.workflowPoints.map((point, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#EAF0EB] text-[#2E4736] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-[#1C261F]">{point.label}</p>
+                      <p className="text-xs text-stone-600 leading-relaxed">{point.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STATION 3: INTERACTIVE FIRST ACTION */}
+          {currentStep === 3 && (
+            <div className="space-y-4 animate-fade-in">
+              <div className="space-y-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2E4736]">
+                  {content.actionTitle}
+                </h3>
+                <p className="text-xs text-stone-600">
+                  {content.actionPrompt}
+                </p>
+              </div>
+
+              {/* SECTION SPECIFIC INPUT FIELDS */}
+              {section === 'today' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe
+                      ? 'Kernschritt'
+                      : isLv
+                      ? 'Galvenais solis'
+                      : 'Key step'}
+                  </label>
+                  <input
+                    type="text"
+                    value={todayFocusInput}
+                    onChange={(e) => setTodayFocusInput(e.target.value)}
+                    placeholder={
+                      isDe
+                        ? 'z. B. ruhiger starten'
+                        : isLv
+                        ? 'piem., sākt mierīgāk'
+                        : 'e.g. begin calmly'
+                    }
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                </div>
+              )}
+
+              {section === 'reset' && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      {isDe ? 'Intensität' : isLv ? 'Intensitāte' : 'Intensity'}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setResetLevel(1);
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                          resetLevel === 1
+                            ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">
+                          {isDe ? '1 · Kern' : isLv ? '1 · pamats' : '1 · Core'}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setResetLevel(2);
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                          resetLevel === 2
+                            ? 'bg-[#2E4736] text-white border-[#2E4736] shadow-sm'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">
+                          {isDe ? '2 · Vertieft' : isLv ? '2 · dziļāk' : '2 · Deep'}
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      {isDe
+                        ? 'Deine Absicht:'
+                        : isLv
+                        ? 'Tavs nodoms:'
+                        : 'Your intention:'}
+                    </label>
+                    <input
+                      type="text"
+                      value={resetIntentionInput}
+                      onChange={(e) => setResetIntentionInput(e.target.value)}
+                      placeholder={
+                        isDe
+                          ? 'z. B. mehr Ruhe'
+                          : isLv
+                          ? 'piem., vairāk miera'
+                          : 'e.g. more calm'
+                      }
+                      className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {section === 'habits' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe
+                      ? 'Routine'
+                      : isLv
+                      ? 'Rutīna'
+                      : 'Routine'}
+                  </label>
+                  <input
+                    type="text"
+                    value={habitTitleInput}
+                    onChange={(e) => setHabitTitleInput(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                </div>
+              )}
+
+              {section === 'goals' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe ? 'Ziel' : isLv ? 'Mērķis' : 'Goal'}
+                  </label>
+                  <input
+                    type="text"
+                    value={goalTitleInput}
+                    onChange={(e) => setGoalTitleInput(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
+                  />
+                </div>
+              )}
+
+              {section === 'tree' && (
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold text-stone-700">
+                    {isDe
+                      ? 'Wert'
+                      : isLv
+                      ? 'Vērtība'
+                      : 'Value'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(isDe
+                      ? [
+                          'Präsenz & Bodenhaftung',
+                          'Integrität & Eigenverantwortung',
+                          'Klarheit & Wesentlichkeit',
+                          'Gemeinschaft & Verbindung',
+                        ]
+                      : isLv
+                      ? [
+                          'Klātbūtne un sazemēšanās',
+                          'Godīgums un atbildība',
+                          'Skaidrība un būtiskais',
+                          'Kopiena un saikne',
+                        ]
+                      : [
+                          'Presence & groundedness',
+                          'Integrity & ownership',
+                          'Clarity & what matters',
+                          'Community & connection',
+                        ]
+                    ).map((val) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setSelectedCoreValue(val);
+                        }}
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-left cursor-pointer transition-colors ${
+                          selectedCoreValue === val
+                            ? 'bg-[#2E4736] text-white border-[#2E4736]'
+                            : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
+                        }`}
+                      >
+                        {val}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+          )}
+        </div>
+
+        {/* MODAL FOOTER / ACTIONS */}
+        <div className="p-4 sm:p-5 bg-[#FAF7F2] border-t border-[#DDD6C8] flex items-center justify-between gap-3 shrink-0">
+          <div>
+            {currentStep > 1 ? (
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="px-3.5 py-2 rounded-xl text-stone-600 hover:text-stone-900 hover:bg-stone-200/60 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-2 rounded-xl text-stone-400 hover:text-stone-600 text-xs font-medium transition-colors cursor-pointer"
+              >
+                {isDe ? 'Überspringen' : isLv ? 'Izlaist' : 'Skip'}
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {currentStep < 3 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="px-4 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-md shadow-[#2E4736]/20 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <span>{isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleComplete}
+                className="px-5 py-2.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold inline-flex items-center gap-2 shadow-lg shadow-[#2E4736]/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <Check className="w-4 h-4 text-emerald-300" />
+                <span>{isDe ? 'Übernehmen und loslegen' : isLv ? 'Saglabāt un sākt' : 'Save & Begin'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
+    </RootedSheet>
   );
 };

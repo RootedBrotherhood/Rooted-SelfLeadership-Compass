@@ -2,20 +2,18 @@ import React, { useState } from 'react';
 import { Goal, TimelineItem, Language, Habit, Commitment } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   Target,
   Plus,
   Trash2,
   Edit2,
   Circle,
-  Heart,
   Image as ImageIcon,
   X,
-  Sparkles,
   Repeat,
   Check,
   CalendarPlus,
-  Compass,
 } from 'lucide-react';
 
 interface GoalsViewProps {
@@ -185,7 +183,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Kopfbereich mit ruhiger Ausrichtung & Werten */}
-      <div className="rooted-card p-5 space-y-4">
+      <div className="rooted-card p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -193,15 +191,11 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                 <Target className="w-4 h-4" />
               </div>
               <h2 className="text-lg font-serif font-bold text-[#1C261F] tracking-tight">
-                {isEn
-                  ? 'Goals & Commitments'
-                  : isLv
-                  ? 'Mērķi & Apņemšanās'
-                  : 'Ziele & Commitments'}
+                {isEn ? 'Goals & Next Steps' : isLv ? 'Mērķi un nākamie soļi' : 'Ziele & nächste Schritte'}
               </h2>
             </div>
-            <p className="text-xs text-[#556358] mt-1 max-w-xl leading-relaxed">
-              {t.goalsSubtitle}
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {isEn ? 'Choose a goal. Name one next step.' : isLv ? 'Izvēlies mērķi un nākamo soli.' : 'Wähle ein Ziel und den nächsten Schritt.'}
             </p>
           </div>
 
@@ -215,35 +209,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           </button>
         </div>
 
-        {/* Ruhiges Progress-Framing & verknüpfte Kernwerte */}
-        <div className="pt-3 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#556358]">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-            <span>
-              {isEn
-                ? 'Rhythm over perfection · Not logged = Pause, never failure'
-                : isLv
-                ? 'Ritms pār pilnību · Nav atzīmēts = Pauze, nevis neveiksme'
-                : 'Rhythmus vor Perfektion · Nicht erfasst = Pause, kein Fehlschlag'}
-            </span>
-          </span>
-
-          {identityValues.length > 0 && (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-[#8E644D]">
-                {isEn ? 'Values:' : isLv ? 'Vērtības:' : 'Werte:'}
-              </span>
-              {identityValues.slice(0, 4).map((val) => (
-                <span
-                  key={val}
-                  className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60"
-                >
-                  {val}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Goals List */}
@@ -251,10 +216,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         <div className="rooted-card border-dashed p-10 text-center">
           <Target className="w-8 h-8 text-[#7C8B80] mx-auto mb-2 opacity-60" />
           <h3 className="text-sm font-bold text-[#1C261F] mb-1 font-serif">
-            {t.noGoalsTitle}
+            {isEn ? 'No goals yet' : isLv ? 'Vēl nav mērķu' : 'Noch keine Ziele'}
           </h3>
           <p className="text-xs text-[#556358] max-w-md mx-auto mb-4">
-            {t.noGoalsSubtitle}
+            {isEn ? 'Choose a direction and one next step.' : isLv ? 'Izvēlies virzienu un nākamo soli.' : 'Wähle eine Richtung und den nächsten Schritt.'}
           </p>
           <button
             type="button"
@@ -266,24 +231,20 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-3">
           {goals.map((goal) => {
             const goalItems = items.filter((it) => it.goalId === goal.id);
             const openSteps = goalItems.filter((it) => !it.isCompleted);
-            const completedSteps = goalItems.filter((it) => it.isCompleted);
             const goalHabits = habits.filter((h) => h.goalId === goal.id);
             const goalLinkedValues = Array.from(
               new Set(goalHabits.flatMap((h) => h.linkedValueIds || []))
             );
-            const totalSteps = goalItems.length;
-            const progressRatio =
-              totalSteps > 0 ? Math.round((completedSteps.length / totalSteps) * 100) : 0;
             const feedbackMsg = stepFeedback[goal.id];
 
             return (
               <div
                 key={goal.id}
-                className="rooted-card overflow-hidden flex flex-col justify-between transition-all"
+                className="rooted-card overflow-hidden transition-all"
               >
                 {/* Bild-Banner falls vorhanden */}
                 {goal.imageUrl && (
@@ -297,7 +258,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                   </div>
                 )}
 
-                <div className="p-5 flex-1 flex flex-col">
+                <div className="space-y-3 p-4">
                   {/* Titel & Aktionen */}
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div className="space-y-1">
@@ -366,101 +327,18 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                     </div>
                   )}
 
-                  {/* Warum ist mir das wichtig? (Commitments Intention Style) */}
-                  {goal.whyItMatters ? (
-                    <div className="mb-4 p-3.5 bg-[#FAF7F2] rounded-xl border border-[#DDD6C8]/80 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8E644D]">
-                        <Sparkles className="w-3 h-3 text-[#8E644D]" />
-                        <span>{t.goalWhyLabel}</span>
-                      </div>
-                      <p className="text-xs text-[#1C261F] whitespace-pre-wrap leading-relaxed font-medium">
-                        {goal.whyItMatters}
-                      </p>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(goal)}
-                      className="mb-4 p-2.5 rounded-xl border border-dashed border-[#DDD6C8] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] text-[11px] text-[#556358] hover:text-[#2E4736] flex items-center gap-1.5 transition-colors cursor-pointer text-left"
-                    >
-                      <Heart className="w-3.5 h-3.5 text-[#8E644D] shrink-0" />
-                      <span>
-                        {isEn
-                          ? 'Add why this matters to you →'
-                          : isLv
-                          ? 'Pievienot, kāpēc tas ir svarīgi →'
-                          : 'Ergänzen, warum dir das wichtig ist →'}
-                      </span>
-                    </button>
-                  )}
-
-                  {/* Ruhiger Fortschritts-Indikator */}
-                  {(totalSteps > 0 || goalHabits.length > 0) && (
-                    <div className="mb-4 space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#556358]">
-                        <span>
-                          {isEn
-                            ? `${completedSteps.length} steps completed`
-                            : isLv
-                            ? `${completedSteps.length} soļi izpildīti`
-                            : `${completedSteps.length} Schritte umgesetzt`}
-                          {goalHabits.length > 0 &&
-                            ` · ${goalHabits.length} ${
-                              isEn ? 'routine(s)' : isLv ? 'rutīna(s)' : 'Routine(n)'
-                            }`}
-                        </span>
-                        <span className="text-[10px] text-[#7C8B80]">
-                          {isEn ? 'At your pace' : isLv ? 'Savā tempā' : 'In deinem Tempo'}
-                        </span>
-                      </div>
-                      {totalSteps > 0 && (
-                        <div className="h-1.5 w-full rounded-full bg-[#EDE8DE] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#2E4736]/75 transition-all duration-300"
-                            style={{ width: `${progressRatio}%` }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Verknüpfte tägliche Routinen */}
-                  {goalHabits.length > 0 && (
-                    <div className="mb-3 space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] flex items-center gap-1">
-                        <Repeat className="w-3 h-3" />
-                        <span>
-                          {isEn ? 'Linked Routines' : isLv ? 'Saistītās rutīnas' : 'Verknüpfte Routinen'}
-                        </span>
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {goalHabits.map((h) => (
-                          <span
-                            key={h.id}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/70 text-[11px] font-medium"
-                          >
-                            <Repeat className="w-2.5 h-2.5 text-[#2E4736]" />
-                            <span>{h.title}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
                   {/* Verknüpfte Schritte */}
-                  <div className="space-y-2 mt-auto">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#556358]">
-                        {t.goalStepsLabel} ({openSteps.length}{' '}
-                        {isEn ? 'open' : isLv ? 'atvērti' : 'offen'} · {completedSteps.length}{' '}
-                        {isEn ? 'done' : isLv ? 'izpildīti' : 'erledigt'})
+                        {isEn ? 'Next step' : isLv ? 'Nākamais solis' : 'Nächster Schritt'}
                       </span>
                     </div>
 
                     {/* Liste offener Schritte */}
                     {openSteps.length > 0 ? (
                       <div className="space-y-1.5">
-                        {openSteps.slice(0, 4).map((st) => (
+                        {openSteps.slice(0, 1).map((st) => (
                           <div
                             key={st.id}
                             className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-[#DDD6C8] text-xs shadow-sm"
@@ -495,13 +373,13 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
                             </div>
                           </div>
                         ))}
-                        {openSteps.length > 4 && (
+                        {openSteps.length > 1 && (
                           <p className="text-[10px] text-[#556358] italic pl-1">
                             {isEn
-                              ? `+${openSteps.length - 4} more open steps`
+                              ? `+${openSteps.length - 1} more steps`
                               : isLv
-                              ? `+${openSteps.length - 4} citi atvērti soļi`
-                              : `+${openSteps.length - 4} weitere offene Schritte`}
+                              ? `+${openSteps.length - 1} citi soļi`
+                              : `+${openSteps.length - 1} weitere Schritte`}
                           </p>
                         )}
                       </div>
@@ -578,11 +456,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {/* Modal: Ziel anlegen / bearbeiten */}
       {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingGoal
+            ? isEn ? 'Edit goal' : isLv ? 'Rediģēt mērķi' : 'Ziel bearbeiten'
+            : isEn ? 'Create goal' : isLv ? 'Izveidot mērķi' : 'Ziel anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
           <div
             className="rooted-card w-full max-w-lg shadow-2xl overflow-hidden"
-            role="dialog"
-            aria-modal="true"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDD6C8]">
               <h3 className="text-lg font-serif font-bold text-[#1C261F]">
@@ -721,6 +603,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

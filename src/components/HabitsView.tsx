@@ -10,6 +10,7 @@ import {
 } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   isHabitDoneOnDate,
   isHabitMiniDoneOnDate,
@@ -18,6 +19,7 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
 import {
   Plus,
   Trash2,
@@ -40,6 +42,7 @@ import {
   ArrowDown,
   ListChecks,
   Activity,
+  MoreHorizontal,
 } from 'lucide-react';
 
 interface HabitsViewProps {
@@ -76,6 +79,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -251,11 +255,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setFrequency(h.frequency);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
-    setSelectedValues(h.linkedValueIds || []);
+    setSelectedValues((h.linkedValueIds || []).slice(0, 1));
     setSelectedSkillIds(
       Array.from(
         new Set([...(h.linkedSkillIds || []), ...(h.linkedSkillId ? [h.linkedSkillId] : [])])
-      )
+      ).slice(0, 2)
     );
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
@@ -377,15 +381,15 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
       {/* Header Card */}
-      <div className="rooted-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rooted-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-serif font-bold text-[#1C261F]">
+          <h2 className="text-lg font-serif font-bold text-[var(--text-main)]">
             {t.habitsTitle}
           </h2>
-          <p className="text-xs text-[#556358] mt-1.5 max-w-xl leading-relaxed">
-            {t.habitsSubtitle}
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            {isEn ? 'Build your practice. Check-ins stay in Today.' : isLv ? 'Veido savu praksi. Atzīmes ir sadaļā Šodien.' : 'Gestalte deine Praxis. Tageshaken bleiben bei Heute.'}
           </p>
         </div>
 
@@ -401,23 +405,32 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             </button>
           )}
           {onImportResetRoutines && (
-            <button
-              type="button"
-              onClick={onImportResetRoutines}
-              className="rooted-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
-              title={
-                isEn
-                  ? 'Import 10-Day Reset routines and Reset goal'
-                  : isLv
-                  ? 'Importēt 10 dienu Reset rutīnas'
-                  : '10-Tage-Reset Routinen & Reset-Ziel importieren'
-              }
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>
-                {isEn ? 'Import Reset Routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={isEn ? 'More routine actions' : isLv ? 'Citas rutīnu darbības' : 'Weitere Routinen-Aktionen'}
+                aria-expanded={isHeaderMenuOpen}
+                onClick={() => setIsHeaderMenuOpen((open) => !open)}
+                className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+              {isHeaderMenuOpen && (
+                <div className="absolute right-0 top-full z-20 mt-2 min-w-56 rooted-card p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsHeaderMenuOpen(false);
+                      onImportResetRoutines();
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-xs text-[var(--text-main)] hover:bg-[var(--bg-muted)] cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {isEn ? 'Import Reset routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           <button
@@ -546,7 +559,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             return (
               <div
                 key={habit.id}
-                className="rooted-card p-5 transition-all hover:border-[#2E4736]/40 space-y-4"
+                className="rooted-card p-3 sm:p-4 transition-all hover:border-[#2E4736]/40 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   {/* Linke Seite: Titel, Beschreibung, Tags */}
@@ -1051,9 +1064,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
       {/* Modal zum Anlegen / Bearbeiten */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
-          <div className="rooted-card w-full max-w-lg p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-[#DDD6C8]/60 bg-[#FAF7F2]">
+        <RootedSheet
+          ariaLabel={editingHabit
+            ? isEn ? 'Edit routine' : isLv ? 'Rediģēt rutīnu' : 'Routine bearbeiten'
+            : isEn ? 'Create routine' : isLv ? 'Izveidot rutīnu' : 'Routine anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
+          <div className="rooted-card min-h-full w-full overflow-y-auto p-0 shadow-xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
               <h3 className="font-serif font-bold text-base text-[#1C261F]">
                 {editingHabit
                   ? isEn ? 'Edit Entry' : isLv ? 'Rediģēt ierakstu' : 'Eintrag bearbeiten'
@@ -1121,6 +1139,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     <span>{pillarLabels.connection}</span>
                   </button>
                 </div>
+
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn ? 'Adds to' : isLv ? 'Ieskaita' : 'Zahlt ein auf'}{' '}
+                  {getHabitGameStatLabel(getHabitGameStat(routineType), language)}
+                </p>
 
                 <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
                   <input
@@ -1582,7 +1605,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             if (isSelected) {
                               setSelectedValues(selectedValues.filter((v) => v !== val));
                             } else {
-                              setSelectedValues([...selectedValues, val]);
+                              setSelectedValues([val]);
                             }
                           }}
                           className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer inline-flex items-center gap-1 ${
@@ -1653,14 +1676,17 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                                   key={s.id}
                                   type="button"
                                   aria-pressed={active}
+                                  disabled={!active && selectedSkillIds.length >= 2}
                                   onClick={() =>
                                     setSelectedSkillIds((prev) =>
                                       prev.includes(s.id)
                                         ? prev.filter((id) => id !== s.id)
-                                        : [...prev, s.id]
+                                        : prev.length < 2
+                                        ? [...prev, s.id]
+                                        : prev
                                     )
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex items-center gap-1 ${
                                     active
                                       ? 'bg-[#2E4736] text-white border-[#2E4736]'
                                       : 'bg-white text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1676,6 +1702,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       ))}
                   </div>
                 </div>
+              )}
+
+              {(!selectedValues.length || !selectedSkillIds.length) && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn
+                    ? 'Value and skill links are optional and can be added above.'
+                    : isLv
+                    ? 'Vērtību un prasmi var pievienot iepriekš — tas nav obligāti.'
+                    : 'Wert und Skill kannst du oben ergänzen — beides ist freiwillig.'}
+                </p>
               )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#DDD6C8]/60">
@@ -1695,7 +1731,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
+        </RootedSheet>
       )}
     </div>
   );

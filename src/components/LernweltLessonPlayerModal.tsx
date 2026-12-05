@@ -25,6 +25,7 @@ import {
   getChapterWorldById,
   getKnowledgeTopicById,
 } from '../data/lernweltCatalog';
+import { RootedSheet } from './RootedSheet';
 
 export interface LernweltLessonPlayerModalProps {
   lesson: LernweltLesson | null;
@@ -398,6 +399,10 @@ export const LernweltLessonPlayerModal: React.FC<
       : defaultSafetyChecklist;
 
   return (
+    <RootedSheet
+      ariaLabel={isEn ? 'Lesson player' : 'Lektions-Player'}
+      onClose={onClose}
+    >
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-3 sm:p-6 backdrop-blur-sm"
       role="dialog"
@@ -1233,6 +1238,7 @@ export const LernweltLessonPlayerModal: React.FC<
         </div>
       </div>
     </div>
+    </RootedSheet>
   );
 };
 

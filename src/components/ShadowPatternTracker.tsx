@@ -16,13 +16,14 @@ import {
 } from 'lucide-react';
 import { Language, ShadowObservation, ShadowPattern } from '../types';
 import { getLocalDateString } from '../utils/date';
+import { ShadowPatternResult } from './ShadowPatternResult';
+import { ShadowFlowStep, ShadowPatternSwipeFlow } from './ShadowPatternSwipeFlow';
 
 interface ShadowPatternTrackerProps {
   patterns: ShadowPattern[];
   observations: ShadowObservation[];
   language: Language;
   isCloudConnected?: boolean;
-  isGuestSync?: boolean;
   existingTodayTaskTitles: string[];
   onSavePattern: (pattern: ShadowPattern) => void;
   onDeletePattern: (patternId: string) => void;
@@ -51,7 +52,6 @@ interface PatternCopy {
   exampleReview: string;
   privacyLocal: string;
   privacyCloud: string;
-  privacyGuestWarn: string;
   supportNote: string;
   patternNameLabel: string;
   patternNameRequired: string;
@@ -104,7 +104,7 @@ interface PatternCopy {
 function getCopy(language: Language): PatternCopy {
   if (language === 'de') {
     return {
-      title: 'Shadow Pattern Tracker · Meine Muster',
+      title: 'Deine Muster',
       subtitle: 'Neugierige Selbstbeobachtung',
       oneLineExplain:
         'Beobachte wiederkehrende Reaktionen im Alltag ohne Bewertung und wähle in Ruhe deinen nächsten Schritt.',
@@ -128,8 +128,6 @@ function getCopy(language: Language): PatternCopy {
         'Speicherhinweis: Deine Einträge bleiben lokal in diesem Browser gespeichert und werden nicht an KI, Analytics oder Community gesendet.',
       privacyCloud:
         'Cloud-Sync ist aktiv: Muster sind im synchronisierten App-Zustand enthalten. Bei geteilten Geräten vor dem Verlassen abmelden.',
-      privacyGuestWarn:
-        'Hinweis zum Gast-Sync: Der anonyme Gast-Sync ist nicht privat isoliert. Nutze für persönliche Muster bitte ein angemeldetes Konto oder bleibe lokal.',
       supportNote:
         'Kein Diagnose- oder Therapieersatz. Pausieren oder Unterstützung suchen ist jederzeit eine gültige Wahl.',
       patternNameLabel: 'Wie möchtest du dieses Muster nennen? *',
@@ -186,7 +184,7 @@ function getCopy(language: Language): PatternCopy {
 
   if (language === 'lv') {
     return {
-      title: 'Shadow Pattern Tracker · Mani raksti',
+      title: 'Tavi raksti',
       subtitle: 'Zinātkāra pašnovērošana',
       oneLineExplain:
         'Vēro atkārtotas reakcijas ikdienā bez nosodījuma un mierīgi izvēlies savu nākamo soli.',
@@ -210,8 +208,6 @@ function getCopy(language: Language): PatternCopy {
         'Glabāšanas piezīme: ieraksti tiek glabāti lokāli šajā pārlūkā un netiek sūtīti uz AI, analītiku vai kopienu.',
       privacyCloud:
         'Mākoņa sinhronizācija ir aktīva: raksti ir iekļauti sinhronizētajā lietotnes stāvoklī.',
-      privacyGuestWarn:
-        'Viesa sinhronizācijas piezīme: anonīmā viesa sinhronizācija nav privāti izolēta. Personīgiem ierakstiem izmanto kontu vai glabā lokāli.',
       supportNote:
         'Nav diagnoze vai terapija. Pauze vai atbalsta meklēšana vienmēr ir derīga izvēle.',
       patternNameLabel: 'Kā vēlies nosaukt šo rakstu? *',
@@ -267,7 +263,7 @@ function getCopy(language: Language): PatternCopy {
   }
 
   return {
-    title: 'Shadow Pattern Tracker · My Patterns',
+    title: 'Your patterns',
     subtitle: 'Curious self-observation',
     oneLineExplain:
       'Notice recurring everyday reactions without judgment and calmly choose your own next step.',
@@ -291,8 +287,6 @@ function getCopy(language: Language): PatternCopy {
       'Storage note: Your entries stay locally in this browser and are not sent to AI, analytics, or community.',
     privacyCloud:
       'Cloud sync is active: Patterns are included in your synced app state. Sign out on shared devices.',
-    privacyGuestWarn:
-      'Guest sync notice: Anonymous guest sync is not privately isolated. Use a signed-in account or keep sensitive reflections local.',
     supportNote:
       'Not a diagnosis or therapy replacement. Pausing or seeking support is always a valid choice.',
     patternNameLabel: 'How would you like to name this pattern? *',
@@ -347,12 +341,100 @@ function getCopy(language: Language): PatternCopy {
   };
 }
 
+function getPatternFlowSteps(language: Language): { heading: string; steps: ShadowFlowStep[] } {
+  if (language === 'de') {
+    return {
+      heading: 'Deine Muster',
+      steps: [
+        { key: 'title', question: 'Was willst du hinter dir lassen?', placeholder: 'Ein kurzer Name' },
+        { key: 'signs', question: 'Woran bemerkst du es?', optional: true },
+        { key: 'direction', question: 'Was möchtest du stattdessen ermöglichen?', optional: true },
+        { key: 'situations', question: 'In welchen Situationen taucht es auf?', optional: true, multiline: true },
+        { key: 'helpfulFunction', question: 'Was könnte daran hilfreich sein?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Welcher Gedanke könnte dazugehören?', optional: true, hint: 'Deine Hypothese, keine feste Wahrheit.' },
+        { key: 'supportNeed', question: 'Was könnte dich unterstützen?', optional: true },
+        { key: 'reviewNote', question: 'Was möchtest du bei einer Rückschau festhalten?', optional: true, multiline: true },
+      ],
+    };
+  }
+  if (language === 'lv') {
+    return {
+      heading: 'Tavi raksti',
+      steps: [
+        { key: 'title', question: 'Ko vēlies atstāt aiz sevis?', placeholder: 'Īss nosaukums' },
+        { key: 'signs', question: 'Kā tu to pamani?', optional: true },
+        { key: 'direction', question: 'Ko vēlies tā vietā padarīt iespējamu?', optional: true },
+        { key: 'situations', question: 'Kādās situācijās tas parādās?', optional: true, multiline: true },
+        { key: 'helpfulFunction', question: 'Kas tajā varētu būt palīdzošs?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Kāda doma varētu būt saistīta?', optional: true, hint: 'Tava hipotēze, nevis fiksēta patiesība.' },
+        { key: 'supportNeed', question: 'Kas tevi varētu atbalstīt?', optional: true },
+        { key: 'reviewNote', question: 'Ko vēlies paturēt prātā atskatoties?', optional: true, multiline: true },
+      ],
+    };
+  }
+  return {
+    heading: 'Your patterns',
+    steps: [
+      { key: 'title', question: 'What do you want to leave behind?', placeholder: 'A short name' },
+      { key: 'signs', question: 'How do you notice it?', optional: true },
+      { key: 'direction', question: 'What would you like to make possible instead?', optional: true },
+      { key: 'situations', question: 'When does it show up?', optional: true, multiline: true },
+      { key: 'helpfulFunction', question: 'What might be helpful about it?', optional: true, multiline: true },
+      { key: 'beliefHypothesis', question: 'What thought might come with it?', optional: true, hint: 'Your hypothesis, not a fixed truth.' },
+      { key: 'supportNeed', question: 'What could support you?', optional: true },
+      { key: 'reviewNote', question: 'What would you like to remember?', optional: true, multiline: true },
+    ],
+  };
+}
+
+function getMomentFlowSteps(language: Language, requireSituation: boolean): { heading: string; steps: ShadowFlowStep[] } {
+  if (language === 'de') {
+    return {
+      heading: 'Ein Moment',
+      steps: [
+        { key: 'date', question: 'Wann war dieser Moment?', inputType: 'date' },
+        { key: 'situation', question: 'Was ist passiert?', optional: !requireSituation, multiline: true },
+        { key: 'noticedExperience', question: 'Was hast du gedacht, gefühlt oder bemerkt?', optional: true, multiline: true },
+        { key: 'helpfulFunctionOrCost', question: 'Was hat die Reaktion ermöglicht oder gekostet?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Welcher Gedanke könnte dazugehören?', optional: true, hint: 'Deine Hypothese, keine feste Wahrheit.' },
+        { key: 'nextStep', question: 'Was könntest du ausprobieren?', optional: true },
+        { key: 'reflection', question: 'Was möchtest du festhalten?', optional: true, multiline: true },
+      ],
+    };
+  }
+  if (language === 'lv') {
+    return {
+      heading: 'Mirkļa pieraksts',
+      steps: [
+        { key: 'date', question: 'Kad bija šis mirklis?', inputType: 'date' },
+        { key: 'situation', question: 'Kas notika?', optional: !requireSituation, multiline: true },
+        { key: 'noticedExperience', question: 'Ko tu domāji, juti vai pamanīji?', optional: true, multiline: true },
+        { key: 'helpfulFunctionOrCost', question: 'Ko šī reakcija deva vai maksāja?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Kāda doma varētu būt saistīta?', optional: true, hint: 'Tava hipotēze, nevis fiksēta patiesība.' },
+        { key: 'nextStep', question: 'Ko tu varētu izmēģināt?', optional: true },
+        { key: 'reflection', question: 'Ko vēlies paturēt prātā?', optional: true, multiline: true },
+      ],
+    };
+  }
+  return {
+    heading: 'A moment',
+    steps: [
+      { key: 'date', question: 'When did this happen?', inputType: 'date' },
+      { key: 'situation', question: 'What happened?', optional: !requireSituation, multiline: true },
+      { key: 'noticedExperience', question: 'What did you think, feel, or notice?', optional: true, multiline: true },
+      { key: 'helpfulFunctionOrCost', question: 'What did the reaction enable or cost?', optional: true, multiline: true },
+      { key: 'beliefHypothesis', question: 'What thought might come with it?', optional: true, hint: 'Your hypothesis, not a fixed truth.' },
+      { key: 'nextStep', question: 'What could you try?', optional: true },
+      { key: 'reflection', question: 'What would you like to remember?', optional: true, multiline: true },
+    ],
+  };
+}
+
 export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   patterns,
   observations,
   language,
   isCloudConnected = false,
-  isGuestSync = false,
   existingTodayTaskTitles,
   onSavePattern,
   onDeletePattern,
@@ -366,35 +448,18 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const [isSectionOpen, setIsSectionOpen] = useState(patterns.length > 0);
   const [showExample, setShowExample] = useState(false);
 
-  // Pattern form state
   const [isPatternFormOpen, setIsPatternFormOpen] = useState(false);
   const [editingPatternId, setEditingPatternId] = useState<string | null>(null);
-  const [patternTitle, setPatternTitle] = useState('');
-  const [patternSigns, setPatternSigns] = useState('');
-  const [patternDirection, setPatternDirection] = useState('');
-  const [patternSituations, setPatternSituations] = useState('');
-  const [patternHelpful, setPatternHelpful] = useState('');
-  const [patternBelief, setPatternBelief] = useState('');
-  const [patternSupport, setPatternSupport] = useState('');
-  const [patternReview, setPatternReview] = useState('');
-  const [showDeepening, setShowDeepening] = useState(false);
-  const [patternError, setPatternError] = useState('');
+  const [isNewPattern, setIsNewPattern] = useState(false);
+  const [originalPattern, setOriginalPattern] = useState<ShadowPattern | null>(null);
 
-  // Expanded pattern + delete confirmation
   const [expandedPatternIds, setExpandedPatternIds] = useState<Record<string, boolean>>({});
   const [confirmDeletePatternId, setConfirmDeletePatternId] = useState<string | null>(null);
 
-  // Observation (Moment) form state
   const [momentFormPatternId, setMomentFormPatternId] = useState<string | null>(null);
   const [editingMomentId, setEditingMomentId] = useState<string | null>(null);
-  const [momentDate, setMomentDate] = useState(today);
-  const [momentSituation, setMomentSituation] = useState('');
-  const [momentExperience, setMomentExperience] = useState('');
-  const [momentCost, setMomentCost] = useState('');
-  const [momentBelief, setMomentBelief] = useState('');
-  const [momentNextStep, setMomentNextStep] = useState('');
-  const [momentReflection, setMomentReflection] = useState('');
-  const [momentError, setMomentError] = useState('');
+  const [momentDraftId, setMomentDraftId] = useState<string | null>(null);
+  const [originalObservation, setOriginalObservation] = useState<ShadowObservation | null>(null);
   const [confirmDeleteMomentId, setConfirmDeleteMomentId] = useState<string | null>(null);
 
   // Transfer to Today preview state
@@ -406,140 +471,102 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const resetPatternForm = () => {
     setIsPatternFormOpen(false);
     setEditingPatternId(null);
-    setPatternTitle('');
-    setPatternSigns('');
-    setPatternDirection('');
-    setPatternSituations('');
-    setPatternHelpful('');
-    setPatternBelief('');
-    setPatternSupport('');
-    setPatternReview('');
-    setShowDeepening(false);
-    setPatternError('');
+    setIsNewPattern(false);
+    setOriginalPattern(null);
   };
 
   const openNewPatternForm = () => {
     resetPatternForm();
     setIsSectionOpen(true);
+    setEditingPatternId(`pattern-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+    setIsNewPattern(true);
     setIsPatternFormOpen(true);
   };
 
   const openEditPatternForm = (p: ShadowPattern) => {
     setEditingPatternId(p.id);
-    setPatternTitle(p.title);
-    setPatternSigns(p.signs || '');
-    setPatternDirection(p.direction || '');
-    setPatternSituations(p.situations || '');
-    setPatternHelpful(p.helpfulFunction || '');
-    setPatternBelief(p.beliefHypothesis || '');
-    setPatternSupport(p.supportNeed || '');
-    setPatternReview(p.reviewNote || '');
-    setShowDeepening(
-      Boolean(p.situations || p.helpfulFunction || p.beliefHypothesis || p.supportNeed || p.reviewNote)
-    );
-    setPatternError('');
+    setOriginalPattern(p);
+    setIsNewPattern(false);
     setIsPatternFormOpen(true);
-  };
-
-  const handleSavePatternSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = patternTitle.trim();
-    if (!trimmed) {
-      setPatternError(copy.patternNameRequired);
-      return;
-    }
-
-    const now = new Date().toISOString();
-    const existing = editingPatternId ? patterns.find((p) => p.id === editingPatternId) : undefined;
-    const savedId = existing?.id || `pattern-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-    onSavePattern({
-      id: savedId,
-      title: trimmed,
-      signs: patternSigns.trim() || undefined,
-      direction: patternDirection.trim() || undefined,
-      situations: patternSituations.trim() || undefined,
-      helpfulFunction: patternHelpful.trim() || undefined,
-      beliefHypothesis: patternBelief.trim() || undefined,
-      supportNeed: patternSupport.trim() || undefined,
-      reviewNote: patternReview.trim() || undefined,
-      createdAt: existing?.createdAt || now,
-      updatedAt: now,
-    });
-
-    setExpandedPatternIds((prev) => ({ ...prev, [savedId]: true }));
-    resetPatternForm();
   };
 
   const resetMomentForm = () => {
     setMomentFormPatternId(null);
     setEditingMomentId(null);
-    setMomentDate(today);
-    setMomentSituation('');
-    setMomentExperience('');
-    setMomentCost('');
-    setMomentBelief('');
-    setMomentNextStep('');
-    setMomentReflection('');
-    setMomentError('');
+    setMomentDraftId(null);
+    setOriginalObservation(null);
   };
 
   const openNewMomentForm = (patternId: string) => {
     resetMomentForm();
     setMomentFormPatternId(patternId);
-    setMomentDate(today);
+    setMomentDraftId(`obs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
     setExpandedPatternIds((prev) => ({ ...prev, [patternId]: true }));
   };
 
   const openEditMomentForm = (obs: ShadowObservation) => {
     setMomentFormPatternId(obs.patternId);
     setEditingMomentId(obs.id);
-    setMomentDate(obs.date || today);
-    setMomentSituation(obs.situation || '');
-    setMomentExperience(obs.noticedExperience || '');
-    setMomentCost(obs.helpfulFunctionOrCost || '');
-    setMomentBelief(obs.beliefHypothesis || '');
-    setMomentNextStep(obs.nextStep || '');
-    setMomentReflection(obs.reflection || '');
-    setMomentError('');
+    setMomentDraftId(null);
+    setOriginalObservation(obs);
   };
 
-  const handleSaveMomentSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!momentFormPatternId) return;
-
-    const hasContent = Boolean(
-      momentSituation.trim() ||
-        momentExperience.trim() ||
-        momentCost.trim() ||
-        momentBelief.trim() ||
-        momentNextStep.trim() ||
-        momentReflection.trim()
-    );
-
-    if (!hasContent) {
-      setMomentError(copy.momentEmptyError);
-      return;
-    }
-
+  const savePatternFlow = (answers: Record<string, string>) => {
+    if (!editingPatternId) return;
     const now = new Date().toISOString();
-    const existing = editingMomentId ? observations.find((o) => o.id === editingMomentId) : undefined;
+    const existing = patterns.find((pattern) => pattern.id === editingPatternId) || originalPattern;
+    const title = answers.title?.trim();
+    if (!title) return;
+
+    onSavePattern({
+      id: editingPatternId,
+      title,
+      signs: answers.signs?.trim() || undefined,
+      direction: answers.direction?.trim() || undefined,
+      situations: answers.situations?.trim() || undefined,
+      helpfulFunction: answers.helpfulFunction?.trim() || undefined,
+      beliefHypothesis: answers.beliefHypothesis?.trim() || undefined,
+      supportNeed: answers.supportNeed?.trim() || undefined,
+      reviewNote: answers.reviewNote?.trim() || undefined,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    });
+    setExpandedPatternIds((prev) => ({ ...prev, [editingPatternId]: true }));
+  };
+
+  const discardPatternFlow = () => {
+    if (editingPatternId && isNewPattern) onDeletePattern(editingPatternId);
+    else if (originalPattern) onSavePattern(originalPattern);
+    resetPatternForm();
+  };
+
+  const saveMomentFlow = (answers: Record<string, string>) => {
+    if (!momentFormPatternId) return;
+    const id = editingMomentId || momentDraftId;
+    if (!id) return;
+    const now = new Date().toISOString();
+    const existing =
+      observations.find((observation) => observation.id === id) || originalObservation;
 
     onSaveObservation({
-      id: existing?.id || `obs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id,
       patternId: momentFormPatternId,
-      date: momentDate || today,
-      situation: momentSituation.trim() || undefined,
-      noticedExperience: momentExperience.trim() || undefined,
-      helpfulFunctionOrCost: momentCost.trim() || undefined,
-      beliefHypothesis: momentBelief.trim() || undefined,
-      nextStep: momentNextStep.trim() || undefined,
-      reflection: momentReflection.trim() || undefined,
+      date: answers.date || today,
+      situation: answers.situation?.trim() || undefined,
+      noticedExperience: answers.noticedExperience?.trim() || undefined,
+      helpfulFunctionOrCost: answers.helpfulFunctionOrCost?.trim() || undefined,
+      beliefHypothesis: answers.beliefHypothesis?.trim() || undefined,
+      nextStep: answers.nextStep?.trim() || undefined,
+      reflection: answers.reflection?.trim() || undefined,
       transferredToTodayDate: existing?.transferredToTodayDate,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     });
+  };
 
+  const discardMomentFlow = () => {
+    if (momentDraftId) onDeleteObservation(momentDraftId);
+    else if (originalObservation) onSaveObservation(originalObservation);
     resetMomentForm();
   };
 
@@ -547,6 +574,18 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
     () => new Set(existingTodayTaskTitles.map((t) => t.trim().toLowerCase())),
     [existingTodayTaskTitles]
   );
+  const observationsByPattern = useMemo(() => {
+    const grouped = new Map<string, ShadowObservation[]>();
+    for (const observation of observations) {
+      const group = grouped.get(observation.patternId) || [];
+      group.push(observation);
+      grouped.set(observation.patternId, group);
+    }
+    for (const group of grouped.values()) {
+      group.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+    }
+    return grouped;
+  }, [observations]);
 
   const isDuplicateTransfer =
     transferText.trim().length > 0 && normalizedTodayTitles.has(transferText.trim().toLowerCase());
@@ -578,57 +617,73 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
     }
   };
 
+  const activePattern =
+    (editingPatternId && patterns.find((pattern) => pattern.id === editingPatternId)) || originalPattern;
+  const patternFlow = getPatternFlowSteps(language);
+  const activeObservation =
+    (editingMomentId && observations.find((observation) => observation.id === editingMomentId)) ||
+    originalObservation;
+  const momentFlow = getMomentFlowSteps(
+    language,
+    !activeObservation || Boolean(activeObservation.situation)
+  );
+
   return (
     <section
-      aria-labelledby="shadow-pattern-tracker-heading"
-      className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4"
+      aria-labelledby={!isPatternFormOpen && !momentFormPatternId ? 'shadow-pattern-tracker-heading' : undefined}
+      aria-label={isPatternFormOpen ? patternFlow.heading : momentFormPatternId ? momentFlow.heading : undefined}
+      className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
     >
-      {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h4
-              id="shadow-pattern-tracker-heading"
-              className="text-xs font-bold uppercase tracking-wider text-[#1C261F]"
-            >
-              {copy.title}
-            </h4>
-            {patterns.length > 0 && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#DDD6C8] text-[#556358]">
-                {patterns.length}
-              </span>
-            )}
+      {!isPatternFormOpen && !momentFormPatternId && (
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h4
+                id="shadow-pattern-tracker-heading"
+                tabIndex={-1}
+                className="text-xs font-bold uppercase tracking-wider text-[#1C261F]"
+              >
+                {copy.title}
+              </h4>
+              {patterns.length > 0 && (
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF7F2] border border-[#DDD6C8] text-[#556358]">
+                  {patterns.length}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-[#556358] leading-relaxed">{copy.oneLineExplain}</p>
           </div>
-          <p className="text-xs text-[#556358] leading-relaxed">{copy.oneLineExplain}</p>
-        </div>
 
-        <button
-          type="button"
-          onClick={() => setIsSectionOpen((prev) => !prev)}
-          aria-expanded={isSectionOpen}
-          aria-controls="shadow-pattern-tracker-body"
-          className="px-3 py-1.5 rounded-xl border border-[#DDD6C8] bg-[#FAF7F2] hover:bg-[#EDE8DE] text-[#1C261F] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          {isSectionOpen ? (
-            <>
-              <ChevronUp className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span>{language === 'de' ? 'Einklappen' : language === 'lv' ? 'Sakļaut' : 'Collapse'}</span>
-            </>
-          ) : (
-            <>
-              <ChevronDown className="w-3.5 h-3.5 text-[#2E4736]" />
-              <span>{language === 'de' ? 'Öffnen' : language === 'lv' ? 'Atvērt' : 'Open'}</span>
-            </>
-          )}
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => setIsSectionOpen((prev) => !prev)}
+            aria-expanded={isSectionOpen}
+            aria-controls="shadow-pattern-tracker-body"
+            className="px-3 py-1.5 rounded-xl border border-[#DDD6C8] bg-[#FAF7F2] hover:bg-[#EDE8DE] text-[#1C261F] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+          >
+            {isSectionOpen ? (
+              <>
+                <ChevronUp className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>{language === 'de' ? 'Einklappen' : language === 'lv' ? 'Sakļaut' : 'Collapse'}</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3.5 h-3.5 text-[#2E4736]" />
+                <span>{language === 'de' ? 'Öffnen' : language === 'lv' ? 'Atvērt' : 'Open'}</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
 
       {isSectionOpen && (
         <div id="shadow-pattern-tracker-body" className="space-y-4 pt-2 border-t border-[#EDE8DE]">
           {/* Orientation line (HTML text, not image) */}
-          <div className="text-[11px] font-medium text-[#556358] bg-[#FAF7F2] px-3 py-1.5 rounded-xl border border-[#EDE8DE] inline-block">
-            {copy.orientationLine}
-          </div>
+          {!isPatternFormOpen && !momentFormPatternId && (
+            <div className="text-[11px] font-medium text-[#556358] bg-[#FAF7F2] px-3 py-1.5 rounded-xl border border-[#EDE8DE] inline-block">
+              {copy.orientationLine}
+            </div>
+          )}
 
           {/* Empty state */}
           {patterns.length === 0 && !isPatternFormOpen && (
@@ -656,7 +711,7 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
           )}
 
           {/* Optional Fictional Example (never saved) */}
-          {showExample && (
+          {showExample && !isPatternFormOpen && !momentFormPatternId && (
             <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-dashed border-[#C7BEAE] space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#DDD6C8] text-[11px] font-semibold text-[#556358]">
@@ -686,7 +741,7 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
           )}
 
           {/* Action bar when patterns already exist */}
-          {patterns.length > 0 && !isPatternFormOpen && (
+          {patterns.length > 0 && !isPatternFormOpen && !momentFormPatternId && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -707,167 +762,51 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
             </div>
           )}
 
-          {/* Pattern Create / Edit Form */}
           {isPatternFormOpen && (
-            <form
-              onSubmit={handleSavePatternSubmit}
-              className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] space-y-3"
-            >
-              <div>
-                <label htmlFor="sp-title" className="block text-xs font-semibold text-[#1C261F] mb-1">
-                  {copy.patternNameLabel}
-                </label>
-                <input
-                  id="sp-title"
-                  type="text"
-                  value={patternTitle}
-                  onChange={(e) => {
-                    setPatternTitle(e.target.value);
-                    if (patternError) setPatternError('');
-                  }}
-                  placeholder={copy.patternNamePlaceholder}
-                  className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                />
-                {patternError && (
-                  <p role="alert" className="mt-1 text-[11px] text-amber-800 font-medium">
-                    {patternError}
-                  </p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="sp-signs" className="block text-xs font-medium text-[#1C261F] mb-1">
-                    {copy.signsLabel}
-                  </label>
-                  <input
-                    id="sp-signs"
-                    type="text"
-                    value={patternSigns}
-                    onChange={(e) => setPatternSigns(e.target.value)}
-                    placeholder={copy.signsPlaceholder}
-                    className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="sp-direction" className="block text-xs font-medium text-[#1C261F] mb-1">
-                    {copy.directionLabel}
-                  </label>
-                  <input
-                    id="sp-direction"
-                    type="text"
-                    value={patternDirection}
-                    onChange={(e) => setPatternDirection(e.target.value)}
-                    placeholder={copy.directionPlaceholder}
-                    className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                  />
-                </div>
-              </div>
-
-              {/* Collapsible Deepening */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowDeepening((prev) => !prev)}
-                  aria-expanded={showDeepening}
-                  className="text-xs font-semibold text-[#2E4736] hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {showDeepening ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                  <span>{copy.deepeningToggle}</span>
-                </button>
-
-                {showDeepening && (
-                  <div className="mt-3 space-y-3 pt-3 border-t border-[#DDD6C8]">
-                    <div>
-                      <label htmlFor="sp-situations" className="block text-xs font-medium text-[#1C261F] mb-1">
-                        {copy.situationsLabel}
-                      </label>
-                      <textarea
-                        id="sp-situations"
-                        rows={2}
-                        value={patternSituations}
-                        onChange={(e) => setPatternSituations(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="sp-helpful" className="block text-xs font-medium text-[#1C261F] mb-1">
-                        {copy.helpfulFunctionLabel}
-                      </label>
-                      <textarea
-                        id="sp-helpful"
-                        rows={2}
-                        value={patternHelpful}
-                        onChange={(e) => setPatternHelpful(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="sp-belief" className="block text-xs font-medium text-[#1C261F] mb-1">
-                        {copy.beliefHypothesisLabel}
-                      </label>
-                      <input
-                        id="sp-belief"
-                        type="text"
-                        value={patternBelief}
-                        onChange={(e) => setPatternBelief(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                      />
-                      <p className="text-[11px] text-[#556358] mt-0.5">{copy.beliefHint}</p>
-                    </div>
-                    <div>
-                      <label htmlFor="sp-support" className="block text-xs font-medium text-[#1C261F] mb-1">
-                        {copy.supportNeedLabel}
-                      </label>
-                      <input
-                        id="sp-support"
-                        type="text"
-                        value={patternSupport}
-                        onChange={(e) => setPatternSupport(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="sp-review" className="block text-xs font-medium text-[#1C261F] mb-1">
-                        {copy.patternReviewLabel}
-                      </label>
-                      <textarea
-                        id="sp-review"
-                        rows={2}
-                        value={patternReview}
-                        onChange={(e) => setPatternReview(e.target.value)}
-                        className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={resetPatternForm}
-                  className="px-3 py-1.5 rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-xs font-semibold text-[#1C261F] cursor-pointer"
-                >
-                  {copy.cancel}
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#23382a] text-xs font-semibold text-white cursor-pointer"
-                >
-                  {copy.save}
-                </button>
-              </div>
-            </form>
+            <ShadowPatternSwipeFlow
+              heading={patternFlow.heading}
+              steps={patternFlow.steps}
+              initialValues={{
+                title: activePattern?.title || '',
+                signs: activePattern?.signs || '',
+                direction: activePattern?.direction || '',
+                situations: activePattern?.situations || '',
+                helpfulFunction: activePattern?.helpfulFunction || '',
+                beliefHypothesis: activePattern?.beliefHypothesis || '',
+                supportNeed: activePattern?.supportNeed || '',
+                reviewNote: activePattern?.reviewNote || '',
+              }}
+              language={language}
+              onSave={savePatternFlow}
+              onClose={resetPatternForm}
+              onDiscard={discardPatternFlow}
+              renderResult={(answers) => <ShadowPatternResult answers={answers} language={language} />}
+            />
           )}
-
+          {momentFormPatternId && (
+            <ShadowPatternSwipeFlow
+              heading={momentFlow.heading}
+              steps={momentFlow.steps}
+              initialValues={{
+                date: activeObservation?.date || today,
+                situation: activeObservation?.situation || '',
+                noticedExperience: activeObservation?.noticedExperience || '',
+                helpfulFunctionOrCost: activeObservation?.helpfulFunctionOrCost || '',
+                beliefHypothesis: activeObservation?.beliefHypothesis || '',
+                nextStep: activeObservation?.nextStep || '',
+                reflection: activeObservation?.reflection || '',
+              }}
+              language={language}
+              onSave={saveMomentFlow}
+              onClose={resetMomentForm}
+              onDiscard={discardMomentFlow}
+            />
+          )}
           {/* Pattern List */}
-          {patterns.length > 0 && (
+          {patterns.length > 0 && !isPatternFormOpen && !momentFormPatternId && (
             <div className="space-y-3">
               {patterns.map((pattern) => {
-                const patternObs = observations
-                  .filter((o) => o.patternId === pattern.id)
-                  .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+                const patternObs = observationsByPattern.get(pattern.id) || [];
                 const isExpanded = Boolean(expandedPatternIds[pattern.id]);
 
                 return (
@@ -1009,161 +948,6 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
                             <span>{copy.addMomentBtn}</span>
                           </button>
                         </div>
-
-                        {/* Moment Form */}
-                        {momentFormPatternId === pattern.id && (
-                          <form
-                            onSubmit={handleSaveMomentSubmit}
-                            className="p-3.5 rounded-xl bg-white border border-[#2E4736]/30 space-y-3"
-                          >
-                            <div>
-                              <label htmlFor="obs-date" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentDateLabel}
-                              </label>
-                              <input
-                                id="obs-date"
-                                type="date"
-                                value={momentDate}
-                                onChange={(e) => setMomentDate(e.target.value)}
-                                className="text-xs px-3 py-1.5 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-situation" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentSituationLabel}
-                              </label>
-                              <textarea
-                                id="obs-situation"
-                                rows={2}
-                                value={momentSituation}
-                                onChange={(e) => {
-                                  setMomentSituation(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-experience" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentExperienceLabel}
-                              </label>
-                              <textarea
-                                id="obs-experience"
-                                rows={2}
-                                value={momentExperience}
-                                onChange={(e) => {
-                                  setMomentExperience(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-cost" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentCostLabel}
-                              </label>
-                              <textarea
-                                id="obs-cost"
-                                rows={2}
-                                value={momentCost}
-                                onChange={(e) => {
-                                  setMomentCost(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-belief" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentBeliefLabel}
-                              </label>
-                              <input
-                                id="obs-belief"
-                                type="text"
-                                value={momentBelief}
-                                onChange={(e) => {
-                                  setMomentBelief(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                              <p className="text-[11px] text-[#556358] mt-0.5">{copy.beliefHint}</p>
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-step" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentNextStepLabel}
-                              </label>
-                              <input
-                                id="obs-step"
-                                type="text"
-                                value={momentNextStep}
-                                onChange={(e) => {
-                                  setMomentNextStep(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                              <div className="flex flex-wrap gap-1.5 mt-1.5">
-                                {[copy.quickPause, copy.quickSupport, copy.quickOpen].map((chip) => (
-                                  <button
-                                    key={chip}
-                                    type="button"
-                                    onClick={() => {
-                                      setMomentNextStep(chip);
-                                      if (momentError) setMomentError('');
-                                    }}
-                                    className="px-2.5 py-1 rounded-lg bg-[#FAF7F2] hover:bg-[#EDE8DE] border border-[#DDD6C8] text-[11px] text-[#556358] cursor-pointer"
-                                  >
-                                    {chip}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            <div>
-                              <label htmlFor="obs-reflection" className="block text-xs font-medium text-[#1C261F] mb-1">
-                                {copy.momentReflectionLabel}
-                              </label>
-                              <textarea
-                                id="obs-reflection"
-                                rows={2}
-                                value={momentReflection}
-                                onChange={(e) => {
-                                  setMomentReflection(e.target.value);
-                                  if (momentError) setMomentError('');
-                                }}
-                                className="w-full text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F]"
-                              />
-                            </div>
-
-                            {momentError && (
-                              <p role="alert" className="text-[11px] text-amber-800 font-medium">
-                                {momentError}
-                              </p>
-                            )}
-
-                            <div className="flex justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={resetMomentForm}
-                                className="px-3 py-1.5 rounded-xl border border-[#DDD6C8] bg-white text-xs font-semibold text-[#1C261F] cursor-pointer"
-                              >
-                                {copy.cancel}
-                              </button>
-                              <button
-                                type="submit"
-                                className="px-4 py-1.5 rounded-xl bg-[#2E4736] text-xs font-semibold text-white cursor-pointer"
-                              >
-                                {copy.save}
-                              </button>
-                            </div>
-                          </form>
-                        )}
 
                         {/* Moments List */}
                         {patternObs.length === 0 ? (
@@ -1344,15 +1128,16 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
           )}
 
           {/* Honest Storage & Support Footer */}
+          {!isPatternFormOpen && !momentFormPatternId && (
           <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE8DE] space-y-1 text-[11px] text-[#556358]">
             <p className="flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
               <span>{copy.privacyLocal}</span>
             </p>
-            {isCloudConnected && !isGuestSync && <p className="pl-5">{copy.privacyCloud}</p>}
-            {isGuestSync && <p className="pl-5 text-amber-800 font-medium">{copy.privacyGuestWarn}</p>}
+            {isCloudConnected && <p className="pl-5">{copy.privacyCloud}</p>}
             <p className="pl-5">{copy.supportNote}</p>
           </div>
+          )}
         </div>
       )}
     </section>

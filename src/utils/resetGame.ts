@@ -1,4 +1,5 @@
 import { Language, ResetCustomChallenge, ResetGameProgress, ResetGameStat } from '../types';
+import { getLocalDateString, parseLocalDate, shiftDateString } from './date';
 
 export interface ResetChallenge {
   id: string;
@@ -122,16 +123,42 @@ export function getResetGameSummary(progress?: ResetGameProgress) {
   };
 }
 
-export function getResetStreak(completedDays: number[] = [], currentDay?: number): number {
+function getWeekStart(date: string): string {
+  const weekday = parseLocalDate(date).getDay();
+  return shiftDateString(date, -((weekday + 6) % 7));
+}
+
+export function getResetStreakStatus(
+  completedDays: number[] = [],
+  currentDay?: number,
+  startDate?: string,
+  today = getLocalDateString()
+): { streak: number; protectionUsed: boolean } {
   const completed = new Set(completedDays);
   const latest = Math.max(0, ...completedDays);
-  if (!latest) return 0;
   const endDay = currentDay ?? latest;
-  if (endDay - latest > 1) return 0;
   let streak = 0;
-  const lastCompletedDay = completed.has(endDay) ? endDay : endDay - 1;
-  for (let day = lastCompletedDay; completed.has(day); day -= 1) streak += 1;
-  return streak;
+  const missedByWeek = new Map<string, number>();
+  const currentWeek = getWeekStart(today);
+  for (let day = 1; day <= endDay; day += 1) {
+    if (completed.has(day)) {
+      streak += 1;
+    } else if (day < endDay) {
+      const week = getWeekStart(shiftDateString(startDate || today, day - 1));
+      const missed = (missedByWeek.get(week) || 0) + 1;
+      missedByWeek.set(week, missed);
+      if (missed > 1) streak = 0;
+    }
+  }
+  return { streak, protectionUsed: (missedByWeek.get(currentWeek) || 0) > 0 };
+}
+
+export function getResetStreak(
+  completedDays: number[] = [],
+  currentDay?: number,
+  startDate?: string
+): number {
+  return getResetStreakStatus(completedDays, currentDay, startDate).streak;
 }
 
 function getMissionAwards(
