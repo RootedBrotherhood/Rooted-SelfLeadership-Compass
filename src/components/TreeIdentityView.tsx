@@ -987,11 +987,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 observations={state.shadowObservations || []}
                 language={language}
                 isCloudConnected={Boolean(state.supabaseSettings?.connected)}
-                isGuestSync={Boolean(
-                  state.supabaseSettings?.connected &&
-                    state.supabaseSettings?.syncKey &&
-                    !state.supabaseSettings.syncKey.startsWith('user_')
-                )}
                 existingTodayTaskTitles={(state.items || [])
                   .filter((it) => it.date === getLocalDateString() && !it.isCompleted)
                   .map((it) => it.title)}

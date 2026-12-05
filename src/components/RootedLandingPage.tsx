@@ -9,7 +9,6 @@ import {
 export interface RootedLandingPageProps {
   initialLanguage?: 'de' | 'en';
   onLanguageChange?: (lang: 'de' | 'en') => void;
-  onStartAsGuest: (lang: 'de' | 'en') => void;
   onCreateAccount: (lang: 'de' | 'en') => void;
   onSignIn: (lang: 'de' | 'en') => void;
 }
@@ -17,7 +16,6 @@ export interface RootedLandingPageProps {
 export const RootedLandingPage: React.FC<RootedLandingPageProps> = ({
   initialLanguage,
   onLanguageChange,
-  onStartAsGuest,
   onCreateAccount,
   onSignIn,
 }) => {
@@ -223,7 +221,7 @@ export const RootedLandingPage: React.FC<RootedLandingPageProps> = ({
           <div className="mt-10 flex flex-col items-start gap-4">
             <button
               type="button"
-              onClick={() => onStartAsGuest(lang)}
+              onClick={() => onCreateAccount(lang)}
               className="rooted-btn-primary min-h-[48px] w-full sm:w-auto px-7 py-3.5 text-base font-medium motion-reduce:transition-none cursor-pointer"
             >
               {copy.primaryCta}
