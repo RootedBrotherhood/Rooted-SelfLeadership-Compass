@@ -511,10 +511,10 @@ export const VisionBoardView: React.FC<VisionBoardViewProps> = ({
               </h3>
               <p className="text-xs text-[#556358]">
                 {isEn
-                  ? 'Images are part of the app state on this device. After you sign in, they sync with the rest of your state to the Supabase server.'
+                  ? 'Images are part of the app state. After you sign in with Google or an email link, they sync with the rest of your state to Supabase in the EU (Frankfurt).'
                   : isLv
-                  ? 'Attēli ir daļa no lietotnes stāvokļa šajā ierīcē. Pēc pieteikšanās tie kopā ar pārējo stāvokli nonāk Supabase serverī.'
-                  : 'Bilder gehören zum App-Stand auf diesem Gerät. Nach der Anmeldung werden sie mit dem übrigen Stand zum Supabase-Server synchronisiert.'}
+                  ? 'Attēli ir daļa no lietotnes stāvokļa. Pēc pieteikšanās ar Google vai e-pasta saiti tie kopā ar pārējo stāvokli nonāk Supabase ES (Frankfurte).'
+                  : 'Bilder gehören zum App-Stand. Nach der Anmeldung mit Google oder einem E-Mail-Link werden sie mit dem übrigen Stand zu Supabase in der EU (Frankfurt) synchronisiert.'}
               </p>
             </div>
 

@@ -885,10 +885,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
               <p className="text-xs text-[#556358] leading-relaxed">
                 {isDe
-                  ? 'Der Brief an dein zukünftiges Ich wird hier nicht gespeichert. Er bleibt bei dir. Für den Kreis wählst du einen Satz. Dieser Satz gehört zum App-Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'
+                  ? 'Der Brief an dein zukünftiges Ich wird hier nicht gespeichert. Er bleibt bei dir. Für den Kreis wählst du einen Satz. Dieser Satz gehört zum Stand und wird nach der Anmeldung mit Google oder einem E-Mail-Link mit Supabase in der EU (Frankfurt) synchronisiert.'
                   : isLv
-                  ? 'Vēstule tavam nākotnes es šeit netiek saglabāta. Tā paliek pie tevis. Lokam tu izvēlies vienu teikumu. Šis teikums ir daļa no lietotnes stāvokļa: bez konta šajā ierīcē, ar kontu Supabase serverī.'
-                  : 'The letter to your future self is not saved here. It stays with you. For the circle you choose one sentence. That sentence is part of the app state: on this device until you sign in, then on the Supabase server.'}
+                  ? 'Vēstule tavam nākotnes es šeit netiek saglabāta. Tā paliek pie tevis. Lokam tu izvēlies vienu teikumu. Šis teikums ir daļa no stāvokļa un pēc pieteikšanās ar Google vai e-pasta saiti tiek sinhronizēts ar Supabase ES (Frankfurte).'
+                  : 'The letter to your future self is not saved here. It stays with you. For the circle you choose one sentence. That sentence is part of the state and, after you sign in with Google or an email link, syncs with Supabase in the EU (Frankfurt).'}
               </p>
 
               <div className="space-y-2">
