@@ -23,6 +23,12 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
         (completionsBySkillId[sid] || 0) + (h.completedDates?.length || 0);
     });
   });
+  (state.sportLogs || []).forEach((log) => {
+    if (log.linkedSkillId) {
+      completionsBySkillId[log.linkedSkillId] =
+        (completionsBySkillId[log.linkedSkillId] || 0) + 1;
+    }
+  });
 
   // Lernwelt-Fortschritt sanft & verlustfrei einbeziehen (abgeschlossene Lektionen & Experiment-Tage)
   const lernweltLessons = Object.values(state.lernwelt?.lessonProgress || {});
@@ -48,7 +54,7 @@ export const calculateSkillTree = (state: RootedState): SkillNode[] => {
       return acc + (h.completedDates?.length || 0);
     }
     return acc;
-  }, 0);
+  }, 0) + (state.sportLogs || []).filter((log) => log.linkedValueId).length;
 
   // Commitment Logs zählen
   const bookCommitment = commitments.find((c) => c.category === 'book' || c.id === 'c-book');

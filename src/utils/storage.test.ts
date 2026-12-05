@@ -491,6 +491,8 @@ describe('JSON backup', () => {
       expect(loaded.resetSettings?.gameProgress).toBeUndefined();
       expect(loaded.resetSettings?.awardedHabitXp).toBeUndefined();
       expect(loaded.resetSettings?.selectedChallengeIds).toBeUndefined();
+      expect(loaded.sportLogs).toBeUndefined();
+      expect(loaded.bodyPhotos).toBeUndefined();
       expect(loaded.habits[0].completedDates).toEqual(['2026-05-01', '2026-05-02']);
       expect(loaded.bookProgress).toEqual(legacyState.bookProgress);
       expect(loaded.lernwelt).toEqual({
@@ -498,6 +500,41 @@ describe('JSON backup', () => {
         collectedTopicIds: [],
         videoProgress: {},
       });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('round-trips private photo storage paths without storing URLs', () => {
+    const state = baseState({
+      sportLogs: [
+        {
+          id: 'walk-1',
+          date: '2026-05-02',
+          type: 'walking',
+          durationMinutes: 20,
+        },
+      ],
+      bodyPhotos: [
+        {
+          id: 'photo-1',
+          date: '2026-05-02',
+          storagePath: 'owner-id/photo-1.jpg',
+        },
+      ],
+    });
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      saveRootedState(state);
+      const loaded = loadRootedState();
+      expect(loaded.sportLogs).toEqual(state.sportLogs);
+      expect(loaded.bodyPhotos).toEqual(state.bodyPhotos);
+      expect(loaded.bodyPhotos?.[0]).not.toHaveProperty('url');
     } finally {
       vi.unstubAllGlobals();
     }

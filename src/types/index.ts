@@ -257,6 +257,27 @@ export interface ResetGameProgress {
   xp: Record<ResetGameStat, number>;
   awardedMissions: string[];
   completedMissionsByDate: Record<string, string[]>;
+  sportXpAwardedDates?: string[];
+}
+
+export type SportActivityType = 'walking' | 'running' | 'yoga' | 'other';
+
+export interface SportLog {
+  id: string;
+  date: string;
+  type: SportActivityType;
+  durationMinutes?: number;
+  distanceKm?: number;
+  note?: string;
+  linkedValueId?: string;
+  linkedSkillId?: string;
+  resetMissionId?: string;
+}
+
+export interface BodyPhoto {
+  id: string;
+  date: string;
+  storagePath: string;
 }
 
 export interface ShadowPattern {
@@ -317,6 +338,8 @@ export interface RootedState {
   seenGuides?: Record<string, boolean>; // Status der seitenbezogenen Willkommens-Touren (today, reset, habits, goals, tree, book)
   shadowPatterns?: ShadowPattern[];
   shadowObservations?: ShadowObservation[];
+  sportLogs?: SportLog[];
+  bodyPhotos?: BodyPhoto[];
   lastModifiedAt?: string;
   fieldModifiedAt?: Record<string, string>;
   aiConsent?: { provider: string; consentedAt: string; whisperConsented?: boolean };

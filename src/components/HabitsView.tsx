@@ -41,6 +41,7 @@ import {
   ArrowUp,
   ArrowDown,
   ListChecks,
+  Activity,
   MoreHorizontal,
 } from 'lucide-react';
 
@@ -56,6 +57,7 @@ interface HabitsViewProps {
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
   onToggleHabitMini?: (habitId: string, date: string) => void;
   onImportResetRoutines?: () => void;
+  onOpenSport?: () => void;
 }
 
 export const HabitsView: React.FC<HabitsViewProps> = ({
@@ -70,6 +72,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onToggleHabitStep,
   onToggleHabitMini,
   onImportResetRoutines,
+  onOpenSport,
 }) => {
   const t = getT(language);
   const isEn = language === 'en';
@@ -391,6 +394,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
+          {onOpenSport && (
+            <button
+              type="button"
+              onClick={onOpenSport}
+              className="rooted-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Activity className="w-3.5 h-3.5" />
+              {isEn ? 'Movement' : isLv ? 'Kustība' : 'Bewegung'}
+            </button>
+          )}
           {onImportResetRoutines && (
             <div className="relative">
               <button
