@@ -7,7 +7,7 @@ export interface NavigationTarget {
   level: CompassLevel | null;
 }
 
-export function resolveAppTab(tab: AppTab): NavigationTarget {
+export function resolveAppTab(tab: string): NavigationTarget {
   switch (tab) {
     case 'habits':
       return { tab: 'tree', level: 'trunk' };
@@ -21,5 +21,15 @@ export function resolveAppTab(tab: AppTab): NavigationTarget {
     case 'book':
     case 'settings':
       return { tab, level: null };
+    default:
+      return { tab: 'today', level: null };
   }
+}
+
+export function getInitialNavigation(search: string, hash: string): NavigationTarget {
+  const requestedTab =
+    new URLSearchParams(search).get('activeTab') ||
+    hash.replace(/^#(?:activeTab=)?/, '') ||
+    'today';
+  return resolveAppTab(requestedTab);
 }

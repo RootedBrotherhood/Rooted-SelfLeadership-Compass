@@ -88,6 +88,7 @@ import {
   AppTab,
   CompassLevel,
   PrimaryTab,
+  getInitialNavigation,
   resolveAppTab,
 } from './utils/compassNavigation';
 import {
@@ -114,20 +115,7 @@ export const App: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [initialRoute] = useState(() => {
     if (typeof window === 'undefined') return resolveAppTab('today');
-    const requestedTab = new URLSearchParams(window.location.search).get('activeTab');
-    const validTabs: AppTab[] = [
-      'today',
-      'tree',
-      'book',
-      'settings',
-      'habits',
-      'commitments',
-      'goals',
-      'vision',
-    ];
-    return resolveAppTab(
-      validTabs.includes(requestedTab as AppTab) ? (requestedTab as AppTab) : 'today'
-    );
+    return getInitialNavigation(window.location.search, window.location.hash);
   });
   const [activeTab, setActiveTabState] = useState<PrimaryTab | 'settings'>(initialRoute.tab);
   const [activeCompassLevel, setActiveCompassLevel] = useState<CompassLevel | null>(

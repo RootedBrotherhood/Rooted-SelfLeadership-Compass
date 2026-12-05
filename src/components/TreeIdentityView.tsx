@@ -219,10 +219,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         return;
       }
       if (event.key === 'Tab') {
-        const focusableElements = levelDialogRef.current?.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        if (!focusableElements?.length) {
+        const focusableElements = Array.from(
+          levelDialogRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          ) || []
+        ).filter((element) => element.getClientRects().length > 0);
+        if (focusableElements.length === 0) {
           event.preventDefault();
           return;
         }
