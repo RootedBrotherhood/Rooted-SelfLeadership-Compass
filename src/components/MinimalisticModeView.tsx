@@ -849,6 +849,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <DailyReviewCard
               date={selectedDate}
               review={currentReview}
+              previousGratitude={checkIn?.gratitude}
               language={lang}
               onSaveReview={onSaveReview}
               onCopyForNotion={onCopyNotion}
