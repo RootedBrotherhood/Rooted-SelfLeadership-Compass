@@ -22,7 +22,8 @@ export function listLocalBackups(): string[] {
 }
 
 export function backupRootedState(state: RootedState): string {
-  const { apiKey: _apiKey, whisperApiKey: _whisperApiKey, ...aiSettings } = state.aiSettings;
+  const { apiKey: _apiKey, whisperApiKey: _whisperApiKey, ...aiSettings } =
+    state.aiSettings || { provider: 'openrouter' as const };
   const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
   const json = JSON.stringify({ ...state, aiSettings, supabaseSettings });
   const existing = listLocalBackups().find((key) => localStorage.getItem(key) === json);
@@ -42,13 +43,15 @@ export function readLocalBackup(key: string): RootedState | null {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (
-      data?.version !== 1 || !Array.isArray(data.items) || !Array.isArray(data.goals) ||
-      !Array.isArray(data.habits) || !Array.isArray(data.commitments) ||
-      !Array.isArray(data.visionItems) || !data.identity || !data.aiSettings ||
-      !data.checkIns || !data.reviews || !Array.isArray(data.activeDays)
-    ) return null;
-    return data as RootedState;
+    if (!data || typeof data !== 'object' || data.version !== 1) return null;
+    for (const key of ['items', 'goals', 'habits', 'commitments', 'visionItems', 'activeDays']) {
+      if (data[key] !== undefined && !Array.isArray(data[key])) return null;
+    }
+    for (const key of ['identity', 'aiSettings', 'checkIns', 'reviews']) {
+      if (data[key] !== undefined &&
+          (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key]))) return null;
+    }
+    return { ...INITIAL_EMPTY_STATE, ...data } as RootedState;
   } catch {
     return null;
   }

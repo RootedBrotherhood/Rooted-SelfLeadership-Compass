@@ -167,6 +167,10 @@ describe('JSON backup', () => {
       expect(restored?.aiSettings.apiKey).toBeUndefined();
       expect(restored?.aiSettings.whisperApiKey).toBeUndefined();
       expect(restored?.supabaseSettings?.anonKey).toBeUndefined();
+      storage.rooted_backup_legacy = JSON.stringify({ version: 1, items: [], goals: [], todayFocusStep: 'Alt' });
+      expect(readLocalBackup('rooted_backup_legacy')).toMatchObject({
+        version: 1, items: [], goals: [], habits: [], todayFocusStep: 'Alt',
+      });
     } finally {
       vi.unstubAllGlobals();
     }
