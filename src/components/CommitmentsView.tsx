@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Commitment, CommitmentLog, Language } from '../types';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   Compass,
   CheckCircle2,
@@ -435,6 +436,12 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingCommitment
+            ? isEn ? 'Edit commitment' : isLv ? 'Rediģēt apņemšanos' : 'Commitment anpassen'
+            : isEn ? 'Create commitment' : isLv ? 'Izveidot apņemšanos' : 'Commitment anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
           <div className="rooted-card w-full max-w-lg p-6 space-y-5 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button
@@ -547,6 +554,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

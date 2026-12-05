@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Goal, TimelineItem, VisionItem, Language, Habit, Commitment } from '../types';
 import { GoalsView } from './GoalsView';
 import { VisionBoardView } from './VisionBoardView';
+import { RootedSheet } from './RootedSheet';
 import { Image as ImageIcon, X } from 'lucide-react';
 
 interface GoalsVisionViewProps {
@@ -102,14 +102,12 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
 
       {section === 'vision' && visionBoard}
 
-      {isVisionSheetOpen && section !== 'vision' && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={language === 'de' ? 'Vision Board' : language === 'lv' ? 'Vīziju dēlis' : 'Vision Board'}
-          className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6"
+      {isVisionSheetOpen && section !== 'vision' && (
+        <RootedSheet
+          ariaLabel={language === 'de' ? 'Vision Board' : language === 'lv' ? 'Vīziju dēlis' : 'Vision Board'}
+          onClose={() => setIsVisionSheetOpen(false)}
         >
-          <div className="min-h-full bg-[var(--bg-app)] px-4 pb-8 sm:mx-auto sm:my-2 sm:h-[min(90vh,960px)] sm:max-w-[1080px] sm:overflow-y-auto sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-surface)] sm:p-6">
+          <div className="min-h-full bg-[var(--bg-app)] px-4 pb-8 sm:bg-[var(--bg-surface)] sm:p-6">
             <header className="sticky top-0 z-10 -mx-4 mb-5 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0">
               <h2 className="text-lg font-serif font-semibold text-[var(--text-main)]">
                 {language === 'de' ? 'Vision Board' : language === 'lv' ? 'Vīziju dēlis' : 'Vision Board'}
@@ -125,8 +123,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
             </header>
             {visionBoard}
           </div>
-        </div>,
-        document.body
+        </RootedSheet>
       )}
     </div>
   );

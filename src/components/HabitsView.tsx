@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Habit,
   HabitStep,
@@ -11,6 +10,7 @@ import {
 } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   isHabitDoneOnDate,
   isHabitMiniDoneOnDate,
@@ -19,6 +19,7 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
 import {
   Plus,
   Trash2,
@@ -40,6 +41,7 @@ import {
   ArrowUp,
   ArrowDown,
   ListChecks,
+  MoreHorizontal,
 } from 'lucide-react';
 
 interface HabitsViewProps {
@@ -74,6 +76,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -249,11 +252,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setFrequency(h.frequency);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
-    setSelectedValues(h.linkedValueIds || []);
+    setSelectedValues((h.linkedValueIds || []).slice(0, 1));
     setSelectedSkillIds(
       Array.from(
         new Set([...(h.linkedSkillIds || []), ...(h.linkedSkillId ? [h.linkedSkillId] : [])])
-      )
+      ).slice(0, 2)
     );
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
@@ -389,23 +392,32 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
           {onImportResetRoutines && (
-            <button
-              type="button"
-              onClick={onImportResetRoutines}
-              className="rooted-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
-              title={
-                isEn
-                  ? 'Import 10-Day Reset routines and Reset goal'
-                  : isLv
-                  ? 'Importēt 10 dienu Reset rutīnas'
-                  : '10-Tage-Reset Routinen & Reset-Ziel importieren'
-              }
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>
-                {isEn ? 'Import Reset Routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
-              </span>
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={isEn ? 'More routine actions' : isLv ? 'Citas rutīnu darbības' : 'Weitere Routinen-Aktionen'}
+                aria-expanded={isHeaderMenuOpen}
+                onClick={() => setIsHeaderMenuOpen((open) => !open)}
+                className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+              {isHeaderMenuOpen && (
+                <div className="absolute right-0 top-full z-20 mt-2 min-w-56 rooted-card p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsHeaderMenuOpen(false);
+                      onImportResetRoutines();
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-xs text-[var(--text-main)] hover:bg-[var(--bg-muted)] cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    {isEn ? 'Import Reset routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           <button
@@ -1038,14 +1050,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       )}
 
       {/* Modal zum Anlegen / Bearbeiten */}
-      {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingHabit ? (isEn ? 'Edit routine' : isLv ? 'Rediģēt rutīnu' : 'Routine bearbeiten') : (isEn ? 'Create routine' : isLv ? 'Izveidot rutīnu' : 'Routine anlegen')}
-            className="rooted-card min-h-full w-full overflow-y-auto p-0 shadow-xl sm:mx-auto sm:my-2 sm:h-[min(90vh,960px)] sm:min-h-0 sm:max-w-[1080px]"
-          >
+      {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingHabit
+            ? isEn ? 'Edit routine' : isLv ? 'Rediģēt rutīnu' : 'Routine bearbeiten'
+            : isEn ? 'Create routine' : isLv ? 'Izveidot rutīnu' : 'Routine anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
+          <div className="rooted-card min-h-full w-full overflow-y-auto p-0 shadow-xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
               <h3 className="font-serif font-bold text-base text-[#1C261F]">
                 {editingHabit
@@ -1114,6 +1126,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     <span>{pillarLabels.connection}</span>
                   </button>
                 </div>
+
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn ? 'Adds to' : isLv ? 'Ieskaita' : 'Zahlt ein auf'}{' '}
+                  {getHabitGameStatLabel(getHabitGameStat(routineType), language)}
+                </p>
 
                 <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
                   <input
@@ -1575,7 +1592,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             if (isSelected) {
                               setSelectedValues(selectedValues.filter((v) => v !== val));
                             } else {
-                              setSelectedValues([...selectedValues, val]);
+                              setSelectedValues([val]);
                             }
                           }}
                           className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer inline-flex items-center gap-1 ${
@@ -1646,14 +1663,17 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                                   key={s.id}
                                   type="button"
                                   aria-pressed={active}
+                                  disabled={!active && selectedSkillIds.length >= 2}
                                   onClick={() =>
                                     setSelectedSkillIds((prev) =>
                                       prev.includes(s.id)
                                         ? prev.filter((id) => id !== s.id)
-                                        : [...prev, s.id]
+                                        : prev.length < 2
+                                        ? [...prev, s.id]
+                                        : prev
                                     )
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex items-center gap-1 ${
                                     active
                                       ? 'bg-[#2E4736] text-white border-[#2E4736]'
                                       : 'bg-white text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1669,6 +1689,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       ))}
                   </div>
                 </div>
+              )}
+
+              {(!selectedValues.length || !selectedSkillIds.length) && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn
+                    ? 'Value and skill links are optional and can be added above.'
+                    : isLv
+                    ? 'Vērtību un prasmi var pievienot iepriekš — tas nav obligāti.'
+                    : 'Wert und Skill kannst du oben ergänzen — beides ist freiwillig.'}
+                </p>
               )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#DDD6C8]/60">
@@ -1688,8 +1718,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               </div>
             </form>
           </div>
-        </div>,
-        document.body
+        </RootedSheet>
       )}
     </div>
   );
