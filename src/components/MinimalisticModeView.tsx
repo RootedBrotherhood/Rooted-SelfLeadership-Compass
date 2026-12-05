@@ -7,6 +7,7 @@ import {
   TimelineItem,
   ResetSettings,
   Habit,
+  ResetCustomChallenge,
 } from '../types';
 import {
   formatHumanDate,
@@ -82,10 +83,11 @@ interface MinimalisticModeViewProps {
   onKickoffReset?: (
     level: 1 | 2,
     habits: Habit[],
-    commitments: Commitment[]
+    commitments: Commitment[],
+    selectedChallengeIds: string[],
+    customChallenges: ResetCustomChallenge[]
   ) => void;
   onOpenTour?: (section: 'today' | 'reset') => void;
-  onOpenResetVideo?: (day: number) => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
 }
@@ -115,7 +117,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenSettings,
   onKickoffReset,
   onOpenTour,
-  onOpenResetVideo,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
 }) => {
@@ -842,6 +843,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               <ResetDayCard
                 resetSettings={state.resetSettings}
                 language={state.language}
+                supabaseSettings={state.supabaseSettings}
                 onUpdateResetSettings={onUpdateResetSettings || (() => {})}
                 onSetKeyStep={onSaveCheckInKeyStep}
                 onOpenSettings={() => {
@@ -864,10 +866,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   setIsResetModalOpen(false);
                   onOpenTour?.('reset');
                 }}
-                onOpenResetVideo={(day) => {
-                  setIsResetModalOpen(false);
-                  onOpenResetVideo?.(day);
-                }}
                 onSwitchToFreeMode={() => onUpdateResetSettings?.({ enabled: false })}
               />
             ) : (
@@ -889,7 +887,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     className="rooted-btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>{isEn ? 'Guidelines' : isLv ? 'Vadlīnijas' : 'Richtlinien'}</span>
+                    <span>{isEn ? 'Understand Reset' : isLv ? 'Izprast Reset' : 'Reset verstehen'}</span>
                   </button>
                   <button
                     type="button"
@@ -913,18 +911,21 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       <ResetKickoffModal
         isOpen={isKickoffModalOpen}
         onClose={() => setIsKickoffModalOpen(false)}
+        canCancel={!state.resetSettings?.enabled}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
-        existingHabitsCount={state.habits?.length || 0}
-        onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
-        onConfirmKickoff={(level, habitsToApply, commitmentsToApply) => {
+        initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
+        initialCustomChallenges={state.resetSettings?.customChallenges}
+        onConfirmKickoff={(level, habitsToApply, commitmentsToApply, selectedChallengeIds, customChallenges) => {
           if (onKickoffReset) {
-            onKickoffReset(level, habitsToApply, commitmentsToApply);
+            onKickoffReset(level, habitsToApply, commitmentsToApply, selectedChallengeIds, customChallenges);
           } else {
             onUpdateResetSettings?.({
               enabled: true,
               level,
               startDate: state.resetSettings?.startDate || getLocalDateString(),
+              selectedChallengeIds,
+              customChallenges,
             });
           }
         }}

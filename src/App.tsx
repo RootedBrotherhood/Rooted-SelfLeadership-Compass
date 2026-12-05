@@ -17,6 +17,7 @@ import {
   ChatMessage,
   SkillNode,
   ResetSettings,
+  ResetCustomChallenge,
   ShadowPattern,
   ShadowObservation,
   LernweltLesson,
@@ -140,7 +141,7 @@ export const App: React.FC = () => {
   const [lernweltDisplayMode, setLernweltDisplayMode] = useState<'lernwelt' | 'bookReader'>('lernwelt');
   const [lernweltSubView, setLernweltSubView] = useState<'home' | 'path' | 'lexikon' | 'videos'>('home');
   const [lernweltInitialTopicId, setLernweltInitialTopicId] = useState<string | null>(null);
-  const [lernweltInitialVideoDay, setLernweltInitialVideoDay] = useState<number | null>(null);
+  const lernweltInitialVideoDay: number | null = null;
   const [activeLessonModal, setActiveLessonModal] = useState<{
     lesson: LernweltLesson;
     world?: ChapterWorld;
@@ -594,7 +595,9 @@ export const App: React.FC = () => {
   const handleKickoffReset = (
     level: 1 | 2,
     habitsToApply: Habit[],
-    commitmentsToApply: Commitment[]
+    commitmentsToApply: Commitment[],
+    selectedChallengeIds: string[],
+    customChallenges: ResetCustomChallenge[]
   ) => {
     const todayStr = getLocalDateString();
     setState((prev) => {
@@ -617,6 +620,8 @@ export const App: React.FC = () => {
           startDate: prev.resetSettings?.startDate || todayStr,
           currentDay: prev.resetSettings?.currentDay ?? 1,
           lastActiveDate: todayStr,
+          selectedChallengeIds,
+          customChallenges,
         },
       };
     });
@@ -1058,13 +1063,6 @@ export const App: React.FC = () => {
     const matchingTopic = KNOWLEDGE_TOPICS.find((t) => t.sourceChapterId === chapterId);
     setLernweltInitialTopicId(matchingTopic ? matchingTopic.id : null);
     setLernweltSubView('lexikon');
-    setLernweltDisplayMode('lernwelt');
-    setActiveTab('book');
-  };
-
-  const handleOpenResetVideo = (day: number) => {
-    setLernweltInitialVideoDay(day);
-    setLernweltSubView('videos');
     setLernweltDisplayMode('lernwelt');
     setActiveTab('book');
   };
@@ -2110,7 +2108,6 @@ export const App: React.FC = () => {
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
             onOpenTour={(sec) => handleOpenTour(sec)}
-            onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
           />
