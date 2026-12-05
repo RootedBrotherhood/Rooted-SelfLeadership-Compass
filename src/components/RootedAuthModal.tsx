@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Language, SupabaseSettings } from '../types';
 import { RootedSheet } from './RootedSheet';
+import { mapAuthError } from '../utils/authErrors';
 import {
   signInWithEmailLink,
   signInWithGoogle,
@@ -132,11 +133,11 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     try {
       const res = await signInWithGoogle(supabaseSettings);
       if (!res.success) {
-        setErrorMsg(res.message || (isDe ? 'Google Login konnte nicht gestartet werden.' : 'Google Login could not be started.'));
+        setErrorMsg(mapAuthError(res.error ?? res.message, language));
         setLoading(false);
       }
     } catch (err: any) {
-      setErrorMsg(err?.message || (isDe ? 'Fehler beim Google-Login.' : 'Error during Google sign-in.'));
+      setErrorMsg(mapAuthError(err, language));
       setLoading(false);
     }
   };
@@ -186,7 +187,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       saveMarketingConsent();
       const res = await signInWithEmailLink(cleanEmail, supabaseSettings);
       if (!res.success) {
-        setErrorMsg(res.message || (isDe ? 'E-Mail-Link konnte nicht gesendet werden.' : 'Could not send email link.'));
+        setErrorMsg(mapAuthError(res.error ?? res.message, language));
         return;
       }
       setInfoMsg(
@@ -197,7 +198,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
           : 'Check your inbox. The link will sign you in.'
       );
     } catch (err: any) {
-      setErrorMsg(err.message || (isDe ? 'Ein unerwarteter Fehler ist aufgetreten.' : 'An unexpected error occurred.'));
+      setErrorMsg(mapAuthError(err, language));
     } finally {
       setLoading(false);
     }
