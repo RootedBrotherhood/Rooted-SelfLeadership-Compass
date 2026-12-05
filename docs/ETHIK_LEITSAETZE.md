@@ -17,7 +17,7 @@ Rooted ist ein geschützter Raum für innere Ausrichtung, Klarheit und verlässl
 ### 1. Offenheit über Speicher & KI
 > **Wir sagen klar, wann Daten auf deinem Gerät bleiben, wann sie in der EU (Frankfurt) synchronisiert werden und wann ein KI-Anbieter beteiligt ist.**
 
-- **Was das konkret bedeutet:** Ohne Anmeldung verbleiben alle Einträge lokal im Browser deines Geräts. Mit Anmeldung synchronisieren wir deinen Stand ausschließlich zum Zweck des Gerätewechsels auf einen europäischen Supabase-Server (`eu-central-1`, Frankfurt am Main). Externe KI- oder Sprachdienste werden nur angesprochen, wenn du deinen eigenen API-Schlüssel hinterlegst und aktiv zustimmst.
+- **Was das konkret bedeutet:** Bereits vorhandene lokale Einträge bleiben bis zur Anmeldung im Browser deines Geräts. Das Onboarding erfolgt mit Google oder E-Mail-Link; danach synchronisieren wir deinen Stand zum Gerätewechsel mit Supabase in Frankfurt. Externe KI- oder Sprachdienste werden nur angesprochen, wenn du deinen eigenen API-Schlüssel hinterlegst und aktiv zustimmst.
 
 ---
 

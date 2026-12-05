@@ -23,6 +23,8 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { calculateSkillTree } from '../utils/skillTree';
+import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
 import {
   Check,
   ChevronLeft,
@@ -43,14 +45,17 @@ import {
   Moon,
   Repeat,
   X,
+  Activity,
 } from 'lucide-react';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { DailyReviewCard } from './DailyReviewCard';
 import { TreeMetaphor } from './TreeMetaphor';
 import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
+import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
+import { PracticeEntry, StartHereEntry } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -88,8 +93,10 @@ interface MinimalisticModeViewProps {
     customChallenges: ResetCustomChallenge[]
   ) => void;
   onOpenTour?: (section: 'today' | 'reset') => void;
+  onOpenResetVideo?: (day: number) => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
+  onOpenSport?: () => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -117,8 +124,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenSettings,
   onKickoffReset,
   onOpenTour,
+  onOpenResetVideo,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
+  onOpenSport,
 }) => {
   const lang = state.language || 'de';
   const t = getT(lang);
@@ -146,6 +155,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
   const allHabits = state.habits || [];
   const allHabitsById = new Map<string, Habit>(allHabits.map((h) => [h.id, h]));
+  const skillsById = new Map(calculateSkillTree(state).map((skill) => [skill.id, skill]));
 
   const filteredRelevantHabits = allHabits.filter((h) => {
     if (h.frequency === 'weekdays' && isWeekend) return false;
@@ -277,11 +287,24 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 )}
               </div>
 
-              {habit.linkedValueIds && habit.linkedValueIds.length > 0 && (
+              {done ? (
+                <span className="text-[10px] text-[var(--text-muted)] font-medium block mt-0.5">
+                  {habit.linkedValueIds?.[0] || (isEn ? 'Value missing' : isLv ? 'Trūkst vērtības' : 'Wert fehlt')}
+                  {' · '}
+                  {(habit.linkedSkillIds || (habit.linkedSkillId ? [habit.linkedSkillId] : []))
+                    .slice(0, 2)
+                    .map((id) => skillsById.get(id)?.title)
+                    .filter(Boolean)
+                    .join(', ') ||
+                    (isEn ? 'Skill missing' : isLv ? 'Trūkst prasmes' : 'Skill fehlt')}
+                  {' · '}
+                  {getHabitGameStatLabel(getHabitGameStat(habit.routineType), lang)}
+                </span>
+              ) : habit.linkedValueIds && habit.linkedValueIds.length > 0 ? (
                 <span className="text-[10px] text-emerald-800 font-medium block mt-0.5">
                   {habit.linkedValueIds.join(' · ')}
                 </span>
-              )}
+              ) : null}
 
               {/* #13 Never Miss Twice: One-line gentle return invitation */}
               {!isAbstinence && consistency.missedLastDueDay && !done && (
@@ -513,6 +536,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
+      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
+        <StartHereEntry settings={state.supabaseSettings} />
+      )}
+
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
         activeDaysCount={state.activeDays.length}
@@ -684,15 +711,29 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               {isEn ? 'Daily Routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}
             </h2>
           </div>
-          {relevantHabits.length > 0 && (
-            <span
-              className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-tabular"
-              style={{ backgroundColor: 'var(--bg-accent-soft)', color: 'var(--accent)' }}
-            >
-              {relevantHabits.filter((h) => isHabitCompleted(h)).length}/{relevantHabits.length}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {onOpenSport && (
+              <button
+                type="button"
+                onClick={onOpenSport}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-muted)]"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                {isEn ? 'Movement' : isLv ? 'Kustība' : 'Bewegung'}
+              </button>
+            )}
+            {relevantHabits.length > 0 && (
+              <span
+                className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-tabular"
+                style={{ backgroundColor: 'var(--bg-accent-soft)', color: 'var(--accent)' }}
+              >
+                {relevantHabits.filter((h) => isHabitCompleted(h)).length}/{relevantHabits.length}
+              </span>
+            )}
+          </div>
         </div>
+
+        <PracticeEntry settings={state.supabaseSettings} />
 
         {relevantHabits.length > 0 ? (
           <div className="space-y-2">
@@ -728,6 +769,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
       {/* MORNING CHECK-IN POP-UP MODAL */}
       {isMorningModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
+          onClose={() => setIsMorningModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -774,10 +819,15 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* EVENING CHECK-IN POP-UP MODAL */}
       {isEveningModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? 'Evening Check-In' : isLv ? 'Vakara pārskats' : 'Abend Check-in'}
+          onClose={() => setIsEveningModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -816,10 +866,15 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* 10-TAGE-RESET POP-UP MODAL */}
       {isResetModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}
+          onClose={() => setIsResetModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-app)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -866,6 +921,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   setIsResetModalOpen(false);
                   onOpenTour?.('reset');
                 }}
+                onOpenResetVideo={(day) => {
+                  setIsResetModalOpen(false);
+                  onOpenResetVideo?.(day);
+                }}
                 onSwitchToFreeMode={() => onUpdateResetSettings?.({ enabled: false })}
               />
             ) : (
@@ -905,6 +964,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             )}
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* 8. RESET KICKOFF MODAL */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Info, X } from 'lucide-react';
 import { Language } from '../types';
 import { ResetOverview } from './ResetOverview';
+import { RootedSheet } from './RootedSheet';
 
 interface ResetGuidelinesModalProps {
   isOpen: boolean;
@@ -143,6 +144,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
       };
 
   return (
+    <RootedSheet ariaLabel={isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'} onClose={onClose}>
     <div
       role="dialog"
       aria-modal="true"
@@ -239,5 +241,6 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
         </div>
       )}
     </div>
+    </RootedSheet>
   );
 };

@@ -5,8 +5,8 @@ import { canStartReset, getResetChallengeHabits, getResetCommitments } from '../
 import { getSelectedResetChallengeIds } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { ResetOverview } from './ResetOverview';
+import { RootedSheet } from './RootedSheet';
 
-// OFFEN: Lasse entscheidet
 const CORE_PROMISE_TEXT = 'Gemeinsames Minimum und ehrliche Selbstführung.';
 
 interface ResetKickoffModalProps {
@@ -55,7 +55,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   }, [isOpen, initialSelectedChallengeIds, initialCustomChallenges]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || canCancel) return;
     const preventEscapeClose = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -64,7 +64,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     };
     document.addEventListener('keydown', preventEscapeClose, true);
     return () => document.removeEventListener('keydown', preventEscapeClose, true);
-  }, [isOpen]);
+  }, [isOpen, canCancel]);
 
   if (!isOpen) return null;
 
@@ -72,6 +72,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const isLv = language === 'lv';
   const titles = {
     modal: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
+    subtitle: isDe ? 'Zehn Tage. Dein Rhythmus.' : isLv ? 'Desmit dienas. Tavā ritmā.' : 'Ten days. Your rhythm.',
     steps: [
       isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared minimum',
       isDe ? 'Wähle deine Herausforderungen' : isLv ? 'Izvēlies savus izaicinājumus' : 'Choose your challenges',
@@ -101,17 +102,15 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={titles.modal}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
-    >
+    <RootedSheet ariaLabel={titles.modal} onClose={onClose}>
       <div className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-app)] shadow-2xl sm:rounded-3xl">
         <header className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-[var(--accent)]" />
-            <h2 className="font-serif text-base font-bold text-[var(--text-main)]">{titles.modal}</h2>
+            <div>
+              <h2 className="font-serif text-base font-bold text-[var(--text-main)]">{titles.modal}</h2>
+              <p className="text-[11px] text-[var(--text-muted)]">{titles.subtitle}</p>
+            </div>
           </div>
           {canCancel && (
             <button
@@ -162,7 +161,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 <span>{safetyText}</span>
               </label>
               <p>{CORE_PROMISE_TEXT}</p>
-              {/* OFFEN: Lasse entscheidet, ob das Versprechen auch vor Research oder Kapiteln nötig ist. */}
               <button
                 type="button"
                 onClick={() => setAcceptedCommitments(getResetCommitments(language))}
@@ -217,6 +215,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           )}
         </footer>
       </div>
-    </div>
+    </RootedSheet>
   );
 };

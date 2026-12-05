@@ -33,7 +33,6 @@ export interface LandingCopy {
   headline: string;
   lead: string;
   primaryCta: string;
-  createAccountLink: string;
   signInLink: string;
   whatRootedIsTitle: string;
   whatRootedIsParagraphs: [string, string, string];
@@ -58,11 +57,18 @@ export interface LandingCopy {
 /**
  * Detects the initial landing language without any IP geolocation or external network calls.
  * Priority:
- * 1. Explicit landing language choice stored in localStorage (`rooted_landing_lang`: `'de'` | `'en'`)
- * 2. Stored app state language if `'de'` or `'en'` (never overwrites `'lv'`)
- * 3. Browser language (`navigator.languages` / `navigator.language`): any entry starting with `'de'` -> `'de'`, else `'en'`
+ * 1. Stored app state language (`'de'` / `'en'`; `'lv'` displays English without changing app state)
+ * 2. Explicit landing language choice stored in localStorage
+ * 3. Browser language: any entry starting with `'de'` -> `'de'`, else `'en'`
  */
 export function detectInitialLandingLanguage(storedStateLang?: string): LandingLanguage {
+  if (storedStateLang === 'de' || storedStateLang === 'en') {
+    return storedStateLang;
+  }
+  if (storedStateLang === 'lv') {
+    return 'en';
+  }
+
   if (typeof window !== 'undefined') {
     try {
       const saved = window.localStorage.getItem(LANDING_LANGUAGE_STORAGE_KEY);
@@ -72,10 +78,6 @@ export function detectInitialLandingLanguage(storedStateLang?: string): LandingL
     } catch {
       // Ignore storage access errors in restricted/incognito contexts
     }
-  }
-
-  if (storedStateLang === 'de' || storedStateLang === 'en') {
-    return storedStateLang;
   }
 
   if (typeof navigator !== 'undefined') {
@@ -113,8 +115,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
     eyebrow: 'Rooted',
     headline: 'Dein Kompass für Klarheit und Ausrichtung',
     lead: 'Rooted hilft dir wahrzunehmen, was gerade da ist, eine eigene Richtung zu wählen und sie in einen machbaren Schritt im echten Leben zu übersetzen. Kein Leistungsdruck, keine Streaks, kein Vergleich.',
-    primaryCta: 'Als Gast starten',
-    createAccountLink: 'Konto erstellen',
+    primaryCta: 'Konto erstellen',
     signInLink: 'Ich habe schon ein Konto',
     whatRootedIsTitle: 'Was Rooted ist',
     whatRootedIsParagraphs: [
@@ -150,7 +151,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       {
         question: 'Brauche ich ein Konto?',
         answer:
-          'Nein. Als Gast bleibt dein Stand auf diesem Gerät. Mit Google oder E-Mail wird er auf einen Server in der EU (Frankfurt) synchronisiert, damit er auf deinen anderen Geräten da ist. Mehr dazu unter Datenschutz.',
+          'Ja. Melde dich mit Google oder E-Mail-Link an. Einen Gastmodus oder Passwort-Login gibt es nicht. Dein Stand wird auf einem Supabase-Server in der EU (Frankfurt) synchronisiert. Mehr dazu unter Datenschutz.',
       },
       {
         question: 'Verliere ich etwas, wenn ich einen Tag auslasse?',
@@ -177,8 +178,8 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         'Rooted verzichtet auf Werbe-Tracking und versteckte Analysen. Hier siehst du transparent, wo dein Stand liegt und wann externe Dienste einbezogen werden.',
       items: [
         {
-          heading: 'Ohne Konto: Auf diesem Gerät',
-          body: 'Wenn du als Gast startest, bleibt dein gesamter Stand im lokalen Speicher deines Browsers (localStorage) auf diesem Gerät. Es wird kein Konto angelegt und nichts an einen Server übertragen.',
+          heading: 'Lokaler Speicher',
+          body: 'Nicht synchronisierte Änderungen bleiben im lokalen Speicher deines Browsers auf diesem Gerät.',
         },
         {
           heading: 'Mit Konto: Synchronisation in der EU (Frankfurt)',
@@ -208,8 +209,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
     eyebrow: 'Rooted',
     headline: 'Your compass for clarity and direction',
     lead: 'Rooted helps you notice what is present, choose a direction of your own, and turn it into a workable step in real life. No performance pressure, no streaks, no comparison.',
-    primaryCta: 'Start as a guest',
-    createAccountLink: 'Create an account',
+    primaryCta: 'Create an account',
     signInLink: 'I already have an account',
     whatRootedIsTitle: 'What Rooted is',
     whatRootedIsParagraphs: [
@@ -245,7 +245,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
       {
         question: 'Do I need an account?',
         answer:
-          'No. As a guest, your state stays on this device. With Google or email it is synced to a server in the EU (Frankfurt) so it is available on your other devices. More in Privacy.',
+          'Yes. Sign in with Google or an email link. Guest mode and password login are not available. Your state syncs to a Supabase server in the EU (Frankfurt). More in Privacy.',
       },
       {
         question: 'Do I lose something if I skip a day?',
@@ -272,8 +272,8 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         'Rooted does not use ad tracking or hidden analytics. Here is a transparent overview of where your state lives and when external services are involved.',
       items: [
         {
-          heading: 'Without an account: On this device',
-          body: 'When you start as a guest, your entire state remains in your browser’s local storage (localStorage) on this device. No account is created and nothing is transmitted to a server.',
+          heading: 'Local storage',
+          body: 'Unsynced changes remain in your browser’s local storage on this device.',
         },
         {
           heading: 'With an account: Sync in the EU (Frankfurt)',
