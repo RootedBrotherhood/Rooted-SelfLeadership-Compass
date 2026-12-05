@@ -28,6 +28,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
+import { RootedSheet } from './RootedSheet';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
 
 interface ResetDayCardProps {
@@ -40,7 +41,6 @@ interface ResetDayCardProps {
   onOpenKickoff?: () => void;
   onOpenGuide?: () => void;
   onOpenGuidelines?: () => void;
-  onOpenTour?: () => void;
   onOpenResetVideo?: (day: number) => void;
 }
 
@@ -54,7 +54,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenKickoff,
   onOpenGuide,
   onOpenGuidelines,
-  onOpenTour,
   onOpenResetVideo,
 }) => {
   const isDe = language === 'de';
@@ -226,19 +225,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={() => {
-                  hapticSelection();
-                  onOpenTour();
-                }}
-                className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
-              >
-                <Compass className="w-3.5 h-3.5 text-emerald-200" />
-                <span>{isDe ? 'Vorbereitung & Reset-Tour öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -315,18 +301,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
           {/* Action Tools & Collapse */}
           <div className="flex items-center gap-1.5">
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={onOpenTour}
-                className="text-[11px] font-medium text-[#2E4736] hover:text-[#1C261F] bg-[#EAF0EB] hover:bg-[#D7E4D9] border border-[#BFD4C3]/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
-                title={isDe ? 'Reset-Tour & Einführung öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}
-              >
-                <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-                <span className="hidden sm:inline">{isDe ? 'Reset-Tour' : 'Tour'}</span>
-              </button>
-            )}
-
             {onOpenGuidelines && (
               <button
                 type="button"
@@ -1074,6 +1048,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
       {/* 7. COMMUNITY PRIVACY MODAL */}
       {showSkoolModal && (
+        <RootedSheet
+          ariaLabel={isDe ? 'Community-Vertraulichkeit' : isLv ? 'Kopienas konfidencialitāte' : 'Community confidentiality'}
+          onClose={() => setShowSkoolModal(false)}
+        >
         <div
           role="dialog"
           aria-modal="true"
@@ -1159,6 +1137,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

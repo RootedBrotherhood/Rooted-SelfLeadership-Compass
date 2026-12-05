@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import { Language } from '../types';
+import { RootedSheet } from './RootedSheet';
 
 interface FocusTimerModalProps {
   isOpen: boolean;
@@ -250,6 +251,10 @@ export const FocusTimerModal: React.FC<FocusTimerModalProps> = ({
   const currentBreak = BREAK_IMPULSES[breakImpulseIndex];
 
   return (
+    <RootedSheet
+      ariaLabel={isEn ? 'Focus timer' : isLv ? 'Fokusa taimeris' : 'Fokus-Timer'}
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="rooted-card w-full max-w-lg p-6 sm:p-8 space-y-6 shadow-2xl relative overflow-hidden bg-[#FAF7F2]">
         {/* Close Button */}
@@ -450,5 +455,6 @@ export const FocusTimerModal: React.FC<FocusTimerModalProps> = ({
         )}
       </div>
     </div>
+    </RootedSheet>
   );
 };
