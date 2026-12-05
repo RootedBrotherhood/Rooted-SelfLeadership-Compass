@@ -19,7 +19,10 @@ import {
   signInWithEmail,
   signInWithGoogle,
   downloadStateFromSupabase,
+  requestPasswordReset,
 } from '../utils/supabaseClient';
+import { mapAuthError } from '../utils/authErrors';
+import { getT } from '../utils/i18n';
 
 export interface RootedAuthModalProps {
   isOpen: boolean;
@@ -59,10 +62,12 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState(false);
 
   React.useEffect(() => {
     if (isOpen) {
       setTab(initialTab);
+      setForgotMode(false);
     }
   }, [isOpen, initialTab]);
 
@@ -167,6 +172,33 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     }
   };
 
+  const handleForgotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setInfoMsg(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setErrorMsg(
+        isDe
+          ? 'Bitte gib eine gültige E-Mail-Adresse ein.'
+          : isLv
+          ? 'Lūdzu, ievadiet derīgu e-pasta adresi.'
+          : 'Please enter a valid email address.'
+      );
+      return;
+    }
+    setLoading(true);
+    const res = await requestPasswordReset(cleanEmail, supabaseSettings);
+    setLoading(false);
+    // Nur Rate-Limit-Fehler melden, damit nicht sichtbar wird, ob die Adresse existiert
+    const code = (res.error as { code?: string } | undefined)?.code;
+    if (!res.success && code && /rate_limit/.test(code)) {
+      setErrorMsg(mapAuthError(res.error, language));
+      return;
+    }
+    setInfoMsg(getT(language).authForgotSent);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -202,7 +234,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       if (tab === 'signup') {
         const res = await signUpWithEmail(cleanEmail, password, supabaseSettings);
         if (!res.success) {
-          setErrorMsg(res.message || (isDe ? 'Registrierung fehlgeschlagen.' : 'Sign up failed.'));
+          setErrorMsg(mapAuthError(res.error, language));
           setLoading(false);
           return;
         }
@@ -230,16 +262,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       } else {
         const res = await signInWithEmail(cleanEmail, password, supabaseSettings);
         if (!res.success) {
-          const isUnconfirmed = res.message?.toLowerCase().includes('email not confirmed');
-          setErrorMsg(
-            isUnconfirmed
-              ? (isDe
-                  ? 'E-Mail noch nicht bestätigt. Bitte prüfe deinen Posteingang & Spam-Ordner.'
-                  : isLv
-                  ? 'E-pasts vēl nav apstiprināts. Lūdzu, pārbaudiet savu e-pastu.'
-                  : 'Email not confirmed yet. Please check your inbox and spam folder.')
-              : (res.message || (isDe ? 'Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.' : 'Sign in failed. Please check credentials.'))
-          );
+          setErrorMsg(mapAuthError(res.error, language));
           setLoading(false);
           return;
         }
@@ -437,6 +460,50 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
             </div>
 
             {/* Form Body */}
+            {forgotMode && tab === 'login' ? (
+              <form onSubmit={handleForgotSubmit} className="p-6 space-y-4">
+                <p className="text-xs text-stone-600">{getT(language).authForgotPrompt}</p>
+                {errorMsg && (
+                  <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs">
+                    {errorMsg}
+                  </div>
+                )}
+                {infoMsg && (
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs">
+                    {infoMsg}
+                  </div>
+                )}
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  aria-label={t.emailLabel}
+                  className="w-full px-3 py-2.5 bg-white border border-[#DDD6C8] rounded-2xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736] transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold rounded-2xl shadow-md flex items-center justify-center cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : getT(language).authForgotSend}
+                </button>
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(false);
+                      setErrorMsg(null);
+                      setInfoMsg(null);
+                    }}
+                    className="text-xs text-[#2E4736] hover:underline font-semibold cursor-pointer"
+                  >
+                    {getT(language).authForgotBack}
+                  </button>
+                </div>
+              </form>
+            ) : (
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               {errorMsg && (
                 <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs flex items-start gap-2">
@@ -534,6 +601,20 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                 <span className="text-[10px] text-stone-500 block">
                   {t.passHint}
                 </span>
+                {tab === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(true);
+                      setErrorMsg(null);
+                      setInfoMsg(null);
+                      setSuccessMsg(null);
+                    }}
+                    className="text-[11px] text-[#2E4736] hover:underline font-semibold cursor-pointer"
+                  >
+                    {getT(language).authForgotLink}
+                  </button>
+                )}
               </div>
 
               <button
@@ -617,6 +698,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                 )}
               </div>
             </form>
+            )}
           </>
         )}
       </div>

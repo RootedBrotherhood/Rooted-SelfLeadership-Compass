@@ -544,7 +544,7 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   settings?: SupabaseSettings
-): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
+): Promise<{ success: boolean; user?: any; session?: any; message?: string; error?: unknown }> {
   const client = getSupabaseClient(settings);
   if (!client) {
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
@@ -555,11 +555,11 @@ export async function signUpWithEmail(
       password,
     });
     if (error) {
-      return { success: false, message: error.message };
+      return { success: false, message: error.message, error };
     }
     return { success: true, user: data.user, session: data.session };
   } catch (err: any) {
-    return { success: false, message: err.message || 'Registrierung fehlgeschlagen.' };
+    return { success: false, message: err.message || 'Registrierung fehlgeschlagen.', error: err };
   }
 }
 
@@ -570,7 +570,7 @@ export async function signInWithEmail(
   email: string,
   password: string,
   settings?: SupabaseSettings
-): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
+): Promise<{ success: boolean; user?: any; session?: any; message?: string; error?: unknown }> {
   const client = getSupabaseClient(settings);
   if (!client) {
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
@@ -581,11 +581,48 @@ export async function signInWithEmail(
       password,
     });
     if (error) {
-      return { success: false, message: error.message };
+      return { success: false, message: error.message, error };
     }
     return { success: true, user: data.user, session: data.session };
   } catch (err: any) {
-    return { success: false, message: err.message || 'Anmeldung fehlgeschlagen.' };
+    return { success: false, message: err.message || 'Anmeldung fehlgeschlagen.', error: err };
+  }
+}
+
+/**
+ * Sendet eine Mail zum Zurücksetzen des Passworts (Antwort verrät nicht, ob die Adresse existiert)
+ */
+export async function requestPasswordReset(
+  email: string,
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; error?: unknown }> {
+  const client = getSupabaseClient(settings);
+  if (!client) return { success: false };
+  try {
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin,
+    });
+    return error ? { success: false, error } : { success: true };
+  } catch (err) {
+    return { success: false, error: err };
+  }
+}
+
+/**
+ * Setzt nach dem Recovery-Link ein neues Passwort
+ */
+export async function updatePassword(
+  password: string,
+  settings?: SupabaseSettings
+): Promise<{ success: boolean; user?: any; error?: unknown }> {
+  const client = getSupabaseClient(settings);
+  if (!client) return { success: false };
+  try {
+    const { data, error } = await client.auth.updateUser({ password });
+    if (error) return { success: false, error };
+    return { success: true, user: data.user };
+  } catch (err) {
+    return { success: false, error: err };
   }
 }
 

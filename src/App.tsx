@@ -82,6 +82,7 @@ import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
+import { PasswordRecoverySheet } from './components/PasswordRecoverySheet';
 import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
 import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
@@ -167,6 +168,7 @@ export const App: React.FC = () => {
   const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isRecoveryOpen, setIsRecoveryOpen] = useState(false);
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>('signup');
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
@@ -346,6 +348,11 @@ export const App: React.FC = () => {
 
     // 2. Listener für OAuth Redirects (z. B. Google SSO Rückkehr)
     const subscription = onSupabaseAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsAuthModalOpen(false);
+        setIsRecoveryOpen(true);
+        return;
+      }
       if (session?.user && session.user.email) {
         const user = session.user;
         const userSyncKey = `user_${user.id}`;
@@ -1944,6 +1951,13 @@ export const App: React.FC = () => {
             setIsOnboardingOpen(true);
           }}
         />
+        <PasswordRecoverySheet
+        isOpen={isRecoveryOpen}
+        language={state.language}
+        supabaseSettings={state.supabaseSettings}
+        onClose={() => setIsRecoveryOpen(false)}
+        onSuccess={(user) => handleAuthSuccess(user, null)}
+      />
       </>
     );
   }
@@ -2438,6 +2452,14 @@ export const App: React.FC = () => {
         onSignOut={handleSignOut}
         onSuccess={handleAuthSuccess}
         onContinueAsGuest={() => setIsAuthModalOpen(false)}
+      />
+
+      <PasswordRecoverySheet
+        isOpen={isRecoveryOpen}
+        language={state.language}
+        supabaseSettings={state.supabaseSettings}
+        onClose={() => setIsRecoveryOpen(false)}
+        onSuccess={(user) => handleAuthSuccess(user, null)}
       />
 
       {/* Sektions-Willkommens- & Ausrichtungs-Tour */}
