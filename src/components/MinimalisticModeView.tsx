@@ -73,7 +73,7 @@ interface MinimalisticModeViewProps {
   onGiveAiConsent?: (provider: 'openrouter' | 'openai') => void;
   onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
   onSaveReview: (review: DailyReview) => void;
-  onSwitchToDashboard: () => void;
+  onOpenCompass: () => void;
   onOpenTodayTimeline: () => void;
   onCopyNotion: () => void;
   onOpenOnboarding?: () => void;
@@ -108,7 +108,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onGiveAiConsent,
   onLogAiFeedback,
   onSaveReview,
-  onSwitchToDashboard,
+  onOpenCompass,
   onOpenTodayTimeline: _onOpenTodayTimeline,
   onCopyNotion,
   onUpdateResetSettings,
@@ -715,11 +715,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </p>
             <button
               type="button"
-              onClick={onSwitchToDashboard}
+              onClick={onOpenCompass}
               className="font-semibold underline underline-offset-2 cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
-              {isEn ? 'Add routines →' : isLv ? 'Pievienot rutīnas →' : 'Routinen anlegen →'}
+              {isEn ? 'Open compass →' : isLv ? 'Atvērt kompasu →' : 'Kompass öffnen →'}
             </button>
           </div>
         )}
