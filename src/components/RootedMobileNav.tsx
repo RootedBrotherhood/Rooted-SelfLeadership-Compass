@@ -251,10 +251,10 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
                 </div>
                 <div className="text-[10px] text-amber-800 mt-0.5">
                   {isEn
-                    ? 'Run the SQL script in Settings so each account and each guest can sync only their own row.'
+                    ? 'Run the SQL script in Settings so each account can sync only its own row.'
                     : isLv
-                    ? 'Palaidiet SQL skriptu iestatījumos, lai katrs konts un viesis sinhronizētu tikai savu rindu.'
-                    : 'Führe das SQL-Skript in den Einstellungen aus, damit jedes Konto und jeder Gast nur die eigene Zeile synchronisiert.'}
+                    ? 'Palaidiet SQL skriptu iestatījumos, lai katrs konts sinhronizētu tikai savu rindu.'
+                    : 'Führe das SQL-Skript in den Einstellungen aus, damit jedes Konto nur die eigene Zeile synchronisiert.'}
                 </div>
               </button>
             )}
