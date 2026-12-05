@@ -100,9 +100,6 @@ import {
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
-  Repeat,
-  Sun,
-  Moon,
   ArrowLeft,
 } from 'lucide-react';
 
@@ -768,13 +765,6 @@ export const App: React.FC = () => {
     return true;
   };
 
-  const handleToggleAppMode = (targetMode?: AppMode) => {
-    setState((prev) => {
-      const nextMode = targetMode || (prev.appMode === 'minimal' ? 'dashboard' : 'minimal');
-      return { ...prev, appMode: nextMode };
-    });
-  };
-
   // --- Section Welcome Tour Handlers & Auto-Trigger ---
   const handleOpenTour = (section: TourSectionKey) => {
     setActiveTourSection(section);
@@ -1080,9 +1070,6 @@ export const App: React.FC = () => {
   const handleOpenBook = (chapterId?: string) => {
     if (chapterId) {
       setSelectedBookChapterId(chapterId);
-    }
-    if (state.appMode === 'minimal') {
-      handleToggleAppMode('dashboard');
     }
     setLernweltDisplayMode('bookReader');
     setActiveTab('book');
@@ -1939,16 +1926,15 @@ export const App: React.FC = () => {
       isActive: activeTab === 'today',
     },
     {
-      id: 'habits' as const,
-      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
-      icon: Repeat,
-      isActive: activeTab === 'habits' || activeTab === 'commitments',
-    },
-    {
       id: 'tree' as const,
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive: activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision',
+      isActive:
+        activeTab === 'tree' ||
+        activeTab === 'habits' ||
+        activeTab === 'commitments' ||
+        activeTab === 'goals' ||
+        activeTab === 'vision',
     },
     {
       id: 'book' as const,
@@ -2037,42 +2023,6 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() =>
-                setState((prev) => ({
-                  ...prev,
-                  theme: prev.theme === 'dark' ? 'natural' : 'dark',
-                }))
-              }
-              aria-label={
-                state.theme === 'dark'
-                  ? isEn
-                    ? 'Switch to light mode'
-                    : 'Zum hellen Modus wechseln'
-                  : isEn
-                  ? 'Switch to dark mode'
-                  : 'Zum Abend-/Dunkelmodus wechseln'
-              }
-              title={
-                state.theme === 'dark'
-                  ? isEn
-                    ? 'Light mode (Paper)'
-                    : 'Heller Modus (Papier)'
-                  : isEn
-                  ? 'Evening mode (Dark)'
-                  : 'Abendmodus (Dunkel)'
-              }
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
-              style={{ backgroundColor: 'transparent', color: 'var(--text-muted)' }}
-            >
-              {state.theme === 'dark' ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
-
             <button
               type="button"
               onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
@@ -2204,7 +2154,7 @@ export const App: React.FC = () => {
             onGiveAiConsent={handleGiveAiConsent}
             onLogAiFeedback={handleLogAiFeedback}
             onSaveReview={handleSaveReview}
-            onSwitchToDashboard={() => setActiveTab('tree')}
+            onOpenCompass={() => setActiveTab('tree')}
             onOpenTodayTimeline={() => setActiveTab('today')}
             onCopyNotion={handleCopyNotion}
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
@@ -2226,7 +2176,13 @@ export const App: React.FC = () => {
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab={activeTab === 'goals' || activeTab === 'vision' ? 'goals' : 'identity'}
+            initialSubTab={
+              activeTab === 'goals' || activeTab === 'vision'
+                ? 'goals'
+                : activeTab === 'tree'
+                ? 'tree'
+                : 'identity'
+            }
             goalsVisionNode={
               <GoalsVisionView
                 goals={state.goals}
@@ -2253,6 +2209,7 @@ export const App: React.FC = () => {
               />
             }
             onSaveIdentity={handleSaveIdentity}
+            onOpenHabits={() => setActiveTab('habits')}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
@@ -2376,6 +2333,7 @@ export const App: React.FC = () => {
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
+              onUpdateTheme={(theme) => setState((prev) => ({ ...prev, theme }))}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}

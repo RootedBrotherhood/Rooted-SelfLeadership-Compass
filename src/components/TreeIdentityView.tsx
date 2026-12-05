@@ -145,6 +145,7 @@ interface TreeIdentityViewProps {
   language?: Language;
   initialSubTab?: 'identity' | 'goals' | 'tree';
   goalsVisionNode?: React.ReactNode;
+  onOpenHabits?: () => void;
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
@@ -165,6 +166,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   language = 'en',
   initialSubTab = 'identity',
   goalsVisionNode,
+  onOpenHabits,
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
@@ -540,6 +542,16 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             <Sprout className="w-4 h-4 text-[#2E4736]" />
             <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
           </button>
+          {onOpenHabits && (
+            <button
+              type="button"
+              onClick={onOpenHabits}
+              className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-900"
+            >
+              <Repeat className="w-4 h-4 text-[#2E4736]" />
+              <span>{isDe ? 'Routinen' : isLv ? 'Rutīnas' : 'Routines'}</span>
+            </button>
+          )}
         </div>
 
         {onOpenTour && (

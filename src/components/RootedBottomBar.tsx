@@ -1,11 +1,11 @@
 import React from 'react';
-import { CalendarDays, Compass, Repeat, BookOpen } from 'lucide-react';
+import { CalendarDays, Compass, BookOpen } from 'lucide-react';
 import { Language } from '../types';
 
-export type PrimaryTab = 'today' | 'habits' | 'tree' | 'book';
+export type PrimaryTab = 'today' | 'tree' | 'book';
 
 interface RootedBottomBarProps {
-  activeTab: PrimaryTab | 'commitments' | 'vision' | 'goals' | 'settings';
+  activeTab: PrimaryTab | 'habits' | 'commitments' | 'vision' | 'goals' | 'settings';
   onSelectTab: (tab: PrimaryTab) => void;
   language?: Language;
 }
@@ -31,16 +31,15 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
       isActive: activeTab === 'today',
     },
     {
-      id: 'habits',
-      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
-      icon: Repeat,
-      isActive: activeTab === 'habits' || activeTab === 'commitments',
-    },
-    {
       id: 'tree',
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive: activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision',
+      isActive:
+        activeTab === 'tree' ||
+        activeTab === 'habits' ||
+        activeTab === 'commitments' ||
+        activeTab === 'goals' ||
+        activeTab === 'vision',
     },
     {
       id: 'book',
@@ -60,7 +59,7 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
         boxShadow: 'var(--shadow-nav)',
       }}
     >
-      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
         {items.map((item) => {
           const Icon = item.icon;
           return (
