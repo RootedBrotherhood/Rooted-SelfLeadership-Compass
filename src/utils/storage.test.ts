@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RootedState } from '../types';
 import { baseState, commitment, habit } from '../test/fixtures';
 import { getLocalDateString } from './date';
+import { getResetStreakStatus } from './resetGame';
 import {
   downloadJsonBackup,
   loadRootedState,
@@ -287,6 +288,44 @@ describe('JSON backup', () => {
         collectedTopicIds: [],
         videoProgress: {},
       });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('loads version-1 reset game progress without saved protection fields', () => {
+    const state = baseState({
+      habits: [habit({ id: 'routine', completedDates: ['2026-03-30'] })],
+      resetSettings: {
+        enabled: true,
+        currentDay: 4,
+        startDate: '2026-03-30',
+        level: 1,
+        completedDays: [1, 2],
+        gameProgress: {
+          xp: { body: 10, mind: 0, discipline: 100, connection: 0 },
+          awardedMissions: ['2026-03-30:morning-routine'],
+          completedMissionsByDate: { '2026-03-30': ['morning-routine'] },
+        },
+      },
+    });
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(state)]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.resetSettings).toMatchObject(state.resetSettings!);
+      expect(loaded.habits).toMatchObject(state.habits);
+      expect(getResetStreakStatus(
+        loaded.resetSettings!.completedDays,
+        loaded.resetSettings!.currentDay,
+        loaded.resetSettings!.startDate,
+        '2026-04-02'
+      )).toEqual({ streak: 2, protectionUsed: true });
     } finally {
       vi.unstubAllGlobals();
     }
