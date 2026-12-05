@@ -4,6 +4,7 @@ export type AppTheme = 'natural' | 'high-contrast' | 'dark';
 
 export interface Goal {
   id: string;
+  updatedAt?: string;
   title: string;
   whyItMatters: string; // Was mir daran wichtig ist
   color?: string;
@@ -15,6 +16,7 @@ export interface Goal {
 
 export interface TimelineItem {
   id: string;
+  updatedAt?: string;
   title: string;
   type: 'task' | 'appointment'; // Aufgabe oder fester Termin
   date: string; // Format YYYY-MM-DD
@@ -54,6 +56,7 @@ export type AppMode = 'minimal' | 'dashboard';
 
 export interface VisionItem {
   id: string;
+  updatedAt?: string;
   title: string;
   description?: string;
   imageUrl: string; // Base64 Data-URL oder Link
@@ -66,6 +69,7 @@ export interface VisionItem {
 
 export interface CommitmentLog {
   date: string; // YYYY-MM-DD
+  updatedAt?: string;
   completed?: boolean; // Allgemeine Umsetzung für den Tag
   recorded?: boolean; // Optionaler Alias für historische Einträge
   published?: boolean; // Optionaler Alias für historische Einträge
@@ -76,6 +80,7 @@ export interface CommitmentLog {
 
 export interface Commitment {
   id: string;
+  updatedAt?: string;
   title: string;
   description?: string;
   reasonWhy: string; // Warum mir dieses Commitment am Herzen liegt (Intention)
@@ -97,6 +102,7 @@ export interface Commitment {
 
 export interface ChatMessage {
   id: string;
+  updatedAt?: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: string;
@@ -134,12 +140,14 @@ export type RoutineType =
 
 export interface HabitStep {
   id: string;
+  updatedAt?: string;
   title: string;
   order: number;
 }
 
 export interface Habit {
   id: string;
+  updatedAt?: string;
   title: string;
   description?: string;
   routineType?: RoutineType; // Lebensbereiche & Typen
@@ -198,6 +206,7 @@ export type TreeZone = 'roots' | 'trunk' | 'crown';
 
 export interface SkillNode {
   id: string;
+  updatedAt?: string;
   zone: TreeZone;
   title: string;
   category: string;
@@ -290,10 +299,10 @@ export interface RootedState {
   shadowPatterns?: ShadowPattern[];
   shadowObservations?: ShadowObservation[];
   lastModifiedAt?: string;
+  fieldModifiedAt?: Record<string, string>;
   aiConsent?: { provider: string; consentedAt: string; whisperConsented?: boolean };
-  aiFeedbackLog?: Array<{ id: string; date: string; reason: string }>;
+  aiFeedbackLog?: Array<{ id: string; date: string; reason: string; updatedAt?: string }>;
 }
 
 export * from './book';
 export * from './lernwelt';
-

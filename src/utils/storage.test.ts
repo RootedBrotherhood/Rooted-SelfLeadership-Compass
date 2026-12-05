@@ -7,6 +7,11 @@ import {
   loadRootedState,
   saveRootedState,
   validateAndParseBackup,
+  backupRootedState,
+  backupIfOverwritten,
+  listLocalBackups,
+  readLocalBackup,
+  stampChangedEntries,
 } from './storage';
 import {
   stripSecretsForCloudSync,
@@ -140,6 +145,169 @@ function userState(): RootedState {
 }
 
 describe('JSON backup', () => {
+  it('keeps the three latest backups and the oldest login backup', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    vi.useFakeTimers();
+    try {
+      const state = userState();
+      const keys: string[] = [];
+      for (let i = 1; i <= 6; i++) {
+        vi.setSystemTime(new Date(`2026-05-0${i}T00:00:00.000Z`));
+        keys.push(backupRootedState({ ...state, todayFocusStep: `${i}` }, i === 1 || i === 2));
+      }
+      expect(listLocalBackups()).toEqual([keys[5], keys[4], keys[3], keys[0]]);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('prunes excess backups even when reusing an existing snapshot', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    try {
+      const state = userState();
+      const existing = backupRootedState(state);
+      storage['rooted_backup_2026-01-06T00:00:00.000Z'] = storage[existing];
+      delete storage[existing];
+      const login = 'rooted_backup_2026-01-01T00:00:00.000Z_login';
+      storage[login] = JSON.stringify({ ...state, todayFocusStep: 'login' });
+      for (let i = 2; i <= 5; i++) {
+        storage[`rooted_backup_2026-01-0${i}T00:00:00.000Z`] = JSON.stringify({ ...state, todayFocusStep: `${i}` });
+      }
+      expect(backupRootedState(state)).toBe('rooted_backup_2026-01-06T00:00:00.000Z');
+      expect(listLocalBackups()).toEqual([
+        'rooted_backup_2026-01-06T00:00:00.000Z',
+        'rooted_backup_2026-01-05T00:00:00.000Z',
+        'rooted_backup_2026-01-04T00:00:00.000Z',
+        login,
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('only backs up when existing content is overwritten', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+      removeItem: { value: (key: string) => { delete storage[key]; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    try {
+      const original = userState();
+      backupIfOverwritten(original, { ...original, items: [...original.items, { ...original.items[0], id: 'new' }] }, true);
+      expect(listLocalBackups()).toEqual([]);
+      backupIfOverwritten(original, { ...original, items: [{ ...original.items[0], title: 'Geändert' }] }, true);
+      expect(listLocalBackups()).toHaveLength(1);
+      expect(listLocalBackups()[0]).toMatch(/_login$/);
+      expect(readLocalBackup(listLocalBackups()[0])?.items[0].title).toBe(original.items[0].title);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reports a storage quota failure to the caller', () => {
+    vi.stubGlobal('localStorage', { setItem: () => { throw new DOMException('quota', 'QuotaExceededError'); } });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(saveRootedState(userState())).toBe(false);
+    } finally {
+      error.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+  it('stores dated snapshots without keys and restores the remaining state', () => {
+    const storage: Record<string, string> = {};
+    Object.defineProperties(storage, {
+      getItem: { value: (key: string) => storage[key] ?? null },
+      setItem: { value: (key: string, value: string) => { storage[key] = value; } },
+    });
+    vi.stubGlobal('localStorage', storage);
+    try {
+      const state = userState();
+      state.todayFocusStep = 'Ein Schritt';
+      state.aiSettings.apiKey = 'test-key';
+      state.aiSettings.whisperApiKey = 'test-whisper-key';
+      const key = backupRootedState(state);
+      expect(key).toMatch(/^rooted_backup_\d{4}-\d\d-\d\d/);
+      expect(backupRootedState(state)).toBe(key);
+      expect(listLocalBackups()).toEqual([key]);
+      const restored = readLocalBackup(key);
+      expect(restored?.todayFocusStep).toBe(state.todayFocusStep);
+      expect(restored?.items).toEqual(state.items);
+      expect(restored?.aiSettings.provider).toBe(state.aiSettings.provider);
+      expect(restored?.aiSettings.apiKey).toBeUndefined();
+      expect(restored?.aiSettings.whisperApiKey).toBeUndefined();
+      expect(restored?.supabaseSettings?.anonKey).toBeUndefined();
+      storage.rooted_backup_legacy = JSON.stringify({ version: 1, items: [], goals: [], todayFocusStep: 'Alt' });
+      expect(readLocalBackup('rooted_backup_legacy')).toMatchObject({
+        version: 1, items: [], goals: [], habits: [], todayFocusStep: 'Alt',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('uses entry timestamps first and state timestamps only for legacy entries', () => {
+    const local = userState();
+    const remote = userState();
+    local.lastModifiedAt = '2026-05-04T00:00:00Z';
+    remote.lastModifiedAt = '2026-05-03T00:00:00Z';
+    local.items[0] = { ...local.items[0], title: 'Lokal', updatedAt: '2026-05-01T00:00:00Z' };
+    remote.items[0] = { ...remote.items[0], title: 'Server', updatedAt: '2026-05-02T00:00:00Z' };
+    expect(mergeDownloadedStatePreservingLocalSecrets(remote, local).items[0].title).toBe('Server');
+    delete local.items[0].updatedAt;
+    delete remote.items[0].updatedAt;
+    expect(mergeDownloadedStatePreservingLocalSecrets(remote, local).items[0].title).toBe('Lokal');
+    delete local.lastModifiedAt;
+    expect(mergeDownloadedStatePreservingLocalSecrets(remote, local).items[0].title).toBe('Server');
+  });
+
+  it('stamps only changed entries', () => {
+    const previous = userState();
+    const next = { ...previous, items: previous.items.map((item) => ({ ...item, title: 'Neu' })) };
+    const stamped = stampChangedEntries(previous, next, '2026-05-04T00:00:00Z');
+    expect(stamped.items[0].updatedAt).toBe('2026-05-04T00:00:00.000Z');
+    expect(stamped.goals[0].updatedAt).toBeUndefined();
+  });
+
+  it('resolves independent scalar edits by their own timestamps', () => {
+    const original = userState();
+    const local = stampChangedEntries(original, {
+      ...original, identity: { ...original.identity, name: 'Lokal' },
+    }, '2026-05-04T00:00:00Z');
+    const remote = stampChangedEntries(original, {
+      ...original, identity: { ...original.identity, longTermVision: 'Server-Vision' },
+    }, '2026-05-05T00:00:00Z');
+    const merged = mergeDownloadedStatePreservingLocalSecrets(remote, local);
+    expect(merged.identity.name).toBe('Lokal');
+    expect(merged.identity.longTermVision).toBe('Server-Vision');
+    expect(merged.fieldModifiedAt?.['/identity/name']).toBe(local.fieldModifiedAt?.['/identity/name']);
+  });
+
+  it('stamps nested entry changes even within the same millisecond', () => {
+    const previous = userState();
+    previous.habits[0].steps = [{ id: 'step', title: 'Alt', order: 0, updatedAt: '2026-05-04T00:00:00.000Z' }];
+    const next = {
+      ...previous,
+      habits: [{ ...previous.habits[0], steps: [{ ...previous.habits[0].steps[0], title: 'Neu' }] }],
+    };
+    const stamped = stampChangedEntries(previous, next, '2026-05-04T00:00:00.000Z');
+    expect(stamped.habits[0].steps?.[0].updatedAt).toBe('2026-05-04T00:00:00.001Z');
+  });
   it('detects the initial language from browser language preferences', () => {
     expect(resolveBrowserLanguage(['fr-FR', 'de-AT'])).toBe('de');
     expect(resolveBrowserLanguage(['en-GB', 'de-DE'])).toBe('en');
@@ -482,4 +650,3 @@ describe('JSON backup', () => {
     expect(localExp.badgeLabel).toBe('Lokaler Kompass-Impuls (auf diesem Gerät)');
   });
 });
-

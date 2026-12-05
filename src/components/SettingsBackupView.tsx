@@ -14,6 +14,9 @@ import {
   getSampleState,
   INITIAL_EMPTY_STATE,
   DEFAULT_RESET_SETTINGS,
+  backupIfOverwritten,
+  listLocalBackups,
+  readLocalBackup,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
 import { getResetCurriculum } from '../data/resetCurriculum';
@@ -26,13 +29,10 @@ import {
 } from '../utils/googleCalendar';
 import {
   testSupabaseConnection,
-  uploadStateToSupabase,
-  fetchStateFromSupabase,
   getEffectiveSupabaseConfig,
   DEFAULT_SUPABASE_URL,
   deleteCloudSyncRow,
   deleteSupabaseUserAccount,
-  mergeDownloadedStatePreservingLocalSecrets,
 } from '../utils/supabaseClient';
 import { setAiProviderConsent } from './DailyCheckInCard';
 import { getLocalDateString } from '../utils/date';
@@ -71,6 +71,7 @@ import {
 interface SettingsBackupViewProps {
   state: RootedState;
   onRestoreState: (newState: RootedState) => void;
+  onSync: (direction: 'upload' | 'download') => Promise<{ success: boolean; message: string; timestamp?: string }>;
   onUpdateLanguage: (language: Language) => void;
   onUpdateAiSettings?: (aiSettings: AiSettings) => void;
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
@@ -85,6 +86,7 @@ interface SettingsBackupViewProps {
 export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   state,
   onRestoreState,
+  onSync,
   onUpdateLanguage,
   onUpdateAiSettings,
   onUpdateGoogleCalendar,
@@ -106,6 +108,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     payload?: RootedState;
   } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [backupKey, setBackupKey] = useState(() => listLocalBackups()[0] || '');
 
   // 10-Tage-Reset & Brotherhood State
   const resetConfig = state.resetSettings || DEFAULT_RESET_SETTINGS;
@@ -194,6 +197,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
     if (res.success && onUpdateSupabaseSettings) {
       onUpdateSupabaseSettings({
+        ...state.supabaseSettings,
         url: targetUrl,
         anonKey: targetKey,
         connected: true,
@@ -207,6 +211,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     if (e) e.preventDefault();
     if (onUpdateSupabaseSettings) {
       onUpdateSupabaseSettings({
+        ...state.supabaseSettings,
         url: supabaseUrl.trim() || undefined,
         anonKey: supabaseAnonKey.trim() || undefined,
         connected: state.supabaseSettings?.connected || false,
@@ -220,16 +225,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
   const handleManualPush = async () => {
     setSupabaseSyncing(true);
-    const res = await uploadStateToSupabase(state);
+    const res = await onSync('upload');
     setSupabaseSyncing(false);
     if (res.success) {
-      if (onUpdateSupabaseSettings) {
-        onUpdateSupabaseSettings({
-          ...(state.supabaseSettings || { autoSync: false }),
-          connected: true,
-          lastSyncedAt: res.timestamp,
-        });
-      }
       setStatusMsg(isEn ? 'All data successfully saved to Supabase.' : isLv ? 'Dati veiksmīgi saglabāti Supabase.' : 'Alle Daten erfolgreich in Supabase gesichert.');
     } else {
       setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
@@ -250,14 +248,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       return;
     }
     setSupabaseSyncing(true);
-    const res = await fetchStateFromSupabase(state.supabaseSettings);
+    const res = await onSync('download');
     setSupabaseSyncing(false);
-    if (res.success && res.state) {
-      const merged = mergeDownloadedStatePreservingLocalSecrets(res.state, state);
-      onRestoreState(merged);
+    if (res.success) {
       setStatusMsg(isEn ? 'Local and cloud data merged.' : isLv ? 'Lokālie un mākoņa dati apvienoti.' : 'Lokale und Cloud-Daten zusammengeführt.');
-    } else if (res.success) {
-      setStatusMsg(res.message);
     } else {
       setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
@@ -341,6 +335,29 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         : 'Backup erfolgreich als JSON heruntergeladen.'
     );
     setTimeout(() => setStatusMsg(null), 3000);
+  };
+
+  const handleLocalBackup = () => {
+    const restored = readLocalBackup(backupKey || listLocalBackups()[0] || '');
+    if (!restored || !window.confirm(t.localBackupConfirm)) return;
+    try {
+      const next = {
+        ...restored,
+        supabaseSettings: { ...state.supabaseSettings, connected: state.supabaseSettings?.connected ?? false, autoSync: false },
+        aiSettings: {
+          ...restored.aiSettings,
+          apiKey: restored.aiSettings.apiKey || state.aiSettings.apiKey,
+          whisperApiKey: restored.aiSettings.whisperApiKey || state.aiSettings.whisperApiKey,
+        },
+      };
+      backupIfOverwritten(state, next);
+      setSupabaseAutoSync(false);
+      onRestoreState(next);
+      setStatusMsg(t.localBackupRestored);
+      setTimeout(() => setStatusMsg(null), 3000);
+    } catch {
+      setStatusMsg(t.backupStorageError);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1732,6 +1749,20 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             <Upload className="w-4 h-4" />
             <span>{t.restoreBackup}</span>
           </button>
+          {listLocalBackups().length > 0 && (
+            <>
+              <label className="text-xs" htmlFor="local-backup">{t.localBackups}</label>
+              <span className="text-xs">{t.localBackupNotice}</span>
+              <select id="local-backup" value={backupKey || listLocalBackups()[0]} onChange={(event) => setBackupKey(event.target.value)}>
+                {listLocalBackups().map((key) => (
+                  <option key={key} value={key}>{key.replace('rooted_backup_', '')}</option>
+                ))}
+              </select>
+              <button type="button" onClick={handleLocalBackup} className="rooted-btn-secondary px-4 py-2 text-xs">
+                {t.localBackupRestore}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
