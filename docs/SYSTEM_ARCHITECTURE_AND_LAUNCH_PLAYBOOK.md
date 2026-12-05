@@ -9,7 +9,7 @@
 
 Die Rooted-Applikation wurde von einer anfänglich heterogenen Web-App zu einem fokussierten, maskulinen **Self-Leadership-Kompass** transformiert. Kern des Systems ist die Verbindung von mentaler Erdung (Spiegel & Kompass), disziplinierter Handlung (Routinen & 10-Tage-Reset) und Ausrichtung (Ziele & Brotherhood).
 
-Das System hält den Stand auf dem Gerät und synchronisiert ihn nach der Anmeldung mit Supabase (EU, Frankfurt). Das mitgelieferte SQL-Skript sieht Row Level Security vor. Die Zeilen sind in der App nicht zusätzlich verschlüsselt. Eine Löschung der Server-Kopie gibt es in der App nicht.
+Das System hält den Stand auf dem Gerät und synchronisiert ihn nach der Anmeldung mit Supabase (EU, Frankfurt). Das mitgelieferte SQL-Skript sieht Row Level Security vor. Die Zeilen sind in der App nicht zusätzlich verschlüsselt. Die Server-Kopie kann in den Einstellungen gelöscht werden; die Kontolöschung benötigt die konfigurierte Supabase-Funktion `delete_own_user`.
 
 ```mermaid
 flowchart TD
@@ -161,8 +161,8 @@ Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen fol
 1. Link in **Safari** öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).
 2. Unten auf **Teilen** tippen → **Zum Home-Bildschirm** → **Hinzufügen**.
 3. App direkt über das neue **Rooted-Icon vom Home-Bildschirm** öffnen (Vollbild ohne Browserleiste).
-4. Sprache **Deutsch** wählen, **als Gast starten** und bei Bedarf den **10-Tage-Reset starten**.
-5. Ein **Konto (E-Mail / Google)** nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.
+4. Mit **Google oder E-Mail-Link anmelden**; die App-Sprache wird automatisch gewählt.
+5. Das Onboarding abschließen und den **10-Tage-Reset bei Bedarf starten**.
 
 #### Pre-Launch Mobile & PWA Checkliste
 - [ ] **Szenario 4.0: Home-Bildschirm Installation & Icons (`apple-touch-icon.png`)**

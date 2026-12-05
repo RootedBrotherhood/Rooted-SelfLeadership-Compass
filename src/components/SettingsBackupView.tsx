@@ -948,8 +948,8 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                 {isEn
                   ? 'The letter itself is not saved in the app. The sentence for the circle is part of your state: on this device until you sign in, then on the Supabase server.'
                   : isLv
-                  ? 'Pati vēstule lietotnē netiek saglabāta. Teikums lokam ir daļa no stāvokļa: šajā ierīcē, līdz pieslēdzies, pēc tam Supabase serverī.'
-                  : 'Der Brief selbst wird in der App nicht gespeichert. Der Satz für den Kreis gehört zum Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'}
+                  ? 'Pati vēstule lietotnē netiek saglabāta. Teikums lokam ir daļa no lietotnes stāvokļa un pēc pieteikšanās tiek sinhronizēts.'
+                  : 'Der Brief selbst wird in der App nicht gespeichert. Der Satz für den Kreis gehört zum App-Stand und wird nach der Anmeldung synchronisiert.'}
               </span>
               <button
                 type="button"
@@ -1381,11 +1381,11 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn ? (
-            <>Without an account, your state stays on this device. With an account (Google or email) it is sent to the Supabase server in the EU (Frankfurt), so it is there on your other devices. That includes habits, goals, check-ins, reflections, commitments, vision, identity, the reset, and your notes. Personal AI or Whisper API keys stay exclusively on this device and are excluded from cloud sync. You can turn automatic sync off or delete your server copy at any time.</>
+            <>After signing in with Google or an email link, your app state syncs to Supabase in the EU (Frankfurt). Personal AI and Whisper API keys stay on this device and are excluded from sync. You can turn off automatic sync or delete your server copy here.</>
           ) : isLv ? (
-            <>Bez konta stāvoklis paliek šajā ierīcē. Ar kontu (Google vai e-pasts) tas tiek sūtīts uz Supabase serveri ES (Frankfurte), lai būtu arī citās ierīcēs. Tajā ir ieradumi, mērķi, dienas atzīmes, refleksijas, apņemšanās, vīzija, identitāte, resets un piezīmes. Personīgās AI un Whisper API atslēgas paliek tikai šajā ierīcē un netiek sinhronizētas mākonī. Automātisko sinhronizāciju vari izslēgt vai dzēst servera kopiju jebkurā laikā.</>
+            <>Pēc pieteikšanās ar Google vai e-pasta saiti lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte). Personīgās AI un Whisper API atslēgas paliek šajā ierīcē un netiek sinhronizētas. Vari izslēgt automātisko sinhronizāciju vai dzēst servera kopiju šeit.</>
           ) : (
-            <>Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto (Google oder E-Mail) wird er auf den Supabase-Server in der EU (Frankfurt) übertragen, damit er auf deinen anderen Geräten da ist. Mit dabei sind Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision, Identität, der Reset und deine Notizen. Eigene KI- oder Whisper-API-Schlüssel bleiben ausschließlich auf diesem Gerät und sind vom Cloud-Sync ausgenommen. Du kannst die automatische Übertragung jederzeit ausschalten oder deine Server-Kopie löschen.</>
+            <>Nach der Anmeldung mit Google oder E-Mail-Link wird dein App-Stand mit Supabase in der EU (Frankfurt) synchronisiert. Eigene KI- und Whisper-API-Schlüssel bleiben auf diesem Gerät und werden nicht synchronisiert. Du kannst die automatische Synchronisierung ausschalten oder deine Server-Kopie hier löschen.</>
           )}
         </p>
 

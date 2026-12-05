@@ -24,6 +24,7 @@ export interface RootedAuthModalProps {
   language: Language;
   initialTab?: 'signup' | 'login';
   supabaseSettings?: SupabaseSettings;
+  marketingConsent?: { granted: boolean; at: string };
   syncStatus?: 'idle' | 'syncing' | 'synced' | 'error';
   onSyncNow?: () => void;
   onSignOut?: () => void;
@@ -36,6 +37,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   language = 'en',
   initialTab = 'signup',
   supabaseSettings,
+  marketingConsent: savedMarketingConsent,
   syncStatus = 'idle',
   onSyncNow,
   onSignOut,
@@ -46,6 +48,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const [showPrivacyDetails, setShowPrivacyDetails] = useState(false);
   const [email, setEmail] = useState('');
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [marketingConsentTouched, setMarketingConsentTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [syncingNow, setSyncingNow] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -55,8 +58,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   React.useEffect(() => {
     if (isOpen) {
       setTab(initialTab);
+      setMarketingConsent(Boolean(savedMarketingConsent?.granted));
+      setMarketingConsentTouched(false);
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, savedMarketingConsent?.granted]);
 
   if (!isOpen) return null;
 
@@ -69,10 +74,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
   const t = {
     modalTitle: isDe ? 'Rooted Account' : isLv ? 'Rooted Konts' : 'Rooted Account',
     modalSub: isDe
-      ? 'Ohne Anmeldung bleibt dein Stand auf diesem Gerät. Mit einem Konto wird er in der EU (Frankfurt) synchronisiert; optionale KI-/Sprachdienste (OpenRouter, OpenAI, Groq) werden nur mit eigenem API-Schlüssel und Einwilligung genutzt.'
+      ? 'Melde dich mit Google oder E-Mail-Link an. Dein Fortschritt wird in Frankfurt gesichert.'
       : isLv
-      ? 'Bez pieteikšanās stāvoklis paliek šajā ierīcē. Ar kontu tas tiek sinhronizēts ES (Frankfurte); izvēles AI/balss pakalpojumi (OpenRouter, OpenAI, Groq) tiek izmantoti tikai ar savu API atslēgu un piekrišanu.'
-      : 'Without an account, your state stays on this device. With an account, it syncs in the EU (Frankfurt); optional AI/voice services (OpenRouter, OpenAI, Groq) are only used with your own API key and consent.',
+      ? 'Piesakies ar Google vai e-pasta saiti. Tavs progress tiek saglabāts Frankfurtē.'
+      : 'Sign in with Google or an email link. Your progress is saved in Frankfurt.',
     tabSignup: isDe ? 'Account erstellen' : isLv ? 'Izveidot kontu' : 'Create Account',
     tabLogin: isDe ? 'Anmelden' : isLv ? 'Pieslēgties' : 'Log In',
     emailLabel: isDe ? 'E-Mail-Adresse' : isLv ? 'E-pasta adrese' : 'Email address',
@@ -106,13 +111,23 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
       : isLv
       ? 'Privātuma un AI norādes'
       : 'Privacy & AI Notice',
+    privacyLink: isDe ? 'Datenschutz' : isLv ? 'Privātums' : 'Privacy',
+  };
+
+  const saveMarketingConsent = () => {
+    if (marketingConsentTouched) {
+      onMarketingConsentChange?.({
+        granted: marketingConsent,
+        at: new Date().toISOString(),
+      });
+    }
   };
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
     setLoading(true);
-    onMarketingConsentChange?.({ granted: marketingConsent, at: new Date().toISOString() });
+    saveMarketingConsent();
     try {
       const res = await signInWithGoogle(supabaseSettings);
       if (!res.success) {
@@ -167,7 +182,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     setLoading(true);
 
     try {
-      onMarketingConsentChange?.({ granted: marketingConsent, at: new Date().toISOString() });
+      saveMarketingConsent();
       const res = await signInWithEmailLink(cleanEmail, supabaseSettings);
       if (!res.success) {
         setErrorMsg(res.message || (isDe ? 'E-Mail-Link konnte nicht gesendet werden.' : 'Could not send email link.'));
@@ -189,7 +204,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center sm:items-center p-0 sm:p-4 bg-[#1C261F]/65 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-[#FAF7F2] border-t sm:border border-[#DDD6C8] rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-y-auto max-h-[92dvh] sm:max-h-[90vh] flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
+      <div className="min-h-[100dvh] max-h-[100dvh] bg-[#FAF7F2] border-[#DDD6C8] rounded-none sm:min-h-0 sm:border sm:rounded-3xl max-w-md w-full shadow-2xl overflow-y-auto sm:max-h-[90vh] flex flex-col pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-[#DDD6C8]/60 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -432,21 +447,35 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                 </div>
               </div>
 
-              <label className="flex items-start gap-2 text-xs text-stone-600">
-                <input
-                  type="checkbox"
-                  checked={marketingConsent}
-                  onChange={(event) => setMarketingConsent(event.target.checked)}
-                  className="mt-0.5 accent-[#56705A]"
-                />
-                <span>
-                  {isDe
-                    ? 'Schick mir Updates per Mail'
-                    : isLv
-                    ? 'Sūtiet man jaunumus e-pastā'
-                    : 'Email me occasional updates'}
-                </span>
-              </label>
+              <div className="flex items-start justify-between gap-3 text-xs text-stone-600">
+                <label className="flex items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={marketingConsent}
+                    onChange={(event) => {
+                      setMarketingConsent(event.target.checked);
+                      setMarketingConsentTouched(true);
+                    }}
+                    className="mt-0.5 accent-[#56705A]"
+                  />
+                  <span>
+                    {isDe
+                      ? 'Schick mir Updates per Mail'
+                      : isLv
+                      ? 'Sūtiet man jaunumus e-pastā'
+                      : 'Email me occasional updates'}
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPrivacyDetails(true)}
+                  aria-controls="rooted-auth-privacy-details"
+                  aria-expanded={showPrivacyDetails}
+                  className="shrink-0 text-[#2E4736] underline underline-offset-2"
+                >
+                  {t.privacyLink}
+                </button>
+              </div>
 
               <button
                 type="submit"
@@ -491,7 +520,7 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                   <span>{showPrivacyDetails ? '−' : '+'}</span>
                 </button>
                 {showPrivacyDetails && (
-                  <div className="mt-2 p-3 rounded-xl bg-white border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
+                  <div id="rooted-auth-privacy-details" className="mt-2 p-3 rounded-xl bg-white border border-[#DDD6C8] text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
                     <p>
                       <strong className="text-[#1C261F]">
                         {isDe ? 'Lokal vs. EU-Cloud:' : isLv ? 'Lokāli vai ES mākonis:' : 'Local vs. EU Cloud:'}

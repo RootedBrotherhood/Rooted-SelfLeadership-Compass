@@ -691,7 +691,7 @@ export const App: React.FC = () => {
     });
   };
 
-  // --- Section Welcome Tour Handlers & Auto-Trigger ---
+  // --- Section Welcome Tour Handlers ---
   const handleOpenTour = (section: TourSectionKey) => {
     setActiveTourSection(section);
   };
@@ -778,37 +778,6 @@ export const App: React.FC = () => {
       return next;
     });
   };
-
-  // Auto-Trigger per section on first visit (after main onboarding is complete)
-  // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
-  useEffect(() => {
-    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
-    const currentSection: TourSectionKey =
-      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
-        ? 'tree'
-        : (activeTab as TourSectionKey);
-
-    const isFirstSession = (state.activeDays?.length || 0) <= 1;
-    if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
-      return;
-    }
-
-    if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
-      if (!state.seenGuides?.[currentSection]) {
-        const timer = setTimeout(() => {
-          setActiveTourSection(currentSection);
-        }, 500);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [
-    activeTab,
-    shouldShowLandingPage,
-    state.hasCompletedOnboarding,
-    isOnboardingOpen,
-    state.seenGuides,
-    state.activeDays,
-  ]);
 
   // --- Audiobook & Book Reader Handler ---
   useEffect(() => {
@@ -1912,6 +1881,7 @@ export const App: React.FC = () => {
           language={state.language}
           initialTab={authModalInitialTab}
           supabaseSettings={state.supabaseSettings}
+          marketingConsent={state.marketingConsent}
           syncStatus={syncStatus}
           onSyncNow={handleTriggerSync}
           onSignOut={handleSignOut}
@@ -2448,6 +2418,7 @@ export const App: React.FC = () => {
         language={state.language}
         initialTab={authModalInitialTab}
         supabaseSettings={state.supabaseSettings}
+        marketingConsent={state.marketingConsent}
         syncStatus={syncStatus}
         onSyncNow={handleTriggerSync}
         onSignOut={handleSignOut}
