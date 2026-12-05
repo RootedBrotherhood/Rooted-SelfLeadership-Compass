@@ -22,7 +22,6 @@ interface ShadowPatternTrackerProps {
   observations: ShadowObservation[];
   language: Language;
   isCloudConnected?: boolean;
-  isGuestSync?: boolean;
   existingTodayTaskTitles: string[];
   onSavePattern: (pattern: ShadowPattern) => void;
   onDeletePattern: (patternId: string) => void;
@@ -51,7 +50,6 @@ interface PatternCopy {
   exampleReview: string;
   privacyLocal: string;
   privacyCloud: string;
-  privacyGuestWarn: string;
   supportNote: string;
   patternNameLabel: string;
   patternNameRequired: string;
@@ -128,8 +126,6 @@ function getCopy(language: Language): PatternCopy {
         'Speicherhinweis: Deine Einträge bleiben lokal in diesem Browser gespeichert und werden nicht an KI, Analytics oder Community gesendet.',
       privacyCloud:
         'Cloud-Sync ist aktiv: Muster sind im synchronisierten App-Zustand enthalten. Bei geteilten Geräten vor dem Verlassen abmelden.',
-      privacyGuestWarn:
-        'Hinweis zum Gast-Sync: Der anonyme Gast-Sync ist nicht privat isoliert. Nutze für persönliche Muster bitte ein angemeldetes Konto oder bleibe lokal.',
       supportNote:
         'Kein Diagnose- oder Therapieersatz. Pausieren oder Unterstützung suchen ist jederzeit eine gültige Wahl.',
       patternNameLabel: 'Wie möchtest du dieses Muster nennen? *',
@@ -210,8 +206,6 @@ function getCopy(language: Language): PatternCopy {
         'Glabāšanas piezīme: ieraksti tiek glabāti lokāli šajā pārlūkā un netiek sūtīti uz AI, analītiku vai kopienu.',
       privacyCloud:
         'Mākoņa sinhronizācija ir aktīva: raksti ir iekļauti sinhronizētajā lietotnes stāvoklī.',
-      privacyGuestWarn:
-        'Viesa sinhronizācijas piezīme: anonīmā viesa sinhronizācija nav privāti izolēta. Personīgiem ierakstiem izmanto kontu vai glabā lokāli.',
       supportNote:
         'Nav diagnoze vai terapija. Pauze vai atbalsta meklēšana vienmēr ir derīga izvēle.',
       patternNameLabel: 'Kā vēlies nosaukt šo rakstu? *',
@@ -291,8 +285,6 @@ function getCopy(language: Language): PatternCopy {
       'Storage note: Your entries stay locally in this browser and are not sent to AI, analytics, or community.',
     privacyCloud:
       'Cloud sync is active: Patterns are included in your synced app state. Sign out on shared devices.',
-    privacyGuestWarn:
-      'Guest sync notice: Anonymous guest sync is not privately isolated. Use a signed-in account or keep sensitive reflections local.',
     supportNote:
       'Not a diagnosis or therapy replacement. Pausing or seeking support is always a valid choice.',
     patternNameLabel: 'How would you like to name this pattern? *',
@@ -352,7 +344,6 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   observations,
   language,
   isCloudConnected = false,
-  isGuestSync = false,
   existingTodayTaskTitles,
   onSavePattern,
   onDeletePattern,
@@ -1349,8 +1340,7 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
               <Info className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
               <span>{copy.privacyLocal}</span>
             </p>
-            {isCloudConnected && !isGuestSync && <p className="pl-5">{copy.privacyCloud}</p>}
-            {isGuestSync && <p className="pl-5 text-amber-800 font-medium">{copy.privacyGuestWarn}</p>}
+            {isCloudConnected && <p className="pl-5">{copy.privacyCloud}</p>}
             <p className="pl-5">{copy.supportNote}</p>
           </div>
         </div>
