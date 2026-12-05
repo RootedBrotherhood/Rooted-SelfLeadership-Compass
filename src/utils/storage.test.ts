@@ -144,7 +144,7 @@ function userState(): RootedState {
 }
 
 describe('JSON backup', () => {
-  it('stores dated complete local snapshots and restores them unchanged', () => {
+  it('stores dated snapshots without keys and restores the remaining state', () => {
     const storage: Record<string, string> = {};
     Object.defineProperties(storage, {
       getItem: { value: (key: string) => storage[key] ?? null },
@@ -154,11 +154,19 @@ describe('JSON backup', () => {
     try {
       const state = userState();
       state.todayFocusStep = 'Ein Schritt';
+      state.aiSettings.apiKey = 'test-key';
+      state.aiSettings.whisperApiKey = 'test-whisper-key';
       const key = backupRootedState(state);
       expect(key).toMatch(/^rooted_backup_\d{4}-\d\d-\d\d/);
       expect(backupRootedState(state)).toBe(key);
       expect(listLocalBackups()).toEqual([key]);
-      expect(readLocalBackup(key)).toEqual(state);
+      const restored = readLocalBackup(key);
+      expect(restored?.todayFocusStep).toBe(state.todayFocusStep);
+      expect(restored?.items).toEqual(state.items);
+      expect(restored?.aiSettings.provider).toBe(state.aiSettings.provider);
+      expect(restored?.aiSettings.apiKey).toBeUndefined();
+      expect(restored?.aiSettings.whisperApiKey).toBeUndefined();
+      expect(restored?.supabaseSettings?.anonKey).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

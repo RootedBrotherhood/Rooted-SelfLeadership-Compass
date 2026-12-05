@@ -22,7 +22,9 @@ export function listLocalBackups(): string[] {
 }
 
 export function backupRootedState(state: RootedState): string {
-  const json = JSON.stringify(state);
+  const { apiKey: _apiKey, whisperApiKey: _whisperApiKey, ...aiSettings } = state.aiSettings;
+  const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
+  const json = JSON.stringify({ ...state, aiSettings, supabaseSettings });
   const existing = listLocalBackups().find((key) => localStorage.getItem(key) === json);
   if (existing) return existing;
   const prefix = `${BACKUP_PREFIX}${new Date().toISOString()}`;

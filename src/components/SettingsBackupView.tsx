@@ -1751,6 +1751,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
           {listLocalBackups().length > 0 && (
             <>
               <label className="text-xs" htmlFor="local-backup">{t.localBackups}</label>
+              <span className="text-xs">{t.localBackupNotice}</span>
               <select id="local-backup" value={backupKey || listLocalBackups()[0]} onChange={(event) => setBackupKey(event.target.value)}>
                 {listLocalBackups().map((key) => (
                   <option key={key} value={key}>{key.replace('rooted_backup_', '')}</option>
