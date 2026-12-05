@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Language, ShadowObservation, ShadowPattern } from '../types';
 import { getLocalDateString } from '../utils/date';
+import { ShadowFlowStep, ShadowPatternSwipeFlow } from './ShadowPatternSwipeFlow';
 
 interface ShadowPatternTrackerProps {
   patterns: ShadowPattern[];
@@ -347,6 +348,95 @@ function getCopy(language: Language): PatternCopy {
   };
 }
 
+function getPatternFlowSteps(language: Language): { heading: string; steps: ShadowFlowStep[] } {
+  if (language === 'de') {
+    return {
+      heading: 'Deine Muster',
+      steps: [
+        { key: 'title', question: 'Was willst du hinter dir lassen?', placeholder: 'Ein kurzer Name' },
+        { key: 'signs', question: 'Woran bemerkst du es?', optional: true },
+        { key: 'direction', question: 'Was möchtest du stattdessen ermöglichen?', optional: true },
+        { key: 'situations', question: 'In welchen Situationen taucht es auf?', optional: true, multiline: true },
+        { key: 'helpfulFunction', question: 'Was könnte daran hilfreich sein?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Welcher Gedanke könnte dazugehören?', optional: true, hint: 'Deine Hypothese, keine feste Wahrheit.' },
+        { key: 'supportNeed', question: 'Was könnte dich unterstützen?', optional: true },
+        { key: 'reviewNote', question: 'Was möchtest du bei einer Rückschau festhalten?', optional: true, multiline: true },
+      ],
+    };
+  }
+  if (language === 'lv') {
+    return {
+      heading: 'Tavi raksti',
+      steps: [
+        { key: 'title', question: 'Ko vēlies atstāt aiz sevis?', placeholder: 'Īss nosaukums' },
+        { key: 'signs', question: 'Kā tu to pamani?', optional: true },
+        { key: 'direction', question: 'Ko vēlies tā vietā padarīt iespējamu?', optional: true },
+        { key: 'situations', question: 'Kādās situācijās tas parādās?', optional: true, multiline: true },
+        { key: 'helpfulFunction', question: 'Kas tajā varētu būt palīdzošs?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Kāda doma varētu būt saistīta?', optional: true, hint: 'Tava hipotēze, nevis fiksēta patiesība.' },
+        { key: 'supportNeed', question: 'Kas tevi varētu atbalstīt?', optional: true },
+        { key: 'reviewNote', question: 'Ko vēlies paturēt prātā atskatoties?', optional: true, multiline: true },
+      ],
+    };
+  }
+  return {
+    heading: 'Your patterns',
+    steps: [
+      { key: 'title', question: 'What do you want to leave behind?', placeholder: 'A short name' },
+      { key: 'signs', question: 'How do you notice it?', optional: true },
+      { key: 'direction', question: 'What would you like to make possible instead?', optional: true },
+      { key: 'situations', question: 'When does it show up?', optional: true, multiline: true },
+      { key: 'helpfulFunction', question: 'What might be helpful about it?', optional: true, multiline: true },
+      { key: 'beliefHypothesis', question: 'What thought might come with it?', optional: true, hint: 'Your hypothesis, not a fixed truth.' },
+      { key: 'supportNeed', question: 'What could support you?', optional: true },
+      { key: 'reviewNote', question: 'What would you like to remember?', optional: true, multiline: true },
+    ],
+  };
+}
+
+function getMomentFlowSteps(language: Language, requireSituation: boolean): { heading: string; steps: ShadowFlowStep[] } {
+  if (language === 'de') {
+    return {
+      heading: 'Ein Moment',
+      steps: [
+        { key: 'date', question: 'Wann war dieser Moment?', inputType: 'date' },
+        { key: 'situation', question: 'Was ist passiert?', optional: !requireSituation, multiline: true },
+        { key: 'noticedExperience', question: 'Was hast du gedacht, gefühlt oder bemerkt?', optional: true, multiline: true },
+        { key: 'helpfulFunctionOrCost', question: 'Was hat die Reaktion ermöglicht oder gekostet?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Welcher Gedanke könnte dazugehören?', optional: true, hint: 'Deine Hypothese, keine feste Wahrheit.' },
+        { key: 'nextStep', question: 'Was könntest du ausprobieren?', optional: true },
+        { key: 'reflection', question: 'Was möchtest du festhalten?', optional: true, multiline: true },
+      ],
+    };
+  }
+  if (language === 'lv') {
+    return {
+      heading: 'Mirkļa pieraksts',
+      steps: [
+        { key: 'date', question: 'Kad bija šis mirklis?', inputType: 'date' },
+        { key: 'situation', question: 'Kas notika?', optional: !requireSituation, multiline: true },
+        { key: 'noticedExperience', question: 'Ko tu domāji, juti vai pamanīji?', optional: true, multiline: true },
+        { key: 'helpfulFunctionOrCost', question: 'Ko šī reakcija deva vai maksāja?', optional: true, multiline: true },
+        { key: 'beliefHypothesis', question: 'Kāda doma varētu būt saistīta?', optional: true, hint: 'Tava hipotēze, nevis fiksēta patiesība.' },
+        { key: 'nextStep', question: 'Ko tu varētu izmēģināt?', optional: true },
+        { key: 'reflection', question: 'Ko vēlies paturēt prātā?', optional: true, multiline: true },
+      ],
+    };
+  }
+  return {
+    heading: 'A moment',
+    steps: [
+      { key: 'date', question: 'When did this happen?', inputType: 'date' },
+      { key: 'situation', question: 'What happened?', optional: !requireSituation, multiline: true },
+      { key: 'noticedExperience', question: 'What did you think, feel, or notice?', optional: true, multiline: true },
+      { key: 'helpfulFunctionOrCost', question: 'What did the reaction enable or cost?', optional: true, multiline: true },
+      { key: 'beliefHypothesis', question: 'What thought might come with it?', optional: true, hint: 'Your hypothesis, not a fixed truth.' },
+      { key: 'nextStep', question: 'What could you try?', optional: true },
+      { key: 'reflection', question: 'What would you like to remember?', optional: true, multiline: true },
+    ],
+  };
+}
+
 export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   patterns,
   observations,
@@ -369,6 +459,8 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   // Pattern form state
   const [isPatternFormOpen, setIsPatternFormOpen] = useState(false);
   const [editingPatternId, setEditingPatternId] = useState<string | null>(null);
+  const [isNewPattern, setIsNewPattern] = useState(false);
+  const [originalPattern, setOriginalPattern] = useState<ShadowPattern | null>(null);
   const [patternTitle, setPatternTitle] = useState('');
   const [patternSigns, setPatternSigns] = useState('');
   const [patternDirection, setPatternDirection] = useState('');
@@ -387,6 +479,8 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   // Observation (Moment) form state
   const [momentFormPatternId, setMomentFormPatternId] = useState<string | null>(null);
   const [editingMomentId, setEditingMomentId] = useState<string | null>(null);
+  const [momentDraftId, setMomentDraftId] = useState<string | null>(null);
+  const [originalObservation, setOriginalObservation] = useState<ShadowObservation | null>(null);
   const [momentDate, setMomentDate] = useState(today);
   const [momentSituation, setMomentSituation] = useState('');
   const [momentExperience, setMomentExperience] = useState('');
@@ -406,6 +500,8 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const resetPatternForm = () => {
     setIsPatternFormOpen(false);
     setEditingPatternId(null);
+    setIsNewPattern(false);
+    setOriginalPattern(null);
     setPatternTitle('');
     setPatternSigns('');
     setPatternDirection('');
@@ -421,11 +517,15 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const openNewPatternForm = () => {
     resetPatternForm();
     setIsSectionOpen(true);
+    setEditingPatternId(`pattern-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
+    setIsNewPattern(true);
     setIsPatternFormOpen(true);
   };
 
   const openEditPatternForm = (p: ShadowPattern) => {
     setEditingPatternId(p.id);
+    setOriginalPattern(p);
+    setIsNewPattern(false);
     setPatternTitle(p.title);
     setPatternSigns(p.signs || '');
     setPatternDirection(p.direction || '');
@@ -474,6 +574,8 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const resetMomentForm = () => {
     setMomentFormPatternId(null);
     setEditingMomentId(null);
+    setMomentDraftId(null);
+    setOriginalObservation(null);
     setMomentDate(today);
     setMomentSituation('');
     setMomentExperience('');
@@ -487,6 +589,7 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const openNewMomentForm = (patternId: string) => {
     resetMomentForm();
     setMomentFormPatternId(patternId);
+    setMomentDraftId(`obs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
     setMomentDate(today);
     setExpandedPatternIds((prev) => ({ ...prev, [patternId]: true }));
   };
@@ -494,6 +597,8 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
   const openEditMomentForm = (obs: ShadowObservation) => {
     setMomentFormPatternId(obs.patternId);
     setEditingMomentId(obs.id);
+    setMomentDraftId(null);
+    setOriginalObservation(obs);
     setMomentDate(obs.date || today);
     setMomentSituation(obs.situation || '');
     setMomentExperience(obs.noticedExperience || '');
@@ -543,6 +648,65 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
     resetMomentForm();
   };
 
+  const savePatternFlow = (answers: Record<string, string>) => {
+    if (!editingPatternId) return;
+    const now = new Date().toISOString();
+    const existing = patterns.find((pattern) => pattern.id === editingPatternId) || originalPattern;
+    const title = answers.title?.trim();
+    if (!title) return;
+
+    onSavePattern({
+      id: editingPatternId,
+      title,
+      signs: answers.signs?.trim() || undefined,
+      direction: answers.direction?.trim() || undefined,
+      situations: answers.situations?.trim() || undefined,
+      helpfulFunction: answers.helpfulFunction?.trim() || undefined,
+      beliefHypothesis: answers.beliefHypothesis?.trim() || undefined,
+      supportNeed: answers.supportNeed?.trim() || undefined,
+      reviewNote: answers.reviewNote?.trim() || undefined,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    });
+    setExpandedPatternIds((prev) => ({ ...prev, [editingPatternId]: true }));
+  };
+
+  const discardPatternFlow = () => {
+    if (editingPatternId && isNewPattern) onDeletePattern(editingPatternId);
+    else if (originalPattern) onSavePattern(originalPattern);
+    resetPatternForm();
+  };
+
+  const saveMomentFlow = (answers: Record<string, string>) => {
+    if (!momentFormPatternId) return;
+    const id = editingMomentId || momentDraftId;
+    if (!id) return;
+    const now = new Date().toISOString();
+    const existing =
+      observations.find((observation) => observation.id === id) || originalObservation;
+
+    onSaveObservation({
+      id,
+      patternId: momentFormPatternId,
+      date: answers.date || today,
+      situation: answers.situation?.trim() || undefined,
+      noticedExperience: answers.noticedExperience?.trim() || undefined,
+      helpfulFunctionOrCost: answers.helpfulFunctionOrCost?.trim() || undefined,
+      beliefHypothesis: answers.beliefHypothesis?.trim() || undefined,
+      nextStep: answers.nextStep?.trim() || undefined,
+      reflection: answers.reflection?.trim() || undefined,
+      transferredToTodayDate: existing?.transferredToTodayDate,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    });
+  };
+
+  const discardMomentFlow = () => {
+    if (momentDraftId) onDeleteObservation(momentDraftId);
+    else if (originalObservation) onSaveObservation(originalObservation);
+    resetMomentForm();
+  };
+
   const normalizedTodayTitles = useMemo(
     () => new Set(existingTodayTaskTitles.map((t) => t.trim().toLowerCase())),
     [existingTodayTaskTitles]
@@ -577,6 +741,17 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
       // Clipboard API may be unavailable; silently ignore
     }
   };
+
+  const activePattern =
+    (editingPatternId && patterns.find((pattern) => pattern.id === editingPatternId)) || originalPattern;
+  const patternFlow = getPatternFlowSteps(language);
+  const activeObservation =
+    (editingMomentId && observations.find((observation) => observation.id === editingMomentId)) ||
+    originalObservation;
+  const momentFlow = getMomentFlowSteps(
+    language,
+    !activeObservation || Boolean(activeObservation.situation)
+  );
 
   return (
     <section
@@ -707,8 +882,27 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
             </div>
           )}
 
-          {/* Pattern Create / Edit Form */}
           {isPatternFormOpen && (
+            <ShadowPatternSwipeFlow
+              heading={patternFlow.heading}
+              steps={patternFlow.steps}
+              initialValues={{
+                title: activePattern?.title || '',
+                signs: activePattern?.signs || '',
+                direction: activePattern?.direction || '',
+                situations: activePattern?.situations || '',
+                helpfulFunction: activePattern?.helpfulFunction || '',
+                beliefHypothesis: activePattern?.beliefHypothesis || '',
+                supportNeed: activePattern?.supportNeed || '',
+                reviewNote: activePattern?.reviewNote || '',
+              }}
+              language={language}
+              onSave={savePatternFlow}
+              onClose={resetPatternForm}
+              onDiscard={discardPatternFlow}
+            />
+          )}
+          {isPatternFormOpen && false && (
             <form
               onSubmit={handleSavePatternSubmit}
               className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8] space-y-3"
@@ -1010,8 +1204,27 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
                           </button>
                         </div>
 
-                        {/* Moment Form */}
                         {momentFormPatternId === pattern.id && (
+                          <ShadowPatternSwipeFlow
+                            heading={momentFlow.heading}
+                            steps={momentFlow.steps}
+                            initialValues={{
+                              date: activeObservation?.date || today,
+                              situation: activeObservation?.situation || '',
+                              noticedExperience: activeObservation?.noticedExperience || '',
+                              helpfulFunctionOrCost: activeObservation?.helpfulFunctionOrCost || '',
+                              beliefHypothesis: activeObservation?.beliefHypothesis || '',
+                              nextStep: activeObservation?.nextStep || '',
+                              reflection: activeObservation?.reflection || '',
+                            }}
+                            language={language}
+                            onSave={saveMomentFlow}
+                            onClose={resetMomentForm}
+                            onDiscard={discardMomentFlow}
+                          />
+                        )}
+                        {/* Moment Form */}
+                        {momentFormPatternId === pattern.id && false && (
                           <form
                             onSubmit={handleSaveMomentSubmit}
                             className="p-3.5 rounded-xl bg-white border border-[#2E4736]/30 space-y-3"
