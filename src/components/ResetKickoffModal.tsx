@@ -80,10 +80,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     finish: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
   };
   const safetyText = isDe
-    ? 'Ich passe den Plan an meine Gesundheit an; Teilen bleibt freiwillig.'
+    ? 'Ich passe den Plan an; Medikamente nicht selbst ändern, Entzug nur mit medizinischer Begleitung.'
     : isLv
-    ? 'Pielāgoju plānu savai veselībai; dalīšanās ir brīvprātīga.'
-    : 'I will adapt the plan to my health; sharing remains voluntary.';
+    ? 'Pielāgoju plānu; zāles nemainu patstāvīgi, abstinencei vajadzīga medicīniska uzraudzība.'
+    : 'I will adapt the plan; no self-directed medication changes or unsupervised withdrawal.';
   const bullets = [
     isDe ? 'Zehn aktive Tage in zwei Wochen.' : isLv ? 'Desmit aktīvas dienas divās nedēļās.' : 'Ten active days over two weeks.',
     isDe ? 'Morgenroutine, Abend-Check-in und Clean Shield sind Pflicht.' : isLv ? 'Rīta rutīna, vakara pārskats un Tīrs vairogs ir obligāti.' : 'Morning routine, evening check-in, and Clean Shield are required.',
@@ -160,7 +160,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           )}
           {step === 3 && (
             <div className="space-y-3 text-sm text-[var(--text-muted)]">
-              <p>{isDe ? 'Nichts wird bei bestehenden Routinen überschrieben.' : isLv ? 'Esošie ieradumi netiek pārrakstīti.' : 'Existing routines are never overwritten.'}</p>
+              <p>{isDe ? 'Keine Heilversprechen; Rooted ersetzt keine medizinische Begleitung.' : isLv ? 'Bez ārstēšanas solījumiem; Rooted neaizstāj medicīnisku aprūpi.' : 'No treatment promises; Rooted does not replace medical care.'}</p>
+              <p>{isDe ? 'Bestehende Routinen bleiben erhalten.' : isLv ? 'Esošie ieradumi paliek neskarti.' : 'Existing routines remain intact.'}</p>
               <label className="flex items-start gap-2">
                 <input
                   type="checkbox"

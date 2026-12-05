@@ -45,11 +45,11 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
         safety: {
           title: 'Schutz / Gesundheit',
           bullets: [
-            'Pausiere oder vereinfache jederzeit, wenn Körper oder Gesundheit es brauchen.',
-            'Kälte, Bewegung und Verzicht sind freiwillig; nichts erzwingen.',
+            'Rooted ersetzt keine medizinische oder psychotherapeutische Behandlung.',
+            'Medikamente nie selbst ändern; Entzug nur mit medizinischer Begleitung.',
+            'Pausiere jederzeit; Kälte, Bewegung und Verzicht bleiben freiwillig.',
             'Keine Screenshots oder Namen; persönliche Beiträge bleiben vertraulich.',
-            'Die App speichert lokal; Konto-Sync erfolgt nur bei eingerichteter Anmeldung.',
-            'Teilen ist freiwillig und respektvoll.',
+            'Sync braucht ein Konto; optionale KI/Transkription braucht eigenen Schlüssel und Einwilligung.',
           ],
         },
       }
@@ -76,11 +76,11 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
         safety: {
           title: 'Drošība / veselība',
           bullets: [
-            'Atpūties vai vienkāršo, ja to prasa ķermenis vai veselība.',
-            'Aukstums, kustība un atturība ir brīvprātīgi; neko neuzspied.',
+            'Rooted neaizstāj medicīnisku vai psihoterapeitisku aprūpi.',
+            'Nemaini zāles patstāvīgi; abstinencei vajadzīga medicīniska uzraudzība.',
+            'Atpūties; aukstums, kustība un atturība ir brīvprātīgi.',
             'Bez ekrānuzņēmumiem un vārdiem; personīgais paliek konfidenciāls.',
-            'Lietotne glabā datus lokāli; konta sinhronizācija jāiestata atsevišķi.',
-            'Dalīšanās ir brīvprātīga un cieņpilna.',
+            'Sinhronizācijai vajag kontu; izvēles MI/diktāts prasa atslēgu un piekrišanu.',
           ],
         },
       }
@@ -106,11 +106,11 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
         safety: {
           title: 'Safety / health',
           bullets: [
-            'Pause or simplify whenever your body or health needs it.',
-            'Cold exposure, movement, and abstinence are voluntary; do not force them.',
+            'Rooted does not replace medical or psychotherapeutic care.',
+            'Never change medication yourself; withdrawal needs medical supervision.',
+            'Pause as needed; cold exposure, movement, and abstinence are voluntary.',
             'No screenshots or names; keep personal contributions confidential.',
-            'The app stores locally; account sync must be configured separately.',
-            'Sharing is voluntary and respectful.',
+            'Sync needs a configured account; optional AI/transcription needs a key and consent.',
           ],
         },
       };
