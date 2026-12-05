@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ArrowLeft,
   X,
-  Compass,
   Users,
   Calendar,
   HeartHandshake,
@@ -18,6 +17,7 @@ import {
   getResetCommitments,
 } from '../utils/resetKickoff';
 import { getLocalDateString } from '../utils/date';
+import { RootedSheet } from './RootedSheet';
 
 interface ResetKickoffModalProps {
   isOpen: boolean;
@@ -119,40 +119,30 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       ? '10 dienu pašvadības resets'
       : '10-Day Self-Leadership Reset',
     kickoffSubtitle: isDe
-      ? 'Gemeinsames Minimum & persönlicher Plan'
+      ? 'Zehn Tage. Dein Rhythmus.'
       : isLv
-      ? 'Kopīgais minimums un personīgais plāns'
-      : 'Shared minimum & personal plan',
-    step1Title: isDe
-      ? '1. Der gemeinsame Rahmen'
-      : isLv
-      ? '1. Kopīgais rāmis'
-      : '1. The Shared Framework',
-    step1Desc: isDe
-      ? 'Ein Programm für alle: 10 aktive Tage über 2 Wochen, täglicher WhatsApp-Check-in, Samstag Lockerungsoption, Sonntag Männerkreis.'
-      : isLv
-      ? 'Viena programma visiem: 10 aktīvas dienas 2 nedēļās, ikdienas WhatsApp čekins, sestdien atslodze, svētdien vīru aplis.'
-      : 'One united program: 10 active days over 2 weeks, daily WhatsApp check-in, Saturday loosening option, Sunday men’s circle.',
+      ? 'Desmit dienas. Tavā ritmā.'
+      : 'Ten days. Your rhythm.',
     step2Title: isDe
-      ? '2. Gemeinsames Minimum & Plan'
+      ? 'Dein Plan'
       : isLv
-      ? '2. Kopīgais minimums & Plāns'
-      : '2. Shared Minimum & Plan',
+      ? 'Tavs plāns'
+      : 'Your plan',
     step2Desc: isDe
-      ? 'Starte mit dem gemeinsamen Minimum für alle oder ergänze freiwillig Bausteine für deinen persönlichen Plan.'
+      ? 'Das gemeinsame Minimum. Vertiefung bleibt freiwillig.'
       : isLv
-      ? 'Sāc ar kopīgo minimumu visiem vai brīvprātīgi pievieno sava personīgā plāna elementus.'
-      : 'Start with the shared minimum for everyone or voluntarily add optional modules for your personal plan.',
+      ? 'Kopīgais minimums. Padziļinājums ir brīvprātīgs.'
+      : 'Shared minimum. Optional deepening.',
     step3Title: isDe
-      ? '3. Prüfen, Schützen & Starten'
+      ? 'Sicher starten'
       : isLv
-      ? '3. Pārskats, Drošība & Starts'
-      : '3. Review, Safety & Activation',
+      ? 'Drošs sākums'
+      : 'Start safely',
     step3Desc: isDe
-      ? 'Keine stillen Überschreibungen: Deine bestehenden Gewohnheiten bleiben vollständig erhalten.'
+      ? 'Bestehende Routinen bleiben erhalten.'
       : isLv
-      ? 'Nekas netiek pārrakstīts: tavi esošie ieradumi paliek neskarti.'
-      : 'Zero silent overwrites: your existing routines and personal data are fully preserved.',
+      ? 'Esošās rutīnas paliek.'
+      : 'Your existing routines stay.',
     btnStart: isDe
       ? 'Reset starten & Routinen anlegen'
       : isLv
@@ -163,6 +153,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   };
 
   return (
+    <RootedSheet ariaLabel={t.modalTitle} onClose={onClose}>
     <div
       role="dialog"
       aria-modal="true"
@@ -181,36 +172,20 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 <span className="text-sm font-bold font-serif text-[#1C261F]">
                   {t.modalTitle}
                 </span>
-                <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                  {isDe ? 'Dezember-Mischung' : isLv ? 'Decembra modelis' : 'December Mix'}
-                </span>
               </div>
               <p className="text-[11px] text-[#556358]">{t.kickoffSubtitle}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Steps indicator */}
-            <div className="flex items-center gap-1.5 mr-1">
-              {[1, 2, 3].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setStep(s as 1 | 2 | 3)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    s === step
-                      ? 'w-5 bg-[#2E4736]'
-                      : s < step
-                      ? 'w-2.5 bg-[#BFD4C3]'
-                      : 'w-1.5 bg-[#DDD6C8]'
-                  }`}
-                />
-              ))}
-            </div>
+            <span className="text-xs text-[var(--text-muted)]">
+              {isDe ? `${step} von 3` : isLv ? `${step} no 3` : `${step} of 3`}
+            </span>
 
             <button
               type="button"
               onClick={onClose}
+              aria-label={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
               className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-[#EDE8DE] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -224,91 +199,69 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="text-center space-y-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAF0EB] text-[#2E4736] rounded-full text-[11px] font-semibold">
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>{t.step1Title}</span>
-                </span>
                 <h3 className="text-lg font-bold font-serif text-[#1C261F] pt-1">
                   {isDe
-                    ? 'Das 2-Wochen-Zeitmodell'
+                    ? 'Zehn Tage'
                     : isLv
-                    ? '2 nedēļu laika modelis'
-                    : 'The 2-Week Time Model'}
+                    ? 'Desmit dienas'
+                    : 'Ten days'}
                 </h3>
-                <p className="text-xs text-stone-600 leading-relaxed max-w-md mx-auto">
-                  {t.step1Desc}
-                </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 pt-1">
+              <div className="space-y-3 pt-1">
                 {/* 1. Montag bis Freitag */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-emerald-50 text-[#2E4736] shrink-0 mt-0.5">
+                <div className="flex items-start gap-3">
+                  <div className="text-[#2E4736] shrink-0 mt-1">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div className="space-y-0.5 flex-1">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Mo–Fr: 10 aktive Reset-Tage' : isLv ? 'Pr–Pk: 10 aktīvas dienas' : 'Mon–Fri: 10 Active Reset Days'}
-                      </h4>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-[#2E4736]">
-                        {isDe ? 'Minimum' : isLv ? 'Minimums' : 'Minimum'}
-                      </span>
-                    </div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Mo–Fr' : isLv ? 'Pr–Pk' : 'Mon–Fri'}
+                    </h4>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? '10 aktive Tage über 2 Wochen. Täglicher Gruppen-Check-in in der WhatsApp-Gruppe (Text, Sprache, Video oder in einem stattfindenden Call – Tiefe und Video sind freiwillig, keine Skool-Pflicht).'
+                        ? 'Über zwei Wochen. Gruppen-Check-in.'
                         : isLv
-                        ? '10 aktīvas dienas divās darba nedēļās. Ikdienas čekins WhatsApp grupā (teksts, balss, video vai zvana laikā — dziļums un video ir brīvprātīgi, bez Skool spiediena).'
-                        : '10 active days across two work weeks. Daily check-in in the WhatsApp group (text, voice, video, or during a live call — depth and video are voluntary, no Skool obligation).'}
+                        ? 'Divu nedēļu laikā. Grupas čekins.'
+                        : 'Across two weeks. Group check-in.'}
                     </p>
                   </div>
                 </div>
 
                 {/* 2. Samstag Lockerung */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-amber-50 text-amber-800 shrink-0 mt-0.5">
+                <div className="flex items-start gap-3">
+                  <div className="text-amber-800 shrink-0 mt-1">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div className="space-y-0.5 flex-1">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Samstag: Bewusste Lockerung' : isLv ? 'Sestdiena: Apzināta atslodze' : 'Saturday: Conscious Loosening'}
-                      </h4>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">
-                        {isDe ? 'Balance' : isLv ? 'Līdzsvars' : 'Balance'}
-                      </span>
-                    </div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Samstag: Lockerung' : isLv ? 'Sestdiena: atslodze' : 'Saturday: loosen'}
+                    </h4>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Samstags darf eine persönliche oder gemeinsame Verzichtssache bewusst gelockert und vertraulich in der Gruppe geteilt werden.'
+                        ? 'Eine gewählte Grenze darf gelockert werden.'
                         : isLv
-                        ? 'Sestdien drīkst apzināti atslābināt vienu personīgo vai kopīgo atturības lietu un padalīties ar to grupā.'
-                        : 'On Saturday, one personal or shared abstinence item may be consciously loosened and shared confidentially within the group.'}
+                        ? 'Izvēlētu robežu drīkst atvieglot.'
+                        : 'One chosen boundary may be loosened.'}
                     </p>
                   </div>
                 </div>
 
                 {/* 3. Sonntag Männerkreis */}
-                <div className="p-3.5 bg-white rounded-2xl border border-[#DDD6C8] flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-blue-50 text-blue-800 shrink-0 mt-0.5">
+                <div className="flex items-start gap-3">
+                  <div className="text-blue-800 shrink-0 mt-1">
                     <Users className="w-4 h-4" />
                   </div>
                   <div className="space-y-0.5 flex-1">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold text-[#1C261F]">
-                        {isDe ? 'Sonntag: Ruhe & Männerkreis' : isLv ? 'Svētdiena: Miers un vīru aplis' : 'Sunday: Stillness & Men’s Circle'}
-                      </h4>
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800">
-                        {isDe ? 'Kreis' : isLv ? 'Aplis' : 'Circle'}
-                      </span>
-                    </div>
+                    <h4 className="text-xs font-bold text-[#1C261F]">
+                      {isDe ? 'Sonntag: Männerkreis' : isLv ? 'Svētdiena: vīru aplis' : 'Sunday: men’s circle'}
+                    </h4>
                     <p className="text-[11px] text-stone-600 leading-relaxed">
                       {isDe
-                        ? 'Sonntag gelten die Verzichtsregeln wieder; tägliche Rituale sind freiwillig. Abends findet der Online-Männerkreis statt.'
+                        ? 'Am Sonntag gelten die Regeln. Abends ist Männerkreis.'
                         : isLv
-                        ? 'Svētdien atturības noteikumi atkal ir spēkā; rituāli ir brīvprātīgi. Vakarā notiek tiešsaistes vīru aplis.'
-                        : 'On Sunday, abstinence rules apply again; daily rituals are voluntary. Sunday evening hosts the online men’s circle.'}
+                        ? 'Svētdien noteikumi atgriežas. Vakarā vīru aplis.'
+                        : 'Rules return Sunday. Men’s circle in the evening.'}
                     </p>
                   </div>
                 </div>
@@ -635,10 +588,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                     <Check className="w-3.5 h-3.5 text-[#2E4736] shrink-0 mt-0.5" />
                     <span>
                       {isDe
-                        ? 'Täglicher Check-in in der WhatsApp-Gruppe (Tiefe und Video freiwillig, keine Skool-Pflicht, keine automatischen Posts). Ohne Konto bleibt dein Stand auf diesem Gerät; mit Konto synchronisiert er in der EU (Frankfurt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) oder Whisper-Diktat (Groq, OpenAI) senden Daten nur mit API-Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API.'
+                        ? 'Täglicher WhatsApp-Check-in; Tiefe und Video freiwillig. Datenschutz und KI-Details findest du in den Einstellungen.'
                         : isLv
-                        ? 'Ikdienas čekins WhatsApp grupā (dziļums un video brīvprātīgi, bez Skool pienākuma, nav automātisku ierakstu). Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) vai Whisper diktāts (Groq, OpenAI) datus sūta tikai ar API atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto Web Speech API.'
-                        : 'Daily check-in in the WhatsApp group (depth and video voluntary, no Skool obligation, no automatic posts). Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt). Optional AI impulses/coach (OpenRouter, OpenAI) or Whisper dictation (Groq, OpenAI) only send data with an API key and consent; without a key, impulses stay local and voice input uses the Web Speech API.'}
+                        ? 'Ikdienas WhatsApp čekins; dziļums un video brīvprātīgi. Privātuma un AI informācija ir iestatījumos.'
+                        : 'Daily WhatsApp check-in; depth and video optional. Privacy and AI details are in Settings.'}
                     </span>
                   </li>
                 </ul>
@@ -714,6 +667,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
         </div>
       </div>
     </div>
+    </RootedSheet>
   );
 };
 

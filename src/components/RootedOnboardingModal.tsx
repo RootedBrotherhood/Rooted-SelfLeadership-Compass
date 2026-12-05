@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Language, AppMode, RootedState, SupabaseSettings } from '../types';
+import { RootedSheet } from './RootedSheet';
 import {
   signUpWithEmail,
   signInWithEmail,
@@ -298,6 +299,10 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   };
 
   return (
+    <RootedSheet
+      ariaLabel={isDe ? 'Rooted Einführung' : isLv ? 'Rooted ievads' : 'Rooted onboarding'}
+      onClose={() => onClose?.()}
+    >
     <div
       role="dialog"
       aria-modal="true"
@@ -1919,5 +1924,6 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         </div>
       </div>
     </div>
+    </RootedSheet>
   );
 };

@@ -109,7 +109,7 @@ export const translations = {
     deleteGoalNotice: 'Associated tasks will be retained, but will lose their goal association.',
     
     // Habits & Routines
-    habitsTitle: 'Rituals, Routines & Life Pillars',
+    habitsTitle: 'Routines',
     habitsSubtitle: 'Your daily anchors across Selfcare, Work & Focus, Body & Grounding, and Connection — always without pressure or guilt.',
     addHabitBtn: 'Add routine',
     catGrounding: 'Body & Grounding',
@@ -291,7 +291,7 @@ export const translations = {
     deleteGoalNotice: 'Zugehörige Aufgaben bleiben erhalten, verlieren jedoch die Zielverknüpfung.',
     
     // Habits & Routines
-    habitsTitle: 'Rituale, Routinen & Lebensbereiche',
+    habitsTitle: 'Routinen',
     habitsSubtitle: 'Deine Routinen geben dir Halt – aufgeteilt in Selbstfürsorge, Arbeit & Fokus, Körper & Erdung sowie Beziehung & Umfeld, stets ohne Versagensdruck oder Schuldgefühle.',
     addHabitBtn: 'Eintrag hinzufügen',
     catGrounding: 'Körper & Erdung',
@@ -473,7 +473,7 @@ export const translations = {
     deleteGoalNotice: 'Piesaistītie uzdevumi tiks saglabāti, bet zaudēs saikni ar šo mērķi.',
     
     // Habits & Routines
-    habitsTitle: 'Rituāli, rutīnas un dzīves jomas',
+    habitsTitle: 'Rutīnas',
     habitsSubtitle: 'Tavi ikdienas enkuri rūpēm par sevi, darbam un fokusam, ķermenim un sazemēšanai, kā arī attiecībām – vienmēr bez spiediena vai vainas apziņas.',
     addHabitBtn: 'Pievienot rutīnu',
     catGrounding: 'Ķermenis un sazemēšanās',

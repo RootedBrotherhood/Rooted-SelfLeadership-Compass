@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Language, RootedState } from '../types';
 import { hapticSuccess, hapticSelection } from '../utils/haptics';
+import { RootedSheet } from './RootedSheet';
 
 export type TourSectionKey = 'today' | 'reset' | 'habits' | 'goals' | 'tree' | 'book';
 
@@ -56,10 +57,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
     state.resetSettings?.level || 1
   );
   const [habitTitleInput, setHabitTitleInput] = useState<string>(
-    '5 Minuten Morgen-Stille & Barfuß-Atmung'
+    '5 Minuten Morgenstille'
   );
   const [goalTitleInput, setGoalTitleInput] = useState<string>(
-    state.goals?.[0]?.title || 'Innere Ruhe & Gelassenheit im Alltag'
+    state.goals?.[0]?.title || 'Innere Ruhe'
   );
   const [selectedCoreValue, setSelectedCoreValue] = useState<string>(
     state.identity?.values?.[0] || 'Präsenz & Bodenhaftung'
@@ -479,9 +480,242 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
   };
 
   const data = getSectionData();
+  const shortCopy: Record<Exclude<TourSectionKey, 'book'>, Record<Language, {
+    title: string;
+    subtitle: string;
+    philosophyTitle: string;
+    philosophyText: string;
+    workflowTitle: string;
+    workflowPoints: { label: string; desc: string }[];
+    actionTitle: string;
+    actionPrompt: string;
+  }>> = {
+    today: {
+      de: {
+        title: 'Heute',
+        subtitle: 'Ein Schritt. Ein Tag.',
+        philosophyTitle: 'Wähle einen Schritt',
+        philosophyText: 'Der Rest kann warten.',
+        workflowTitle: 'Dein Tagesrhythmus',
+        workflowPoints: [
+          { label: 'Morgen', desc: 'Wähle einen Schritt.' },
+          { label: 'Tagsüber', desc: 'Geh in deinem Tempo.' },
+          { label: 'Abends', desc: 'Schau freundlich zurück.' },
+        ],
+        actionTitle: 'Ein Schritt',
+        actionPrompt: 'Was ist heute machbar?',
+      },
+      en: {
+        title: 'Today',
+        subtitle: 'One step. One day.',
+        philosophyTitle: 'Choose one step',
+        philosophyText: 'The rest can wait.',
+        workflowTitle: 'Your daily rhythm',
+        workflowPoints: [
+          { label: 'Morning', desc: 'Choose one step.' },
+          { label: 'Daytime', desc: 'Go at your pace.' },
+          { label: 'Evening', desc: 'Reflect with kindness.' },
+        ],
+        actionTitle: 'One step',
+        actionPrompt: 'What feels doable today?',
+      },
+      lv: {
+        title: 'Šodien',
+        subtitle: 'Viens solis. Viena diena.',
+        philosophyTitle: 'Izvēlies vienu soli',
+        philosophyText: 'Pārējais var pagaidīt.',
+        workflowTitle: 'Tavs dienas ritms',
+        workflowPoints: [
+          { label: 'Rīts', desc: 'Izvēlies vienu soli.' },
+          { label: 'Diena', desc: 'Ej savā tempā.' },
+          { label: 'Vakars', desc: 'Atskaties ar labvēlību.' },
+        ],
+        actionTitle: 'Viens solis',
+        actionPrompt: 'Kas šodien ir paveicams?',
+      },
+    },
+    reset: {
+      de: {
+        title: 'Reset',
+        subtitle: 'Zehn Tage. Dein Tempo.',
+        philosophyTitle: 'Dein Reset',
+        philosophyText: 'Keine Strafen. Du bestimmst das Tempo.',
+        workflowTitle: 'Zehn Tage',
+        workflowPoints: [
+          { label: 'Tage 1–5', desc: 'Beginne in deinem Tempo.' },
+          { label: 'Wochenende', desc: 'Integriere, ohne Druck.' },
+          { label: 'Tage 6–10', desc: 'Setze freundlich fort.' },
+        ],
+        actionTitle: 'Deine Absicht',
+        actionPrompt: 'Was möchtest du stärken?',
+      },
+      en: {
+        title: 'Reset',
+        subtitle: 'Ten days. Your pace.',
+        philosophyTitle: 'Your reset',
+        philosophyText: 'No penalties. You set the pace.',
+        workflowTitle: 'Ten days',
+        workflowPoints: [
+          { label: 'Days 1–5', desc: 'Begin at your pace.' },
+          { label: 'Weekend', desc: 'Integrate without pressure.' },
+          { label: 'Days 6–10', desc: 'Continue gently.' },
+        ],
+        actionTitle: 'Your intention',
+        actionPrompt: 'What would you like to strengthen?',
+      },
+      lv: {
+        title: 'Atjaunotne',
+        subtitle: 'Desmit dienas. Tavā ritmā.',
+        philosophyTitle: 'Tava atjaunotne',
+        philosophyText: 'Bez sodiem. Ritmu nosaki tu.',
+        workflowTitle: 'Desmit dienas',
+        workflowPoints: [
+          { label: '1.–5. diena', desc: 'Sāc savā ritmā.' },
+          { label: 'Nedēļas nogale', desc: 'Integrē bez spiediena.' },
+          { label: '6.–10. diena', desc: 'Turpini saudzīgi.' },
+        ],
+        actionTitle: 'Tavs nodoms',
+        actionPrompt: 'Ko vēlies stiprināt?',
+      },
+    },
+    habits: {
+      de: {
+        title: 'Routinen',
+        subtitle: 'Klein anfangen. Pausen sind erlaubt.',
+        philosophyTitle: 'Klein beginnen',
+        philosophyText: 'Pausen sind erlaubt. Du kannst jederzeit zurückkehren.',
+        workflowTitle: 'Deine Routinen',
+        workflowPoints: [
+          { label: 'Beginne klein', desc: 'Wähle einen Anker.' },
+          { label: 'Verbinde ihn', desc: 'Mit einem deiner Werte.' },
+          { label: 'Kehre zurück', desc: 'Ohne etwas nachzuholen.' },
+        ],
+        actionTitle: 'Deine Routine',
+        actionPrompt: 'Womit möchtest du beginnen?',
+      },
+      en: {
+        title: 'Routines',
+        subtitle: 'Start small. Pauses are welcome.',
+        philosophyTitle: 'Start small',
+        philosophyText: 'Pauses are welcome. You can always return.',
+        workflowTitle: 'Your routines',
+        workflowPoints: [
+          { label: 'Start small', desc: 'Choose one anchor.' },
+          { label: 'Connect it', desc: 'To one of your values.' },
+          { label: 'Return anytime', desc: 'Nothing to catch up on.' },
+        ],
+        actionTitle: 'Your routine',
+        actionPrompt: 'What would you like to begin with?',
+      },
+      lv: {
+        title: 'Rutīnas',
+        subtitle: 'Sāc pamazām. Pauzes ir atļautas.',
+        philosophyTitle: 'Sāc pamazām',
+        philosophyText: 'Pauzes ir atļautas. Vari atgriezties jebkurā brīdī.',
+        workflowTitle: 'Tavas rutīnas',
+        workflowPoints: [
+          { label: 'Sāc pamazām', desc: 'Izvēlies vienu enkuru.' },
+          { label: 'Saisti to', desc: 'Ar kādu no savām vērtībām.' },
+          { label: 'Atgriezies', desc: 'Nekas nav jāatgūst.' },
+        ],
+        actionTitle: 'Tava rutīna',
+        actionPrompt: 'Ar ko vēlies sākt?',
+      },
+    },
+    goals: {
+      de: {
+        title: 'Ziele',
+        subtitle: 'Ein Ziel, das dir wichtig ist.',
+        philosophyTitle: 'Dein Horizont',
+        philosophyText: 'Wähle, was dir wirklich wichtig ist.',
+        workflowTitle: 'Ein klarer Fokus',
+        workflowPoints: [
+          { label: 'Wähle ein Ziel', desc: 'Weniger ist genug.' },
+          { label: 'Halte dein Warum fest', desc: 'Es gibt dir Richtung.' },
+          { label: 'Sieh es dir an', desc: 'Wenn du es brauchst.' },
+        ],
+        actionTitle: 'Dein Ziel',
+        actionPrompt: 'Was ist dir wichtig?',
+      },
+      en: {
+        title: 'Goals',
+        subtitle: 'A goal that matters to you.',
+        philosophyTitle: 'Your horizon',
+        philosophyText: 'Choose what truly matters to you.',
+        workflowTitle: 'A clear focus',
+        workflowPoints: [
+          { label: 'Choose one goal', desc: 'Less is enough.' },
+          { label: 'Keep your why', desc: 'It gives you direction.' },
+          { label: 'Look again', desc: 'Whenever you need to.' },
+        ],
+        actionTitle: 'Your goal',
+        actionPrompt: 'What matters to you?',
+      },
+      lv: {
+        title: 'Mērķi',
+        subtitle: 'Mērķis, kas tev ir svarīgs.',
+        philosophyTitle: 'Tavs horizonts',
+        philosophyText: 'Izvēlies to, kas tev patiesi svarīgs.',
+        workflowTitle: 'Skaidrs fokuss',
+        workflowPoints: [
+          { label: 'Izvēlies mērķi', desc: 'Mazāk ir pietiekami.' },
+          { label: 'Paturi savu kāpēc', desc: 'Tas rāda virzienu.' },
+          { label: 'Apskati to', desc: 'Kad tas vajadzīgs.' },
+        ],
+        actionTitle: 'Tavs mērķis',
+        actionPrompt: 'Kas tev ir svarīgs?',
+      },
+    },
+    tree: {
+      de: {
+        title: 'Kompass',
+        subtitle: 'Werte, Ziele und Routinen.',
+        philosophyTitle: 'Deine Orientierung',
+        philosophyText: 'Werte, Ziele und Routinen an einem Ort.',
+        workflowTitle: 'Dein Kompass',
+        workflowPoints: [
+          { label: 'Werte', desc: 'Deine Wurzeln.' },
+          { label: 'Routinen', desc: 'Dein Stamm.' },
+          { label: 'Ziele', desc: 'Deine Äste.' },
+        ],
+        actionTitle: 'Dein Wert',
+        actionPrompt: 'Was möchtest du nähren?',
+      },
+      en: {
+        title: 'Compass',
+        subtitle: 'Values, goals, and routines.',
+        philosophyTitle: 'Your direction',
+        philosophyText: 'Values, goals, and routines in one place.',
+        workflowTitle: 'Your compass',
+        workflowPoints: [
+          { label: 'Values', desc: 'Your roots.' },
+          { label: 'Routines', desc: 'Your trunk.' },
+          { label: 'Goals', desc: 'Your branches.' },
+        ],
+        actionTitle: 'Your value',
+        actionPrompt: 'What would you like to nourish?',
+      },
+      lv: {
+        title: 'Kompass',
+        subtitle: 'Vērtības, mērķi un rutīnas.',
+        philosophyTitle: 'Tavs virziens',
+        philosophyText: 'Vērtības, mērķi un rutīnas vienuviet.',
+        workflowTitle: 'Tavs kompass',
+        workflowPoints: [
+          { label: 'Vērtības', desc: 'Tavas saknes.' },
+          { label: 'Rutīnas', desc: 'Tavs stumbrs.' },
+          { label: 'Mērķi', desc: 'Tavi zari.' },
+        ],
+        actionTitle: 'Tava vērtība',
+        actionPrompt: 'Ko vēlies stiprināt?',
+      },
+    },
+  };
+  const content = section === 'book' ? data : { ...data, ...shortCopy[section][language] };
   const SectionIcon = data.icon;
 
   return (
+    <RootedSheet ariaLabel={content.title} onClose={onClose}>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div className="relative w-full max-w-xl bg-[#FAF7F2] rounded-3xl border-2 border-[#D7CCB8] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* MODAL HEADER */}
@@ -491,10 +725,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               <SectionIcon className="w-5 h-5 text-emerald-200" />
             </span>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] bg-[#EAF0EB] px-2.5 py-0.5 rounded-full border border-[#BFD4C3]">
-                  {data.badge}
-                </span>
+              <div>
                 <span className="text-[11px] text-stone-500 font-medium">
                   {isDe
                     ? `Station ${currentStep} von 3`
@@ -504,10 +735,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 </span>
               </div>
               <h2 className="text-lg sm:text-xl font-serif font-bold text-[#1C261F] mt-1">
-                {data.title}
+                {content.title}
               </h2>
               <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
-                {data.subtitle}
+                {content.subtitle}
               </p>
             </div>
           </div>
@@ -523,51 +754,8 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
         </div>
 
         {/* STEP PROGRESS INDICATOR */}
-        <div className="px-6 py-2 bg-[#F3EDE2]/70 border-b border-[#DDD6C8]/50 flex items-center justify-between text-xs font-semibold text-stone-600 shrink-0">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setCurrentStep(1)}
-              className={`flex items-center gap-1.5 cursor-pointer ${
-                currentStep === 1 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
-              }`}
-            >
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
-                currentStep === 1 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
-              }`}>1</span>
-              <span>{isDe ? 'Haltung' : isLv ? 'Turēšanās' : 'Mindset'}</span>
-            </button>
-
-            <span className="text-stone-300">/</span>
-
-            <button
-              type="button"
-              onClick={() => setCurrentStep(2)}
-              className={`flex items-center gap-1.5 cursor-pointer ${
-                currentStep === 2 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
-              }`}
-            >
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
-                currentStep === 2 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
-              }`}>2</span>
-              <span>{isDe ? 'Alltag' : isLv ? 'Ikdiena' : 'Daily Flow'}</span>
-            </button>
-
-            <span className="text-stone-300">/</span>
-
-            <button
-              type="button"
-              onClick={() => setCurrentStep(3)}
-              className={`flex items-center gap-1.5 cursor-pointer ${
-                currentStep === 3 ? 'text-[#2E4736] font-bold' : 'hover:text-stone-900'
-              }`}
-            >
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
-                currentStep === 3 ? 'bg-[#2E4736] text-white' : 'bg-stone-200 text-stone-700'
-              }`}>3</span>
-              <span>{isDe ? 'Erster Schritt' : isLv ? 'Pirmais solis' : 'Action'}</span>
-            </button>
-          </div>
+        <div className="px-6 py-2 bg-[#F3EDE2]/70 border-b border-[#DDD6C8]/50 text-xs font-semibold text-stone-600 shrink-0">
+          {isDe ? `Schritt ${currentStep} von 3` : isLv ? `${currentStep}. solis no 3` : `Step ${currentStep} of 3`}
         </div>
 
         {/* MODAL BODY (SCROLLABLE) */}
@@ -578,46 +766,13 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
               <div className="p-4 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2E4736]">
                   <Sparkles className="w-4 h-4 text-emerald-600" />
-                  <span>{data.philosophyTitle}</span>
+                  <span>{content.philosophyTitle}</span>
                 </div>
                 <p className="text-sm font-serif italic text-stone-700 leading-relaxed">
-                  "{data.philosophyText}"
+                  "{content.philosophyText}"
                 </p>
               </div>
 
-              {/* Special Pre-Kickoff Box for Reset */}
-              {section === 'reset' && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold text-emerald-900">
-                    <Flame className="w-4 h-4 text-emerald-700" />
-                    <span>
-                      {isDe
-                        ? 'Offizieller Start: nächsten Sonntag'
-                        : isLv
-                        ? 'Oficiālais starts: nākamo svētdien'
-                        : 'Official start: next Sunday'}
-                    </span>
-                  </div>
-                  <p className="leading-relaxed">
-                    {isDe
-                      ? 'Nutze die verbleibenden Tage, um deine Routine-Anker auszuprobieren, dein Ziel aufzuschreiben und dich mental einzustimmen. Niemand wird allein gelassen.'
-                      : isLv
-                      ? 'Izmanto atlikušās dienas, lai izmēģinātu enkurus, pierakstītu nodomu un noskaņotos. Neviens nepaliek viens.'
-                      : 'Use the coming days to test your anchor habits, write down your intention, and mentally tune in. We journey together as a brotherhood.'}
-                  </p>
-                </div>
-              )}
-
-              <div className="flex items-start gap-2 text-xs text-stone-500 pt-2">
-                <Check className="w-4 h-4 text-[#2E4736] shrink-0 mt-0.5" />
-                <span>
-                  {isDe
-                    ? 'Werbefrei. Ohne Anmeldung bleibt dein Stand auf diesem Gerät; mit Konto wird er in der EU (Frankfurt) synchronisiert. Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Spracheingabe (Groq, OpenAI) senden Daten nur mit eigenem API-Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal auf diesem Gerät und Spracheingaben nutzen die Web Speech API des Browsers.'
-                    : isLv
-                    ? 'Bez reklāmām. Bez konta stāvoklis paliek šajā ierīcē; ar kontu tas tiek sinhronizēts ES (Frankfurte). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper balss ievade (Groq, OpenAI) datus sūta tikai ar savu API atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli šajā ierīcē un balss ievade izmanto pārlūka Web Speech API.'
-                    : 'Ad-free. Without an account your state stays on this device; with an account it syncs in the EU (Frankfurt). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper voice input (Groq, OpenAI) only send data with your own API key and consent; without a key, impulses stay local on this device and voice input uses your browser’s Web Speech API.'}
-                </span>
-              </div>
             </div>
           )}
 
@@ -625,11 +780,11 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
           {currentStep === 2 && (
             <div className="space-y-4 animate-fade-in">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
-                {data.workflowTitle}
+                {content.workflowTitle}
               </h3>
 
               <div className="space-y-3">
-                {data.workflowPoints.map((point, idx) => (
+                {content.workflowPoints.map((point, idx) => (
                   <div
                     key={idx}
                     className="p-3.5 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs flex items-start gap-3"
@@ -652,10 +807,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
             <div className="space-y-4 animate-fade-in">
               <div className="space-y-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#2E4736]">
-                  {data.actionTitle}
+                  {content.actionTitle}
                 </h3>
                 <p className="text-xs text-stone-600">
-                  {data.actionPrompt}
+                  {content.actionPrompt}
                 </p>
               </div>
 
@@ -664,10 +819,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
                     {isDe
-                      ? 'Mein machbarer Kernschritt für heute:'
+                      ? 'Kernschritt'
                       : isLv
-                      ? 'Mans veicamais galvenais solis šodien:'
-                      : 'My doable key step for today:'}
+                      ? 'Galvenais solis'
+                      : 'Key step'}
                   </label>
                   <input
                     type="text"
@@ -675,42 +830,13 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                     onChange={(e) => setTodayFocusInput(e.target.value)}
                     placeholder={
                       isDe
-                        ? 'z. B. 15 Minuten barfuß spazieren und durchatmen'
+                        ? 'z. B. ruhiger starten'
                         : isLv
-                        ? 'piem., 15 minūtes klusa pastaiga'
-                        : 'e.g. 15 min quiet walk in nature'
+                        ? 'piem., sākt mierīgāk'
+                        : 'e.g. begin calmly'
                     }
                     className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                   />
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {(isDe
-                      ? [
-                          '10 Min. bewusst ohne Handy spazieren',
-                          'Die wichtigste Nachricht des Tages in Ruhe schreiben',
-                          '2 Minuten tiefe Bauchatmung am offenen Fenster',
-                        ]
-                      : isLv
-                      ? [
-                          '10 min apzināta pastaiga bez telefona',
-                          'Dienas svarīgāko ziņu uzrakstīt mierā',
-                          '2 minūtes dziļas elpošanas pie loga',
-                        ]
-                      : [
-                          '10 min walk without the phone',
-                          'Write today’s most important message with full attention',
-                          '2 minutes of deep breathing at an open window',
-                        ]
-                    ).map((sug, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setTodayFocusInput(sug)}
-                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] border border-stone-200 transition-colors cursor-pointer"
-                      >
-                        + {sug}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )}
 
@@ -718,7 +844,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="space-y-3">
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      {isDe ? 'Wähle deine Reset-Stufe:' : isLv ? 'Izvēlies reset līmeni:' : 'Choose your reset level:'}
+                      {isDe ? 'Intensität' : isLv ? 'Intensitāte' : 'Intensity'}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -734,14 +860,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                         }`}
                       >
                         <p className="text-xs font-bold">
-                          {isDe ? 'Stufe 1: Kern' : isLv ? '1. līmenis: pamats' : 'Level 1: Core'}
-                        </p>
-                        <p className={`text-[11px] mt-0.5 ${resetLevel === 1 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                          {isDe
-                            ? 'Alltagstauglich, 2–3 feste Anker, ideal für den Start.'
-                            : isLv
-                            ? 'Ikdienai piemēroti 2–3 enkuri, labs sākums.'
-                            : 'Doable in daily life, 2–3 anchors, a good place to start.'}
+                          {isDe ? '1 · Kern' : isLv ? '1 · pamats' : '1 · Core'}
                         </p>
                       </button>
                       <button
@@ -757,14 +876,7 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                         }`}
                       >
                         <p className="text-xs font-bold">
-                          {isDe ? 'Stufe 2: Vertieft' : isLv ? '2. līmenis: dziļāks' : 'Level 2: Deepened'}
-                        </p>
-                        <p className={`text-[11px] mt-0.5 ${resetLevel === 2 ? 'text-emerald-100' : 'text-stone-500'}`}>
-                          {isDe
-                            ? 'Mehr Tiefe: kaltes Wasser, weniger Bildschirm, längere Stille.'
-                            : isLv
-                            ? 'Vairāk dziļuma: auksts ūdens, mazāk ekrāna, ilgāks klusums.'
-                            : 'More depth: cold water, fewer screens, longer stillness.'}
+                          {isDe ? '2 · Vertieft' : isLv ? '2 · dziļāk' : '2 · Deep'}
                         </p>
                       </button>
                     </div>
@@ -773,10 +885,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                   <div>
                     <label className="block text-xs font-semibold text-stone-700 mb-1">
                       {isDe
-                        ? 'Deine persönliche Absicht für die 2 Wochen:'
+                        ? 'Deine Absicht:'
                         : isLv
-                        ? 'Tavs personīgais nodoms šīm 2 nedēļām:'
-                        : 'Your personal intention for the 2 weeks:'}
+                        ? 'Tavs nodoms:'
+                        : 'Your intention:'}
                     </label>
                     <input
                       type="text"
@@ -784,10 +896,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                       onChange={(e) => setResetIntentionInput(e.target.value)}
                       placeholder={
                         isDe
-                          ? 'z. B. Den Lärm drosseln und meinen Körper wieder spüren'
+                          ? 'z. B. mehr Ruhe'
                           : isLv
-                          ? 'piem., mazināt troksni un atkal sajust ķermeni'
-                          : 'e.g. Quiet the noise and return to my body'
+                          ? 'piem., vairāk miera'
+                          : 'e.g. more calm'
                       }
                       className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                     />
@@ -799,10 +911,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
                     {isDe
-                      ? 'Meine erste verlässliche Gewohnheit:'
+                      ? 'Routine'
                       : isLv
-                      ? 'Mans pirmais uzticamais ieradums:'
-                      : 'My first reliable habit:'}
+                      ? 'Rutīna'
+                      : 'Routine'}
                   </label>
                   <input
                     type="text"
@@ -810,42 +922,13 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                     onChange={(e) => setHabitTitleInput(e.target.value)}
                     className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                   />
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {(isDe
-                      ? [
-                          '10 Min. Morgenstille vor dem ersten Bildschirm',
-                          'Abends 60 Min. vor dem Schlafen das Handy weglegen',
-                          'Täglich 20 Minuten Bewegung an frischer Luft',
-                        ]
-                      : isLv
-                      ? [
-                          '10 min rīta klusuma pirms pirmā ekrāna',
-                          'Vakarā 60 min pirms miega nolikt telefonu',
-                          'Katru dienu 20 minūtes kustības svaigā gaisā',
-                        ]
-                      : [
-                          '10 min of morning stillness before the first screen',
-                          'Put the phone away 60 min before sleep',
-                          '20 minutes of movement outdoors each day',
-                        ]
-                    ).map((sug, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setHabitTitleInput(sug)}
-                        className="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-[#EAF0EB] text-stone-700 hover:text-[#2E4736] border border-stone-200 transition-colors cursor-pointer"
-                      >
-                        + {sug}
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )}
 
               {section === 'goals' && (
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Mein vorrangiger Leitstern:' : isLv ? 'Mana galvenā vadošā zvaigzne:' : 'My primary guiding star:'}
+                    {isDe ? 'Ziel' : isLv ? 'Mērķis' : 'Goal'}
                   </label>
                   <input
                     type="text"
@@ -853,13 +936,6 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                     onChange={(e) => setGoalTitleInput(e.target.value)}
                     className="w-full px-4 py-2.5 text-sm bg-white border border-[#DDD6C8] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#2E4736]/30 text-stone-900"
                   />
-                  <p className="text-[11px] text-stone-500">
-                    {isDe
-                      ? 'Tipp: Du kannst danach im Vision Board direkt mit der Handykamera ein Bild dafür aufnehmen!'
-                      : isLv
-                      ? 'Padoms: pēc tam vīzijas dēlī vari uzņemt bildi ar telefona kameru.'
-                      : 'Tip: You can take a live photo or upload an image for this goal in the Vision Board!'}
-                  </p>
                 </div>
               )}
 
@@ -867,10 +943,10 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-stone-700">
                     {isDe
-                      ? 'Wähle deinen primären Wurzelwert:'
+                      ? 'Wert'
                       : isLv
-                      ? 'Izvēlies savu galveno saknes vērtību:'
-                      : 'Select your primary root value:'}
+                      ? 'Vērtība'
+                      : 'Value'}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {(isDe
@@ -1020,5 +1096,6 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
         </div>
       </div>
     </div>
+    </RootedSheet>
   );
 };

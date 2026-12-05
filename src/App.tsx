@@ -780,6 +780,27 @@ export const App: React.FC = () => {
     setActiveTourSection(section);
   };
 
+  useEffect(() => {
+    if (
+      shouldShowLandingPage ||
+      state.hasCompletedOnboarding === false ||
+      isOnboardingOpen ||
+      activeTab !== 'today' ||
+      state.seenGuides?.today
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => handleOpenTour('today'), 500);
+    return () => clearTimeout(timer);
+  }, [
+    activeTab,
+    isOnboardingOpen,
+    shouldShowLandingPage,
+    state.hasCompletedOnboarding,
+    state.seenGuides?.today,
+  ]);
+
   const handleCloseTour = () => {
     if (activeTourSection) {
       const section = activeTourSection;
@@ -862,37 +883,6 @@ export const App: React.FC = () => {
       return next;
     });
   };
-
-  // Auto-Trigger per section on first visit (after main onboarding is complete)
-  // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
-  useEffect(() => {
-    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
-    const currentSection: TourSectionKey =
-      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
-        ? 'tree'
-        : (activeTab as TourSectionKey);
-
-    const isFirstSession = (state.activeDays?.length || 0) <= 1;
-    if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
-      return;
-    }
-
-    if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
-      if (!state.seenGuides?.[currentSection]) {
-        const timer = setTimeout(() => {
-          setActiveTourSection(currentSection);
-        }, 500);
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [
-    activeTab,
-    shouldShowLandingPage,
-    state.hasCompletedOnboarding,
-    isOnboardingOpen,
-    state.seenGuides,
-    state.activeDays,
-  ]);
 
   // --- Audiobook & Book Reader Handler ---
   useEffect(() => {
@@ -2211,7 +2201,6 @@ export const App: React.FC = () => {
             onUpdateResetSettings={handleUpdateResetSettings}
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
-            onOpenTour={(sec) => handleOpenTour(sec)}
             onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
@@ -2249,14 +2238,12 @@ export const App: React.FC = () => {
                 onDeleteVisionItem={handleDeleteVisionItem}
                 onSetDailyAnchor={handleSetDailyAnchor}
                 onReorderVisionItems={handleReorderVisionItems}
-                onOpenTour={() => handleOpenTour('goals')}
               />
             }
             onSaveIdentity={handleSaveIdentity}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
             onSaveShadowPattern={handleSaveShadowPattern}
             onDeleteShadowPattern={handleDeleteShadowPattern}
             onSaveShadowObservation={handleSaveShadowObservation}
@@ -2279,7 +2266,6 @@ export const App: React.FC = () => {
               onToggleHabitDate={handleToggleHabitForDate}
               onToggleHabitStep={handleToggleHabitStep}
               onToggleHabitMini={handleToggleHabitMini}
-              onOpenTour={() => handleOpenTour('habits')}
               onImportResetRoutines={handleImportResetRoutines}
             />
           </div>
@@ -2335,7 +2321,6 @@ export const App: React.FC = () => {
                   audioCurrentTime={audioCurrentTime}
                   isAudioPlaying={isAudioPlaying}
                   onSeekAudio={handleSeekAudio}
-                  onOpenTour={() => handleOpenTour('book')}
                   onBackToLernwelt={() => setLernweltDisplayMode('lernwelt')}
                   onOpenChapterLesson={handleOpenChapterLesson}
                   onOpenChapterLexikon={handleOpenChapterLexikon}
@@ -2376,7 +2361,7 @@ export const App: React.FC = () => {
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
-              onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
               onUpdateResetSettings={handleUpdateResetSettings}
