@@ -44,4 +44,18 @@ describe('rooted videos', () => {
     expect(await fetchRootedVideos()).toEqual([]);
     expect(from).not.toHaveBeenCalled();
   });
+
+  it('requests the specified columns in position order for a signed-in user', async () => {
+    const order = vi.fn().mockResolvedValue({ data: [], error: null });
+    const select = vi.fn().mockReturnValue({ order });
+    const from = vi.fn().mockReturnValue({ select });
+    vi.mocked(getSupabaseClient).mockReturnValue({
+      auth: { getSession: vi.fn().mockResolvedValue({ data: { session: { user: { id: 'test-user' } } }, error: null }) },
+      from,
+    } as unknown as ReturnType<typeof getSupabaseClient>);
+    expect(await fetchRootedVideos()).toEqual([]);
+    expect(from).toHaveBeenCalledWith('rooted_videos');
+    expect(select).toHaveBeenCalledWith('id,kind,slot,position,day,title,url');
+    expect(order).toHaveBeenCalledWith('position');
+  });
 });
