@@ -374,15 +374,15 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
       {/* Header Card */}
-      <div className="rooted-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rooted-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-serif font-bold text-[#1C261F]">
+          <h2 className="text-lg font-serif font-bold text-[var(--text-main)]">
             {t.habitsTitle}
           </h2>
-          <p className="text-xs text-[#556358] mt-1.5 max-w-xl leading-relaxed">
-            {t.habitsSubtitle}
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            {isEn ? 'Build your practice. Check-ins stay in Today.' : isLv ? 'Veido savu praksi. Atzīmes ir sadaļā Šodien.' : 'Gestalte deine Praxis. Tageshaken bleiben bei Heute.'}
           </p>
         </div>
 
@@ -533,7 +533,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             return (
               <div
                 key={habit.id}
-                className="rooted-card p-5 transition-all hover:border-[#2E4736]/40 space-y-4"
+                className="rooted-card p-3 sm:p-4 transition-all hover:border-[#2E4736]/40 space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   {/* Linke Seite: Titel, Beschreibung, Tags */}
@@ -1038,9 +1038,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
       {/* Modal zum Anlegen / Bearbeiten */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
-          <div className="rooted-card w-full max-w-lg p-0 overflow-hidden shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-[#DDD6C8]/60 bg-[#FAF7F2]">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={editingHabit ? (isEn ? 'Edit routine' : isLv ? 'Rediģēt rutīnu' : 'Routine bearbeiten') : (isEn ? 'Create routine' : isLv ? 'Izveidot rutīnu' : 'Routine anlegen')}
+            className="rooted-card min-h-full w-full overflow-y-auto p-0 shadow-xl sm:mx-auto sm:my-2 sm:h-[min(90vh,960px)] sm:min-h-0 sm:max-w-[1080px]"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
               <h3 className="font-serif font-bold text-base text-[#1C261F]">
                 {editingHabit
                   ? isEn ? 'Edit Entry' : isLv ? 'Rediģēt ierakstu' : 'Eintrag bearbeiten'
