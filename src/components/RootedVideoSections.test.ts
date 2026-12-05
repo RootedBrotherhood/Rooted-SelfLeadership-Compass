@@ -29,6 +29,18 @@ describe('practice video sections', () => {
     expect(renderToStaticMarkup(createElement(PracticeEntry, {}))).toBe('');
   });
 
+  it('shows only entries with playable videos', () => {
+    vi.mocked(useRootedVideos).mockReturnValue([
+      { ...row, slot: 'start', kind: 'start', day: null },
+      { ...row, id: 'evening', slot: 'evening-bodyscan', day: null },
+    ]);
+    expect(renderToStaticMarkup(createElement(StartHereList, {}))).toContain('Zusatz');
+    expect(renderToStaticMarkup(createElement(StartHereEntry, {}))).toContain('Start hier');
+    const practice = renderToStaticMarkup(createElement(PracticeEntry, {}));
+    expect(practice).toContain('Body-Scan');
+    expect(practice).not.toContain('Morgen-Stack');
+  });
+
   it('keeps the morning steps in order without empty video placeholders', () => {
     const markup = renderToStaticMarkup(createElement(PracticeSteps, { videos: [] }));
     expect(markup.indexOf('Meditation')).toBeLessThan(markup.indexOf('Bewegung'));

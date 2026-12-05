@@ -75,6 +75,9 @@ export function StartHereList({ settings }: { settings?: SupabaseSettings }) {
 export function StartHereEntry({ settings }: { settings?: SupabaseSettings }) {
   const videos = videosForSlot(useRootedVideos(settings), 'start').filter(isPlayable);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!videos.length) setOpen(false);
+  }, [videos.length]);
   if (!videos.length) return null;
   return (
     <>
@@ -91,6 +94,9 @@ export function PracticeEntry({ settings }: { settings?: SupabaseSettings }) {
   const [sheet, setSheet] = useState<'morning' | 'evening' | null>(null);
   const evening = videosForSlot(videos, 'evening-bodyscan');
   const morning = videosForSlot(videos, 'morning-meditation').length > 0 || videosForSlot(videos, 'morning-movement').length > 0;
+  useEffect(() => {
+    if ((sheet === 'morning' && !morning) || (sheet === 'evening' && !evening.length)) setSheet(null);
+  }, [sheet, morning, evening.length]);
   if (!morning && !evening.length) return null;
   return (
     <>
