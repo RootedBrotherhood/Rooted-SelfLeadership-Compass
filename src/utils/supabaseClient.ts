@@ -589,7 +589,7 @@ export async function deleteSupabaseUserAccount(
 export async function signInWithEmailLink(
   email: string,
   settings?: SupabaseSettings
-): Promise<{ success: boolean; message?: string }> {
+): Promise<{ success: boolean; message?: string; error?: unknown }> {
   const client = getSupabaseClient(settings);
   if (!client) {
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
@@ -604,11 +604,11 @@ export async function signInWithEmailLink(
       },
     });
     if (error) {
-      return { success: false, message: error.message };
+      return { success: false, message: error.message, error };
     }
     return { success: true };
   } catch (err: any) {
-    return { success: false, message: err.message || 'E-Mail-Link konnte nicht gesendet werden.' };
+    return { success: false, message: err.message || 'E-Mail-Link konnte nicht gesendet werden.', error: err };
   }
 }
 
@@ -647,7 +647,7 @@ export async function getSupabaseUser(settings?: SupabaseSettings): Promise<any 
 export async function signInWithGoogle(
   settings?: SupabaseSettings,
   redirectTo?: string
-): Promise<{ success: boolean; url?: string | null; message?: string }> {
+): Promise<{ success: boolean; url?: string | null; message?: string; error?: unknown }> {
   const client = getSupabaseClient(settings);
   if (!client) {
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
@@ -664,11 +664,11 @@ export async function signInWithGoogle(
     });
 
     if (error) {
-      return { success: false, message: error.message };
+      return { success: false, message: error.message, error };
     }
     return { success: true, url: data.url };
   } catch (err: any) {
-    return { success: false, message: err?.message || 'Google SSO fehlgeschlagen.' };
+    return { success: false, message: err?.message || 'Google SSO fehlgeschlagen.', error: err };
   }
 }
 

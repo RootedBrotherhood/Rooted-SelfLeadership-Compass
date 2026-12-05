@@ -191,6 +191,11 @@ export const translations = {
     storageRetry: 'Try saving again',
     switchAccountConfirm: 'Merge this device’s existing data with the new account? It may then be uploaded to that account.',
     saved: 'Saved',
+    authErrInvalidCredentials: 'Email or password is incorrect.',
+    authErrEmailNotConfirmed: 'Email not confirmed yet. Please check your inbox and spam folder.',
+    authErrRateLimit: 'Too many attempts. Please wait a few minutes.',
+    authErrWeakPassword: 'Password is too weak. Use at least 6 characters.',
+    authErrGeneric: 'Something went wrong. Please try again.',
   },
   de: {
     appTitle: 'Rooted',
@@ -382,6 +387,11 @@ export const translations = {
     storageRetry: 'Speichern erneut versuchen',
     switchAccountConfirm: 'Die vorhandenen Daten dieses Geräts mit dem neuen Konto zusammenführen? Sie können anschließend in dieses Konto hochgeladen werden.',
     saved: 'Gespeichert',
+    authErrInvalidCredentials: 'E-Mail oder Passwort stimmt nicht.',
+    authErrEmailNotConfirmed: 'E-Mail noch nicht bestätigt. Bitte prüfe Posteingang und Spam-Ordner.',
+    authErrRateLimit: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
+    authErrWeakPassword: 'Passwort zu schwach. Nutze mindestens 6 Zeichen.',
+    authErrGeneric: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
   },
   lv: {
     appTitle: 'Rooted',
@@ -573,6 +583,11 @@ export const translations = {
     storageRetry: 'Mēģināt saglabāt vēlreiz',
     switchAccountConfirm: 'Apvienot šīs ierīces datus ar jauno kontu? Pēc tam tie var tikt augšupielādēti šajā kontā.',
     saved: 'Saglabāts',
+    authErrInvalidCredentials: 'E-pasts vai parole nav pareiza.',
+    authErrEmailNotConfirmed: 'E-pasts vēl nav apstiprināts. Pārbaudi iesūtni un surogātpastu.',
+    authErrRateLimit: 'Pārāk daudz mēģinājumu. Lūdzu, uzgaidi dažas minūtes.',
+    authErrWeakPassword: 'Parole ir pārāk vāja. Izmanto vismaz 6 zīmes.',
+    authErrGeneric: 'Kaut kas nogāja greizi. Lūdzu, mēģini vēlreiz.',
   },
 };
 
