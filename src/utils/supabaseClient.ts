@@ -154,21 +154,22 @@ export async function testSupabaseConnection(
  * damit diese niemals in `rooted_sync.state_data` gespeichert werden (#38).
  */
 export function stripSecretsForCloudSync(state: RootedState): RootedState {
+  const aiSettings = { ...(state.aiSettings || { provider: 'openrouter' }) };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+  delete aiSettings.consentGivenProvider;
   const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
   return {
     ...state,
-    aiSettings: {
-      ...(state.aiSettings || { provider: 'openrouter' }),
-      apiKey: '',
-      whisperApiKey: '',
-    },
+    aiSettings,
+    aiConsent: undefined,
     supabaseSettings,
   };
 }
 
 /**
- * Bewahrt beim Herunterladen eines Cloud-Standes die lokalen API-Schlüssel
- * (`apiKey`, `whisperApiKey`, `consentGivenProvider`) auf diesem Gerät (#38).
+ * Bewahrt beim Herunterladen eines Cloud-Standes lokale API-Schlüssel und
+ * Anbietereinwilligungen auf diesem Gerät (#35, #38).
  */
 export function mergeDownloadedStatePreservingLocalSecrets(
   remoteState: RootedState,
@@ -288,16 +289,19 @@ export function mergeDownloadedStatePreservingLocalSecrets(
   const timestamps = [localState.lastModifiedAt, remoteState.lastModifiedAt]
     .filter((timestamp): timestamp is string => Boolean(timestamp))
     .sort((a, b) => Date.parse(b) - Date.parse(a));
+  const aiSettings = { ...merged.aiSettings };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+  delete aiSettings.consentGivenProvider;
+  if (localState.aiSettings?.apiKey) aiSettings.apiKey = localState.aiSettings.apiKey;
+  if (localState.aiSettings?.whisperApiKey) aiSettings.whisperApiKey = localState.aiSettings.whisperApiKey;
+  if (localState.aiSettings?.consentGivenProvider) aiSettings.consentGivenProvider = localState.aiSettings.consentGivenProvider;
 
   return {
     ...merged,
     version: 1,
-    aiSettings: {
-      ...merged.aiSettings,
-      apiKey: localState.aiSettings?.apiKey || '',
-      whisperApiKey: localState.aiSettings?.whisperApiKey || '',
-      consentGivenProvider: localState.aiSettings?.consentGivenProvider,
-    },
+    aiSettings,
+    aiConsent: localState.aiConsent,
     supabaseSettings: localState.supabaseSettings,
     fieldModifiedAt: { ...remoteState.fieldModifiedAt, ...localState.fieldModifiedAt, ...fieldTimes },
     lastModifiedAt: timestamps[0] || merged.lastModifiedAt,

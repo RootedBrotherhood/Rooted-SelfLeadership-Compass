@@ -101,9 +101,31 @@ describe('guarded cloud upload', () => {
     local.supabaseSettings!.anonKey = 'test-anon-key';
     expect((await uploadStateToSupabase(local)).success).toBe(true);
     const cloud = (db.row as { state_data: RootedState } | null)?.state_data;
-    expect(cloud?.aiSettings.apiKey).toBe('');
-    expect(cloud?.aiSettings.whisperApiKey).toBe('');
+    expect(cloud?.aiSettings).not.toHaveProperty('apiKey');
+    expect(cloud?.aiSettings).not.toHaveProperty('whisperApiKey');
     expect(cloud?.supabaseSettings?.anonKey).toBeUndefined();
+  });
+
+  it('removes legacy cloud secrets and consent without restoring revoked consent', async () => {
+    const local = state('Lokal', '2026-05-04T00:00:00Z');
+    const remote = state('Server', '2026-05-03T00:00:00Z');
+    remote.aiSettings = {
+      provider: 'openrouter',
+      apiKey: 'old-key',
+      whisperApiKey: 'old-whisper-key',
+      consentGivenProvider: 'openrouter',
+    };
+    remote.aiConsent = { provider: 'openrouter', consentedAt: '2026-05-03T00:00:00Z' };
+    remote.supabaseSettings!.anonKey = 'old-anon-key';
+    db.row = { state_data: remote, updated_at: '2026-05-03T00:00:00Z' };
+
+    expect((await uploadStateToSupabase(local)).success).toBe(true);
+    const cloud = db.row?.state_data as RootedState;
+    expect(cloud.aiSettings).not.toHaveProperty('apiKey');
+    expect(cloud.aiSettings).not.toHaveProperty('whisperApiKey');
+    expect(cloud.aiSettings.consentGivenProvider).toBeUndefined();
+    expect(cloud.aiConsent).toBeUndefined();
+    expect(cloud.supabaseSettings?.anonKey).toBeUndefined();
   });
 
   it('keeps a remotely deleted entry without removing other data', async () => {
