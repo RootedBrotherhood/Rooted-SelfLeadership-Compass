@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DayPracticeVideos, PracticeSteps } from './RootedVideoSections';
+import { DayPracticeVideos, PracticeEntry, PracticeSteps, StartHereEntry, StartHereList } from './RootedVideoSections';
+import { useRootedVideos } from '../utils/rootedVideos';
 import type { RootedVideo } from '../utils/rootedVideos';
+
+vi.mock('../utils/rootedVideos', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../utils/rootedVideos')>(),
+  useRootedVideos: vi.fn(),
+}));
 
 const row: RootedVideo = {
   id: 'day-4-vipassana',
@@ -11,10 +17,18 @@ const row: RootedVideo = {
   position: 0,
   day: 4,
   title: 'Zusatz',
-  url: '',
+  url: 'https://example.test/placeholder',
 };
 
 describe('practice video sections', () => {
+  beforeEach(() => vi.mocked(useRootedVideos).mockReturnValue([]));
+
+  it('hides empty catalogue entries', () => {
+    expect(renderToStaticMarkup(createElement(StartHereList, {}))).toBe('');
+    expect(renderToStaticMarkup(createElement(StartHereEntry, {}))).toBe('');
+    expect(renderToStaticMarkup(createElement(PracticeEntry, {}))).toBe('');
+  });
+
   it('keeps the morning steps in order without empty video placeholders', () => {
     const markup = renderToStaticMarkup(createElement(PracticeSteps, { videos: [] }));
     expect(markup.indexOf('Meditation')).toBeLessThan(markup.indexOf('Bewegung'));
@@ -27,4 +41,22 @@ describe('practice video sections', () => {
     expect(renderToStaticMarkup(createElement(DayPracticeVideos, { videos: [row], day: 8 }))).toBe('');
     expect(renderToStaticMarkup(createElement(DayPracticeVideos, { videos: [row], day: 4 }))).toContain('Zusatz');
   });
+
+  it('uses the shared embed for a valid YouTube ID and video for other https sources', () => {
+    const youtube = { ...row, url: 'https://youtu.be/AAAAAAAAAAA' };
+    const embed = renderToStaticMarkup(createElement(DayPracticeVideos, { videos: [youtube], day: 4 }));
+    expect(embed).toContain('<iframe');
+    expect(embed).toContain('AAAAAAAAAAA');
+    expect(embed).not.toContain('<video');
+    const direct = renderToStaticMarkup(createElement(DayPracticeVideos, { videos: [row], day: 4 }));
+    expect(direct).toContain('<video');
+    expect(direct).not.toContain('<iframe');
+  });
+
+  it.each(['', 'not a url', 'http://example.test/placeholder', 'https://youtu.be/short'])(
+    'does not render a section for invalid URL %s',
+    (url) => {
+      expect(renderToStaticMarkup(createElement(DayPracticeVideos, { videos: [{ ...row, url }], day: 4 }))).toBe('');
+    }
+  );
 });

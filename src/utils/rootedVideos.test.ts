@@ -58,4 +58,16 @@ describe('rooted videos', () => {
     expect(select).toHaveBeenCalledWith('id,kind,slot,position,day,title,url');
     expect(order).toHaveBeenCalledWith('position');
   });
+
+  it('quietly returns nothing when the table is missing', async () => {
+    const order = vi.fn().mockResolvedValue({ data: null, error: { code: '42P01' } });
+    vi.mocked(getSupabaseClient).mockReturnValue({
+      auth: { getSession: vi.fn().mockResolvedValue({ data: { session: { user: { id: 'test-user' } } }, error: null }) },
+      from: vi.fn().mockReturnValue({ select: vi.fn().mockReturnValue({ order }) }),
+    } as unknown as ReturnType<typeof getSupabaseClient>);
+    const consoleError = vi.spyOn(console, 'error');
+    expect(await fetchRootedVideos()).toEqual([]);
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
 });

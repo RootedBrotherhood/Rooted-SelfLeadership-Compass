@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
-const ID = 'dQw4w9WgXcQ';
+const ID = 'AAAAAAAAAAA';
 
 describe('extractYouTubeId', () => {
   it.each([
