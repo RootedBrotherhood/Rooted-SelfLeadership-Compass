@@ -24,7 +24,7 @@ flowchart TD
     end
 
     subgraph State_Sync ["State & Persistence Layer"]
-        LocalStore[("Local Storage (Offline-First Guest Mode)")]
+        LocalStore[("Local Storage (Device Copy)")]
         SupabaseSync["Supabase Client (RLS Enforced)"]
         CloudDB[("PostgreSQL (public.rooted_sync)")]
     end
@@ -68,11 +68,11 @@ flowchart TD
   - Interaktive Präsentation der Baummetapher vor der Zieldefinition.
 
 ### 2.3. Datenhaltung, Authentifizierung & Schnittstellen
-- **Anmeldung:** Google oder E-Mail-Link. Danach Sync mit Supabase (EU, Frankfurt). Kein Gastweg. Die Checkbox „Schick mir Updates per Mail“ ist standardmäßig aus und wird nie aus der Login-E-Mail abgeleitet.
+- **Anmeldung:** Google oder E-Mail-Link. Danach Sync mit Supabase (EU, Frankfurt). Die Checkbox „Schick mir Updates per Mail“ ist standardmäßig aus und wird nie aus der Login-E-Mail abgeleitet.
 - **Supabase Cloud Sync:**
-  - Synchronisation über `public.rooted_sync` via Upsert auf `user_id`.
-  - Row Level Security (RLS) mit `auth.uid() = user_id`.
-  - Berechtigungen: `GRANT ALL ON TABLE public.rooted_sync TO authenticated, anon, service_role;` delegiert Autorisierung an RLS.
+  - Synchronisation über `public.rooted_sync` via Upsert auf `id = 'user_' || auth.uid()`.
+  - Row Level Security (RLS) begrenzt Lese- und Schreibzugriffe auf die eigene Konto-Zeile.
+  - Anonyme Rollen erhalten keinen Tabellenzugriff; lokale API-Schlüssel werden vor dem Upload entfernt.
 - **Automatisierte Auth-Prüfung:** Eigenes Prüfskript [`scripts/test-auth-flow.js`](../scripts/test-auth-flow.js) zur schnellen Verifikation von SignUp, SignIn und RLS.
 - **Kalender-Integration:** Ausschließlich passive Google Intent-URLs (`calendar.google.com/calendar/render?action=TEMPLATE`). Keine Hintergrund-Schreibrechte, keine OAuth-Scope-Gefahr.
 - **Community:** Feste Verlinkung zur Brotherhood Skool-Community (`https://www.skool.com/rooted-brotherhood-9664/about`).
@@ -107,7 +107,7 @@ sequenceDiagram
     User->>App: Bestätigt Eigenverantwortung & Plan
     App->>Local: Speichert Reset-Habits (append-only)
     opt Wenn eingeloggt
-        App->>Supa: Upsert to rooted_sync (Encrypted payload)
+        App->>Supa: Upsert state over HTTPS
     end
 ```
 
@@ -118,11 +118,11 @@ sequenceDiagram
 Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen folgende 4 Test-Blöcke (Smoke- & Edge-Case-Tests) auf der Live-URL durchgeführt werden:
 
 ### Test-Block 1: Anmeldung und Stand auf dem Server
-- [ ] **Szenario 1.1: Frischer Gast-Besuch**
+- [ ] **Szenario 1.1: Erste Anmeldung**
   - App in Inkognito-Fenster aufrufen.
-  - Onboarding durchlaufen (Englisch prüfen).
+  - Mit E-Mail-Link oder Google anmelden.
   - 2 Habits auf der Heute-Seite abhaken.
-  - Browser schließen und neu öffnen -> Prüfen, ob Haken erhalten bleiben.
+  - Browser schließen und neu öffnen -> Prüfen, ob der Stand wiederhergestellt wird.
 - [ ] **Szenario 1.2: JSON-Backup & Restore**
   - In die Einstellungen navigieren -> *Export Data* klicken.
   - Prüfen, ob die heruntergeladene JSON-Datei alle Werte, Habits und Check-ins enthält.
