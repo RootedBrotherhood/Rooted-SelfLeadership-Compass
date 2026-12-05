@@ -13,7 +13,6 @@ import {
   Repeat,
   Check,
   CalendarPlus,
-  Compass,
 } from 'lucide-react';
 
 interface GoalsViewProps {
@@ -183,7 +182,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Kopfbereich mit ruhiger Ausrichtung & Werten */}
-      <div className="rooted-card p-5 space-y-4">
+      <div className="rooted-card p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -209,35 +208,6 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
           </button>
         </div>
 
-        {/* Ruhiges Progress-Framing & verknüpfte Kernwerte */}
-        <div className="pt-3 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#556358]">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
-            <span>
-              {isEn
-                ? 'Rhythm over perfection · Not logged = Pause, never failure'
-                : isLv
-                ? 'Ritms pār pilnību · Nav atzīmēts = Pauze, nevis neveiksme'
-                : 'Rhythmus vor Perfektion · Nicht erfasst = Pause, kein Fehlschlag'}
-            </span>
-          </span>
-
-          {identityValues.length > 0 && (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase tracking-wider font-bold text-[#8E644D]">
-                {isEn ? 'Values:' : isLv ? 'Vērtības:' : 'Werte:'}
-              </span>
-              {identityValues.slice(0, 4).map((val) => (
-                <span
-                  key={val}
-                  className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EAF0EB] text-[#203626] border border-[#BFD4C3]/60"
-                >
-                  {val}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Goals List */}
@@ -245,10 +215,10 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
         <div className="rooted-card border-dashed p-10 text-center">
           <Target className="w-8 h-8 text-[#7C8B80] mx-auto mb-2 opacity-60" />
           <h3 className="text-sm font-bold text-[#1C261F] mb-1 font-serif">
-            {t.noGoalsTitle}
+            {isEn ? 'No goals yet' : isLv ? 'Vēl nav mērķu' : 'Noch keine Ziele'}
           </h3>
           <p className="text-xs text-[#556358] max-w-md mx-auto mb-4">
-            {t.noGoalsSubtitle}
+            {isEn ? 'Choose a direction and one next step.' : isLv ? 'Izvēlies virzienu un nākamo soli.' : 'Wähle eine Richtung und den nächsten Schritt.'}
           </p>
           <button
             type="button"
