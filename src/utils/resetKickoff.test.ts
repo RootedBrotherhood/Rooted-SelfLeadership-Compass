@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { commitment, habit } from '../test/fixtures';
 import {
+  canStartReset,
   getResetChallengeHabits,
   getResetCommitments,
   getResetHabitsForLevel,
@@ -10,6 +11,15 @@ import {
 import { getSelectedResetChallengeIds } from './resetGame';
 
 describe('reset kickoff', () => {
+  it('requires the core promise and safety acknowledgement before starting', () => {
+    const accepted = getResetCommitments('de');
+    expect(canStartReset(3, true, [])).toBe(false);
+    expect(canStartReset(3, false, accepted)).toBe(false);
+    expect(canStartReset(2, true, accepted)).toBe(false);
+    expect(canStartReset(3, true, [commitment({ id: 'other' })])).toBe(false);
+    expect(canStartReset(3, true, accepted)).toBe(true);
+    expect(mergeResetHabitsAndCommitments([], [], [], accepted).commitments[0].id).toBe('reset-commitment-core');
+  });
   it('adds missing reset routines without replacing an existing habit or its history', () => {
     const existing = habit({
       id: 'my-walk',

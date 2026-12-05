@@ -140,6 +140,9 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
 
 export const RESET_GOAL_ID = 'reset-goal-10day';
 
+export const canStartReset = (step: number, acknowledgedSafety: boolean, acceptedCommitments: Commitment[]): boolean =>
+  step === 3 && acknowledgedSafety && acceptedCommitments.some((commitment) => commitment.id === 'reset-commitment-core');
+
 const RESET_SKILL_MAP: Record<string, string> = {
   'reset-habit-stillness': 'skill-grounding',
   'reset-habit-reflection': 'skill-evening',
@@ -256,10 +259,10 @@ export const getResetDefaultGoal = (language: Language): import('../types').Goal
   return {
     id: RESET_GOAL_ID,
     title: isDe
-      ? '10-Tage-Reset: Reizreduktion, Stille & innere Klarheit'
+      ? 'Zwei-Wochen-Reset: Reizreduktion, Stille & innere Klarheit'
       : isLv
-      ? '10 dienu Reset: Stimulu mazināšana, klusums un skaidrība'
-      : '10-Day Reset: Stimulus Reduction, Stillness & Inner Clarity',
+      ? 'Divu nedēļu Reset: Stimulu mazināšana, klusums un skaidrība'
+      : 'Two-Week Reset: Stimulus Reduction, Stillness & Inner Clarity',
     whyItMatters: isDe
       ? 'Gemeinsames Minimum über 10 aktive Tage (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, täglicher WhatsApp-Check-in & schlanke Stimulationsgrenze), um meinen inneren Kompass klar wahrzunehmen.'
       : isLv
@@ -290,10 +293,10 @@ export const getResetCommitments = (language: Language): Commitment[] => {
     {
       id: 'reset-commitment-core',
       title: isDe
-        ? '10-Tage Reset: Gemeinsames Minimum & Selbstführung'
+        ? 'Zwei-Wochen-Reset: Gemeinsames Minimum & Selbstführung'
         : isLv
-        ? '10 dienu resets: Kopīgais minimums & pašvadība'
-        : '10-Day Reset: Shared Minimum & Self-Leadership',
+        ? 'Divu nedēļu Reset: Kopīgais minimums & pašvadība'
+        : 'Two-Week Reset: Shared Minimum & Self-Leadership',
       description: isDe
         ? 'Verpflichtung für die 10 aktiven Reset-Tage: 2× 15 Min Meditation/Stille, Morning Pages, kurzer Abend-Rückblick (3 Fragen), täglicher Check-in in der WhatsApp-Gruppe und die gemeinsame Stimulationsgrenze.'
         : isLv
