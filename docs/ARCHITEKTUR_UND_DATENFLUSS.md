@@ -8,7 +8,7 @@
 
 Rooted ist bewusst als **Local-First Single Page Application (SPA)** konzipiert. Die Leitprinzipien:
 
-1. **Wo der Stand liegt:** Ohne Anmeldung bleibt der App-Stand im Browser (`localStorage`). Nach der Anmeldung mit Google oder E-Mail wird dieser Stand auf einen Supabase-Server in der EU (Region Frankfurt, `eu-central-1`) synchronisiert, damit er auf anderen Geräten da ist. Gespeichert werden Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision und Identität, der Reset und Notizen. Persönliche API-Schlüssel (für KI, Whisper oder TTS) bleiben ausschließlich lokal auf dem jeweiligen Gerät und werden vor dem Cloud-Sync herausgefiltert. Die App enthält kein Analyse- oder Werbe-Tracking. Der Transport läuft über HTTPS.
+1. **Wo der Stand liegt:** Die Anmeldung läuft mit Google oder mit einem Link per E-Mail. Danach wird der App-Stand mit Supabase in der EU (Region Frankfurt) synchronisiert, damit er auf anderen Geräten da ist. Synchronisiert werden Gewohnheiten, Ziele, Check-ins, Reflexionen, Zusagen, Vision und Identität, der Reset und Notizen. KI- und Whisper-Schlüssel bleiben auf dem Gerät und werden vor dem Upload entfernt. „Schick mir Updates per Mail“ ist eine eigene Checkbox, standardmäßig nicht angehakt, getrennt gespeichert und nie aus der Login-E-Mail abgeleitet. KI-Impuls und Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen. Die App enthält kein Analyse- oder Werbe-Tracking. Die Zeilen werden in der App nicht zusätzlich verschlüsselt; der Transport läuft über HTTPS.
 2. **Offline:** Der gespeicherte Stand (Minimal-Modus, Aufgaben, Tagesfokus, Reflexion, JSON-Backup) bleibt ohne Internet nutzbar. Hörbuch-Dateien und die Synchronisation brauchen eine Verbindung.
 3. **Multi-Device nach der Anmeldung (Supabase):** Mit einem Konto wird der Stand nach Supabase PostgreSQL übertragen (`public.rooted_sync`). Das SQL-Skript (`supabase/schema.sql`) erzwingt Row-Level Security (`auth.uid() = user_id`) und bietet eine RPC-Funktion (`public.delete_own_user`), mit der Nutzer in den Einstellungen sowohl ihre Cloud-Daten als auch ihr Konto selbstständig löschen können.
 4. **Zero-OAuth Kalender-Pushen:** Direkte mobile Push-Erinnerungen auf iPhone & Android ohne bürokratische Google Cloud OAuth-Verifizierung.
@@ -62,21 +62,31 @@ Um den Stand zwischen MacBook, Desktop und Smartphone nahtlos synchron zu halten
 - **Schema:**
   ```sql
   create table if not exists public.rooted_sync (
-    user_id uuid primary key references auth.users(id) on delete cascade,
-    state jsonb not null,
+    id text primary key,
+    state_data jsonb not null,
     updated_at timestamptz not null default now()
   );
 
   alter table public.rooted_sync enable row level security;
 
-  create policy "Users can manage their own rooted state"
+  create policy "rooted_sync_authenticated_select"
     on public.rooted_sync
-    for all
-    using (auth.uid() = user_id)
-    with check (auth.uid() = user_id);
+    for select to authenticated
+    using (id = 'user_' || (select auth.uid())::text);
+
+  create policy "rooted_sync_authenticated_insert"
+    on public.rooted_sync
+    for insert to authenticated
+    with check (id = 'user_' || (select auth.uid())::text);
+
+  create policy "rooted_sync_authenticated_update"
+    on public.rooted_sync
+    for update to authenticated
+    using (id = 'user_' || (select auth.uid())::text)
+    with check (id = 'user_' || (select auth.uid())::text);
   ```
 - **Sync-Strategie (wie im Code):**
-  1. **Nach der Anmeldung:** Liegt für das Konto schon ein Stand auf dem Server, ersetzt er den Stand auf dem Gerät. Sonst wird der Stand des Geräts hochgeladen. Es gibt keinen stillen Zeitvergleich, der den neueren Stand auswählt.
+  1. **Nach der Anmeldung:** Lokale und vorhandene Cloud-Einträge werden zusammengeführt. Kein Stand wird pauschal durch den anderen ersetzt.
   2. **Danach:** Solange die Synchronisation an ist, wird der Stand etwa 2,5 Sekunden nach einer Änderung nach Supabase geschrieben (`rooted_sync`, Upsert).
   3. **Ohne Netz:** Der Stand auf dem Gerät bleibt. Ein fehlgeschlagener Upload wird nicht in eine Warteschlange gelegt; die nächste Änderung versucht es erneut, solange die Synchronisation an ist.
 
@@ -112,10 +122,11 @@ Rooted nutzt zwei elegante, barrierefreie Wege:
 - **Ton & Haltung:** Ruhig, geerdet, würdevoll und niemals beschämend. Fokus auf den nächsten machbaren Schritt; jeder Impuls ist über „Warum dieser Impuls?“ erklärbar und per 1-Klick („Passt nicht“) verwerfbar.
 
 ### 4.2 Whisper Speech-to-Text (`whisper.ts`)
-- Erlaubt das freihändige Diktieren von nächsten Schritten oder Reflexionen (Standard-Fallback ohne Key: Browser Web Speech API).
+- Erlaubt das freihändige Diktieren von nächsten Schritten oder Reflexionen.
 - Verwendet `MediaRecorder` im Browser (WebM/WAV) und sendet das Audio nach aktiver Einwilligung an den OpenAI Whisper oder Groq Whisper Endpoint.
-- **Lokale Schlüssel-Isolierung:** KI-, Whisper-, OpenAI-TTS- und ElevenLabs-Schlüssel bleiben ausschließlich im lokalen Browser (`localStorage`) auf dem Gerät und werden **nicht** nach Supabase synchronisiert.
-- Fertige Hörbuch-Kapitel werden als statische `.mp3`-Dateien aus dem öffentlichen Supabase-Storage (`Audiobook` Bucket) geladen. Das sind die Buchkapitel, nicht die Einträge der Nutzer.
+- KI- und Whisper-Schlüssel liegen lokal im App-Stand (`aiSettings`). Vor der Synchronisation werden sie entfernt. Der KI-Impuls und der Coach gehen an OpenRouter oder OpenAI, Whisper an Groq oder OpenAI. Ohne Schlüssel bleibt der Impuls auf dem Gerät; die Spracheingabe kann die Web Speech API des Browsers nutzen.
+- Schlüssel für OpenAI-TTS und ElevenLabs liegen in eigenen `localStorage`-Einträgen und gehören nicht zum synchronisierten Stand. Zum Vorlesen werden sie an den jeweiligen Anbieter gesendet.
+- Fertige Hörbuch-Kapitel werden als Dateien aus dem Supabase-Storage geladen. Das sind die Kapitel, nicht die Einträge der Nutzer.
 
 ---
 
