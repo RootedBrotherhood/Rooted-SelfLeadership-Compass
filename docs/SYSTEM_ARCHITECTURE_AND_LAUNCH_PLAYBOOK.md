@@ -73,7 +73,6 @@ flowchart TD
   - Synchronisation über `public.rooted_sync` via Upsert auf `user_id`.
   - Row Level Security (RLS) mit `auth.uid() = user_id`.
   - Berechtigungen: `GRANT ALL ON TABLE public.rooted_sync TO authenticated, anon, service_role;` delegiert Autorisierung an RLS.
-- **Automatisierte Auth-Prüfung:** Eigenes Prüfskript [`scripts/test-auth-flow.js`](../scripts/test-auth-flow.js) zur schnellen Verifikation von SignUp, SignIn und RLS.
 - **Kalender-Integration:** Ausschließlich passive Google Intent-URLs (`calendar.google.com/calendar/render?action=TEMPLATE`). Keine Hintergrund-Schreibrechte, keine OAuth-Scope-Gefahr.
 - **Community:** Feste Verlinkung zur Brotherhood Skool-Community (`https://www.skool.com/rooted-brotherhood-9664/about`).
 
@@ -152,9 +151,6 @@ Vor dem offiziellen Rollout an die ersten Teilnehmer der Brotherhood müssen fol
   - Mit Account A Daten anlegen.
   - Abmelden und mit Account B anmelden.
   - Sicherstellen, dass Account B **keine** Daten von Account A sieht.
-- [ ] **Szenario 3.3: Automatisierter Test-Lauf**
-  - Ausführen von `node scripts/test-auth-flow.js` zur schnellen Konsistenzprüfung.
-
 ### Test-Block 4: Mobile & PWA Experience (iOS Safari / Android Chrome) & iPhone-PWA-Walkthrough
 
 #### iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte — Kopiervorlage für Tester)
