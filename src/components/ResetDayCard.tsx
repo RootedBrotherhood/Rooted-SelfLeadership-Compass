@@ -21,18 +21,21 @@ import {
   RotateCcw,
   Compass,
   Flame,
+  AlertTriangle,
   Layers,
   FileText,
   Target,
   BookmarkCheck,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
+import { RootedSheet } from './RootedSheet';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
 import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
 import { useRootedVideos } from '../utils/rootedVideos';
 import { DayPracticeVideos } from './RootedVideoSections';
+import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
 interface ResetDayCardProps {
   resetSettings: ResetSettings;
@@ -46,6 +49,7 @@ interface ResetDayCardProps {
   onOpenGuidelines?: () => void;
   onOpenTour?: () => void;
   supabaseSettings?: SupabaseSettings;
+  onOpenResetVideo?: (day: number) => void;
 }
 
 export const ResetDayCard: React.FC<ResetDayCardProps> = ({
@@ -60,6 +64,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenGuidelines,
   onOpenTour,
   supabaseSettings,
+  onOpenResetVideo,
 }) => {
   const isDe = language === 'de';
   const isLv = language === 'lv';
@@ -96,6 +101,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   ]);
 
   const officialSkoolUrl = resetSettings.skoolCommunityUrl;
+  const [showSkoolModal, setShowSkoolModal] = useState(false);
   const [isSettingSkoolUrl, setIsSettingSkoolUrl] = useState(false);
   const [tempSkoolUrl, setTempSkoolUrl] = useState(officialSkoolUrl || '');
 
@@ -255,19 +261,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={() => {
-                  hapticSelection();
-                  onOpenTour();
-                }}
-                className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-[11px] font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
-              >
-                <Compass className="w-3.5 h-3.5 text-emerald-200" />
-                <span>{isDe ? 'Vorbereitung & Reset-Tour öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -344,18 +337,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
           {/* Action Tools & Collapse */}
           <div className="flex items-center gap-1.5">
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={onOpenTour}
-                className="text-[11px] font-medium text-[#2E4736] hover:text-[#1C261F] bg-[#EAF0EB] hover:bg-[#D7E4D9] border border-[#BFD4C3]/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
-                title={isDe ? 'Reset-Tour & Einführung öffnen' : isLv ? 'Atvērt Reset tūri' : 'Open Reset Tour'}
-              >
-                <Compass className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-                <span className="hidden sm:inline">{isDe ? 'Reset-Tour' : 'Tour'}</span>
-              </button>
-            )}
-
             {onOpenGuidelines && (
               <button
                 type="button"
@@ -377,6 +358,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               >
                 <Compass className="w-3.5 h-3.5 text-stone-500 shrink-0" />
                 <span className="hidden md:inline">{isDe ? 'Workflow' : 'Flow'}</span>
+              </button>
+            )}
+
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                title={isDe ? 'Reset-Einführung öffnen' : isLv ? 'Atvērt Reset ievadu' : 'Open Reset introduction'}
+              >
+                <Compass className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                <span className="hidden md:inline">{isDe ? 'Einführung' : isLv ? 'Ievads' : 'Intro'}</span>
               </button>
             )}
 
@@ -966,10 +959,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
               <p className="text-xs text-[#556358] leading-relaxed">
                 {isDe
-                  ? 'Der Brief an dein zukünftiges Ich wird hier nicht gespeichert. Er bleibt bei dir. Für den Kreis wählst du einen Satz. Dieser Satz gehört zum App-Stand: ohne Anmeldung auf diesem Gerät, mit Konto auf dem Supabase-Server.'
+                  ? 'Der Brief an dein zukünftiges Ich wird hier nicht gespeichert. Er bleibt bei dir. Für den Kreis wählst du einen Satz. Dieser Satz gehört zum Stand und wird nach der Anmeldung mit Google oder einem E-Mail-Link mit Supabase in der EU (Frankfurt) synchronisiert.'
                   : isLv
-                  ? 'Vēstule tavam nākotnes es šeit netiek saglabāta. Tā paliek pie tevis. Lokam tu izvēlies vienu teikumu. Šis teikums ir daļa no lietotnes stāvokļa: bez konta šajā ierīcē, ar kontu Supabase serverī.'
-                  : 'The letter to your future self is not saved here. It stays with you. For the circle you choose one sentence. That sentence is part of the app state: on this device until you sign in, then on the Supabase server.'}
+                  ? 'Vēstule tavam nākotnes es šeit netiek saglabāta. Tā paliek pie tevis. Lokam tu izvēlies vienu teikumu. Šis teikums ir daļa no stāvokļa un pēc pieteikšanās ar Google vai e-pasta saiti tiek sinhronizēts ar Supabase ES (Frankfurte).'
+                  : 'The letter to your future self is not saved here. It stays with you. For the circle you choose one sentence. That sentence is part of the state and, after you sign in with Google or an email link, syncs with Supabase in the EU (Frankfurt).'}
               </p>
 
               <div className="space-y-2">
@@ -998,10 +991,27 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
           {currentDayNum >= 1 && currentDayNum <= 10 && (
             <section className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
-              <h3 className="text-sm font-semibold text-[var(--text-main)]">
-                {video?.title || (isDe ? `Video · Tag ${currentDayNum}` : isLv ? `Video · ${currentDayNum}. diena` : `Video · Day ${currentDayNum}`)}
-              </h3>
-              {video ? (
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[var(--text-main)]">
+                  {video?.title || (isDe ? `Video · Tag ${currentDayNum}` : isLv ? `Video · ${currentDayNum}. diena` : `Video · Day ${currentDayNum}`)}
+                </h3>
+                {onOpenResetVideo && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenResetVideo(currentDayNum)}
+                    className="text-xs font-medium text-[var(--accent)] hover:underline"
+                  >
+                    {isDe ? 'In der Lernwelt öffnen' : isLv ? 'Atvērt mācību pasaulē' : 'Open in Learning World'}
+                  </button>
+                )}
+              </div>
+              {video && isYouTubeUrl(video.url) && extractYouTubeId(video.url) ? (
+                <YouTubeEmbed
+                  key={video.url}
+                  url={video.url}
+                  title={video.title || `Video · ${currentDayNum}`}
+                />
+              ) : video && !isYouTubeUrl(video.url) ? (
                 <video
                   key={video.url}
                   controls
@@ -1041,7 +1051,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               {officialSkoolUrl ? (
                 <button
                   type="button"
-                  onClick={() => window.open(officialSkoolUrl, '_blank', 'noopener,noreferrer')}
+                  onClick={() => setShowSkoolModal(true)}
                   className="px-3 py-1.5 rounded-xl bg-white border border-[#DDD6C8] hover:border-[#2E4736] text-[#2E4736] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1135,6 +1145,99 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
         </div>
       )}
 
+      {/* 7. COMMUNITY PRIVACY MODAL */}
+      {showSkoolModal && (
+        <RootedSheet
+          ariaLabel={isDe ? 'Community-Vertraulichkeit' : isLv ? 'Kopienas konfidencialitāte' : 'Community confidentiality'}
+          onClose={() => setShowSkoolModal(false)}
+        >
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200"
+        >
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-amber-800">
+              <span className="p-2 rounded-2xl bg-amber-100 text-amber-900">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="text-sm font-serif font-bold text-[#1C261F]">
+                  {isDe ? 'Community-Vertraulichkeit' : isLv ? 'Kopienas konfidencialitāte' : 'Community Confidentiality'}
+                </h3>
+                <span className="text-[10px] text-stone-500 uppercase tracking-wider font-semibold">
+                  {isDe ? 'Geschützter Raum der Brotherhood' : isLv ? 'Aizsargāta Brotherhood telpa' : 'Protected Space of the Brotherhood'}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-stone-700 leading-relaxed">
+              {isDe
+                ? 'Alles, was in der WhatsApp-Gruppe, im Männerkreis und im Kursbereich geteilt wird, bleibt vertraulich unter den Brüdern. Tiefe und Video sind freiwillig.'
+                : isLv
+                ? 'Viss, kas tiek kopīgots WhatsApp grupā, vīru aplī un kursa arhīvā, paliek starp brāļiem. Dziļums un video ir brīvprātīgi.'
+                : 'Everything shared in the WhatsApp group, Men’s Circle, and course archive remains confidential among brothers. Depth and video are voluntary.'}
+            </p>
+
+            <ul className="space-y-1.5 text-[11px] text-stone-600 bg-white p-3 rounded-2xl border border-[#DDD6C8]">
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>
+                  {isDe
+                    ? 'Keine Screenshots von Beiträgen oder persönlichen Namen.'
+                    : isLv
+                    ? 'Nekādu ekrānuzņēmumu ar ierakstiem vai vārdiem.'
+                    : 'No screenshots of posts or personal names.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>
+                  {isDe
+                    ? 'Respektvoller, urteilsfreier Umgang in der Gruppe und im Männerkreis.'
+                    : isLv
+                    ? 'Cieņpilna un atbalstoša attieksme grupā un aplī.'
+                    : 'Respectful, non-judgmental presence in the group and circle.'}
+                </span>
+              </li>
+              <li className="flex items-start gap-1.5">
+                <Check className="w-3.5 h-3.5 text-[#2E4736] mt-0.5 shrink-0" />
+                <span>
+                  {isDe
+                    ? 'Deine Rooted App übermittelt keine Daten automatisch nach außen.'
+                    : isLv
+                    ? 'Tava Rooted lietotne nesūta datus automātiski.'
+                    : 'Your Rooted App does not transmit data automatically.'}
+                </span>
+              </li>
+            </ul>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowSkoolModal(false)}
+                className="px-3.5 py-1.5 text-xs text-stone-500 hover:text-stone-800 cursor-pointer"
+              >
+                {isDe ? 'Abbrechen' : isLv ? 'Atcelt' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSkoolModal(false);
+                  if (officialSkoolUrl) {
+                    window.open(officialSkoolUrl, '_blank', 'noopener,noreferrer');
+                  }
+                }}
+                className="px-4 py-2 bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <span>{isDe ? 'Verstanden, Link öffnen' : isLv ? 'Sapratu, atvērt saiti' : 'Understood, open link'}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+        </RootedSheet>
+      )}
     </div>
   );
 };

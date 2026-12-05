@@ -49,6 +49,7 @@ import { DailyReviewCard } from './DailyReviewCard';
 import { TreeMetaphor } from './TreeMetaphor';
 import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
+import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
 import { PracticeEntry, StartHereSheet } from './RootedVideoSections';
@@ -89,6 +90,7 @@ interface MinimalisticModeViewProps {
     customChallenges: ResetCustomChallenge[]
   ) => void;
   onOpenTour?: (section: 'today' | 'reset') => void;
+  onOpenResetVideo?: (day: number) => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
 }
@@ -118,6 +120,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenSettings,
   onKickoffReset,
   onOpenTour,
+  onOpenResetVideo,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
 }) => {
@@ -739,6 +742,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
       {/* MORNING CHECK-IN POP-UP MODAL */}
       {isMorningModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
+          onClose={() => setIsMorningModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -785,10 +792,15 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* EVENING CHECK-IN POP-UP MODAL */}
       {isEveningModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? 'Evening Check-In' : isLv ? 'Vakara pārskats' : 'Abend Check-in'}
+          onClose={() => setIsEveningModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -827,10 +839,15 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* 10-TAGE-RESET POP-UP MODAL */}
       {isResetModalOpen && (
+        <RootedSheet
+          ariaLabel={isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}
+          onClose={() => setIsResetModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
           <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-app)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
@@ -877,6 +894,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                   setIsResetModalOpen(false);
                   onOpenTour?.('reset');
                 }}
+                onOpenResetVideo={(day) => {
+                  setIsResetModalOpen(false);
+                  onOpenResetVideo?.(day);
+                }}
                 onSwitchToFreeMode={() => onUpdateResetSettings?.({ enabled: false })}
               />
             ) : (
@@ -916,6 +937,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             )}
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* 8. RESET KICKOFF MODAL */}

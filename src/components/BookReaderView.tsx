@@ -29,7 +29,7 @@ import {
   ReadingMode,
   ReaderFontSize,
 } from '../types/book';
-import { Habit } from '../types';
+import { Habit, Language } from '../types';
 import { BOOK_CHAPTERS, getChapterById, getNextChapter, getPrevChapter } from '../data/bookChapters';
 import { isFeatureEnabled } from '../config/features';
 import {
@@ -58,8 +58,10 @@ import {
   setStoredTtsProvider,
 } from '../services/openaiTts';
 import { AudiobookPlayer } from './AudiobookPlayer';
+import { RootedSheet } from './RootedSheet';
 
 interface BookReaderViewProps {
+  language?: Language;
   initialChapterId?: string;
   readingProgressRecord?: Record<string, ReadingProgress>;
   onSaveProgress?: (chapterId: string, progress: Partial<ReadingProgress>) => void;
@@ -70,8 +72,8 @@ interface BookReaderViewProps {
   onSeekAudio?: (seconds: number) => void;
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
-  onOpenTour?: () => void;
   onBackToLernwelt?: () => void;
+  onOpenTour?: () => void;
   onOpenChapterLesson?: (chapterId: string) => void;
   onOpenChapterLexikon?: (chapterId: string) => void;
 }
@@ -307,6 +309,7 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 };
 
 export const BookReaderView: React.FC<BookReaderViewProps> = ({
+  language = 'de',
   initialChapterId = BOOK_CHAPTERS[0].id,
   readingProgressRecord = {},
   onSaveProgress,
@@ -317,8 +320,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onSeekAudio,
   onAddHabit,
   onNavigateToSkillTree,
-  onOpenTour,
   onBackToLernwelt,
+  onOpenTour,
   onOpenChapterLesson,
   onOpenChapterLexikon,
 }) => {
@@ -896,9 +899,21 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenTour}
-                aria-label="Buch & Audio Tour öffnen"
+                aria-label={
+                  language === 'en'
+                    ? 'Open the Learning World introduction'
+                    : language === 'lv'
+                    ? 'Atvērt Mācību pasaules ievadu'
+                    : 'Lernwelt-Einführung öffnen'
+                }
                 className="p-2 rounded-xl text-[#2E4736] hover:text-[#1C261F] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
-                title="Buch & Audio Tour"
+                title={
+                  language === 'en'
+                    ? 'Learning World introduction'
+                    : language === 'lv'
+                    ? 'Mācību pasaules ievads'
+                    : 'Lernwelt-Einführung'
+                }
               >
                 <Compass className="w-4 h-4 text-[#2E4736]" />
               </button>
@@ -1689,6 +1704,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
       {/* UNIFIED AUDIO & TTS SETTINGS MODAL */}
       {isAudioSettingsOpen && (
+        <RootedSheet
+          ariaLabel="Audio and voice settings"
+          onClose={() => setIsAudioSettingsOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDD6C8]/60 pb-3">
@@ -1988,6 +2007,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* INTEGRATED CLOUD TTS PLAYER (OpenAI TTS / ElevenLabs) */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Goal, TimelineItem, Language, Habit, Commitment } from '../types';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { RootedSheet } from './RootedSheet';
 import {
   Target,
   Plus,
@@ -578,11 +579,15 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
 
       {/* Modal: Ziel anlegen / bearbeiten */}
       {isModalOpen && (
+        <RootedSheet
+          ariaLabel={editingGoal
+            ? isEn ? 'Edit goal' : isLv ? 'Rediģēt mērķi' : 'Ziel bearbeiten'
+            : isEn ? 'Create goal' : isLv ? 'Izveidot mērķi' : 'Ziel anlegen'}
+          onClose={() => setIsModalOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in">
           <div
             className="rooted-card w-full max-w-lg shadow-2xl overflow-hidden"
-            role="dialog"
-            aria-modal="true"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDD6C8]">
               <h3 className="text-lg font-serif font-bold text-[#1C261F]">
@@ -721,6 +726,7 @@ export const GoalsView: React.FC<GoalsViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );
