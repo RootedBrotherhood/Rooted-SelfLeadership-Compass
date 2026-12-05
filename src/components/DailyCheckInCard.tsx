@@ -33,6 +33,10 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   const [pages, setPages] = useState('');
   const [storageError, setStorageError] = useState(false);
   const latestCheckIn = useRef(checkIn);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const workoutRef = useRef<HTMLButtonElement>(null);
+  const meditationRef = useRef<HTMLButtonElement>(null);
+  const previousVideoSlot = useRef<typeof videoSlot>(null);
   latestCheckIn.current = checkIn;
 
   useEffect(() => {
@@ -51,6 +55,16 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
     }
     setVideoSlot(null);
   }, [date]);
+
+  useEffect(() => {
+    if (videoSlot) {
+      previousVideoSlot.current = videoSlot;
+      backRef.current?.focus();
+    } else if (previousVideoSlot.current) {
+      (previousVideoSlot.current === 'morning-meditation' ? meditationRef : workoutRef).current?.focus();
+      previousVideoSlot.current = null;
+    }
+  }, [videoSlot]);
 
   const save = (changes: Partial<DailyCheckIn>) => {
     const updated = updateMorningCheckIn(date, latestCheckIn.current, changes);
@@ -78,7 +92,7 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   if (videoSlot) {
     return (
       <div className="space-y-4">
-        <button type="button" onClick={() => setVideoSlot(null)} className="text-sm text-[var(--accent)]">
+        <button ref={backRef} type="button" onClick={() => setVideoSlot(null)} className="text-sm text-[var(--accent)]">
           ← {isEn ? 'Back' : isLv ? 'Atpakaļ' : 'Zurück'}
         </button>
         <h3 className="font-semibold">{videoTitle}</h3>
@@ -122,12 +136,13 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
       </div>
 
       <div className="space-y-3 text-sm">
-        <button type="button" onClick={() => setVideoSlot('morning-meditation')} className="text-[var(--accent)]">
+        <button ref={meditationRef} type="button" onClick={() => setVideoSlot('morning-meditation')} className="text-[var(--accent)]">
           {isEn ? 'Meditation · optional' : isLv ? 'Meditācija · neobligāti' : 'Meditation · freiwillig'} →
         </button>
         <div className="space-y-2">
           <label htmlFor="morning-pages" className="font-semibold">Morning Pages</label>
           <textarea id="morning-pages" rows={4} value={pages} onChange={(event) => savePages(event.target.value)} className="rooted-input w-full text-sm p-3" />
+          <p className="text-xs text-[var(--text-muted)]">{isEn ? 'Saved on this device only, not in backups.' : isLv ? 'Saglabāts tikai šajā ierīcē, nevis dublējumos.' : 'Nur auf diesem Gerät gespeichert, nicht im Backup.'}</p>
           {storageError && <p role="alert" className="text-[var(--text-muted)]">{isEn ? 'Could not save your writing on this device.' : isLv ? 'Neizdevās saglabāt tekstu šajā ierīcē.' : 'Der Text konnte auf diesem Gerät nicht gespeichert werden.'}</p>}
           <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(checkIn?.morningPagesDone)} onChange={(event) => save({ morningPagesDone: event.target.checked })} /> {isEn ? 'Morning Pages done' : isLv ? 'Rīta lappuses pabeigtas' : 'Morning Pages erledigt'}</label>
         </div>
@@ -136,7 +151,7 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
           {isEn ? 'Morning routine' : isLv ? 'Rīta rutīna' : 'Morgenroutine'}
         </label>
         <div className="space-y-2">
-          <button type="button" onClick={() => setVideoSlot('morning-movement')} className="text-[var(--accent)]">{workoutLabel} →</button>
+          <button ref={workoutRef} type="button" onClick={() => setVideoSlot('morning-movement')} className="text-[var(--accent)]">{workoutLabel} →</button>
           {!movement && <p className="text-[var(--text-muted)]">{isEn ? 'Video coming soon' : isLv ? 'Video būs pieejams' : 'Video folgt'}</p>}
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={Boolean(checkIn?.workoutDone)} onChange={(event) => save({ workoutDone: event.target.checked })} />

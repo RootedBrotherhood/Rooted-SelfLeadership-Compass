@@ -283,7 +283,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     Mini
                   </span>
                 )}
-            </div>
+              </div>
 
               {done ? (
                 <span className="text-[10px] text-[var(--text-muted)] font-medium block mt-0.5">
@@ -314,7 +314,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     : 'Zuletzt 1 Tag pausiert – heute sanft fortsetzen'}
                 </span>
               )}
-              </div>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">

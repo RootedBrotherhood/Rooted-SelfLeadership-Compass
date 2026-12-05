@@ -147,6 +147,27 @@ function userState(): RootedState {
 }
 
 describe('Landing bootstrap storage', () => {
+  it('loads legacy check-ins and preserves optional morning completion fields', () => {
+    const legacy = { date: '2026-12-07', presentAndNeeded: 'A', keyStep: 'B', gratitude: 'C', aiAdvice: 'D', updatedAt: '2026-12-07' };
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(baseState({
+      checkIns: { [legacy.date]: legacy },
+    }))]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.checkIns[legacy.date]).toEqual(legacy);
+      loaded.checkIns[legacy.date] = { ...legacy, morningPagesDone: true, workoutDone: true };
+      saveRootedState(loaded);
+      expect(loadRootedState().checkIns[legacy.date]).toMatchObject({ ...legacy, morningPagesDone: true, workoutDone: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('does not persist an empty default state before the app is entered', () => {
     const store = new Map<string, string>();
     vi.stubGlobal('localStorage', {
