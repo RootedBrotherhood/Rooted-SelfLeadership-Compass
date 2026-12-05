@@ -14,6 +14,7 @@ import {
   shouldPreferLocalStateOverRemote,
 } from './supabaseClient';
 import { buildAiImpulseExplanation } from './ai';
+import { resolveBrowserLanguage } from './i18n';
 
 function exportBackup(state: RootedState): { json: string; filename: string } {
   const attrs: Record<string, string> = {};
@@ -139,6 +140,13 @@ function userState(): RootedState {
 }
 
 describe('JSON backup', () => {
+  it('detects the initial language from browser language preferences', () => {
+    expect(resolveBrowserLanguage(['fr-FR', 'de-AT'])).toBe('de');
+    expect(resolveBrowserLanguage(['en-GB', 'de-DE'])).toBe('en');
+    expect(resolveBrowserLanguage(['lv-LV'])).toBe('lv');
+    expect(resolveBrowserLanguage(['fr-FR', 'es-ES'])).toBe('de');
+  });
+
   it('round-trips personal data through export and import', () => {
     const state = userState();
     const { json, filename } = exportBackup(state);
@@ -289,6 +297,26 @@ describe('JSON backup', () => {
     }
   });
 
+  it('persists optional onboarding and marketing consent fields without changing the state version', () => {
+    const state = userState();
+    state.hasSeenAccountPrompt = true;
+    state.marketingConsent = { granted: false, at: '2026-05-03T12:00:00.000Z' };
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(state)]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.hasSeenAccountPrompt).toBe(true);
+      expect(loaded.marketingConsent).toEqual(state.marketingConsent);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('preserves bookProgress and lernwelt across saveRootedState -> loadRootedState and JSON backup roundtrip', () => {
     const state = userState();
     state.bookProgress = {
@@ -381,6 +409,43 @@ describe('JSON backup', () => {
     expect(merged.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
     expect(merged.aiSettings.consentGivenProvider).toBe('openrouter');
     expect(merged.aiConsent).toEqual(local.aiConsent);
+  });
+
+  it('merges local and cloud entries additively without dropping either copy', () => {
+    const local = userState();
+    local.lastModifiedAt = '2026-05-03T12:00:00.000Z';
+    local.items.push({
+      id: 'item-local',
+      title: 'Lokaler Schritt',
+      type: 'task',
+      date: '2026-05-03',
+      isCompleted: false,
+      createdAt: '2026-05-03T08:00:00.000Z',
+    });
+    local.habits[0].completedDates = ['2026-05-01', '2026-05-03'];
+
+    const remote = userState();
+    remote.lastModifiedAt = '2026-05-02T12:00:00.000Z';
+    remote.items.push({
+      id: 'item-cloud',
+      title: 'Cloud-Schritt',
+      type: 'task',
+      date: '2026-05-02',
+      isCompleted: true,
+      createdAt: '2026-05-02T08:00:00.000Z',
+    });
+    remote.habits[0].completedDates = ['2026-05-01', '2026-05-02'];
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(remote, local);
+
+    expect(merged.version).toBe(1);
+    expect(merged.items.map((item) => item.id)).toEqual(
+      expect.arrayContaining(['item-1', 'item-local', 'item-cloud'])
+    );
+    expect(merged.habits[0].completedDates).toEqual(
+      expect.arrayContaining(['2026-05-01', '2026-05-02', '2026-05-03'])
+    );
+    expect(merged.lastModifiedAt).toBe(local.lastModifiedAt);
   });
 
   it('detects when local state has meaningful data and is newer than remote (#39)', () => {

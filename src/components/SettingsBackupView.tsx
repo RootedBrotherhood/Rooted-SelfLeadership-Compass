@@ -13,7 +13,6 @@ import {
   validateAndParseBackup,
   getSampleState,
   INITIAL_EMPTY_STATE,
-  generateRandomSyncKey,
   DEFAULT_RESET_SETTINGS,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
@@ -157,7 +156,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const effectiveSupabase = getEffectiveSupabaseConfig(state.supabaseSettings);
   const [supabaseUrl, setSupabaseUrl] = useState(state.supabaseSettings?.url || '');
   const [supabaseAnonKey, setSupabaseAnonKey] = useState(state.supabaseSettings?.anonKey || '');
-  const [supabaseSyncKey, setSupabaseSyncKey] = useState(state.supabaseSettings?.syncKey || '');
   const [supabaseAutoSync, setSupabaseAutoSync] = useState(state.supabaseSettings?.autoSync ?? false);
   const [supabaseTesting, setSupabaseTesting] = useState(false);
   const [supabaseSyncing, setSupabaseSyncing] = useState(false);
@@ -176,10 +174,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const handleCopyPwaWalkthrough = () => {
     const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://rooted-app.vercel.app';
     const text = isEn
-      ? `Rooted — iPhone & Mobile: Add App to Home Screen (5 Steps)\nLink: ${appOrigin}\n\n1. Open the link in Safari (do not stay inside the Instagram or WhatsApp in-app browser).\n2. Tap Share at the bottom → Add to Home Screen → Add.\n3. Open the app directly via the new Rooted icon on your Home Screen (full screen without browser bar).\n4. Choose your language (e.g. Deutsch / English), start as guest, and start the 10-Day Reset if needed.\n5. Only create an account (Email / Google) if you want to sync your state between phone and desktop.`
+      ? `Rooted — iPhone & Mobile: Add App to Home Screen (5 Steps)\nLink: ${appOrigin}\n\n1. Open the link in Safari (do not stay inside the Instagram or WhatsApp in-app browser).\n2. Tap Share at the bottom → Add to Home Screen → Add.\n3. Open the app directly via the new Rooted icon on your Home Screen (full screen without browser bar).\n4. Sign in with email or Google.\n5. Start with one small step; the 10-Day Reset is optional.`
       : isLv
-      ? `Rooted — iPhone un telefons: Pievienot lietotni sākuma ekrānam (5 soļi)\nSaite: ${appOrigin}\n\n1. Atveriet saiti Safari pārlūkā (nepalieciet Instagram vai WhatsApp iekšējā pārlūkā).\n2. Apakšā nospiediet Kopīgot (Share) → Pievienot sākuma ekrānam (Add to Home Screen) → Pievienot.\n3. Atveriet lietotni tieši no jaunās Rooted ikonas sākuma ekrānā (pilnekrāna režīmā bez pārlūka joslas).\n4. Izvēlieties valodu, sāciet kā viesis un pēc vajadzības sāciet 10 dienu Reset.\n5. Izveidojiet kontu (E-pasts / Google) tikai tad, ja vēlaties sinhronizēt savu stāvokli starp telefonu un datoru.`
-      : `Rooted — iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte)\nLink: ${appOrigin}\n\n1. Link in Safari öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).\n2. Unten auf Teilen tippen → Zum Home-Bildschirm → Hinzufügen.\n3. App direkt über das neue Rooted-Icon vom Home-Bildschirm öffnen (Vollbild ohne Browserleiste).\n4. Sprache Deutsch wählen, als Gast starten und bei Bedarf den 10-Tage-Reset starten.\n5. Ein Konto (E-Mail / Google) nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.`;
+      ? `Rooted — iPhone un telefons: Pievienot lietotni sākuma ekrānam (5 soļi)\nSaite: ${appOrigin}\n\n1. Atveriet saiti Safari pārlūkā (nepalieciet Instagram vai WhatsApp iekšējā pārlūkā).\n2. Apakšā nospiediet Kopīgot (Share) → Pievienot sākuma ekrānam (Add to Home Screen) → Pievienot.\n3. Atveriet lietotni tieši no jaunās Rooted ikonas sākuma ekrānā (pilnekrāna režīmā bez pārlūka joslas).\n4. Piesakieties ar e-pastu vai Google.\n5. Sāciet ar mazu soli; 10 dienu Reset ir izvēles iespēja.`
+      : `Rooted — iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte)\nLink: ${appOrigin}\n\n1. Link in Safari öffnen (nicht im Instagram- oder WhatsApp-In-App-Browser lassen).\n2. Unten auf Teilen tippen → Zum Home-Bildschirm → Hinzufügen.\n3. App direkt über das neue Rooted-Icon vom Home-Bildschirm öffnen (Vollbild ohne Browserleiste).\n4. Mit E-Mail oder Google anmelden.\n5. Mit einem kleinen Schritt beginnen; der 10-Tage-Reset ist optional.`;
     navigator.clipboard.writeText(text);
     setPwaWalkthroughCopied(true);
     setTimeout(() => setPwaWalkthroughCopied(false), 2500);
@@ -190,9 +188,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     setSupabaseTestMsg(null);
     const targetUrl = supabaseUrl.trim() || effectiveSupabase.url;
     const targetKey = supabaseAnonKey.trim() || effectiveSupabase.anonKey;
-    const targetSyncKey = supabaseSyncKey.trim() || effectiveSupabase.syncKey;
-
-    const res = await testSupabaseConnection(targetUrl, targetKey, targetSyncKey);
+    const res = await testSupabaseConnection(targetUrl, targetKey);
     setSupabaseTesting(false);
     setSupabaseTestMsg(res);
 
@@ -200,7 +196,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       onUpdateSupabaseSettings({
         url: targetUrl,
         anonKey: targetKey,
-        syncKey: targetSyncKey,
         connected: true,
         autoSync: supabaseAutoSync,
         lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
@@ -214,7 +209,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       onUpdateSupabaseSettings({
         url: supabaseUrl.trim() || undefined,
         anonKey: supabaseAnonKey.trim() || undefined,
-        syncKey: supabaseSyncKey.trim() || undefined,
         connected: state.supabaseSettings?.connected || false,
         autoSync: supabaseAutoSync,
         lastSyncedAt: state.supabaseSettings?.lastSyncedAt,
@@ -231,7 +225,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     if (res.success) {
       if (onUpdateSupabaseSettings) {
         onUpdateSupabaseSettings({
-          ...(state.supabaseSettings || { syncKey: '', autoSync: false }),
+          ...(state.supabaseSettings || { autoSync: false }),
           connected: true,
           lastSyncedAt: res.timestamp,
         });
@@ -247,10 +241,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     if (
       !window.confirm(
         isEn
-          ? 'Do you want to load your state from Supabase? Unsaved local data will be overwritten (your local API keys are preserved).'
+          ? 'Merge your local and cloud state? Entries are combined; local API keys stay on this device.'
           : isLv
-          ? 'Vai vēlaties ielādēt datus no Supabase? Nesaglabātie vietējie dati tiks pārrakstīti (lokālās API atslēgas tiek saglabātas).'
-          : 'Möchtest du den Spielstand aus Supabase laden? Lokale ungespeicherte Daten werden überschrieben (deine lokalen API-Schlüssel bleiben erhalten).'
+          ? 'Apvienot lokālos un mākoņa datus? Ieraksti tiek apvienoti; API atslēgas paliek ierīcē.'
+          : 'Lokalen und Cloud-Stand zusammenführen? Einträge werden kombiniert; lokale API-Schlüssel bleiben auf dem Gerät.'
       )
     ) {
       return;
@@ -261,7 +255,9 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     if (res.success && res.state) {
       const merged = mergeDownloadedStatePreservingLocalSecrets(res.state, state);
       onRestoreState(merged);
-      setStatusMsg(isEn ? 'Data successfully restored from Supabase Cloud!' : isLv ? 'Dati veiksmīgi atjaunoti no Supabase!' : 'Daten erfolgreich aus Supabase Cloud wiederhergestellt!');
+      setStatusMsg(isEn ? 'Local and cloud data merged.' : isLv ? 'Lokālie un mākoņa dati apvienoti.' : 'Lokale und Cloud-Daten zusammengeführt.');
+    } else if (res.success) {
+      setStatusMsg(res.message);
     } else {
       setStatusMsg(`${isEn ? 'Error' : isLv ? 'Kļūda' : 'Fehler'}: ${res.message}`);
     }
@@ -692,7 +688,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     Open the app directly via the new <strong className="text-[#1C261F]">Rooted icon on your Home Screen</strong> (full screen without browser bar).
                   </li>
                   <li>
-                    Choose language <strong className="text-[#1C261F]">Deutsch</strong> (or English), <strong className="text-[#1C261F]">start as guest</strong>, and <strong className="text-[#1C261F]">start the 10-Day Reset</strong> if needed.
+                    Sign in with <strong className="text-[#1C261F]">email or Google</strong>, then begin with one small step.
                   </li>
                   <li>
                     Only create an <strong className="text-[#1C261F]">account (Email / Google)</strong> if you want to sync your state between phone and desktop.
@@ -710,10 +706,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     Atveriet lietotni tieši no jaunās <strong className="text-[#1C261F]">Rooted ikonas sākuma ekrānā</strong> (pilnekrāna režīmā bez pārlūka joslas).
                   </li>
                   <li>
-                    Izvēlieties valodu <strong className="text-[#1C261F]">Deutsch</strong> (vai Latviešu), <strong className="text-[#1C261F]">sāciet kā viesis</strong> un pēc vajadzības <strong className="text-[#1C261F]">sāciet 10 dienu Reset</strong>.
+                    Piesakieties ar <strong className="text-[#1C261F]">e-pastu vai Google</strong> un sāciet ar mazu soli.
                   </li>
                   <li>
-                    Izveidojiet <strong className="text-[#1C261F]">kontu (E-pasts / Google)</strong> tikai tad, ja vēlaties sinhronizēt savu stāvokli starp telefonu un datoru.
+                    Sāciet ar vienu mazu soli; 10 dienu Reset nav obligāts.
                   </li>
                 </>
               ) : (
@@ -728,7 +724,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                     App direkt über das neue <strong className="text-[#1C261F]">Rooted-Icon vom Home-Bildschirm</strong> öffnen (Vollbild ohne Browserleiste).
                   </li>
                   <li>
-                    Sprache <strong className="text-[#1C261F]">Deutsch</strong> wählen, <strong className="text-[#1C261F]">als Gast starten</strong> und bei Bedarf den <strong className="text-[#1C261F]">10-Tage-Reset starten</strong>.
+                    Mit <strong className="text-[#1C261F]">E-Mail oder Google anmelden</strong> und mit einem kleinen Schritt beginnen.
                   </li>
                   <li>
                     Ein <strong className="text-[#1C261F]">Konto (E-Mail / Google)</strong> nur dann anlegen, wenn du deinen Stand zwischen Handy und Desktop synchronisieren möchtest.
@@ -1446,7 +1442,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                   setSupabaseAutoSync(e.target.checked);
                   if (onUpdateSupabaseSettings) {
                     onUpdateSupabaseSettings({
-                      ...(state.supabaseSettings || { syncKey: '', connected: false }),
+                      ...(state.supabaseSettings || { connected: false }),
                       autoSync: e.target.checked,
                     });
                   }
@@ -1614,37 +1610,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                       className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
                     />
                   </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-semibold text-[#556358]">
-                      {isEn ? 'Manual Guest Sync Key (Alternative without account)' : 'Manueller Gast-Sync-Schlüssel (Alternative ohne Account)'}
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setSupabaseSyncKey(generateRandomSyncKey())}
-                      className="text-[10px] text-[#2E4736] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                      title={isEn ? 'Generate new random guest ID' : 'Neue zufällige Gast-ID erstellen'}
-                    >
-                      <Sparkles className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isEn ? 'Roll new Guest ID' : 'Neue Gast-ID würfeln'}</span>
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={supabaseSyncKey}
-                    onChange={(e) => setSupabaseSyncKey(e.target.value)}
-                    placeholder={isEn ? 'guest_… (roll a new ID)' : isLv ? 'guest_…' : 'guest_… (neue ID würfeln)'}
-                    className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-                  />
-                  <p className="mt-1 text-[10px] leading-relaxed text-[#7A7468]">
-                    {isEn
-                      ? 'This ID is the secret for one guest save. Roll it here and paste the same value on your other device. For the pilot, an account is the better sync.'
-                      : isLv
-                      ? 'Šī ID ir noslēpums vienam viesa saglabājumam. Izveidojiet to šeit un ielīmējiet to pašu vērtību otrā ierīcē.'
-                      : 'Diese ID ist das Geheimnis für einen Gast-Spielstand. Hier würfeln und denselben Wert auf dem anderen Gerät einfügen. Für den Pilot ist ein Konto der bessere Sync.'}
-                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">

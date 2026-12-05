@@ -12,7 +12,7 @@ import {
   LernweltUserState,
 } from '../types';
 import { getLocalDateString } from './date';
-import { resolveLanguage } from './i18n';
+import { DEFAULT_LANGUAGE, resolveLanguage } from './i18n';
 
 const STORAGE_KEY = 'rooted_state_v1';
 
@@ -176,32 +176,9 @@ export const SAMPLE_HABITS: Habit[] = [
   },
 ];
 
-/** guest_ + 43 Zeichen Base64url (32 Byte). Muss zur RLS-Prüfung in supabase/schema.sql passen. */
-export const GUEST_SYNC_KEY_PATTERN = /^guest_[A-Za-z0-9_-]{43}$/;
-
-export function isGuestSyncKey(value: string): boolean {
-  return GUEST_SYNC_KEY_PATTERN.test(value);
-}
-
-export function generateRandomSyncKey(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  const token = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  const key = `guest_${token}`;
-  if (!isGuestSyncKey(key)) {
-    throw new Error('Generated guest sync key did not match the required pattern');
-  }
-  return key;
-}
-
 export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
   url: 'https://axkpfryqauxuxxtdzrxa.supabase.co',
   anonKey: 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg',
-  syncKey: '',
   autoSync: false,
   connected: false,
 };
@@ -247,7 +224,7 @@ export function normalizeLernweltState(raw?: Partial<LernweltUserState> | null):
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
-  language: 'de',
+  language: DEFAULT_LANGUAGE,
   appMode: 'minimal',
   items: [],
   goals: [],
@@ -414,6 +391,14 @@ export function loadRootedState(): RootedState {
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
           : false,
+      ...(typeof parsed.hasSeenAccountPrompt === 'boolean'
+        ? { hasSeenAccountPrompt: parsed.hasSeenAccountPrompt }
+        : {}),
+      ...(parsed.marketingConsent &&
+      typeof parsed.marketingConsent.granted === 'boolean' &&
+      typeof parsed.marketingConsent.at === 'string'
+        ? { marketingConsent: parsed.marketingConsent }
+        : {}),
       resetSettings: parsed.resetSettings
         ? {
             ...DEFAULT_RESET_SETTINGS,

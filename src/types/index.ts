@@ -186,7 +186,7 @@ export interface GoogleCalendarSettings {
 export interface SupabaseSettings {
   url?: string;
   anonKey?: string;
-  syncKey?: string; // Konto: "user_<auth.uid>". Gast: "guest_" + 43 Zeichen (Geheimnis, keine freie Kurz-ID)
+  syncKey?: string; // Legacy field; authenticated sync uses auth.uid()
   connected: boolean;
   lastSyncedAt?: string;
   autoSync?: boolean;
@@ -279,6 +279,8 @@ export interface RootedState {
   reviews: Record<string, DailyReview>;
   activeDays: string[]; // Liste besuchter Tage (YYYY-MM-DD) für das Baumwachstum
   hasCompletedOnboarding?: boolean;
+  hasSeenAccountPrompt?: boolean;
+  marketingConsent?: { granted: boolean; at: string };
   todayFocusStep?: string;
   customSkills?: SkillNode[];
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung

@@ -549,14 +549,34 @@ export const translations = {
   },
 };
 
-/** First-time guests land in German. Device language is intentionally ignored. */
-export const DEFAULT_LANGUAGE: Language = 'de';
+export function resolveBrowserLanguage(languages?: readonly string[]): Language {
+  const candidates =
+    languages ??
+    (typeof navigator === 'undefined'
+      ? []
+      : Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : navigator.language
+          ? [navigator.language]
+          : []);
+
+  for (const locale of candidates) {
+    const language = locale.trim().toLowerCase().split(/[-_]/)[0];
+    if (language === 'de' || language === 'en' || language === 'lv') {
+      return language;
+    }
+  }
+
+  return 'de';
+}
+
+/** Fresh installs use the browser language without IP-based detection. */
+export const DEFAULT_LANGUAGE: Language = resolveBrowserLanguage();
 
 const SUPPORTED_LANGUAGES: readonly Language[] = ['de', 'en', 'lv'];
 
 /**
- * A saved de/en/lv choice wins. Anything else (missing, empty, browser locale)
- * resolves to German so a fresh browser always starts in German.
+ * A saved de/en/lv choice wins. Missing or invalid values use the browser language.
  */
 export function resolveLanguage(value: unknown): Language {
   if (typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value)) {

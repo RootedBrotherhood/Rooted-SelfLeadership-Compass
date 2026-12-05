@@ -1,6 +1,5 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { RootedState, SupabaseSettings } from '../types';
-import { isGuestSyncKey } from './storage';
 
 let cachedClient: SupabaseClient | null = null;
 let cachedKey = '';
@@ -10,22 +9,18 @@ let cachedKey = '';
  */
 export const DEFAULT_SUPABASE_URL = 'https://axkpfryqauxuxxtdzrxa.supabase.co';
 export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg';
-export const DEFAULT_SUPABASE_SYNC_KEY = '';
 
 export function getEffectiveSupabaseConfig(settings?: SupabaseSettings): {
   url: string;
   anonKey: string;
-  syncKey: string;
 } {
   const envUrl = (import.meta.env.VITE_SUPABASE_URL as string) || DEFAULT_SUPABASE_URL;
   const envAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || DEFAULT_SUPABASE_ANON_KEY;
-  const envSyncKey = (import.meta.env.VITE_SUPABASE_SYNC_KEY as string) || DEFAULT_SUPABASE_SYNC_KEY;
 
   const url = (settings?.url || envUrl || DEFAULT_SUPABASE_URL).trim();
   const anonKey = (settings?.anonKey || envAnonKey || DEFAULT_SUPABASE_ANON_KEY).trim();
-  const syncKey = (settings?.syncKey || envSyncKey || DEFAULT_SUPABASE_SYNC_KEY).trim();
 
-  return { url, anonKey, syncKey };
+  return { url, anonKey };
 }
 
 /**
@@ -58,44 +53,15 @@ export function getSupabaseClient(settings?: SupabaseSettings): SupabaseClient |
   }
 }
 
-/** Muss exakt dem Header in supabase/schema.sql entsprechen (PostgREST schreibt Header klein). */
-const ROOTED_SYNC_KEY_HEADER = 'x-rooted-sync-key';
-
-let guestClient: SupabaseClient | null = null;
-let guestClientKey = '';
-
-function getGuestSyncClient(url: string, anonKey: string, guestKey: string): SupabaseClient {
-  const cacheKey = `${url}:::${anonKey}:::${guestKey}`;
-  if (guestClient && guestClientKey === cacheKey) {
-    return guestClient;
-  }
-
-  guestClient = createClient(url, anonKey, {
-    global: {
-      headers: { [ROOTED_SYNC_KEY_HEADER]: guestKey },
-    },
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  });
-  guestClientKey = cacheKey;
-  return guestClient;
-}
-
 type SyncAccess =
-  | { ok: true; client: SupabaseClient; rowId: string; mode: 'user' | 'guest' }
+  | { ok: true; client: SupabaseClient; rowId: string }
   | { ok: false; message: string };
 
 /**
- * Angemeldete Konten schreiben immer `user_<auth.uid>`, auch wenn im State noch
- * ein alter Gast-Schlüssel steht. Gäste müssen eine unguessable guest_-ID mitschicken.
- * getSession() vor dem ersten Request, damit das User-JWT an der Data API ankommt
- * (ohne JWT läuft der Request als anon und user_-Zeilen bleiben gesperrt).
+ * Sync ist ausschließlich an die authentifizierte Supabase-Session gebunden.
  */
 async function resolveSyncAccess(settings?: SupabaseSettings): Promise<SyncAccess> {
-  const { url, anonKey, syncKey } = getEffectiveSupabaseConfig(settings);
+  const { url, anonKey } = getEffectiveSupabaseConfig(settings);
 
   if (!url || !anonKey) {
     return { ok: false, message: 'Supabase URL oder Anon Key fehlen.' };
@@ -112,50 +78,21 @@ async function resolveSyncAccess(settings?: SupabaseSettings): Promise<SyncAcces
   }
 
   const userId = sessionData.session?.user?.id;
-  if (userId) {
-    return { ok: true, client, rowId: `user_${userId}`, mode: 'user' };
+  if (!userId) {
+    return { ok: false, message: 'Bitte melde dich an, um mit Supabase zu synchronisieren.' };
   }
 
-  const key = syncKey.trim();
-  if (!key) {
-    return { ok: false, message: 'Kein Sync-Schlüssel vorhanden. Bitte anmelden oder eine Gast-ID würfeln.' };
-  }
-
-  if (!isGuestSyncKey(key)) {
-    return {
-      ok: false,
-      message:
-        'Gast-Sync braucht eine neu gewürfelte Gast-ID (guest_ und 43 Zeichen). Bitte in den Einstellungen „Neue Gast-ID würfeln“ oder mit einem Konto anmelden.',
-    };
-  }
-
-  return {
-    ok: true,
-    client: getGuestSyncClient(url, anonKey, key),
-    rowId: key,
-    mode: 'guest',
-  };
+  return { ok: true, client, rowId: `user_${userId}` };
 }
 
-function describeTableError(
-  error: { code?: string; message: string },
-  mode: 'user' | 'guest',
-  fallbackPrefix = 'Supabase meldet'
-): string {
+function describeTableError(error: { code?: string; message: string }, fallbackPrefix = 'Supabase meldet'): string {
   if (error.code === '42P01') {
     return 'Tabelle "rooted_sync" fehlt in Supabase. Bitte das SQL aus supabase/schema.sql im SQL Editor ausführen.';
   }
   if (error.code === '42501') {
-    return permissionDeniedMessage(mode);
+    return 'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an und prüfe die Policies für `rooted_sync`.';
   }
   return `${fallbackPrefix}: ${error.message}${error.code ? ` (Code: ${error.code})` : ''}`;
-}
-
-function permissionDeniedMessage(mode: 'user' | 'guest'): string {
-  if (mode === 'guest') {
-    return 'Berechtigung fehlt (42501): Diese Gast-ID darf die Zeile nicht schreiben. Bitte dieselbe gewürfelte Gast-ID verwenden oder eine neue würfeln.';
-  }
-  return 'Berechtigung fehlt (42501): Zugriff durch RLS verweigert. Bitte melde dich an, damit der Sync auf user_<deine User-ID> schreibt. Falls die Meldung bleibt, das SQL aus supabase/schema.sql im SQL Editor ausführen.';
 }
 
 /**
@@ -163,8 +100,7 @@ function permissionDeniedMessage(mode: 'user' | 'guest'): string {
  */
 export async function testSupabaseConnection(
   url: string,
-  anonKey: string,
-  syncKey: string = ''
+  anonKey: string
 ): Promise<{ success: boolean; message: string }> {
   try {
     const cleanUrl = url.trim();
@@ -180,27 +116,11 @@ export async function testSupabaseConnection(
     const settings: SupabaseSettings = {
       url: cleanUrl,
       anonKey: cleanKey,
-      syncKey: syncKey.trim(),
       connected: false,
     };
     const access = await resolveSyncAccess(settings);
 
     if (!access.ok) {
-      const key = syncKey.trim();
-      if (!key) {
-        const client = getSupabaseClient(settings);
-        if (!client) {
-          return { success: false, message: access.message };
-        }
-        const { error } = await client.from('rooted_sync').select('id').limit(1);
-        if (error) {
-          return { success: false, message: describeTableError(error, 'user') };
-        }
-        return {
-          success: true,
-          message: 'Verbindung erfolgreich. Tabelle erreichbar. Zum Sync anmelden oder eine Gast-ID würfeln.',
-        };
-      }
       return { success: false, message: access.message };
     }
 
@@ -211,17 +131,13 @@ export async function testSupabaseConnection(
       .limit(1);
 
     if (error) {
-      return { success: false, message: describeTableError(error, access.mode) };
+      return { success: false, message: describeTableError(error) };
     }
 
     const foundText = data && data.length > 0 ? ' Bestehender Spielstand gefunden.' : ' Bereit für den ersten Sync.';
-    const who =
-      access.mode === 'user'
-        ? 'Konto-Sync prüft nur die eigene Zeile.'
-        : 'Gast-Sync prüft nur diese eine Gast-ID.';
     return {
       success: true,
-      message: `Verbindung erfolgreich.${foundText} ${who}`,
+      message: `Verbindung erfolgreich.${foundText} Nur deine Konto-Zeile wird geprüft.`,
     };
   } catch (err: unknown) {
     const error = err as Error;
@@ -255,21 +171,77 @@ export function mergeDownloadedStatePreservingLocalSecrets(
   remoteState: RootedState,
   localState: RootedState
 ): RootedState {
-  const localAi = localState?.aiSettings;
-  const remoteAi = remoteState?.aiSettings || { provider: 'openrouter' };
+  const localTimestamp = localState.lastModifiedAt ? Date.parse(localState.lastModifiedAt) : NaN;
+  const remoteTimestamp = remoteState.lastModifiedAt ? Date.parse(remoteState.lastModifiedAt) : NaN;
+  const preferLocal =
+    Number.isNaN(remoteTimestamp) ||
+    (!Number.isNaN(localTimestamp) && localTimestamp >= remoteTimestamp);
+
+  const mergeValue = (remote: unknown, local: unknown): unknown => {
+    if (Array.isArray(remote) && Array.isArray(local)) {
+      const merged: unknown[] = [];
+      const indexes = new Map<string, number>();
+      const add = (value: unknown) => {
+        const key =
+          value && typeof value === 'object'
+            ? ('id' in value && typeof value.id === 'string'
+                ? `id:${value.id}`
+                : 'date' in value && typeof value.date === 'string'
+                  ? `date:${value.date}`
+                  : `value:${JSON.stringify(value)}`)
+            : `value:${JSON.stringify(value)}`;
+        const existingIndex = indexes.get(key);
+        if (existingIndex === undefined) {
+          indexes.set(key, merged.length);
+          merged.push(value);
+        } else {
+          merged[existingIndex] = mergeValue(merged[existingIndex], value);
+        }
+      };
+      remote.forEach(add);
+      local.forEach(add);
+      return merged;
+    }
+
+    if (
+      remote !== null &&
+      local !== null &&
+      typeof remote === 'object' &&
+      typeof local === 'object' &&
+      !Array.isArray(remote) &&
+      !Array.isArray(local)
+    ) {
+      const remoteRecord = remote as Record<string, unknown>;
+      const localRecord = local as Record<string, unknown>;
+      const result: Record<string, unknown> = {};
+      for (const key of new Set([...Object.keys(remoteRecord), ...Object.keys(localRecord)])) {
+        result[key] =
+          key in remoteRecord && key in localRecord
+            ? mergeValue(remoteRecord[key], localRecord[key])
+            : key in localRecord
+              ? localRecord[key]
+              : remoteRecord[key];
+      }
+      return result;
+    }
+
+    return preferLocal ? (local === undefined ? remote : local) : (remote === undefined ? local : remote);
+  };
+
+  const merged = mergeValue(remoteState, localState) as RootedState;
+  const timestamps = [localState.lastModifiedAt, remoteState.lastModifiedAt]
+    .filter((timestamp): timestamp is string => Boolean(timestamp))
+    .sort((a, b) => Date.parse(b) - Date.parse(a));
+
   return {
-    ...remoteState,
+    ...merged,
+    version: 1,
     aiSettings: {
-      ...remoteAi,
-      apiKey: localAi?.apiKey || remoteAi.apiKey || '',
-      whisperApiKey: localAi?.whisperApiKey || remoteAi.whisperApiKey || '',
-      ...(localAi?.consentGivenProvider
-        ? { consentGivenProvider: localAi.consentGivenProvider }
-        : {}),
+      ...merged.aiSettings,
+      apiKey: localState.aiSettings?.apiKey || '',
+      whisperApiKey: localState.aiSettings?.whisperApiKey || '',
     },
-    ...(localState?.aiConsent && !remoteState?.aiConsent
-      ? { aiConsent: localState.aiConsent }
-      : {}),
+    lastModifiedAt: timestamps[0] || merged.lastModifiedAt,
   };
 }
 
@@ -329,20 +301,14 @@ export async function uploadStateToSupabase(
   try {
     const nowIso = new Date().toISOString();
     const scrubbedState = stripSecretsForCloudSync(state);
-    const stateForCloud: RootedState =
-      access.mode === 'user'
-        ? {
-            ...scrubbedState,
-            lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
-            supabaseSettings: {
-              ...(scrubbedState.supabaseSettings || { connected: true }),
-              syncKey: access.rowId,
-            },
-          }
-        : {
-            ...scrubbedState,
-            lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
-          };
+    const stateForCloud: RootedState = {
+      ...scrubbedState,
+      lastModifiedAt: scrubbedState.lastModifiedAt || nowIso,
+      supabaseSettings: {
+        ...(scrubbedState.supabaseSettings || { connected: true }),
+        syncKey: access.rowId,
+      },
+    };
 
     const payload = {
       id: access.rowId,
@@ -355,7 +321,7 @@ export async function uploadStateToSupabase(
       .upsert(payload, { onConflict: 'id' });
 
     if (error) {
-      return { success: false, message: describeTableError(error, access.mode, 'Upload fehlgeschlagen') };
+      return { success: false, message: describeTableError(error, 'Upload fehlgeschlagen') };
     }
 
     return {
@@ -376,18 +342,8 @@ export async function uploadStateToSupabase(
  * Lädt den gespeicherten Rooted-Zustand aus Supabase herunter
  */
 export async function fetchStateFromSupabase(
-  syncKeyOrSettings?: string | SupabaseSettings,
-  optionalSettings?: SupabaseSettings
+  settings?: SupabaseSettings
 ): Promise<{ success: boolean; state?: RootedState; message: string; updatedAt?: string }> {
-  let settings: SupabaseSettings | undefined;
-  if (typeof syncKeyOrSettings === 'string') {
-    settings = optionalSettings
-      ? { ...optionalSettings, syncKey: syncKeyOrSettings }
-      : { connected: true, syncKey: syncKeyOrSettings };
-  } else {
-    settings = syncKeyOrSettings;
-  }
-
   const access = await resolveSyncAccess(settings);
   if (!access.ok) {
     return { success: false, message: access.message };
@@ -401,13 +357,13 @@ export async function fetchStateFromSupabase(
       .maybeSingle();
 
     if (error) {
-      return { success: false, message: describeTableError(error, access.mode, 'Download fehlgeschlagen') };
+      return { success: false, message: describeTableError(error, 'Download fehlgeschlagen') };
     }
 
     if (!data || !data.state_data) {
       return {
-        success: false,
-        message: 'In Supabase wurde noch kein Datensatz für diesen Sync-Schlüssel gefunden.',
+        success: true,
+        message: 'In Supabase ist noch kein Konto-Spielstand gespeichert.',
       };
     }
 
@@ -428,7 +384,7 @@ export async function fetchStateFromSupabase(
 }
 
 /**
- * Löscht die eigene Zeile (`id = syncKey` bzw. `user_<uid>`) aus `public.rooted_sync`
+ * Löscht die eigene Zeile (`id = user_<uid>`) aus `public.rooted_sync`
  * und deaktiviert `autoSync`, damit sie nicht stillschweigend erneut hochgeladen wird (#36).
  */
 export async function deleteCloudSyncRow(
@@ -448,7 +404,7 @@ export async function deleteCloudSyncRow(
     if (error) {
       return {
         success: false,
-        message: describeTableError(error, access.mode, 'Löschen der Server-Kopie fehlgeschlagen'),
+        message: describeTableError(error, 'Löschen der Server-Kopie fehlgeschlagen'),
       };
     }
 
@@ -537,55 +493,30 @@ export async function deleteSupabaseUserAccount(
   }
 }
 
-/**
- * Registriert einen neuen Nutzer per E-Mail & Passwort
- */
-export async function signUpWithEmail(
+/** Sendet einen Anmelde-Link per E-Mail; unbekannte Adressen dürfen ein Konto anlegen. */
+export async function signInWithEmailLink(
   email: string,
-  password: string,
   settings?: SupabaseSettings
-): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
+): Promise<{ success: boolean; message?: string }> {
   const client = getSupabaseClient(settings);
   if (!client) {
     return { success: false, message: 'Supabase ist nicht konfiguriert.' };
   }
   try {
-    const { data, error } = await client.auth.signUp({
+    const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { error } = await client.auth.signInWithOtp({
       email: email.trim(),
-      password,
+      options: {
+        shouldCreateUser: true,
+        ...(origin ? { emailRedirectTo: `${origin}/` } : {}),
+      },
     });
     if (error) {
       return { success: false, message: error.message };
     }
-    return { success: true, user: data.user, session: data.session };
+    return { success: true };
   } catch (err: any) {
-    return { success: false, message: err.message || 'Registrierung fehlgeschlagen.' };
-  }
-}
-
-/**
- * Meldet einen bestehenden Nutzer per E-Mail & Passwort an
- */
-export async function signInWithEmail(
-  email: string,
-  password: string,
-  settings?: SupabaseSettings
-): Promise<{ success: boolean; user?: any; session?: any; message?: string }> {
-  const client = getSupabaseClient(settings);
-  if (!client) {
-    return { success: false, message: 'Supabase ist nicht konfiguriert.' };
-  }
-  try {
-    const { data, error } = await client.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    if (error) {
-      return { success: false, message: error.message };
-    }
-    return { success: true, user: data.user, session: data.session };
-  } catch (err: any) {
-    return { success: false, message: err.message || 'Anmeldung fehlgeschlagen.' };
+    return { success: false, message: err.message || 'E-Mail-Link konnte nicht gesendet werden.' };
   }
 }
 
