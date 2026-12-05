@@ -1,0 +1,113 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import type { SupabaseSettings } from '../types';
+import { useRootedVideos, videosForSlot, type RootedVideo } from '../utils/rootedVideos';
+import { YouTubeEmbed } from './YouTubeEmbed';
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      const sheets = document.querySelectorAll('[data-rooted-video-sheet]');
+      if (event.key === 'Escape' && sheets[sheets.length - 1] === sheetRef.current) onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  return (
+    <div ref={sheetRef} data-rooted-video-sheet className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[var(--border-strong)] p-4">
+      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-semibold text-[var(--text-main)]">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Schließen" className="p-2 rounded-lg hover:bg-[var(--bg-muted)]">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function VideoContent({ video }: { video: RootedVideo }) {
+  return <YouTubeEmbed url={video.url} title={video.title} />;
+}
+
+export function StartHereList({ settings }: { settings?: SupabaseSettings }) {
+  const videos = videosForSlot(useRootedVideos(settings), 'start');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = videos.find((video) => video.id === selectedId);
+  return (
+    <section className="rooted-card p-4 space-y-3">
+      <h2 className="font-semibold text-[var(--text-main)]">Start hier</h2>
+      {videos.length === 0 ? (
+        <p className="text-sm text-[var(--text-muted)]">Hier sind derzeit keine Videos verfügbar.</p>
+      ) : (
+        <div className="space-y-1">
+          {videos.map((video) => (
+            <button key={video.id} type="button" onClick={() => setSelectedId(video.id)} className="block w-full rounded-lg p-2 text-left text-sm text-[var(--text-main)] hover:bg-[var(--bg-muted)]">
+              {video.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {selected && <Sheet title={selected.title} onClose={() => setSelectedId(null)}><VideoContent video={selected} /></Sheet>}
+    </section>
+  );
+}
+
+export function StartHereSheet({ settings, onClose }: { settings?: SupabaseSettings; onClose: () => void }) {
+  return <Sheet title="Start hier" onClose={onClose}><StartHereList settings={settings} /></Sheet>;
+}
+
+export function PracticeEntry({ settings }: { settings?: SupabaseSettings }) {
+  const videos = useRootedVideos(settings);
+  const [sheet, setSheet] = useState<'morning' | 'evening' | null>(null);
+  const evening = videosForSlot(videos, 'evening-bodyscan');
+  return (
+    <>
+      <div className="flex flex-wrap gap-3 text-xs">
+        <button type="button" onClick={() => setSheet('morning')} className="font-semibold text-[var(--accent)]">Morgen-Stack →</button>
+        {evening.length > 0 && <button type="button" onClick={() => setSheet('evening')} className="font-semibold text-[var(--accent)]">Body-Scan →</button>}
+      </div>
+      {sheet === 'morning' && (
+        <Sheet title="Morgen-Stack" onClose={() => setSheet(null)}>
+          <PracticeSteps videos={videos} />
+        </Sheet>
+      )}
+      {sheet === 'evening' && (
+        <Sheet title="Body-Scan" onClose={() => setSheet(null)}>
+          {evening.map((video) => <div key={video.id} className="space-y-2"><h3 className="text-sm font-semibold">{video.title}</h3><VideoContent video={video} /></div>)}
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+export function PracticeSteps({ videos }: { videos: RootedVideo[] }) {
+  return (
+    <ol className="space-y-4 text-sm text-[var(--text-main)]">
+      {([['Meditation', 'morning-meditation'], ['Bewegung', 'morning-movement']] as const).map(([label, slot]) => (
+        <li key={slot} className="space-y-2">
+          <h3 className="font-semibold">{label}</h3>
+          {videosForSlot(videos, slot).map((video) => <div key={video.id} className="space-y-2"><p>{video.title}</p><VideoContent video={video} /></div>)}
+        </li>
+      ))}
+      <li><h3 className="font-semibold">Morning Pages</h3><p className="text-[var(--text-muted)]">Schreibe frei.</p></li>
+    </ol>
+  );
+}
+
+export function DayPracticeVideos({ videos, day }: { videos: RootedVideo[]; day: number }) {
+  return (
+    <>
+      {videosForSlot(videos, 'day', day).map((video) => (
+        <section key={video.id} className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
+          <h3 className="text-sm font-semibold text-[var(--text-main)]">{video.title}</h3>
+          <VideoContent video={video} />
+        </section>
+      ))}
+    </>
+  );
+}

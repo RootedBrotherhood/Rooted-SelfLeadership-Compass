@@ -51,6 +51,7 @@ import { ResetDayCard } from './ResetDayCard';
 import { ResetKickoffModal } from './ResetKickoffModal';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
+import { PracticeEntry, StartHereSheet } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -136,6 +137,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
   const [isWorkflowGuideOpen, setIsWorkflowGuideOpen] = useState(false);
   const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
+  const [isStartHereOpen, setIsStartHereOpen] = useState(false);
   const [optimisticHabits, setOptimisticHabits] = useState<Record<string, boolean>>({});
   const [expandedStepsByHabit, setExpandedStepsByHabit] = useState<Record<string, boolean>>({});
 
@@ -513,6 +515,13 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
+      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
+        <button type="button" onClick={() => setIsStartHereOpen(true)} className="rooted-card w-full p-3 text-left text-sm font-semibold text-[var(--accent)]">
+          Start hier →
+        </button>
+      )}
+      {isStartHereOpen && <StartHereSheet settings={state.supabaseSettings} onClose={() => setIsStartHereOpen(false)} />}
+
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
         activeDaysCount={state.activeDays.length}
@@ -693,6 +702,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </span>
           )}
         </div>
+
+        <PracticeEntry settings={state.supabaseSettings} />
 
         {relevantHabits.length > 0 ? (
           <div className="space-y-2">

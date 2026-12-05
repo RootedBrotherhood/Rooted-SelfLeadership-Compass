@@ -47,6 +47,7 @@ export function useRootedVideos(settings?: SupabaseSettings): RootedVideo[] {
     let active = true;
     let request = 0;
     const load = () => {
+      if (!active) return;
       const current = ++request;
       setVideos([]);
       void fetchRootedVideos(settings).then((result) => {
