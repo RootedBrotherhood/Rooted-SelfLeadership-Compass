@@ -207,6 +207,7 @@ export interface SkillNode {
   unlocked: boolean;
   iconName?: string;
   reflectionPrompt?: string;
+  valueIds?: string[];
   linkedPillar?: 'book' | 'brotherhood' | 'youtube' | 'selfcare' | 'identity' | 'habits';
   custom?: boolean;
   scope?: 'reset' | 'expansion' | 'personal';
@@ -294,4 +295,3 @@ export interface RootedState {
 
 export * from './book';
 export * from './lernwelt';
-

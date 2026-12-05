@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sprout, Shield, Repeat, Target } from 'lucide-react';
 import { Language, TreeZone } from '../types';
+import { CompassLevel } from '../utils/compassNavigation';
 
 interface TreeMetaphorProps {
   activeDaysCount: number;
@@ -8,7 +9,7 @@ interface TreeMetaphorProps {
   compact?: boolean;
   language?: Language;
   selectedZone?: TreeZone | 'all';
-  onSelectZone?: (zone: TreeZone | 'all') => void;
+  onSelectZone?: (zone: CompassLevel | 'all') => void;
 }
 
 export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
@@ -76,6 +77,16 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   }
 
   const isZoneActive = (zone: TreeZone) => selectedZone === 'all' || selectedZone === zone;
+  const handleZoneKeyDown = (event: React.KeyboardEvent<SVGGElement>, zone: CompassLevel) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSelectZone?.(zone);
+    }
+  };
+  const handleNestedZoneClick = (zone: CompassLevel) => (event: React.MouseEvent<SVGElement>) => {
+    event.stopPropagation();
+    onSelectZone?.(zone);
+  };
 
   return (
     <div className={`bg-gradient-to-b from-[#FAF7F2] to-[#F2EDE4] border border-[#DDD6C8] rounded-3xl p-6 text-center shadow-xs transition-all ${className}`}>
@@ -98,18 +109,30 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             d="M 20 130 Q 100 126 180 130 L 180 190 L 20 190 Z"
             fill="#DDD3C1"
             opacity="0.85"
+            className={onSelectZone ? 'cursor-pointer' : undefined}
+            onClick={() => onSelectZone?.('soil')}
           />
           <path
             d="M 20 130 Q 100 126 180 130"
             stroke="#8E644D"
             strokeWidth="2.5"
             strokeLinecap="round"
+            className={onSelectZone ? 'cursor-pointer' : undefined}
+            role={onSelectZone ? 'button' : undefined}
+            tabIndex={onSelectZone ? 0 : undefined}
+            aria-label={isEn ? 'Open soil level' : isLv ? 'Atvērt augsnes līmeni' : 'Boden-Ebene öffnen'}
+            onClick={() => onSelectZone?.('soil')}
+            onKeyDown={(event) => handleZoneKeyDown(event, 'soil')}
           />
 
           {/* ================= KRONE (Crown) - Interaktive Gruppe ================= */}
           <g
             className={`transition-opacity duration-300 ${isZoneActive('crown') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
-            onClick={() => onSelectZone && onSelectZone(selectedZone === 'crown' ? 'all' : 'crown')}
+            role={onSelectZone ? 'button' : undefined}
+            tabIndex={onSelectZone ? 0 : undefined}
+            aria-label={isEn ? 'Open crown level: vision' : isLv ? 'Atvērt vainaga līmeni: vīzija' : 'Kronen-Ebene öffnen: Vision'}
+            onClick={() => onSelectZone?.('crown')}
+            onKeyDown={(event) => handleZoneKeyDown(event, 'crown')}
           >
             {/* Stufe 1 Krone */}
             {stage === 1 && (
@@ -160,9 +183,30 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
                 <circle cx="86" cy="42" r="22" fill="#4B6E54" />
                 <circle cx="114" cy="40" r="22" fill="#7E9F88" opacity="0.85" />
                 {/* Frucht- / Sternchen-Details */}
-                <circle cx="84" cy="48" r="3" fill="#D97706" />
-                <circle cx="116" cy="52" r="3" fill="#D97706" />
-                <circle cx="100" cy="34" r="3" fill="#D97706" />
+                <circle
+                  cx="84"
+                  cy="48"
+                  r="3"
+                  fill="#D97706"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('fruits')}
+                />
+                <circle
+                  cx="116"
+                  cy="52"
+                  r="3"
+                  fill="#D97706"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('fruits')}
+                />
+                <circle
+                  cx="100"
+                  cy="34"
+                  r="3"
+                  fill="#D97706"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('fruits')}
+                />
               </g>
             )}
           </g>
@@ -170,7 +214,11 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
           {/* ================= STAMM (Trunk) - Interaktive Gruppe ================= */}
           <g
             className={`transition-opacity duration-300 ${isZoneActive('trunk') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
-            onClick={() => onSelectZone && onSelectZone(selectedZone === 'trunk' ? 'all' : 'trunk')}
+            role={onSelectZone ? 'button' : undefined}
+            tabIndex={onSelectZone ? 0 : undefined}
+            aria-label={isEn ? 'Open trunk level: routines' : isLv ? 'Atvērt stumbra līmeni: rutīnas' : 'Stamm-Ebene öffnen: Routinen'}
+            onClick={() => onSelectZone?.('trunk')}
+            onKeyDown={(event) => handleZoneKeyDown(event, 'trunk')}
           >
             {stage === 1 && (
               <path
@@ -201,12 +249,16 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
                   stroke="#543B2B"
                   strokeWidth="3.5"
                   strokeLinecap="round"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('branches')}
                 />
                 <path
                   d="M 100 94 Q 118 82 122 74"
                   stroke="#543B2B"
                   strokeWidth="3.5"
                   strokeLinecap="round"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('branches')}
                 />
               </g>
             )}
@@ -221,12 +273,16 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
                   stroke="#543B2B"
                   strokeWidth="4"
                   strokeLinecap="round"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('branches')}
                 />
                 <path
                   d="M 104 80 Q 126 68 132 58"
                   stroke="#543B2B"
                   strokeWidth="4"
                   strokeLinecap="round"
+                  className={onSelectZone ? 'cursor-pointer' : undefined}
+                  onClick={handleNestedZoneClick('branches')}
                 />
               </g>
             )}
@@ -235,7 +291,11 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
           {/* ================= WURZELN (Roots) - Interaktive Gruppe ================= */}
           <g
             className={`transition-opacity duration-300 ${isZoneActive('roots') ? 'opacity-100' : 'opacity-35'} ${onSelectZone ? 'cursor-pointer hover:opacity-100' : ''}`}
-            onClick={() => onSelectZone && onSelectZone(selectedZone === 'roots' ? 'all' : 'roots')}
+            role={onSelectZone ? 'button' : undefined}
+            tabIndex={onSelectZone ? 0 : undefined}
+            aria-label={isEn ? 'Open roots level: values and identity' : isLv ? 'Atvērt sakņu līmeni: vērtības un identitāte' : 'Wurzel-Ebene öffnen: Werte und Identität'}
+            onClick={() => onSelectZone?.('roots')}
+            onKeyDown={(event) => handleZoneKeyDown(event, 'roots')}
           >
             {/* Feine zentrale Wurzel */}
             <path
@@ -331,55 +391,59 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
         </p>
       </div>
 
-      {/* Zone Navigator Pills */}
+      {/* Tree level navigation */}
       {onSelectZone && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-4 mt-4 border-t border-[#DDD6C8]/60">
           <button
             type="button"
-            onClick={() => onSelectZone('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              selectedZone === 'all'
-                ? 'bg-[#2E4736] text-white shadow-xs'
-                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
-            }`}
+            onClick={() => onSelectZone('soil')}
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3] cursor-pointer"
           >
-            {isEn ? 'All Areas' : isLv ? 'Visi līmeņi' : 'Alle Bereiche'}
+            {isEn ? 'Soil' : isLv ? 'Augsne' : 'Boden'}
           </button>
           <button
             type="button"
             onClick={() => onSelectZone('roots')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              selectedZone === 'roots'
-                ? 'bg-[#8E644D] text-white shadow-xs'
-                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+              'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Roots (Identity & Values)' : isLv ? 'Saknes (Identitāte)' : 'Wurzeln (Wer bin ich?)'}</span>
+            <span>{isEn ? 'Roots' : isLv ? 'Saknes' : 'Wurzeln'}</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectZone('trunk')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              selectedZone === 'trunk'
-                ? 'bg-[#543B2B] text-white shadow-xs'
-                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+              'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
             }`}
           >
             <Repeat className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Trunk (Rhythms & Habits)' : isLv ? 'Stumbrs (Ritmi)' : 'Stamm (Was tue ich?)'}</span>
+            <span>{isEn ? 'Trunk' : isLv ? 'Stumbrs' : 'Stamm'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectZone('branches')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
+            }`}
+          >
+            <Target className="w-3.5 h-3.5" />
+            <span>{isEn ? 'Branches' : isLv ? 'Zari' : 'Äste'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectZone('fruits')}
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3] cursor-pointer"
+          >
+            {isEn ? 'Fruits' : isLv ? 'Augļi' : 'Früchte'}
           </button>
           <button
             type="button"
             onClick={() => onSelectZone('crown')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              selectedZone === 'crown'
-                ? 'bg-[#2E4736] text-white shadow-xs'
-                : 'bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3]'
-            }`}
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DDD6C8] text-stone-600 hover:border-[#BFD4C3] cursor-pointer"
           >
-            <Target className="w-3.5 h-3.5" />
-            <span>{isEn ? 'Crown (Action & Sovereignty)' : isLv ? 'Vainags (Rīcība)' : 'Krone (Wohin wirke ich?)'}</span>
+            {isEn ? 'Crown' : isLv ? 'Vainags' : 'Krone'}
           </button>
         </div>
       )}

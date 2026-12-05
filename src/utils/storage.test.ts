@@ -289,6 +289,80 @@ describe('JSON backup', () => {
     }
   });
 
+  it('keeps existing compass data when loading a version-1 state', () => {
+    const state = baseState({
+      appMode: 'dashboard',
+      habits: [habit({ id: 'legacy-routine', title: 'Morning practice' })],
+      goals: [
+        {
+          id: 'legacy-goal',
+          title: 'A steady direction',
+          whyItMatters: 'A sample reason',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      visionItems: [
+        {
+          id: 'legacy-vision',
+          title: 'A calm place',
+          imageUrl: 'https://example.test/vision.jpg',
+          category: 'vision',
+          order: 0,
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      shadowPatterns: [
+        {
+          id: 'legacy-pattern',
+          title: 'A recurring response',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      customSkills: [
+        {
+          id: 'legacy-skill',
+          zone: 'roots',
+          title: 'Grounding',
+          category: 'presence',
+          description: 'A sample skill',
+          level: 1,
+          progress: 0,
+          unlocked: true,
+          valueIds: ['Presence', 'Integrity'],
+        },
+        {
+          id: 'legacy-unassigned-skill',
+          zone: 'trunk',
+          title: 'Daily rhythm',
+          category: 'practice',
+          description: 'An older skill without value assignments',
+          level: 2,
+          progress: 25,
+          unlocked: true,
+        },
+      ],
+    });
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(state)]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.appMode).toBe('dashboard');
+      expect(loaded.habits).toMatchObject(state.habits);
+      expect(loaded.goals).toEqual(state.goals);
+      expect(loaded.visionItems).toEqual(state.visionItems);
+      expect(loaded.shadowPatterns).toEqual(state.shadowPatterns);
+      expect(loaded.customSkills).toEqual(state.customSkills);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('preserves bookProgress and lernwelt across saveRootedState -> loadRootedState and JSON backup roundtrip', () => {
     const state = userState();
     state.bookProgress = {
@@ -417,4 +491,3 @@ describe('JSON backup', () => {
     expect(localExp.badgeLabel).toBe('Lokaler Kompass-Impuls (auf diesem Gerät)');
   });
 });
-

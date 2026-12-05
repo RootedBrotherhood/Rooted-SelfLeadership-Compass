@@ -1,11 +1,10 @@
 import React from 'react';
 import { CalendarDays, Compass, BookOpen } from 'lucide-react';
 import { Language } from '../types';
-
-export type PrimaryTab = 'today' | 'tree' | 'book';
+import { PrimaryTab } from '../utils/compassNavigation';
 
 interface RootedBottomBarProps {
-  activeTab: PrimaryTab | 'habits' | 'commitments' | 'vision' | 'goals' | 'settings';
+  activeTab: PrimaryTab | 'settings';
   onSelectTab: (tab: PrimaryTab) => void;
   language?: Language;
 }
@@ -34,12 +33,7 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
       id: 'tree',
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive:
-        activeTab === 'tree' ||
-        activeTab === 'habits' ||
-        activeTab === 'commitments' ||
-        activeTab === 'goals' ||
-        activeTab === 'vision',
+      isActive: activeTab === 'tree',
     },
     {
       id: 'book',

@@ -410,6 +410,7 @@ export function loadRootedState(): RootedState {
       checkIns: parsed.checkIns || {},
       reviews: parsed.reviews || {},
       activeDays,
+      customSkills: Array.isArray(parsed.customSkills) ? parsed.customSkills : [],
       hasCompletedOnboarding:
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
