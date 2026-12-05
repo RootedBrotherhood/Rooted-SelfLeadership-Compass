@@ -23,6 +23,8 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { calculateSkillTree } from '../utils/skillTree';
+import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
 import {
   Check,
   ChevronLeft,
@@ -150,6 +152,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
   const allHabits = state.habits || [];
   const allHabitsById = new Map<string, Habit>(allHabits.map((h) => [h.id, h]));
+  const skillsById = new Map(calculateSkillTree(state).map((skill) => [skill.id, skill]));
 
   const filteredRelevantHabits = allHabits.filter((h) => {
     if (h.frequency === 'weekdays' && isWeekend) return false;
@@ -281,11 +284,24 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 )}
               </div>
 
-              {habit.linkedValueIds && habit.linkedValueIds.length > 0 && (
+              {done ? (
+                <span className="text-[10px] text-[var(--text-muted)] font-medium block mt-0.5">
+                  {habit.linkedValueIds?.[0] || (isEn ? 'Value missing' : isLv ? 'Trūkst vērtības' : 'Wert fehlt')}
+                  {' · '}
+                  {(habit.linkedSkillIds || (habit.linkedSkillId ? [habit.linkedSkillId] : []))
+                    .slice(0, 2)
+                    .map((id) => skillsById.get(id)?.title)
+                    .filter(Boolean)
+                    .join(', ') ||
+                    (isEn ? 'Skill missing' : isLv ? 'Trūkst prasmes' : 'Skill fehlt')}
+                  {' · '}
+                  {getHabitGameStatLabel(getHabitGameStat(habit.routineType), lang)}
+                </span>
+              ) : habit.linkedValueIds && habit.linkedValueIds.length > 0 ? (
                 <span className="text-[10px] text-emerald-800 font-medium block mt-0.5">
                   {habit.linkedValueIds.join(' · ')}
                 </span>
-              )}
+              ) : null}
 
               {/* #13 Never Miss Twice: One-line gentle return invitation */}
               {!isAbstinence && consistency.missedLastDueDay && !done && (

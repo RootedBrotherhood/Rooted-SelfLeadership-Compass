@@ -19,6 +19,7 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
 import {
   Plus,
   Trash2,
@@ -251,11 +252,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setFrequency(h.frequency);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
-    setSelectedValues(h.linkedValueIds || []);
+    setSelectedValues((h.linkedValueIds || []).slice(0, 1));
     setSelectedSkillIds(
       Array.from(
         new Set([...(h.linkedSkillIds || []), ...(h.linkedSkillId ? [h.linkedSkillId] : [])])
-      )
+      ).slice(0, 2)
     );
     setAbstinenceStartDate(h.abstinenceStartDate || today);
     setCleanDaysTarget(h.cleanDaysTarget ? String(h.cleanDaysTarget) : '');
@@ -1127,6 +1128,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </button>
                 </div>
 
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn ? 'Adds to' : isLv ? 'Ieskaita' : 'Zahlt ein auf'}{' '}
+                  {getHabitGameStatLabel(getHabitGameStat(routineType), language)}
+                </p>
+
                 <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -1587,7 +1593,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             if (isSelected) {
                               setSelectedValues(selectedValues.filter((v) => v !== val));
                             } else {
-                              setSelectedValues([...selectedValues, val]);
+                              setSelectedValues([val]);
                             }
                           }}
                           className={`text-xs px-2.5 py-1 rounded-lg border transition-all cursor-pointer inline-flex items-center gap-1 ${
@@ -1658,14 +1664,17 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                                   key={s.id}
                                   type="button"
                                   aria-pressed={active}
+                                  disabled={!active && selectedSkillIds.length >= 2}
                                   onClick={() =>
                                     setSelectedSkillIds((prev) =>
                                       prev.includes(s.id)
                                         ? prev.filter((id) => id !== s.id)
-                                        : [...prev, s.id]
+                                        : prev.length < 2
+                                        ? [...prev, s.id]
+                                        : prev
                                     )
                                   }
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer inline-flex items-center gap-1 ${
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex items-center gap-1 ${
                                     active
                                       ? 'bg-[#2E4736] text-white border-[#2E4736]'
                                       : 'bg-white text-[#1C261F] border-[#DDD6C8] hover:bg-[#EDE8DE]'
@@ -1681,6 +1690,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       ))}
                   </div>
                 </div>
+              )}
+
+              {(!selectedValues.length || !selectedSkillIds.length) && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {isEn
+                    ? 'Value and skill links are optional and can be added above.'
+                    : isLv
+                    ? 'Vērtību un prasmi var pievienot iepriekš — tas nav obligāti.'
+                    : 'Wert und Skill kannst du oben ergänzen — beides ist freiwillig.'}
+                </p>
               )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-[#DDD6C8]/60">

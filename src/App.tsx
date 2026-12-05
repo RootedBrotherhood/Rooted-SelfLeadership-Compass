@@ -69,10 +69,15 @@ import { getT } from './utils/i18n';
 import {
   recalculateCompletedDatesForCurrentSteps,
   wouldCreateAnchorCycle,
-  toggleAllHabitStepsOnDate,
-  toggleHabitStep,
   toggleHabitMiniOnDate,
 } from './utils/habitSteps';
+import {
+  awardHabitGameXp,
+  HabitGameXpCompletion,
+  isHabitFullyCompletedOnDate,
+  toggleHabitFullOnDate,
+  toggleHabitStepToFull,
+} from './utils/habitGameXp';
 import { calculateSkillTree } from './utils/skillTree';
 import { clearAiConsentFromState } from './utils/aiConsent';
 import { TreeIdentityView } from './components/TreeIdentityView';
@@ -119,6 +124,28 @@ import {
   PanelLeftOpen,
   ArrowLeft,
 } from 'lucide-react';
+
+function updateHabitGameXp(
+  state: RootedState,
+  habit: Habit,
+  date: string,
+  completion: HabitGameXpCompletion
+): ResetSettings {
+  const result = awardHabitGameXp(
+    state.resetSettings?.gameProgress,
+    state.resetSettings?.awardedHabitXp,
+    habit.id,
+    habit.routineType,
+    date,
+    completion,
+    state.resetSettings?.customChallenges
+  );
+  return {
+    ...(state.resetSettings || DEFAULT_RESET_SETTINGS),
+    gameProgress: result.gameProgress,
+    awardedHabitXp: result.awardedHabitXp,
+  };
+}
 
 interface AppEntryAction {
   flow: 'signup' | 'login';
@@ -1881,50 +1908,85 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   };
 
   const handleToggleHabitForDate = (habitId: string, date: string) => {
-    setState((prev) => ({
-      ...prev,
-      habits: prev.habits.map((h) => {
+    setState((prev) => {
+      const previousHabit = prev.habits.find((habit) => habit.id === habitId);
+      const wasFullyCompleted = previousHabit
+        ? isHabitFullyCompletedOnDate(previousHabit, date)
+        : false;
+      const habits = prev.habits.map((h) => {
         if (h.id !== habitId) return h;
-        if (h.steps && h.steps.length > 0) {
-          return toggleAllHabitStepsOnDate(h, date);
-        }
-        const exists =
-          h.completedDates.includes(date) ||
-          Boolean(h.miniCompletedDates?.includes(date));
-        const updatedDates = exists
-          ? h.completedDates.filter((d) => d !== date)
-          : [...h.completedDates, date];
-        const updatedMiniDates =
-          exists && h.miniCompletedDates
-            ? h.miniCompletedDates.filter((d) => d !== date)
-            : h.miniCompletedDates;
-        return {
-          ...h,
-          completedDates: updatedDates,
-          miniCompletedDates: updatedMiniDates,
-        };
-      }),
-    }));
+        return toggleHabitFullOnDate(h, date);
+      });
+      const completedHabit = habits.find((habit) => habit.id === habitId);
+      return {
+        ...prev,
+        habits,
+        ...(previousHabit &&
+        !wasFullyCompleted &&
+        completedHabit &&
+        isHabitFullyCompletedOnDate(completedHabit, date)
+          ? {
+              resetSettings: updateHabitGameXp(prev, previousHabit, date, 'full'),
+            }
+          : {}),
+      };
+    });
   };
 
   const handleToggleHabitStep = (habitId: string, dateStr: string, stepId: string) => {
-    setState((prev) => ({
-      ...prev,
-      habits: prev.habits.map((h) => {
+    setState((prev) => {
+      const previousHabit = prev.habits.find((habit) => habit.id === habitId);
+      const wasFullyCompleted = previousHabit
+        ? isHabitFullyCompletedOnDate(previousHabit, dateStr)
+        : false;
+      const habits = prev.habits.map((h) => {
         if (h.id !== habitId) return h;
-        return toggleHabitStep(h, dateStr, stepId);
-      }),
-    }));
+        return toggleHabitStepToFull(h, dateStr, stepId);
+      });
+      const completedHabit = habits.find((habit) => habit.id === habitId);
+      return {
+        ...prev,
+        habits,
+        ...(previousHabit &&
+        !wasFullyCompleted &&
+        completedHabit &&
+        isHabitFullyCompletedOnDate(completedHabit, dateStr)
+          ? {
+              resetSettings: updateHabitGameXp(prev, previousHabit, dateStr, 'full'),
+            }
+          : {}),
+      };
+    });
   };
 
   const handleToggleHabitMini = (habitId: string, dateStr: string) => {
-    setState((prev) => ({
-      ...prev,
-      habits: prev.habits.map((h) => {
+    setState((prev) => {
+      const previousHabit = prev.habits.find((habit) => habit.id === habitId);
+      const wasMiniCompleted = Boolean(
+        previousHabit?.miniCompletedDates?.includes(dateStr)
+      );
+      const wasFullyCompleted = previousHabit
+        ? isHabitFullyCompletedOnDate(previousHabit, dateStr)
+        : false;
+      const habits = prev.habits.map((h) => {
         if (h.id !== habitId) return h;
         return toggleHabitMiniOnDate(h, dateStr);
-      }),
-    }));
+      });
+      const completedHabit = habits.find((habit) => habit.id === habitId);
+      return {
+        ...prev,
+        habits,
+        ...(previousHabit &&
+        !wasMiniCompleted &&
+        !wasFullyCompleted &&
+        completedHabit &&
+        completedHabit.miniCompletedDates?.includes(dateStr)
+          ? {
+              resetSettings: updateHabitGameXp(prev, previousHabit, dateStr, 'mini'),
+            }
+          : {}),
+      };
+    });
   };
 
   // --- Aktionen für Backup & Kalender ---
