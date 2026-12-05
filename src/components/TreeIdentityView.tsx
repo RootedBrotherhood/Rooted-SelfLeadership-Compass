@@ -5,6 +5,7 @@ import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
+import { CompassLevel } from '../utils/compassNavigation';
 import {
   Shield,
   Sparkles,
@@ -145,12 +146,14 @@ interface TreeIdentityViewProps {
   language?: Language;
   initialSubTab?: 'identity' | 'goals' | 'tree';
   goalsVisionNode?: React.ReactNode;
-  onOpenHabits?: () => void;
+  habitsNode?: React.ReactNode;
+  activeCompassLevel: CompassLevel | null;
+  onOpenCompassLevel: (level: CompassLevel) => void;
+  onCloseCompassLevel: () => void;
   onSaveIdentity: (identity: IdentityProfile) => void;
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
   onOpenBook?: (chapterId?: string) => void;
-  onOpenTour?: () => void;
   onSaveShadowPattern?: (pattern: ShadowPattern) => void;
   onDeleteShadowPattern?: (patternId: string) => void;
   onSaveShadowObservation?: (observation: ShadowObservation) => void;
@@ -166,12 +169,14 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   language = 'en',
   initialSubTab = 'identity',
   goalsVisionNode,
-  onOpenHabits,
+  habitsNode,
+  activeCompassLevel,
+  onOpenCompassLevel,
+  onCloseCompassLevel,
   onSaveIdentity,
   onSaveCustomSkill,
   onDeleteCustomSkill,
   onOpenBook,
-  onOpenTour,
   onSaveShadowPattern,
   onDeleteShadowPattern,
   onSaveShadowObservation,
@@ -186,12 +191,69 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
   const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
+  const closeLevelButtonRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const levelDialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (initialSubTab) {
-      setActiveTab(initialSubTab);
+    if (activeCompassLevel === 'roots') {
+      setActiveTab('identity');
+    } else if (activeCompassLevel === 'branches' || activeCompassLevel === 'crown') {
+      setActiveTab('goals');
+    } else {
+      setActiveTab('tree');
     }
-  }, [initialSubTab]);
+  }, [activeCompassLevel]);
+
+  useEffect(() => {
+    if (!activeCompassLevel) {
+      returnFocusRef.current?.focus();
+      return;
+    }
+
+    closeLevelButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseCompassLevel();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusableElements = levelDialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusableElements?.length) {
+          event.preventDefault();
+          return;
+        }
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [activeCompassLevel, onCloseCompassLevel]);
+
+  const openCompassLevel = (level: CompassLevel) => {
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    onOpenCompassLevel(level);
+  };
+
+  const handleTreeZoneSelect = (zone: CompassLevel | 'all') => {
+    if (zone === 'all') {
+      setSelectedZone('all');
+      return;
+    }
+    openCompassLevel(zone);
+  };
 
   // Identity Form State
   const [profile, setProfile] = useState<IdentityProfile>(identity);
@@ -497,14 +559,101 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     }
   };
 
+  const compassLevelTitle = activeCompassLevel
+    ? {
+        soil: isDe ? 'Boden · Muster' : isLv ? 'Augsne · modeļi' : 'Soil · Patterns',
+        roots: isDe ? 'Wurzeln · Werte & Identität' : isLv ? 'Saknes · vērtības un identitāte' : 'Roots · Values & Identity',
+        trunk: isDe ? 'Stamm · Routinen' : isLv ? 'Stumbrs · rutīnas' : 'Trunk · Routines',
+        branches: isDe ? 'Äste · Ziele' : isLv ? 'Zari · mērķi' : 'Branches · Goals',
+        fruits: isDe ? 'Früchte · Verlauf' : isLv ? 'Augļi · ceļš' : 'Fruits · Journey',
+        crown: isDe ? 'Krone · Vision' : isLv ? 'Vainags · vīzija' : 'Crown · Vision',
+      }[activeCompassLevel]
+    : '';
+
+  const shadowTrackerNode = onSaveShadowPattern &&
+    onDeleteShadowPattern &&
+    onSaveShadowObservation &&
+    onDeleteShadowObservation ? (
+    <ShadowPatternTracker
+      patterns={state.shadowPatterns || []}
+      observations={state.shadowObservations || []}
+      language={language}
+      isCloudConnected={Boolean(state.supabaseSettings?.connected)}
+      isGuestSync={Boolean(
+        state.supabaseSettings?.connected &&
+          state.supabaseSettings?.syncKey &&
+          !state.supabaseSettings.syncKey.startsWith('user_')
+      )}
+      existingTodayTaskTitles={(state.items || [])
+        .filter((item) => item.date === getLocalDateString() && !item.isCompleted)
+        .map((item) => item.title)}
+      onSavePattern={onSaveShadowPattern}
+      onDeletePattern={onDeleteShadowPattern}
+      onSaveObservation={onSaveShadowObservation}
+      onDeleteObservation={onDeleteShadowObservation}
+      onTransferStepToToday={onTransferPatternStepToToday}
+    />
+  ) : null;
+
   return (
-    <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
+    <div
+      ref={levelDialogRef}
+      role={activeCompassLevel ? 'dialog' : undefined}
+      aria-modal={activeCompassLevel ? 'true' : undefined}
+      aria-labelledby={activeCompassLevel ? 'compass-level-title' : undefined}
+      tabIndex={activeCompassLevel ? -1 : undefined}
+      className={
+        activeCompassLevel
+          ? 'fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6'
+          : 'space-y-6 animate-fade-in max-w-4xl mx-auto pb-12'
+      }
+    >
+      <div
+        className={
+          activeCompassLevel
+            ? 'min-h-full bg-[var(--bg-app)] sm:mx-auto sm:my-2 sm:h-[min(90vh,960px)] sm:max-w-[1080px] sm:overflow-y-auto sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-surface)] sm:p-6'
+            : ''
+        }
+      >
+        {activeCompassLevel && (
+          <div className="px-4 pb-8 sm:px-0">
+            <header className="sticky top-0 z-10 -mx-4 mb-5 flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0">
+              <button
+                ref={closeLevelButtonRef}
+                type="button"
+                onClick={onCloseCompassLevel}
+                aria-label={isDe ? 'Zurück zum Kompass' : isLv ? 'Atpakaļ uz kompasu' : 'Back to compass'}
+                className="rooted-btn-secondary inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
+              >
+                <ArrowRight className="h-4 w-4 rotate-180" />
+              </button>
+              <h2 id="compass-level-title" className="text-lg font-serif font-semibold text-[var(--text-main)]">
+                {compassLevelTitle}
+              </h2>
+            </header>
+
+            {activeCompassLevel === 'soil' && shadowTrackerNode}
+            {activeCompassLevel === 'trunk' && habitsNode}
+            {activeCompassLevel === 'fruits' && (
+              <div className="rooted-card mx-auto max-w-xl p-6 text-center">
+                <p className="text-sm text-[var(--text-muted)]">
+                  {isDe
+                    ? 'Hier bekommt dein Weg Raum. Ein Verlauf folgt später.'
+                    : isLv
+                    ? 'Šeit būs vieta tavam ceļam. Pārskats sekos vēlāk.'
+                    : 'This is a quiet space for your journey. A history view can come later.'}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
       {/* View Switcher: Kompass (Identität & Kernwerte) vs Skilltree */}
-      <div className="flex items-center gap-2">
+      {!activeCompassLevel && <div className="flex items-center gap-2">
         <div className="flex-1 flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
           <button
             type="button"
-            onClick={() => setActiveTab('identity')}
+            onClick={() => openCompassLevel('roots')}
             className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'identity'
                 ? 'bg-white text-[#1C261F] shadow-xs'
@@ -518,7 +667,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           {goalsVisionNode && (
             <button
               type="button"
-              onClick={() => setActiveTab('goals')}
+              onClick={() => openCompassLevel('branches')}
               className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeTab === 'goals'
                   ? 'bg-white text-[#1C261F] shadow-xs'
@@ -542,43 +691,23 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             <Sprout className="w-4 h-4 text-[#2E4736]" />
             <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
           </button>
-          {onOpenHabits && (
-            <button
-              type="button"
-              onClick={onOpenHabits}
-              className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-900"
-            >
-              <Repeat className="w-4 h-4 text-[#2E4736]" />
-              <span>{isDe ? 'Routinen' : isLv ? 'Rutīnas' : 'Routines'}</span>
-            </button>
-          )}
         </div>
+      </div>}
 
-        {onOpenTour && (
-          <button
-            type="button"
-            onClick={onOpenTour}
-            className="p-3 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
-            title={isDe ? 'Wie funktioniert der Kompass?' : isLv ? 'Kā darbojas Kompass?' : 'How Compass works'}
-          >
-            <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span className="hidden sm:inline">{isDe ? 'Tour' : isLv ? 'Ceļvedis' : 'Tour'}</span>
-          </button>
+      {activeTab === 'goals' &&
+        goalsVisionNode &&
+        (activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && (
+          <div className="animate-fade-in">{goalsVisionNode}</div>
         )}
-      </div>
-
-      {activeTab === 'goals' && goalsVisionNode && (
-        <div className="animate-fade-in">{goalsVisionNode}</div>
-      )}
 
       {/* ================= TAB 1: SKILL TREE ================= */}
-      {activeTab === 'tree' && (
+      {activeTab === 'tree' && !activeCompassLevel && (
         <div className="space-y-6">
           {/* Interaktiver Lebensbaum */}
           <TreeMetaphor
             activeDaysCount={activeDaysCount}
             selectedZone={selectedZone}
-            onSelectZone={setSelectedZone}
+            onSelectZone={handleTreeZoneSelect}
             language={language}
           />
 
@@ -774,7 +903,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       )}
 
       {/* ================= TAB 2: IDENTITÄT & WERTE (KOMPASS) ================= */}
-      {activeTab === 'identity' && (
+      {activeTab === 'identity' && activeCompassLevel === 'roots' && (
         <div className="rooted-card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD6C8] pb-4">
             <div>
@@ -992,28 +1121,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 />
               </div>
             </div>
-
-            {onSaveShadowPattern && onDeleteShadowPattern && onSaveShadowObservation && onDeleteShadowObservation && (
-              <ShadowPatternTracker
-                patterns={state.shadowPatterns || []}
-                observations={state.shadowObservations || []}
-                language={language}
-                isCloudConnected={Boolean(state.supabaseSettings?.connected)}
-                isGuestSync={Boolean(
-                  state.supabaseSettings?.connected &&
-                    state.supabaseSettings?.syncKey &&
-                    !state.supabaseSettings.syncKey.startsWith('user_')
-                )}
-                existingTodayTaskTitles={(state.items || [])
-                  .filter((it) => it.date === getLocalDateString() && !it.isCompleted)
-                  .map((it) => it.title)}
-                onSavePattern={onSaveShadowPattern}
-                onDeletePattern={onDeleteShadowPattern}
-                onSaveObservation={onSaveShadowObservation}
-                onDeleteObservation={onDeleteShadowObservation}
-                onTransferStepToToday={onTransferPatternStepToToday}
-              />
-            )}
 
             {/* Unified Core Values & Living Values Compass (Single source of truth, no duplicate pills) */}
             <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
@@ -1743,6 +1850,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

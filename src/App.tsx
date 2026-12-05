@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RootedState,
   TimelineItem,
@@ -85,6 +85,12 @@ import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
 import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
 import {
+  AppTab,
+  CompassLevel,
+  PrimaryTab,
+  resolveAppTab,
+} from './utils/compassNavigation';
+import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
   getResetHabitTemplates,
@@ -106,15 +112,45 @@ import {
 export const App: React.FC = () => {
   const [state, setState] = useState<RootedState>(() => loadRootedState());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
-  const [activeTab, setActiveTab] = useState<
-    'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
-  >('today');
+  const [initialRoute] = useState(() => {
+    if (typeof window === 'undefined') return resolveAppTab('today');
+    const requestedTab = new URLSearchParams(window.location.search).get('activeTab');
+    const validTabs: AppTab[] = [
+      'today',
+      'tree',
+      'book',
+      'settings',
+      'habits',
+      'commitments',
+      'goals',
+      'vision',
+    ];
+    return resolveAppTab(
+      validTabs.includes(requestedTab as AppTab) ? (requestedTab as AppTab) : 'today'
+    );
+  });
+  const [activeTab, setActiveTabState] = useState<PrimaryTab | 'settings'>(initialRoute.tab);
+  const [activeCompassLevel, setActiveCompassLevel] = useState<CompassLevel | null>(
+    initialRoute.level
+  );
+  const setActiveTab = (
+    nextTab: AppTab | ((currentTab: PrimaryTab | 'settings') => AppTab)
+  ) => {
+    const target = resolveAppTab(typeof nextTab === 'function' ? nextTab(activeTab) : nextTab);
+    setActiveTabState(target.tab);
+    setActiveCompassLevel(target.level);
+  };
+  const openCompassLevel = useCallback((level: CompassLevel) => {
+    setActiveTabState('tree');
+    setActiveCompassLevel(level);
+  }, []);
+  const closeCompassLevel = useCallback(() => setActiveCompassLevel(null), []);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
 
   // Lernwelt Navigation & Lesson Player Modal State (Issues #23–#32)
   const [lernweltDisplayMode, setLernweltDisplayMode] = useState<'lernwelt' | 'bookReader'>('lernwelt');
-  const [lernweltSubView, setLernweltSubView] = useState<'path' | 'lexikon' | 'videos'>('path');
+  const [lernweltSubView, setLernweltSubView] = useState<'home' | 'path' | 'lexikon' | 'videos'>('home');
   const [lernweltInitialTopicId, setLernweltInitialTopicId] = useState<string | null>(null);
   const [lernweltInitialVideoDay, setLernweltInitialVideoDay] = useState<number | null>(null);
   const [activeLessonModal, setActiveLessonModal] = useState<{
@@ -858,9 +894,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
-      activeTab === 'vision' || activeTab === 'goals' || activeTab === 'commitments'
-        ? 'tree'
-        : (activeTab as TourSectionKey);
+      activeTab === 'tree' ? 'tree' : activeTab === 'book' ? 'book' : 'today';
 
     const isFirstSession = (state.activeDays?.length || 0) <= 1;
     if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
@@ -1929,12 +1963,7 @@ export const App: React.FC = () => {
       id: 'tree' as const,
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive:
-        activeTab === 'tree' ||
-        activeTab === 'habits' ||
-        activeTab === 'commitments' ||
-        activeTab === 'goals' ||
-        activeTab === 'vision',
+      isActive: activeTab === 'tree',
     },
     {
       id: 'book' as const,
@@ -2168,20 +2197,32 @@ export const App: React.FC = () => {
           />
         )}
 
-        {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
-        {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
+        {/* Kompass: Baum mit Ebenen */}
+        {activeTab === 'tree' && (
           <TreeIdentityView
             state={state}
             activeDaysCount={state.activeDays.length}
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab={
-              activeTab === 'goals' || activeTab === 'vision'
-                ? 'goals'
-                : activeTab === 'tree'
-                ? 'tree'
-                : 'identity'
+            initialSubTab="tree"
+            activeCompassLevel={activeCompassLevel}
+            onOpenCompassLevel={openCompassLevel}
+            onCloseCompassLevel={closeCompassLevel}
+            habitsNode={
+              <HabitsView
+                habits={state.habits}
+                goals={state.goals}
+                identity={state.identity}
+                skills={skills}
+                language={state.language}
+                onSaveHabit={handleSaveHabit}
+                onDeleteHabit={handleDeleteHabit}
+                onToggleHabitDate={handleToggleHabitForDate}
+                onToggleHabitStep={handleToggleHabitStep}
+                onToggleHabitMini={handleToggleHabitMini}
+                onImportResetRoutines={handleImportResetRoutines}
+              />
             }
             goalsVisionNode={
               <GoalsVisionView
@@ -2192,7 +2233,7 @@ export const App: React.FC = () => {
                 commitments={state.commitments}
                 identityValues={state.identity.values}
                 language={state.language}
-                initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
+                section={activeCompassLevel === 'crown' ? 'vision' : 'goals'}
                 onSaveGoal={handleSaveGoal}
                 onDeleteGoal={handleDeleteGoal}
                 onCreateStepForGoal={handleCreateStepForGoal}
@@ -2205,41 +2246,18 @@ export const App: React.FC = () => {
                 onDeleteVisionItem={handleDeleteVisionItem}
                 onSetDailyAnchor={handleSetDailyAnchor}
                 onReorderVisionItems={handleReorderVisionItems}
-                onOpenTour={() => handleOpenTour('goals')}
               />
             }
             onSaveIdentity={handleSaveIdentity}
-            onOpenHabits={() => setActiveTab('habits')}
             onSaveCustomSkill={handleSaveCustomSkill}
             onDeleteCustomSkill={handleDeleteCustomSkill}
             onOpenBook={handleOpenBook}
-            onOpenTour={() => handleOpenTour('tree')}
             onSaveShadowPattern={handleSaveShadowPattern}
             onDeleteShadowPattern={handleDeleteShadowPattern}
             onSaveShadowObservation={handleSaveShadowObservation}
             onDeleteShadowObservation={handleDeleteShadowObservation}
             onTransferPatternStepToToday={handleTransferPatternStepToToday}
           />
-        )}
-
-        {/* Tab 4: Routinen & Gewohnheiten */}
-        {activeTab === 'habits' && (
-          <div className="animate-fade-in">
-            <HabitsView
-              habits={state.habits}
-              goals={state.goals}
-              identity={state.identity}
-              skills={skills}
-              language={state.language}
-              onSaveHabit={handleSaveHabit}
-              onDeleteHabit={handleDeleteHabit}
-              onToggleHabitDate={handleToggleHabitForDate}
-              onToggleHabitStep={handleToggleHabitStep}
-              onToggleHabitMini={handleToggleHabitMini}
-              onOpenTour={() => handleOpenTour('habits')}
-              onImportResetRoutines={handleImportResetRoutines}
-            />
-          </div>
         )}
 
         {/* Tab: Lernwelt (Lernpfad · Wiki & Glossar · Reset-Videos · Buch & Hörbuch) */}
@@ -2335,6 +2353,7 @@ export const App: React.FC = () => {
               onImportItems={handleImportItems}
               onUpdateTheme={(theme) => setState((prev) => ({ ...prev, theme }))}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
+              onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
               onUpdateResetSettings={handleUpdateResetSettings}

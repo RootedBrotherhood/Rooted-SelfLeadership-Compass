@@ -50,7 +50,7 @@ export interface LernweltViewProps {
   todayItems: TimelineItem[];
   resetCurrentDay?: number;
   language: Language;
-  initialSubView?: 'path' | 'lexikon' | 'videos';
+  initialSubView?: 'home' | 'path' | 'lexikon' | 'videos';
   initialTopicId?: string | null;
   initialVideoDay?: number | null;
   onOpenLesson: (lesson: LernweltLesson, world?: ChapterWorld) => void;
@@ -64,7 +64,7 @@ export interface LernweltViewProps {
   ) => void;
 }
 
-type SubViewMode = 'path' | 'lexikon' | 'videos';
+type SubViewMode = 'home' | 'path' | 'lexikon' | 'videos';
 type LexikonFilterMode = 'all' | 'wiki' | 'glossary' | 'shelf';
 
 const CATEGORY_LABELS: Record<KnowledgeTopic['category'], string> = {
@@ -245,7 +245,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   todayItems,
   resetCurrentDay,
   language,
-  initialSubView = 'path',
+  initialSubView = 'home',
   initialTopicId = null,
   initialVideoDay = null,
   onOpenLesson,
@@ -486,16 +486,72 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     ).length;
   }, [lernweltState?.videoProgress]);
 
+  const entryTiles = [
+    {
+      label: language === 'en' ? 'Lessons' : language === 'lv' ? 'Nodarbības' : 'Lektionen',
+      icon: Layers,
+      onClick: () => setActiveSubView('path'),
+    },
+    {
+      label: language === 'en' ? 'Wiki & Glossary' : language === 'lv' ? 'Wiki un glosārijs' : 'Wiki & Glossar',
+      icon: FileText,
+      onClick: () => setActiveSubView('lexikon'),
+    },
+    {
+      label: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
+      icon: Film,
+      onClick: () => setActiveSubView('videos'),
+    },
+    {
+      label: language === 'en' ? 'Book' : language === 'lv' ? 'Grāmata' : 'Buch',
+      icon: BookOpen,
+      onClick: () => onOpenBookReader(),
+    },
+  ];
+
   return (
     <div
       className="space-y-6 pb-12"
       data-language={language}
       aria-label="Rooted Lernwelt"
     >
+      {activeSubView === 'home' && (
+        <section className="mx-auto max-w-4xl space-y-5">
+          <h1 className="text-2xl font-serif font-semibold text-[var(--text-main)]">
+            {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
+          </h1>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {entryTiles.map(({ label, icon: Icon, onClick }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                className="rooted-card flex min-h-36 items-center gap-4 p-6 text-left transition-colors hover:border-[var(--accent)] sm:min-h-44 sm:p-8"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span className="text-lg font-medium text-[var(--text-main)]">{label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Header & Ruhige Einordnung */}
-      <div className="bg-gradient-to-br from-stone-900 via-stone-800 to-emerald-950 text-stone-100 rounded-2xl p-6 sm:p-7 shadow-sm border border-stone-800">
+      <div className={`${activeSubView === 'home' ? 'hidden' : ''} bg-gradient-to-br from-stone-900 via-stone-800 to-emerald-950 text-stone-100 rounded-2xl p-6 sm:p-7 shadow-sm border border-stone-800`}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSubView('home');
+                setSearchQuery('');
+              }}
+              className="text-xs text-stone-300 hover:text-white"
+            >
+              {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
+            </button>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-700/50 text-emerald-200 text-xs font-medium">
               <Compass className="w-3.5 h-3.5" />
               <span>Lernwelt · Vom Lesen ins Erleben</span>

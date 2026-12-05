@@ -80,6 +80,7 @@ interface SettingsBackupViewProps {
   onUpdateSupabaseSettings?: (supabaseSettings: SupabaseSettings) => void;
   onImportItems?: (items: Partial<TimelineItem>[]) => void;
   onOpenOnboarding?: () => void;
+  onOpenTour?: () => void;
   onOpenAuthModal?: () => void;
   onSignOut?: () => void;
   onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
@@ -95,6 +96,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onUpdateSupabaseSettings,
   onImportItems,
   onOpenOnboarding,
+  onOpenTour,
   onOpenAuthModal,
   onSignOut,
   onUpdateResetSettings,
@@ -614,6 +616,22 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                   : state.language === 'lv'
                   ? 'Atvērt „Spogulis un Kompass“ ceļvedi'
                   : 'Spiegel & Kompass Einführung öffnen'}
+              </span>
+            </button>
+          )}
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={onOpenTour}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>
+                {state.language === 'en'
+                  ? 'See introduction again'
+                  : state.language === 'lv'
+                  ? 'Skatīt ievadu vēlreiz'
+                  : 'Einführung erneut ansehen'}
               </span>
             </button>
           )}
