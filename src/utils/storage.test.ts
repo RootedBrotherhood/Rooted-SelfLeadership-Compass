@@ -3,6 +3,7 @@ import type { RootedState } from '../types';
 import { baseState, commitment, habit } from '../test/fixtures';
 import { getLocalDateString } from './date';
 import {
+  hasStoredRootedState,
   downloadJsonBackup,
   loadRootedState,
   saveRootedState,
@@ -143,6 +144,24 @@ function userState(): RootedState {
     },
   });
 }
+
+describe('Landing bootstrap storage', () => {
+  it('does not persist an empty default state before the app is entered', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      expect(hasStoredRootedState()).toBe(false);
+      expect(loadRootedState().hasCompletedOnboarding).toBe(false);
+      expect(hasStoredRootedState()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
 
 describe('JSON backup', () => {
   it('keeps the three latest backups and the oldest login backup', () => {

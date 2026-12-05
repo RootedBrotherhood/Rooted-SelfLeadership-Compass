@@ -230,18 +230,6 @@ export const RootedLandingPage: React.FC<RootedLandingPageProps> = ({
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 pt-1">
               <button
                 type="button"
-                onClick={() => onCreateAccount(lang)}
-                className="min-h-[44px] inline-flex items-center text-sm font-medium underline underline-offset-4 transition-colors motion-reduce:transition-none cursor-pointer"
-                style={{
-                  color: 'var(--text-muted)',
-                  textDecorationColor: 'var(--border-strong)',
-                }}
-              >
-                {copy.createAccountLink}
-              </button>
-
-              <button
-                type="button"
                 onClick={() => onSignIn(lang)}
                 className="min-h-[44px] inline-flex items-center text-sm font-normal underline underline-offset-4 transition-colors motion-reduce:transition-none cursor-pointer"
                 style={{

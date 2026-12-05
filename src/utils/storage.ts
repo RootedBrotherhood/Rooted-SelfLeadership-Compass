@@ -176,6 +176,14 @@ export function stampChangedEntries(previous: RootedState, next: RootedState, ti
   return result;
 }
 
+export function hasStoredRootedState(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export const DEFAULT_IDENTITY: IdentityProfile = {
   name: '',
   values: ['Präsenz', 'Mut', 'Klarheit', 'Integrität'],
@@ -478,7 +486,6 @@ export function loadRootedState(): RootedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      saveRootedState(INITIAL_EMPTY_STATE);
       return INITIAL_EMPTY_STATE;
     }
     const parsed = JSON.parse(raw) as Partial<RootedState>;
