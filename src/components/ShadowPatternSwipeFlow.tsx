@@ -79,6 +79,7 @@ interface ShadowPatternSwipeFlowProps {
   onSave: (answers: Record<string, string>) => void;
   onClose: () => void;
   onDiscard: () => void;
+  renderResult?: (answers: Record<string, string>) => React.ReactNode;
 }
 
 function getFlowCopy(language: Language) {
@@ -93,8 +94,7 @@ function getFlowCopy(language: Language) {
       discard: 'Entwurf verwerfen',
       discardQuestion: 'Beim Fortsetzen bleiben gespeicherte Antworten erhalten; beim Verwerfen werden sie zurückgesetzt.',
       discardLabel: 'Entwurf verwerfen',
-      result: 'Ergebnis folgt später',
-      resultNote: 'Hier ist Platz für ein späteres Ergebnis.',
+      done: 'Fertig',
     };
   }
   if (language === 'lv') {
@@ -108,8 +108,7 @@ function getFlowCopy(language: Language) {
       discard: 'Atmest melnrakstu',
       discardQuestion: 'Turpinot saglabātās atbildes paliks; atmetot tās tiks atiestatītas.',
       discardLabel: 'Atmest melnrakstu',
-      result: 'Rezultāts sekos vēlāk',
-      resultNote: 'Šeit būs vieta vēlākam rezultātam.',
+      done: 'Pabeigts',
     };
   }
   return {
@@ -122,8 +121,7 @@ function getFlowCopy(language: Language) {
     discard: 'Discard draft',
     discardQuestion: 'Continue to keep saved answers, or discard them and restore the previous version.',
     discardLabel: 'Discard draft',
-    result: 'Result comes later',
-    resultNote: 'There is room here for a future result.',
+    done: 'Saved',
   };
 }
 
@@ -135,6 +133,7 @@ export const ShadowPatternSwipeFlow: React.FC<ShadowPatternSwipeFlowProps> = ({
   onSave,
   onClose,
   onDiscard,
+  renderResult,
 }) => {
   const [flow, setFlow] = useState(() => createShadowFlowState(initialValues));
   const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
@@ -247,11 +246,14 @@ export const ShadowPatternSwipeFlow: React.FC<ShadowPatternSwipeFlowProps> = ({
       >
         <h3 className="mb-5 pr-8 font-serif text-xl">{heading}</h3>
         {isComplete ? (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-center">
-            <Sparkles aria-hidden="true" className="mx-auto mb-2 h-5 w-5 text-[var(--accent)]" />
-            <p className="font-medium">{copy.result}</p>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">{copy.resultNote}</p>
-          </div>
+          renderResult ? (
+            renderResult(flow.savedAnswers)
+          ) : (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-center">
+              <Sparkles aria-hidden="true" className="mx-auto mb-2 h-5 w-5 text-[var(--accent)]" />
+              <p className="font-medium">{copy.done}</p>
+            </div>
+          )
         ) : (
           <>
             <label htmlFor={`shadow-flow-${step.key}`} aria-live="polite" className="mb-3 block text-lg">
@@ -289,7 +291,7 @@ export const ShadowPatternSwipeFlow: React.FC<ShadowPatternSwipeFlowProps> = ({
 
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
         <span aria-live="polite" className="text-sm text-[var(--text-muted)]">
-          {isComplete ? copy.result : `${flow.index + 1} / ${steps.length}`}
+          {isComplete ? copy.done : `${flow.index + 1} / ${steps.length}`}
         </span>
         <div className="flex items-center gap-2">
           {flow.index > 0 && (
@@ -336,7 +338,6 @@ export const ShadowPatternSwipeFlow: React.FC<ShadowPatternSwipeFlowProps> = ({
         </div>
       </div>
 
-      {/* OFFEN: Lasse entscheidet — only a quiet swipe flow and a placeholder are shown until then. */}
       {showDiscardPrompt && (
         <div
           ref={discardDialogRef}

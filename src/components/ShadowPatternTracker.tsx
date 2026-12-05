@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Language, ShadowObservation, ShadowPattern } from '../types';
 import { getLocalDateString } from '../utils/date';
+import { ShadowPatternResult } from './ShadowPatternResult';
 import { ShadowFlowStep, ShadowPatternSwipeFlow } from './ShadowPatternSwipeFlow';
 
 interface ShadowPatternTrackerProps {
@@ -788,6 +789,7 @@ export const ShadowPatternTracker: React.FC<ShadowPatternTrackerProps> = ({
               onSave={savePatternFlow}
               onClose={resetPatternForm}
               onDiscard={discardPatternFlow}
+              renderResult={(answers) => <ShadowPatternResult answers={answers} language={language} />}
             />
           )}
           {momentFormPatternId && (
