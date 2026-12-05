@@ -356,7 +356,6 @@ export const DEFAULT_RESET_SETTINGS: ResetSettings = {
   currentDay: 0,
   level: 1,
   completedDays: [],
-  skoolCommunityUrl: 'https://www.skool.com/rooted-brotherhood-9664/about',
   lastActiveDate: getLocalDateString(),
   hasDismissedPauseBanner: false,
 };
@@ -554,6 +553,7 @@ export function loadRootedState(): RootedState {
       checkIns: parsed.checkIns || {},
       reviews: parsed.reviews || {},
       activeDays,
+      customSkills: Array.isArray(parsed.customSkills) ? parsed.customSkills : [],
       hasCompletedOnboarding:
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
@@ -571,9 +571,7 @@ export function loadRootedState(): RootedState {
         ? {
             ...DEFAULT_RESET_SETTINGS,
             ...parsed.resetSettings,
-            skoolCommunityUrl:
-              parsed.resetSettings.skoolCommunityUrl ||
-              DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
+            skoolCommunityUrl: parsed.resetSettings.skoolCommunityUrl || undefined,
           }
         : DEFAULT_RESET_SETTINGS,
       bookProgress:
@@ -740,9 +738,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
               resetSettings: {
                 ...DEFAULT_RESET_SETTINGS,
                 ...data.resetSettings,
-                skoolCommunityUrl:
-                  data.resetSettings.skoolCommunityUrl ||
-                  DEFAULT_RESET_SETTINGS.skoolCommunityUrl,
+                skoolCommunityUrl: data.resetSettings.skoolCommunityUrl || undefined,
               },
             }
           : {}),

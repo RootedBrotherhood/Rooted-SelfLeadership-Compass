@@ -7,6 +7,7 @@ import {
   TimelineItem,
   ResetSettings,
   Habit,
+  ResetCustomChallenge,
 } from '../types';
 import {
   formatHumanDate,
@@ -51,6 +52,7 @@ import { ResetKickoffModal } from './ResetKickoffModal';
 import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
+import { PracticeEntry, StartHereEntry } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -74,7 +76,7 @@ interface MinimalisticModeViewProps {
   onGiveAiConsent?: (provider: 'openrouter' | 'openai') => void;
   onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
   onSaveReview: (review: DailyReview) => void;
-  onSwitchToDashboard: () => void;
+  onOpenCompass: () => void;
   onOpenTodayTimeline: () => void;
   onCopyNotion: () => void;
   onOpenOnboarding?: () => void;
@@ -83,8 +85,11 @@ interface MinimalisticModeViewProps {
   onKickoffReset?: (
     level: 1 | 2,
     habits: Habit[],
-    commitments: Commitment[]
+    commitments: Commitment[],
+    selectedChallengeIds: string[],
+    customChallenges: ResetCustomChallenge[]
   ) => void;
+  onOpenTour?: (section: 'today' | 'reset') => void;
   onOpenResetVideo?: (day: number) => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
@@ -108,12 +113,13 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onGiveAiConsent,
   onLogAiFeedback,
   onSaveReview,
-  onSwitchToDashboard,
+  onOpenCompass,
   onOpenTodayTimeline: _onOpenTodayTimeline,
   onCopyNotion,
   onUpdateResetSettings,
   onOpenSettings,
   onKickoffReset,
+  onOpenTour,
   onOpenResetVideo,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
@@ -511,6 +517,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
+      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
+        <StartHereEntry settings={state.supabaseSettings} />
+      )}
+
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
         activeDaysCount={state.activeDays.length}
@@ -692,6 +702,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           )}
         </div>
 
+        <PracticeEntry settings={state.supabaseSettings} />
+
         {relevantHabits.length > 0 ? (
           <div className="space-y-2">
             {relevantHabits.map((habit) =>
@@ -714,11 +726,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </p>
             <button
               type="button"
-              onClick={onSwitchToDashboard}
+              onClick={onOpenCompass}
               className="font-semibold underline underline-offset-2 cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
-              {isEn ? 'Add routines →' : isLv ? 'Pievienot rutīnas →' : 'Routinen anlegen →'}
+              {isEn ? 'Open compass →' : isLv ? 'Atvērt kompasu →' : 'Kompass öffnen →'}
             </button>
           </div>
         )}
@@ -855,6 +867,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               <ResetDayCard
                 resetSettings={state.resetSettings}
                 language={state.language}
+                supabaseSettings={state.supabaseSettings}
                 onUpdateResetSettings={onUpdateResetSettings || (() => {})}
                 onSetKeyStep={onSaveCheckInKeyStep}
                 onOpenSettings={() => {
@@ -872,6 +885,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 onOpenGuidelines={() => {
                   setIsResetModalOpen(false);
                   setIsGuidelinesModalOpen(true);
+                }}
+                onOpenTour={() => {
+                  setIsResetModalOpen(false);
+                  onOpenTour?.('reset');
                 }}
                 onOpenResetVideo={(day) => {
                   setIsResetModalOpen(false);
@@ -898,7 +915,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     className="rooted-btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>{isEn ? 'Guidelines' : isLv ? 'Vadlīnijas' : 'Richtlinien'}</span>
+                    <span>{isEn ? 'Understand Reset' : isLv ? 'Izprast Reset' : 'Reset verstehen'}</span>
                   </button>
                   <button
                     type="button"
@@ -923,18 +940,21 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       <ResetKickoffModal
         isOpen={isKickoffModalOpen}
         onClose={() => setIsKickoffModalOpen(false)}
+        canCancel={!state.resetSettings?.enabled}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
-        existingHabitsCount={state.habits?.length || 0}
-        onOpenGuidelines={() => setIsGuidelinesModalOpen(true)}
-        onConfirmKickoff={(level, habitsToApply, commitmentsToApply) => {
+        initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
+        initialCustomChallenges={state.resetSettings?.customChallenges}
+        onConfirmKickoff={(level, habitsToApply, commitmentsToApply, selectedChallengeIds, customChallenges) => {
           if (onKickoffReset) {
-            onKickoffReset(level, habitsToApply, commitmentsToApply);
+            onKickoffReset(level, habitsToApply, commitmentsToApply, selectedChallengeIds, customChallenges);
           } else {
             onUpdateResetSettings?.({
               enabled: true,
               level,
               startDate: state.resetSettings?.startDate || getLocalDateString(),
+              selectedChallengeIds,
+              customChallenges,
             });
           }
         }}

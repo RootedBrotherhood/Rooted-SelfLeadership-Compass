@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RootedState,
   TimelineItem,
@@ -17,6 +17,7 @@ import {
   ChatMessage,
   SkillNode,
   ResetSettings,
+  ResetCustomChallenge,
   ShadowPattern,
   ShadowObservation,
   LernweltLesson,
@@ -94,6 +95,13 @@ import {
   TourSectionKey,
 } from './components/SectionTourModal';
 import {
+  AppTab,
+  CompassLevel,
+  PrimaryTab,
+  getInitialNavigation,
+  resolveAppTab,
+} from './utils/compassNavigation';
+import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
   getResetHabitTemplates,
@@ -109,9 +117,6 @@ import {
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
-  Repeat,
-  Sun,
-  Moon,
   ArrowLeft,
 } from 'lucide-react';
 
@@ -160,15 +165,32 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const [syncUser, setSyncUser] = useState<string | null>(null);
   const syncGate = useRef(new SyncGate());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
-  const [activeTab, setActiveTab] = useState<
-    'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
-  >('today');
+  const [initialRoute] = useState(() => {
+    if (typeof window === 'undefined') return resolveAppTab('today');
+    return getInitialNavigation(window.location.search, window.location.hash);
+  });
+  const [activeTab, setActiveTabState] = useState<PrimaryTab | 'settings'>(initialRoute.tab);
+  const [activeCompassLevel, setActiveCompassLevel] = useState<CompassLevel | null>(
+    initialRoute.level
+  );
+  const setActiveTab = (
+    nextTab: AppTab | ((currentTab: PrimaryTab | 'settings') => AppTab)
+  ) => {
+    const target = resolveAppTab(typeof nextTab === 'function' ? nextTab(activeTab) : nextTab);
+    setActiveTabState(target.tab);
+    setActiveCompassLevel(target.level);
+  };
+  const openCompassLevel = useCallback((level: CompassLevel) => {
+    setActiveTabState('tree');
+    setActiveCompassLevel(level);
+  }, []);
+  const closeCompassLevel = useCallback(() => setActiveCompassLevel(null), []);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
 
   // Lernwelt Navigation & Lesson Player Modal State (Issues #23–#32)
   const [lernweltDisplayMode, setLernweltDisplayMode] = useState<'lernwelt' | 'bookReader'>('lernwelt');
-  const [lernweltSubView, setLernweltSubView] = useState<'path' | 'lexikon' | 'videos'>('path');
+  const [lernweltSubView, setLernweltSubView] = useState<'home' | 'path' | 'lexikon' | 'videos'>('home');
   const [lernweltInitialTopicId, setLernweltInitialTopicId] = useState<string | null>(null);
   const [lernweltInitialVideoDay, setLernweltInitialVideoDay] = useState<number | null>(null);
   const [activeLessonModal, setActiveLessonModal] = useState<{
@@ -576,7 +598,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const handleKickoffReset = (
     level: 1 | 2,
     habitsToApply: Habit[],
-    commitmentsToApply: Commitment[]
+    commitmentsToApply: Commitment[],
+    selectedChallengeIds: string[],
+    customChallenges: ResetCustomChallenge[]
   ) => {
     const todayStr = getLocalDateString();
     setState((prev) => {
@@ -599,6 +623,8 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           startDate: prev.resetSettings?.startDate || todayStr,
           currentDay: prev.resetSettings?.currentDay ?? 1,
           lastActiveDate: todayStr,
+          selectedChallengeIds,
+          customChallenges,
         },
       };
     });
@@ -781,32 +807,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       return { ...prev, appMode: nextMode };
     });
   };
-
   // --- Section Welcome Tour Handlers ---
   const handleOpenTour = (section: TourSectionKey) => {
     setActiveTourSection(section);
   };
-
-  useEffect(() => {
-    if (
-      shouldShowLandingPage ||
-      state.hasCompletedOnboarding === false ||
-      isOnboardingOpen ||
-      activeTab !== 'today' ||
-      state.seenGuides?.today
-    ) {
-      return;
-    }
-
-    const timer = setTimeout(() => handleOpenTour('today'), 500);
-    return () => clearTimeout(timer);
-  }, [
-    activeTab,
-    isOnboardingOpen,
-    shouldShowLandingPage,
-    state.hasCompletedOnboarding,
-    state.seenGuides?.today,
-  ]);
 
   const handleCloseTour = () => {
     if (activeTourSection) {
@@ -821,6 +825,35 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     }
     setActiveTourSection(null);
   };
+
+  // Auto-Trigger per section on first visit (after main onboarding is complete)
+  // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
+  useEffect(() => {
+    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
+    const currentSection: TourSectionKey =
+      activeTab === 'tree' ? 'tree' : activeTab === 'book' ? 'book' : 'today';
+
+    const isFirstSession = (state.activeDays?.length || 0) <= 1;
+    if (isFirstSession && ['habits', 'tree', 'book'].includes(currentSection)) {
+      return;
+    }
+
+    if (['today', 'habits', 'tree', 'book'].includes(currentSection)) {
+      if (!state.seenGuides?.[currentSection]) {
+        const timer = setTimeout(() => {
+          setActiveTourSection(currentSection);
+        }, 500);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [
+    activeTab,
+    shouldShowLandingPage,
+    state.hasCompletedOnboarding,
+    isOnboardingOpen,
+    state.seenGuides,
+    state.activeDays,
+  ]);
 
   const handleSaveTourAction = (actionData: {
     section: TourSectionKey;
@@ -1077,10 +1110,14 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     if (chapterId) {
       setSelectedBookChapterId(chapterId);
     }
-    if (state.appMode === 'minimal') {
-      handleToggleAppMode('dashboard');
-    }
     setLernweltDisplayMode('bookReader');
+    setActiveTab('book');
+  };
+
+  const handleOpenResetVideo = (day: number) => {
+    setLernweltInitialVideoDay(day);
+    setLernweltSubView('videos');
+    setLernweltDisplayMode('lernwelt');
     setActiveTab('book');
   };
 
@@ -1130,13 +1167,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     const matchingTopic = KNOWLEDGE_TOPICS.find((t) => t.sourceChapterId === chapterId);
     setLernweltInitialTopicId(matchingTopic ? matchingTopic.id : null);
     setLernweltSubView('lexikon');
-    setLernweltDisplayMode('lernwelt');
-    setActiveTab('book');
-  };
-
-  const handleOpenResetVideo = (day: number) => {
-    setLernweltInitialVideoDay(day);
-    setLernweltSubView('videos');
     setLernweltDisplayMode('lernwelt');
     setActiveTab('book');
   };
@@ -1951,16 +1981,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       isActive: activeTab === 'today',
     },
     {
-      id: 'habits' as const,
-      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
-      icon: Repeat,
-      isActive: activeTab === 'habits' || activeTab === 'commitments',
-    },
-    {
       id: 'tree' as const,
       label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
       icon: Compass,
-      isActive: activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision',
+      isActive: activeTab === 'tree',
     },
     {
       id: 'book' as const,
@@ -2062,42 +2086,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           </div>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() =>
-                setState((prev) => ({
-                  ...prev,
-                  theme: prev.theme === 'dark' ? 'natural' : 'dark',
-                }))
-              }
-              aria-label={
-                state.theme === 'dark'
-                  ? isEn
-                    ? 'Switch to light mode'
-                    : 'Zum hellen Modus wechseln'
-                  : isEn
-                  ? 'Switch to dark mode'
-                  : 'Zum Abend-/Dunkelmodus wechseln'
-              }
-              title={
-                state.theme === 'dark'
-                  ? isEn
-                    ? 'Light mode (Paper)'
-                    : 'Heller Modus (Papier)'
-                  : isEn
-                  ? 'Evening mode (Dark)'
-                  : 'Abendmodus (Dunkel)'
-              }
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
-              style={{ backgroundColor: 'transparent', color: 'var(--text-muted)' }}
-            >
-              {state.theme === 'dark' ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
-
             <button
               type="button"
               onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
@@ -2229,28 +2217,47 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onGiveAiConsent={handleGiveAiConsent}
             onLogAiFeedback={handleLogAiFeedback}
             onSaveReview={handleSaveReview}
-            onSwitchToDashboard={() => setActiveTab('tree')}
+            onOpenCompass={() => setActiveTab('tree')}
             onOpenTodayTimeline={() => setActiveTab('today')}
             onCopyNotion={handleCopyNotion}
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
             onUpdateResetSettings={handleUpdateResetSettings}
             onKickoffReset={handleKickoffReset}
             onOpenSettings={() => setActiveTab('settings')}
+            onOpenTour={(sec) => handleOpenTour(sec)}
             onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
           />
         )}
 
-        {/* Tab: Kompass (Identität, Werte, Shadow Pattern Tracker, Ziele & Vision, Wurzel-Baum) */}
-        {(activeTab === 'tree' || activeTab === 'goals' || activeTab === 'vision' || activeTab === 'commitments') && (
+        {/* Kompass: Baum mit Ebenen */}
+        {activeTab === 'tree' && (
           <TreeIdentityView
             state={state}
             activeDaysCount={state.activeDays.length}
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab={activeTab === 'goals' || activeTab === 'vision' ? 'goals' : 'identity'}
+            initialSubTab="tree"
+            activeCompassLevel={activeCompassLevel}
+            onOpenCompassLevel={openCompassLevel}
+            onCloseCompassLevel={closeCompassLevel}
+            habitsNode={
+              <HabitsView
+                habits={state.habits}
+                goals={state.goals}
+                identity={state.identity}
+                skills={skills}
+                language={state.language}
+                onSaveHabit={handleSaveHabit}
+                onDeleteHabit={handleDeleteHabit}
+                onToggleHabitDate={handleToggleHabitForDate}
+                onToggleHabitStep={handleToggleHabitStep}
+                onToggleHabitMini={handleToggleHabitMini}
+                onImportResetRoutines={handleImportResetRoutines}
+              />
+            }
             goalsVisionNode={
               <GoalsVisionView
                 goals={state.goals}
@@ -2260,7 +2267,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 commitments={state.commitments}
                 identityValues={state.identity.values}
                 language={state.language}
-                initialSubTab={activeTab === 'vision' ? 'vision' : 'goals'}
+                section={activeCompassLevel === 'crown' ? 'vision' : 'goals'}
                 onSaveGoal={handleSaveGoal}
                 onDeleteGoal={handleDeleteGoal}
                 onCreateStepForGoal={handleCreateStepForGoal}
@@ -2287,25 +2294,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           />
         )}
 
-        {/* Tab 4: Routinen & Gewohnheiten */}
-        {activeTab === 'habits' && (
-          <div className="animate-fade-in">
-            <HabitsView
-              habits={state.habits}
-              goals={state.goals}
-              identity={state.identity}
-              skills={skills}
-              language={state.language}
-              onSaveHabit={handleSaveHabit}
-              onDeleteHabit={handleDeleteHabit}
-              onToggleHabitDate={handleToggleHabitForDate}
-              onToggleHabitStep={handleToggleHabitStep}
-              onToggleHabitMini={handleToggleHabitMini}
-              onImportResetRoutines={handleImportResetRoutines}
-            />
-          </div>
-        )}
-
         {/* Tab: Lernwelt (Lernpfad · Wiki & Glossar · Reset-Videos · Buch & Hörbuch) */}
         {activeTab === 'book' && (
           <div className="animate-fade-in">
@@ -2317,6 +2305,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 resetCurrentDay={
                   state.resetSettings?.enabled ? state.resetSettings.currentDay : undefined
                 }
+                supabaseSettings={state.supabaseSettings}
                 language={state.language}
                 initialSubView={lernweltSubView}
                 initialTopicId={lernweltInitialTopicId}
@@ -2400,6 +2389,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onUpdateGoogleCalendar={handleUpdateGoogleCalendar}
               onUpdateSupabaseSettings={handleUpdateSupabaseSettings}
               onImportItems={handleImportItems}
+              onUpdateTheme={(theme) => setState((prev) => ({ ...prev, theme }))}
               onOpenOnboarding={() => setIsOnboardingOpen(true)}
               onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
@@ -2580,8 +2570,8 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         isOpen={!!activeTourSection}
         section={activeTourSection || 'today'}
         language={state.language}
-        state={state}
         onClose={handleCloseTour}
+        state={state}
         onSaveStepAction={handleSaveTourAction}
         onOpenLernweltArea={handleOpenTourLernweltArea}
         onOpenPrivacy={() => setActiveTab('settings')}

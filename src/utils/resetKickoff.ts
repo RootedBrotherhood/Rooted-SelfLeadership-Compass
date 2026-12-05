@@ -1,5 +1,6 @@
 import { Habit, Commitment, Language } from '../types';
 import { getLocalDateString } from './date';
+import { RESET_CHALLENGES } from './resetGame';
 
 export interface ResetRoutineTemplate {
   id: string;
@@ -172,6 +173,81 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       returnPlan: t.returnPlan,
       createdAt: createdDate,
     }));
+};
+
+export const getResetChallengeHabits = (
+  challengeIds: string[],
+  customChallenges: import('../types').ResetCustomChallenge[],
+  language: Language
+): Habit[] => {
+  const selectedIds = new Set(challengeIds);
+  const todayStr = getLocalDateString();
+  const createdDate = new Date().toISOString();
+  const baseHabits = getResetHabitTemplates(language);
+
+  return [
+    ...RESET_CHALLENGES.filter((challenge) => selectedIds.has(challenge.id)).map((challenge) => {
+      const base = baseHabits.find((habit) => habit.id === challenge.habitId);
+      return {
+        id: challenge.habitId,
+        title: challenge.title[language],
+        description: base?.description || challenge.title[language],
+        routineType: base?.routineType || 'wellbeing',
+        category: base?.category || 'focus',
+        frequency: 'daily' as const,
+        goalId: RESET_GOAL_ID,
+        linkedSkillId: 'skill-grounding',
+        completedDates: [],
+        abstinenceStartDate: challenge.id === 'clean-shield' ? todayStr : undefined,
+        cleanDaysTarget: challenge.id === 'clean-shield' ? 10 : undefined,
+        reasonWhy: base?.description || challenge.title[language],
+        smallVersion: base?.smallVersion || challenge.title[language],
+        returnPlan: base?.returnPlan || challenge.title[language],
+        createdAt: createdDate,
+      };
+    }),
+    ...customChallenges.map((challenge) => ({
+      id: challenge.id,
+      title: challenge.title,
+      description: challenge.title,
+      routineType: 'personal' as const,
+      category: 'focus' as const,
+      frequency: 'daily' as const,
+      goalId: RESET_GOAL_ID,
+      linkedSkillId: 'skill-grounding',
+      completedDates: [],
+      reasonWhy: challenge.title,
+      smallVersion: challenge.title,
+      returnPlan: challenge.title,
+      createdAt: createdDate,
+    })),
+  ];
+};
+
+const LEGACY_CHALLENGE_TITLES: Record<string, string> = {
+  'Morgenstille & Meditation (15 Min)': 'morning-routine',
+  'Morning Stillness & Meditation (15 min)': 'morning-routine',
+  'Rīta klusums & meditācija (15 min)': 'morning-routine',
+  'Abend-Check-in & Meditation (15 Min)': 'evening-checkin',
+  'Evening Check-In & Meditation (15 min)': 'evening-checkin',
+  'Vakara pārskats & meditācija (15 min)': 'evening-checkin',
+  'Clean Shield (Gemeinsame Stimulationsgrenze)': 'clean-shield',
+  'Clean Shield (Shared Stimulus Boundary)': 'clean-shield',
+  'Tīrs vairogs (Kopīgā stimulu robeža)': 'clean-shield',
+};
+
+export const resolveResetChallengeId = (habit: Pick<Habit, 'id' | 'title'>): string | undefined => {
+  const legacyIds: Record<string, string> = {
+    'reset-habit-stillness': 'morning-routine',
+    'reset-habit-reflection': 'evening-checkin',
+    'reset-habit-abstinence': 'clean-shield',
+    'reset-challenge-cold-shower': 'cold-shower',
+    'reset-challenge-reading': 'reading',
+    'reset-challenge-yoga': 'yoga',
+    'reset-challenge-walk': 'walk',
+    'reset-challenge-breathing': 'breathing',
+  };
+  return legacyIds[habit.id] || LEGACY_CHALLENGE_TITLES[habit.title];
 };
 
 export const getResetDefaultGoal = (language: Language): import('../types').Goal => {

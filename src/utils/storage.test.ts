@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { RootedState } from '../types';
 import { baseState, commitment, habit } from '../test/fixtures';
 import { getLocalDateString } from './date';
+import { getResetStreakStatus } from './resetGame';
 import {
   hasStoredRootedState,
   downloadJsonBackup,
@@ -473,12 +474,53 @@ describe('JSON backup', () => {
       expect(loaded.habits).toMatchObject(legacyState.habits);
       expect(loaded.resetSettings?.currentDay).toBe(4);
       expect(loaded.resetSettings?.completedDays).toEqual([1, 2, 3]);
+      expect(loaded.resetSettings?.gameProgress).toBeUndefined();
+      expect(loaded.resetSettings?.selectedChallengeIds).toBeUndefined();
+      expect(loaded.habits[0].completedDates).toEqual(['2026-05-01', '2026-05-02']);
       expect(loaded.bookProgress).toEqual(legacyState.bookProgress);
       expect(loaded.lernwelt).toEqual({
         lessonProgress: {},
         collectedTopicIds: [],
         videoProgress: {},
       });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('loads version-1 reset game progress without saved protection fields', () => {
+    const state = baseState({
+      habits: [habit({ id: 'routine', completedDates: ['2026-03-30'] })],
+      resetSettings: {
+        enabled: true,
+        currentDay: 4,
+        startDate: '2026-03-30',
+        level: 1,
+        completedDays: [1, 2],
+        gameProgress: {
+          xp: { body: 10, mind: 0, discipline: 100, connection: 0 },
+          awardedMissions: ['2026-03-30:morning-routine'],
+          completedMissionsByDate: { '2026-03-30': ['morning-routine'] },
+        },
+      },
+    });
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(state)]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.resetSettings).toMatchObject(state.resetSettings!);
+      expect(loaded.habits).toMatchObject(state.habits);
+      expect(getResetStreakStatus(
+        loaded.resetSettings!.completedDays,
+        loaded.resetSettings!.currentDay,
+        loaded.resetSettings!.startDate,
+        '2026-04-02'
+      )).toEqual({ streak: 2, protectionUsed: true });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -499,6 +541,80 @@ describe('JSON backup', () => {
       expect(loaded.version).toBe(1);
       expect(loaded.hasSeenAccountPrompt).toBe(true);
       expect(loaded.marketingConsent).toEqual(state.marketingConsent);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps existing compass data when loading a version-1 state', () => {
+    const state = baseState({
+      appMode: 'dashboard',
+      habits: [habit({ id: 'legacy-routine', title: 'Morning practice' })],
+      goals: [
+        {
+          id: 'legacy-goal',
+          title: 'A steady direction',
+          whyItMatters: 'A sample reason',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      visionItems: [
+        {
+          id: 'legacy-vision',
+          title: 'A calm place',
+          imageUrl: 'https://example.test/vision.jpg',
+          category: 'vision',
+          order: 0,
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      shadowPatterns: [
+        {
+          id: 'legacy-pattern',
+          title: 'A recurring response',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      customSkills: [
+        {
+          id: 'legacy-skill',
+          zone: 'roots',
+          title: 'Grounding',
+          category: 'presence',
+          description: 'A sample skill',
+          level: 1,
+          progress: 0,
+          unlocked: true,
+          valueIds: ['Presence', 'Integrity'],
+        },
+        {
+          id: 'legacy-unassigned-skill',
+          zone: 'trunk',
+          title: 'Daily rhythm',
+          category: 'practice',
+          description: 'An older skill without value assignments',
+          level: 2,
+          progress: 25,
+          unlocked: true,
+        },
+      ],
+    });
+    const store = new Map<string, string>([['rooted_state_v1', JSON.stringify(state)]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+
+    try {
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.appMode).toBe('dashboard');
+      expect(loaded.habits).toMatchObject(state.habits);
+      expect(loaded.goals).toEqual(state.goals);
+      expect(loaded.visionItems).toEqual(state.visionItems);
+      expect(loaded.shadowPatterns).toEqual(state.shadowPatterns);
+      expect(loaded.customSkills).toEqual(state.customSkills);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -590,6 +706,36 @@ describe('JSON backup', () => {
     expect(scrubbed.aiConsent).toBeUndefined();
     expect(scrubbed.aiSettings.provider).toBe('openrouter');
     // Original state must not be mutated
+    expect(local.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
+    expect(local.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(scrubbed, local);
+    expect(merged.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
+    expect(merged.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
+    expect(merged.aiSettings.consentGivenProvider).toBe('openrouter');
+    expect(merged.aiConsent).toEqual(local.aiConsent);
+  });
+
+  it('strips AI and Whisper API keys before cloud sync and preserves local keys on download (#38)', () => {
+    const local = userState();
+    local.aiSettings = {
+      provider: 'openrouter',
+      model: 'google/gemini-2.0-flash-001',
+      apiKey: 'sk-or-v1-secret-ai-key',
+      whisperApiKey: 'gsk_secret_whisper_key',
+      whisperProvider: 'groq',
+      consentGivenProvider: 'openrouter',
+    };
+    local.aiConsent = {
+      provider: 'openrouter',
+      consentedAt: '2026-05-02T10:00:00.000Z',
+      whisperConsented: true,
+    };
+
+    const scrubbed = stripSecretsForCloudSync(local);
+    expect(scrubbed.aiSettings).not.toHaveProperty('apiKey');
+    expect(scrubbed.aiSettings).not.toHaveProperty('whisperApiKey');
+    expect(scrubbed.aiSettings.provider).toBe('openrouter');
     expect(local.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
     expect(local.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
 

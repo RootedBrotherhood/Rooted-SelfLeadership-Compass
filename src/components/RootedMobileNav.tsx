@@ -1,9 +1,6 @@
 import React from 'react';
 import {
   CalendarDays,
-  CheckCircle2,
-  Target,
-  Calendar,
   Compass,
   X,
   Timer,
@@ -60,11 +57,8 @@ export const RootedMobileNav: React.FC<RootedMobileNavProps> = ({
 
   const navItems = [
     { id: 'today' as const, label: t.tabToday, icon: CalendarDays },
-    { id: 'habits' as const, label: t.tabHabits, icon: CheckCircle2 },
-    { id: 'goals' as const, label: t.tabGoals, icon: Target },
     { id: 'tree' as const, label: t.tabTree, icon: Compass },
     { id: 'book' as const, label: isEn ? 'Learning World' : isLv ? 'Mācību pasaule' : 'Lernwelt', icon: BookOpen },
-    { id: 'settings' as const, label: t.tabSettings, icon: Calendar },
   ];
 
   const handleNavClick = (tabId: typeof activeTab) => {

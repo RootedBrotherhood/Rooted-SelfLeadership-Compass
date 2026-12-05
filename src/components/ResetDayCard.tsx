@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   ResetSettings,
   Language,
+  SupabaseSettings,
 } from '../types';
 import {
   getResetCurriculum,
@@ -17,19 +18,24 @@ import {
   ChevronUp,
   ExternalLink,
   Lock,
-  AlertTriangle,
   RotateCcw,
   Compass,
   Flame,
+  AlertTriangle,
   Layers,
   FileText,
   Target,
   BookmarkCheck,
-  PlayCircle,
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
 import { RootedSheet } from './RootedSheet';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
+import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
+import { ResetChallengePicker } from './ResetChallengePicker';
+import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
+import { useRootedVideos } from '../utils/rootedVideos';
+import { DayPracticeVideos } from './RootedVideoSections';
+import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
 interface ResetDayCardProps {
   resetSettings: ResetSettings;
@@ -41,6 +47,8 @@ interface ResetDayCardProps {
   onOpenKickoff?: () => void;
   onOpenGuide?: () => void;
   onOpenGuidelines?: () => void;
+  onOpenTour?: () => void;
+  supabaseSettings?: SupabaseSettings;
   onOpenResetVideo?: (day: number) => void;
 }
 
@@ -54,13 +62,15 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenKickoff,
   onOpenGuide,
   onOpenGuidelines,
+  onOpenTour,
+  supabaseSettings,
   onOpenResetVideo,
 }) => {
   const isDe = language === 'de';
   const isLv = language === 'lv';
   const [isExpanded, setIsExpanded] = useState(true);
   const [isRulesExpanded, setIsRulesExpanded] = useState(false);
-  const [showSkoolModal, setShowSkoolModal] = useState(false);
+  const [video, setVideo] = useState<ResetVideo | null>(null);
   const [snippetInput, setSnippetInput] = useState(
     resetSettings.closingLetterSnippet || ''
   );
@@ -90,10 +100,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     resetSettings.closingLetterSnippet,
   ]);
 
-  const officialSkoolUrl =
-    resetSettings.skoolCommunityUrl || 'https://www.skool.com/rooted-brotherhood-9664/about';
+  const officialSkoolUrl = resetSettings.skoolCommunityUrl;
+  const [showSkoolModal, setShowSkoolModal] = useState(false);
   const [isSettingSkoolUrl, setIsSettingSkoolUrl] = useState(false);
-  const [tempSkoolUrl, setTempSkoolUrl] = useState(officialSkoolUrl);
+  const [tempSkoolUrl, setTempSkoolUrl] = useState(officialSkoolUrl || '');
 
   const todayStr = getLocalDateString();
   const currentDayNum = Math.min(Math.max(resetSettings.currentDay ?? 0, 0), 10);
@@ -103,7 +113,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     curriculum[0];
 
   const isCompleted = resetSettings.completedDays?.includes(currentDayNum);
-  const level = resetSettings.level ?? 1;
+  const gameSummary = getResetGameSummary(resetSettings.gameProgress);
+  const { streak, protectionUsed } = getResetStreakStatus(
+    resetSettings.completedDays, currentDayNum, resetSettings.startDate, todayStr
+  );
+  const completedMissions = resetSettings.gameProgress?.completedMissionsByDate?.[todayStr] || [];
 
   // Pause-Erkennung: Wenn lastActiveDate älter als 1 Tag ist und Banner noch nicht dismissed
   const isAfterPause =
@@ -139,11 +153,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
     });
   };
 
-  const handleLevelChange = (newLevel: 1 | 2) => {
-    hapticTap();
-    onUpdateResetSettings({ level: newLevel });
-  };
-
   const handleSaveSkoolUrl = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateResetSettings({ skoolCommunityUrl: tempSkoolUrl.trim() || undefined });
@@ -168,6 +177,33 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   const currentMilestone = isResetMilestoneDay(currentDayNum)
     ? getResetMilestone(currentDayNum, language)
     : undefined;
+  const practiceVideos = useRootedVideos(supabaseSettings);
+
+  useEffect(() => {
+    let active = true;
+    setVideo(null);
+    fetchResetVideo(supabaseSettings, currentDayNum)
+      .then((result) => {
+        if (active) setVideo(result);
+      })
+      .catch(() => {
+        if (active) setVideo(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentDayNum, supabaseSettings]);
+
+  const handleToggleMission = (missionId: string) => {
+    onUpdateResetSettings({
+      gameProgress: toggleResetMission(
+        resetSettings.gameProgress,
+        missionId,
+        todayStr,
+        resetSettings.customChallenges
+      ),
+    });
+  };
 
   const handleSaveMilestone = (day: number) => {
     hapticSuccess();
@@ -306,10 +342,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 type="button"
                 onClick={onOpenGuidelines}
                 className="text-[11px] font-medium text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 interactive-spring shadow-xs"
-                title={isDe ? 'Reset verstehen & Richtlinien' : isLv ? 'Izprast Reset & Vadlīnijas' : 'Understanding Reset & Guidelines'}
+                title={isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'}
               >
                 <Shield className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span className="hidden sm:inline">{isDe ? 'Richtlinien' : isLv ? 'Vadlīnijas' : 'Guidelines'}</span>
+                <span className="hidden sm:inline">{isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'}</span>
               </button>
             )}
 
@@ -322,6 +358,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               >
                 <Compass className="w-3.5 h-3.5 text-stone-500 shrink-0" />
                 <span className="hidden md:inline">{isDe ? 'Workflow' : 'Flow'}</span>
+              </button>
+            )}
+
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="text-[11px] font-medium text-stone-600 hover:text-[#2E4736] bg-stone-100 hover:bg-stone-200 border border-stone-200/60 px-2.5 py-1 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                title={isDe ? 'Reset-Einführung öffnen' : isLv ? 'Atvērt Reset ievadu' : 'Open Reset introduction'}
+              >
+                <Compass className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                <span className="hidden md:inline">{isDe ? 'Einführung' : isLv ? 'Ievads' : 'Intro'}</span>
               </button>
             )}
 
@@ -388,6 +436,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           <p className="text-xs sm:text-sm text-[#556358] font-medium leading-relaxed max-w-3xl">
             {currentDayData.subtitle} — <span className="text-[#2E4736] font-semibold">{currentDayData.coreFocus}</span>
           </p>
+          <div className="text-[11px] text-[var(--text-muted)]">
+            <p>{isDe ? 'Serie' : isLv ? 'Sērija' : 'Streak'}: {streak}</p>
+            <p>
+              {isDe ? 'Schutztag diese Woche' : isLv ? 'Aizsardzības diena šonedēļ' : 'Protection day this week'}:{' '}
+              {protectionUsed
+                ? (isDe ? 'genutzt' : isLv ? 'izmantota' : 'used')
+                : (isDe ? 'verfügbar' : isLv ? 'pieejama' : 'available')}
+            </p>
+            {protectionUsed && (
+              <p>{isDe ? 'Schutztag genutzt' : isLv ? 'Aizsardzības diena izmantota' : 'Protection day used'}</p>
+            )}
+          </div>
         </div>
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
@@ -456,6 +516,57 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
+          <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[var(--text-main)]">
+                {isDe ? 'Spielwerte' : isLv ? 'Spēles vērtības' : 'Game stats'}
+              </h3>
+              <span className="text-xs text-[var(--text-muted)]">
+                {gameSummary.level.title} · {gameSummary.totalXp} XP
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(['body', 'mind', 'discipline', 'connection'] as const).map((stat) => {
+                const label = {
+                  body: isDe ? 'Körper' : isLv ? 'Ķermenis' : 'Body',
+                  mind: isDe ? 'Geist' : isLv ? 'Prāts' : 'Mind',
+                  discipline: isDe ? 'Disziplin' : isLv ? 'Disciplīna' : 'Discipline',
+                  connection: isDe ? 'Verbindung' : isLv ? 'Saikne' : 'Connection',
+                }[stat];
+                return (
+                  <div key={stat} className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-[var(--text-muted)]">
+                      <span>{label}</span>
+                      <span>{gameSummary.percentages[stat]}%</span>
+                    </div>
+                    <div
+                      className="h-1.5 overflow-hidden rounded-full bg-[var(--bg-muted)]"
+                      role="progressbar"
+                      aria-label={label}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={gameSummary.percentages[stat]}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[var(--accent)]"
+                        style={{ width: `${gameSummary.percentages[stat]}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <ResetChallengePicker
+              language={language}
+              selectedIds={resetSettings.selectedChallengeIds}
+              customChallenges={resetSettings.customChallenges || []}
+              onChangeSelected={(selectedChallengeIds) => onUpdateResetSettings({ selectedChallengeIds })}
+              onChangeCustom={(customChallenges) => onUpdateResetSettings({ customChallenges })}
+              completedIds={completedMissions}
+              onToggleComplete={handleToggleMission}
+            />
+          </section>
+
           {/* TRACK A: GEMEINSAMES MINIMUM & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
           <div className="rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 overflow-hidden transition-all">
             {!isRulesExpanded ? (
@@ -472,12 +583,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">
-                      {level === 1
-                        ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')
-                        : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')}
+                      {isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum'}
                     </span>
                     <span className="text-[10px] text-[#556358] font-medium">
-                      ({level === 1 ? currentDayData.originalStandards.level1.length : currentDayData.originalStandards.level1.length + currentDayData.originalStandards.level2.length} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
+                      ({currentDayData.originalStandards.level1.length} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
                     </span>
                   </div>
                 </button>
@@ -488,10 +597,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       type="button"
                       onClick={onOpenGuidelines}
                       className="px-2.5 py-1 rounded-lg bg-white border border-[#DDD6C8] hover:bg-stone-50 text-[11px] font-semibold text-[#2E4736] transition-colors cursor-pointer inline-flex items-center gap-1"
-                      title={isDe ? 'Reset-Richtlinien & Grenzen öffnen' : 'Open guidelines'}
+                      title={isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'}
                     >
                       <Shield className="w-3 h-3 text-[#2E4736]" />
-                      <span>{isDe ? 'Richtlinien' : isLv ? 'Vadlīnijas' : 'Guidelines'}</span>
+                      <span>{isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'}</span>
                     </button>
                   )}
                   <button
@@ -510,37 +619,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#2E4736]" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'} ({level === 1 ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum') : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')})
+                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & prakse' : 'Shared Minimum & Practice'}
                     </h3>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {/* Level Umschalter */}
-                    <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-[#DDD6C8]">
-                      <button
-                        type="button"
-                        onClick={() => handleLevelChange(1)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                          level === 1
-                            ? 'bg-[#2E4736] text-white'
-                            : 'text-stone-500 hover:text-stone-800'
-                        }`}
-                      >
-                        {isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLevelChange(2)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                          level === 2
-                            ? 'bg-[#8E644D] text-white'
-                            : 'text-stone-500 hover:text-stone-800'
-                        }`}
-                      >
-                        {isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan'}
-                      </button>
-                    </div>
-
                     <button
                       type="button"
                       onClick={() => setIsRulesExpanded(false)}
@@ -568,15 +651,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       <span className="leading-snug">{item}</span>
                     </li>
                   ))}
-                  {level === 2 &&
-                    currentDayData.originalStandards.level2.map((item, idx) => (
-                      <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#8E644D] mt-1.5 shrink-0" />
-                        <span className="leading-snug">
-                          <strong>[{isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal Plan'}]</strong> {item}
-                        </span>
-                      </li>
-                    ))}
                 </ul>
 
                 {currentDayData.originalStandards.note && (
@@ -594,7 +668,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       className="text-[#2E4736] hover:underline font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Shield className="w-3.5 h-3.5" />
-                      <span>{isDe ? 'Vollständige Reset-Richtlinien & Schutzgrenzen' : isLv ? 'Pilnās Reset vadlīnijas un robežas' : 'Full Reset Guidelines & Boundaries'}</span>
+                      <span>{isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset'}</span>
                     </button>
                   )}
                   <button
@@ -915,6 +989,46 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
+          {currentDayNum >= 1 && currentDayNum <= 10 && (
+            <section className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-[var(--text-main)]">
+                  {video?.title || (isDe ? `Video · Tag ${currentDayNum}` : isLv ? `Video · ${currentDayNum}. diena` : `Video · Day ${currentDayNum}`)}
+                </h3>
+                {onOpenResetVideo && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenResetVideo(currentDayNum)}
+                    className="text-xs font-medium text-[var(--accent)] hover:underline"
+                  >
+                    {isDe ? 'In der Lernwelt öffnen' : isLv ? 'Atvērt mācību pasaulē' : 'Open in Learning World'}
+                  </button>
+                )}
+              </div>
+              {video && isYouTubeUrl(video.url) && extractYouTubeId(video.url) ? (
+                <YouTubeEmbed
+                  key={video.url}
+                  url={video.url}
+                  title={video.title || `Video · ${currentDayNum}`}
+                />
+              ) : video && !isYouTubeUrl(video.url) ? (
+                <video
+                  key={video.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  src={video.url}
+                  className="aspect-video w-full rounded-xl bg-[var(--bg-muted)]"
+                />
+              ) : (
+                <p className="text-xs text-[var(--text-muted)]">
+                  {isDe ? 'Video folgt' : isLv ? 'Video būs pieejams' : 'Video coming soon'}
+                </p>
+              )}
+              <DayPracticeVideos videos={practiceVideos} day={currentDayNum} />
+            </section>
+          )}
+
           {/* 5. GRUPPEN-CHECK-IN & RESSOURCEN */}
           <div className="p-4 rounded-2xl bg-[#EDE8DE]/40 border border-[#DDD6C8]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1">
@@ -934,26 +1048,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {currentDayNum >= 1 && currentDayNum <= 10 && onOpenResetVideo && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    onOpenResetVideo(currentDayNum);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                >
-                  <PlayCircle className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>
-                    {isDe
-                      ? `Tages-Video in der Lernwelt öffnen (Tag ${currentDayNum})`
-                      : isLv
-                      ? `Atvērt dienas video Mācību pasaulē (${currentDayNum}. diena)`
-                      : `Open Daily Video in Learning World (Day ${currentDayNum})`}
-                  </span>
-                </button>
-              )}
-
               {officialSkoolUrl ? (
                 <button
                   type="button"
@@ -962,7 +1056,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>
-                    {isDe ? 'Kursarchiv / Link öffnen' : isLv ? 'Atvērt arhīvu / saiti' : 'Open Archive / Link'}
+                    {isDe ? 'Kursarchiv direkt öffnen' : isLv ? 'Atvērt arhīvu tieši' : 'Open archive directly'}
                   </span>
                 </button>
               ) : (
@@ -981,6 +1075,11 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 </div>
               )}
             </div>
+            {currentDayData.materialStatusText && (
+              <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+                {currentDayData.materialStatusText}
+              </p>
+            )}
           </div>
 
           {/* Inline Formular für Link */}

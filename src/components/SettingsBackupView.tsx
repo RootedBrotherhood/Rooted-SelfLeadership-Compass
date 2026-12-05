@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   RootedState,
+  AppTheme,
   Language,
   GoogleCalendarSettings,
   TimelineItem,
@@ -75,6 +76,7 @@ interface SettingsBackupViewProps {
   onRestoreState: (newState: RootedState) => void;
   onSync: (direction: 'upload' | 'download') => Promise<{ success: boolean; message: string; timestamp?: string }>;
   onUpdateLanguage: (language: Language) => void;
+  onUpdateTheme: (theme: AppTheme) => void;
   onUpdateAiSettings?: (aiSettings: AiSettings) => void;
   onRevokeAiConsent: () => void;
   onUpdateGoogleCalendar?: (calendarSettings: GoogleCalendarSettings) => void;
@@ -92,6 +94,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onRestoreState,
   onSync,
   onUpdateLanguage,
+  onUpdateTheme,
   onUpdateAiSettings,
   onRevokeAiConsent,
   onUpdateGoogleCalendar,
@@ -106,6 +109,14 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const t = getT(state.language);
   const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
+  const themeOptions: { id: AppTheme; label: string }[] = [
+    { id: 'natural', label: isEn ? 'Light' : isLv ? 'Gaišs' : 'Hell' },
+    { id: 'dark', label: isEn ? 'Dark' : isLv ? 'Tumšs' : 'Dunkel' },
+    {
+      id: 'high-contrast',
+      label: isEn ? 'High contrast' : isLv ? 'Augsts kontrasts' : 'Hoher Kontrast',
+    },
+  ];
   const resetCurriculum = getResetCurriculum(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const icsFileInputRef = useRef<HTMLInputElement>(null);
@@ -631,7 +642,80 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               </span>
             </button>
           )}
+          {onOpenTour && (
+            <button
+              type="button"
+              onClick={onOpenTour}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-[#DDD6C8] bg-white hover:bg-[#EDE8DE] text-[#2E4736] inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Compass className="w-3.5 h-3.5 text-[#2E4736]" />
+              <span>
+                {state.language === 'en'
+                  ? 'See introduction again'
+                  : state.language === 'lv'
+                  ? 'Skatīt ievadu vēlreiz'
+                  : 'Einführung erneut ansehen'}
+              </span>
+            </button>
+          )}
         </div>
+        <div className="flex items-center justify-between gap-4 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
+          <label htmlFor="rooted-theme" className="text-sm font-semibold" style={{ color: 'var(--text-main)' }}>
+            {isEn ? 'Appearance' : isLv ? 'Izskats' : 'Darstellung'}
+          </label>
+          <select
+            id="rooted-theme"
+            value={state.theme}
+            onChange={(event) => {
+              const selectedTheme = themeOptions.find((option) => option.id === event.target.value);
+              if (selectedTheme) onUpdateTheme(selectedTheme.id);
+            }}
+            className="min-h-11 rounded-xl border px-3 text-sm"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-main)',
+            }}
+          >
+            {themeOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="rooted-card p-6 space-y-3">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#2E4736]" />
+          <h3 className="text-sm font-bold text-[#1C261F] font-serif">
+            {isEn ? 'Privacy & AI' : isLv ? 'Privātums un AI' : 'Datenschutz & KI'}
+          </h3>
+        </div>
+        <ul className="space-y-2 text-xs leading-relaxed text-[#556358]">
+          <li>
+            {isEn
+              ? 'Ad-free. Without an account, your data stays on this device; with an account, you can sync it in the EU (Frankfurt).'
+              : isLv
+              ? 'Bez reklāmām. Bez konta dati paliek šajā ierīcē; ar kontu vari tos sinhronizēt ES (Frankfurte).'
+              : 'Werbefrei. Ohne Konto bleibt dein Stand auf diesem Gerät; mit Konto kannst du ihn in der EU (Frankfurt) synchronisieren.'}
+          </li>
+          <li>
+            {isEn
+              ? 'AI is optional. With your key and consent, inputs go to OpenRouter or OpenAI; Whisper uses Groq or OpenAI.'
+              : isLv
+              ? 'AI nav obligāts. Ar tavu atslēgu un piekrišanu ievade tiek sūtīta OpenRouter vai OpenAI; Whisper izmanto Groq vai OpenAI.'
+              : 'KI ist optional. Mit deinem Schlüssel und deiner Einwilligung gehen Eingaben an OpenRouter oder OpenAI; Whisper nutzt Groq oder OpenAI.'}
+          </li>
+          <li>
+            {isEn
+              ? 'Without a key, AI impulses stay local; voice input uses your browser’s Web Speech API.'
+              : isLv
+              ? 'Bez atslēgas AI impulsi paliek lokāli; balss ievade izmanto pārlūka Web Speech API.'
+              : 'Ohne Schlüssel bleiben KI-Impulse lokal; Spracheingabe nutzt die Web Speech API deines Browsers.'}
+          </li>
+        </ul>
       </div>
 
       {/* iPhone & Handy: App auf den Home-Bildschirm legen (5 Schritte) */}
