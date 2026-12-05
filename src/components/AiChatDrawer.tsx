@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { RootedState, ChatMessage } from '../types';
 import { VoiceInputButton } from './VoiceInputButton';
 import { getLocalDateString } from '../utils/date';
+import { RootedSheet } from './RootedSheet';
 import {
   X,
   Send,
@@ -321,6 +322,10 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
       ];
 
   return (
+    <RootedSheet
+      ariaLabel={isEn ? 'Rooted AI Companion' : isLv ? 'Rooted AI pavadonis' : 'Rooted KI-Begleiter'}
+      onClose={onClose}
+    >
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fadeIn">
       <div className="w-full max-w-xl h-full bg-white dark:bg-stone-900 shadow-2xl flex flex-col border-l border-stone-200 dark:border-stone-800">
         {/* Header */}
@@ -587,5 +592,6 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
         </div>
       </div>
     </div>
+    </RootedSheet>
   );
 };
