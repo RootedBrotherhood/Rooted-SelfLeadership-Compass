@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceShadowFlow,
   createShadowFlowState,
+  getSavedShadowFlowAnswers,
   getShadowSwipeDirection,
   retreatShadowFlow,
   ShadowFlowStep,
+  updateShadowFlowAnswer,
 } from './ShadowPatternSwipeFlow';
 
 const steps: ShadowFlowStep[] = [
@@ -15,28 +17,36 @@ const steps: ShadowFlowStep[] = [
 
 describe('shadow pattern swipe flow', () => {
   it('moves through questions and keeps saved answers when moving back', () => {
-    const first = createShadowFlowState({ title: 'A pattern' });
+    const first = updateShadowFlowAnswer(createShadowFlowState({}), 'title', 'A pattern');
     const second = advanceShadowFlow(first, steps);
-    const third = advanceShadowFlow(
-      { ...second, answers: { ...second.answers, signs: 'A sign' } },
-      steps
-    );
+    const third = updateShadowFlowAnswer(second, 'signs', 'A sign');
+    const fourth = advanceShadowFlow(third, steps);
 
     expect(second.index).toBe(1);
-    expect(third.index).toBe(2);
-    expect(retreatShadowFlow(third)).toEqual({ ...third, index: 1 });
-    expect(third.answers).toEqual({ title: 'A pattern', signs: 'A sign' });
+    expect(fourth.index).toBe(2);
+    expect(retreatShadowFlow(fourth).index).toBe(1);
+    expect(fourth.savedAnswers).toEqual({ title: 'A pattern', signs: 'A sign' });
   });
 
   it('requires the named field but allows optional questions to be skipped', () => {
     const empty = createShadowFlowState({});
     expect(advanceShadowFlow(empty, steps)).toBe(empty);
 
-    const named = createShadowFlowState({ title: 'A pattern' });
+    const named = updateShadowFlowAnswer(createShadowFlowState({}), 'title', 'A pattern');
     const skipped = advanceShadowFlow(advanceShadowFlow(named, steps), steps, true);
 
     expect(skipped.index).toBe(2);
     expect(skipped.answers.signs).toBe('');
+    expect(skipped.savedAnswers.signs).toBe('');
+  });
+
+  it('keeps previously saved answers separate from the current draft', () => {
+    const started = updateShadowFlowAnswer(createShadowFlowState({}), 'title', 'Saved pattern');
+    const saved = advanceShadowFlow(started, steps);
+    const unsaved = updateShadowFlowAnswer(saved, 'signs', 'Not saved yet');
+
+    expect(getSavedShadowFlowAnswers(unsaved)).toEqual({ title: 'Saved pattern' });
+    expect(unsaved.answers.signs).toBe('Not saved yet');
   });
 
   it('keeps swipe navigation horizontal and above the threshold', () => {
