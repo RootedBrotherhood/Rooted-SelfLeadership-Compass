@@ -33,6 +33,7 @@ import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../uti
 import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
+import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
 interface ResetDayCardProps {
   resetSettings: ResetSettings;
@@ -1001,7 +1002,13 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   </button>
                 )}
               </div>
-              {video ? (
+              {video && isYouTubeUrl(video.url) && extractYouTubeId(video.url) ? (
+                <YouTubeEmbed
+                  key={video.url}
+                  url={video.url}
+                  title={video.title || `Video · ${currentDayNum}`}
+                />
+              ) : video && !isYouTubeUrl(video.url) ? (
                 <video
                   key={video.url}
                   controls
