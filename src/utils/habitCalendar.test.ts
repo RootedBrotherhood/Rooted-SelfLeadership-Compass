@@ -11,6 +11,7 @@ describe('habitCalendar', () => {
       date: '2026-05-11',
       status: 'missed',
       isToday: true,
+      isWeekend: false,
     });
     expect(days[6]).toMatchObject({
       date: '2026-05-17',
@@ -29,8 +30,8 @@ describe('habitCalendar', () => {
 
     expect(completed[0].status).toBe('completed');
     expect(missed[0].status).toBe('missed');
-    expect(weekend[0].status).toBe('weekend');
-    expect(weekend[1].status).toBe('future');
+    expect(weekend[0]).toMatchObject({ status: 'weekend', isWeekend: true });
+    expect(weekend[1]).toMatchObject({ status: 'future', isWeekend: true });
   });
 
   it('uses the reset model to identify the first protected missed day of a week', () => {

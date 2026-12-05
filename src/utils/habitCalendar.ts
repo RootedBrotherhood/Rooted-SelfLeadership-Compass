@@ -16,6 +16,7 @@ export interface HabitCalendarDay {
   date: string;
   status: HabitCalendarStatus;
   isToday: boolean;
+  isWeekend: boolean;
 }
 
 function getProtectedResetDates(
@@ -84,6 +85,6 @@ export function getHabitCalendarDays(
       status = 'notDue';
     }
 
-    return { date, status, isToday };
+    return { date, status, isToday, isWeekend };
   });
 }
