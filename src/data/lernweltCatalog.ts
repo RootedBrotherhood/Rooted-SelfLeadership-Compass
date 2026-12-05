@@ -306,7 +306,7 @@ export const CHAPTER_WORLDS: ChapterWorld[] = [
     title: 'Meditation & Atmung',
     subtitle: 'Vom Leistungsdruck zum ruhigen Selbstkontakt im Körper',
     description:
-      'Unser empfohlener Pilot-Einstieg: In vier kompakten Einheiten (je 4–5 Min.) lernst du Stille und Atem ohne Esoterik und ohne das falsche Ziel „Gedankenleere“ kennen – inklusive sicherer Außen-Anker und 7-Tage-Experiment.',
+      'Unser empfohlener Einstieg: In vier kompakten Einheiten (je 4–5 Min.) lernst du Stille und Atem ohne Esoterik und ohne das falsche Ziel „Gedankenleere“ kennen – inklusive sicherer Außen-Anker und 7-Tage-Experiment.',
     isRecommendedEntry: true,
     isPublished: true,
     linkedSkillId: 'skill-breath',

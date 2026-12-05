@@ -29,7 +29,7 @@ import {
   ReadingMode,
   ReaderFontSize,
 } from '../types/book';
-import { Habit } from '../types';
+import { Habit, Language } from '../types';
 import { BOOK_CHAPTERS, getChapterById, getNextChapter, getPrevChapter } from '../data/bookChapters';
 import { isFeatureEnabled } from '../config/features';
 import {
@@ -60,6 +60,7 @@ import {
 import { AudiobookPlayer } from './AudiobookPlayer';
 
 interface BookReaderViewProps {
+  language?: Language;
   initialChapterId?: string;
   readingProgressRecord?: Record<string, ReadingProgress>;
   onSaveProgress?: (chapterId: string, progress: Partial<ReadingProgress>) => void;
@@ -307,6 +308,7 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 };
 
 export const BookReaderView: React.FC<BookReaderViewProps> = ({
+  language = 'de',
   initialChapterId = BOOK_CHAPTERS[0].id,
   readingProgressRecord = {},
   onSaveProgress,
@@ -896,9 +898,21 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenTour}
-                aria-label="Buch & Audio Tour öffnen"
+                aria-label={
+                  language === 'en'
+                    ? 'Open the Learning World introduction'
+                    : language === 'lv'
+                    ? 'Atvērt Mācību pasaules ievadu'
+                    : 'Lernwelt-Einführung öffnen'
+                }
                 className="p-2 rounded-xl text-[#2E4736] hover:text-[#1C261F] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
-                title="Buch & Audio Tour"
+                title={
+                  language === 'en'
+                    ? 'Learning World introduction'
+                    : language === 'lv'
+                    ? 'Mācību pasaules ievads'
+                    : 'Lernwelt-Einführung'
+                }
               >
                 <Compass className="w-4 h-4 text-[#2E4736]" />
               </button>

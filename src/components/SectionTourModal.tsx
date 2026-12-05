@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Compass,
   CalendarDays,
@@ -11,11 +11,177 @@ import {
   Check,
   X,
   Sparkles,
+  Film,
+  FileText,
+  Layers,
 } from 'lucide-react';
 import { Language, RootedState } from '../types';
 import { hapticSuccess, hapticSelection } from '../utils/haptics';
 
 export type TourSectionKey = 'today' | 'reset' | 'habits' | 'goals' | 'tree' | 'book';
+export type LernweltIntroDestination = 'path' | 'lexikon' | 'videos' | 'book';
+
+const lernweltIntroCopy = {
+  de: {
+    title: 'Die Lernwelt',
+    subtitle: 'Wähle einen Weg.',
+    tiles: [
+      { title: 'Lektionen', description: 'Meditation, Atem, Nervensystem.' },
+      { title: 'Wiki & Glossar', description: 'Nachschlagen, jederzeit.' },
+      { title: 'Reset-Videos', description: 'Tage 1–10.' },
+      { title: 'Buch', description: 'Lesen oder hören.' },
+    ],
+    start: 'Loslegen',
+    privacy: 'Datenschutz',
+    skip: 'Überspringen',
+  },
+  en: {
+    title: 'The Learning World',
+    subtitle: '',
+    tiles: [
+      { title: 'Lessons', description: 'Meditation, breath, nervous system.' },
+      { title: 'Wiki & Glossary', description: 'Look up, anytime.' },
+      { title: 'Reset videos', description: 'Days 1–10.' },
+      { title: 'Book', description: 'Read or listen.' },
+    ],
+    start: 'Get started',
+    privacy: 'Privacy',
+    skip: 'Skip',
+  },
+  lv: {
+    title: 'Mācību pasaule',
+    subtitle: 'Izvēlies ceļu.',
+    tiles: [
+      { title: 'Nodarbības', description: 'Meditācija, elpa, nervu sistēma.' },
+      { title: 'Viki un glosārijs', description: 'Meklē jebkurā laikā.' },
+      { title: 'Reset video', description: '1.–10. diena.' },
+      { title: 'Grāmata', description: 'Lasi vai klausies.' },
+    ],
+    start: 'Sākt',
+    privacy: 'Privātums',
+    skip: 'Izlaist',
+  },
+} as const;
+
+interface LernweltIntroSheetProps {
+  language: Language;
+  onClose: () => void;
+  onOpenArea: (area: LernweltIntroDestination) => void;
+  onOpenPrivacy: () => void;
+}
+
+const LernweltIntroSheet: React.FC<LernweltIntroSheetProps> = ({
+  language,
+  onClose,
+  onOpenArea,
+  onOpenPrivacy,
+}) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const copy = lernweltIntroCopy[language === 'de' ? 'de' : language === 'lv' ? 'lv' : 'en'];
+  const tileIcons = [Layers, FileText, Film, BookOpen];
+  const tileAreas: LernweltIntroDestination[] = ['path', 'lexikon', 'videos', 'book'];
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+
+  const openArea = (area: LernweltIntroDestination) => {
+    onOpenArea(area);
+    onClose();
+  };
+
+  const closeOnEscape = () => {
+    const dialog = dialogRef.current;
+    if (!dialog?.open) return;
+    dialog.close();
+    onClose();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="lernwelt-intro-dialog"
+      aria-labelledby="lernwelt-intro-title"
+      aria-describedby={copy.subtitle ? 'lernwelt-intro-subtitle' : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        closeOnEscape();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeOnEscape();
+        }
+      }}
+    >
+      <div className="lernwelt-intro-content">
+        <header className="lernwelt-intro-header">
+          <div>
+            <h2 id="lernwelt-intro-title" tabIndex={-1} autoFocus>
+              {copy.title}
+            </h2>
+            {copy.subtitle && <p id="lernwelt-intro-subtitle">{copy.subtitle}</p>}
+          </div>
+          <button
+            type="button"
+            className="lernwelt-intro-skip"
+            onClick={onClose}
+            aria-label={copy.skip}
+            title={copy.skip}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="lernwelt-intro-tiles">
+          {copy.tiles.map((tile, index) => {
+            const Icon = tileIcons[index];
+            return (
+              <button
+                key={tile.title}
+                type="button"
+                className="lernwelt-intro-tile"
+                onClick={() => openArea(tileAreas[index])}
+              >
+                <Icon aria-hidden="true" />
+                <span>
+                  <strong>{tile.title}</strong>
+                  <small>{tile.description}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <footer className="lernwelt-intro-footer">
+          <button
+            type="button"
+            className="lernwelt-intro-privacy"
+            onClick={() => {
+              onOpenPrivacy();
+              onClose();
+            }}
+          >
+            {copy.privacy}
+          </button>
+          <button
+            type="button"
+            className="rooted-btn-primary lernwelt-intro-start"
+            onClick={() => openArea('path')}
+          >
+            {copy.start}
+          </button>
+        </footer>
+      </div>
+    </dialog>
+  );
+};
 
 interface SectionTourModalProps {
   isOpen: boolean;
@@ -31,8 +197,9 @@ interface SectionTourModalProps {
     habitTitle?: string;
     goalTitle?: string;
     coreValue?: string;
-    bookMode?: 'essence' | 'full';
   }) => void;
+  onOpenLernweltArea: (area: LernweltIntroDestination) => void;
+  onOpenPrivacy: () => void;
 }
 
 export const SectionTourModal: React.FC<SectionTourModalProps> = ({
@@ -42,6 +209,8 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
   state,
   onClose,
   onSaveStepAction,
+  onOpenLernweltArea,
+  onOpenPrivacy,
 }) => {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
@@ -64,7 +233,6 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
   const [selectedCoreValue, setSelectedCoreValue] = useState<string>(
     state.identity?.values?.[0] || 'Präsenz & Bodenhaftung'
   );
-  const [preferredBookMode, setPreferredBookMode] = useState<'essence' | 'full'>('essence');
 
   const isDe = language === 'de';
   const isLv = language === 'lv';
@@ -98,15 +266,14 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
         habitTitle: habitTitleInput.trim(),
         goalTitle: goalTitleInput.trim(),
         coreValue: selectedCoreValue,
-        bookMode: preferredBookMode,
       });
     }
     onClose();
   };
 
   // Section Specific Content & Metadata
-  const getSectionData = () => {
-    switch (section) {
+  const getSectionData = (sectionKey: Exclude<TourSectionKey, 'book'>) => {
+    switch (sectionKey) {
       case 'today':
         return {
           icon: CalendarDays,
@@ -418,67 +585,21 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
             : 'Which core value do you want to nourish today as your root?',
         };
 
-      case 'book':
-        return {
-          icon: BookOpen,
-          badge: isDe ? 'Lernwelt · Pfad, Wiki & Buch' : isLv ? 'Mācību pasaule' : 'Learning World · Path, Wiki & Book',
-          title: isDe ? 'Willkommen in der Lernwelt' : isLv ? 'Laipni lūdzam Mācību pasaulē' : 'Welcome to the Learning World',
-          subtitle: isDe
-            ? '3–8-Minuten-Lektionen & Pilot Meditation, frei zugängliches Wiki & Glossar mit deinem Regal, Reset-Videos (Tag 1–10) sowie Buch & Hörbuch.'
-            : isLv
-            ? 'Lektiju ceļš un meditācija, brīvi pieejama vikipēdija un glosārijs ar tavu plauktu, 1.–10. dienas Reset video un grāmata ar audio.'
-            : '3–8 min lessons & Pilot Meditation, freely accessible Wiki & Glossary with your personal shelf, Reset Videos (Days 1–10), plus Book & Audiobook.',
-          philosophyTitle: isDe
-            ? 'Lernen durch Erleben – frei zugänglich & ohne Verlustmechanik'
-            : isLv
-            ? 'Mācīšanās caur pieredzi — brīvi pieejama'
-            : 'Learning Through Experience – Freely Accessible & Loss-Free',
-          philosophyText: isDe
-            ? 'In der Lernwelt findest du vier vernetzte Zugänge: 1) Den Lektionspfad mit unserem Pilot „Meditation, Atmung & Nervensystem“ (in 4 ruhigen Karten samt Übungstimer & Wenn-Dann-Alltagsbrücke), 2) Das frei zugängliche Wiki & Glossar mit deinem persönlichen Sammel-Regal („In deinem Regal“), 3) Die begleitenden Reset-Videos für Tag 1–10 und 4) Das vollständige Buch & Hörbuch „Die vergessene Beziehung“.'
-            : isLv
-            ? 'Mācību pasaulē atradīsi četrus savienotus ceļus: lektiju ceļu ar meditācijas pilotu, brīvi pieejamu vikipēdiju un glosāriju ar tavu plauktu, 1.–10. dienas Reset video un pilnu grāmatu ar audiogrāmatu.'
-            : 'In the Learning World you have four connected paths: 1) The Lesson Path with our Pilot "Meditation, Breath & Nervous System" (4 calm cards with practice timer & When-Then daily bridge), 2) The freely accessible Wiki & Glossary with your personal shelf ("On your shelf"), 3) Reset Videos for Days 1–10, and 4) The complete Book & Audiobook.',
-          workflowTitle: isDe ? 'Die 4 Säulen der Lernwelt' : isLv ? '4 Mācību pasaules pīlāri' : 'The 4 Pillars of the Learning World',
-          workflowPoints: isDe
-            ? [
-                {
-                  label: '1. Lektionspfad & Pilot Meditation (3–8 Min.):',
-                  desc: 'Erkunde kompakte 4-Karten-Lektionen (Alltagseinstieg, Kernlehre, geführte Praxis mit Timer & Wenn-Dann-Übernahme für Heute oder als Routine).',
-                },
-                {
-                  label: '2. Frei zugängliches Wiki & Glossar + Sammel-Regal:',
-                  desc: 'Alle Artikel und Begriffe sind jederzeit offen nachschlagbar (Answer-first). Erkundete Themen landen dauerhaft in deinem persönlichen Regal.',
-                },
-                {
-                  label: '3. Reset-Videos (Tag 1–10) & Buch / Hörbuch:',
-                  desc: 'Schau das begleitende Tages-Video zum 10-Tage-Reset oder lies und höre die Buchkapitel – mit direkter Brücke zwischen Kapitel, Lektion und Lexikon.',
-                },
-              ]
-            : [
-                {
-                  label: '1. Lesson Path & Pilot Meditation (3–8 min):',
-                  desc: 'Explore compact 4-card lessons (everyday entry, core teaching, guided practice with timer & When-Then bridge to Today or Routines).',
-                },
-                {
-                  label: '2. Open Wiki & Glossary + Personal Shelf:',
-                  desc: 'Every article and term is freely accessible anytime (Answer-first). Explored topics stay permanently on your personal shelf.',
-                },
-                {
-                  label: '3. Reset Videos (Days 1–10) & Book / Audiobook:',
-                  desc: 'Watch the daily companion videos for the 10-Day Reset or read and listen to book chapters — seamlessly linked with lessons and wiki topics.',
-                },
-              ],
-          actionTitle: isDe ? 'Deine Lese-Präferenz für das Buch' : isLv ? 'Tava lasīšanas izvēle' : 'Your Reading Preference for the Book',
-          actionPrompt: isDe
-            ? 'Wie möchtest du Buchkapitel im Reader standardmäßig öffnen?'
-            : isLv
-            ? 'Kā tu vēlētos atvērt nodaļas pēc noklusējuma?'
-            : 'How would you prefer to open book chapters in the reader by default?',
-        };
     }
   };
 
-  const data = getSectionData();
+  if (section === 'book') {
+    return (
+      <LernweltIntroSheet
+        language={language}
+        onClose={onClose}
+        onOpenArea={onOpenLernweltArea}
+        onOpenPrivacy={onOpenPrivacy}
+      />
+    );
+  }
+
+  const data = getSectionData(section);
   const SectionIcon = data.icon;
 
   return (
@@ -914,61 +1035,6 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
                 </div>
               )}
 
-              {section === 'book' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-stone-700">
-                    {isDe ? 'Standard-Leseansicht:' : isLv ? 'Noklusējuma lasīšanas skats:' : 'Default reading view:'}
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        hapticSelection();
-                        setPreferredBookMode('essence');
-                      }}
-                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                        preferredBookMode === 'essence'
-                          ? 'bg-[#2E4736] text-white border-[#2E4736]'
-                          : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
-                      }`}
-                    >
-                      <p className="text-xs font-bold">
-                        {isDe ? 'Essenz / Kompakt' : isLv ? 'Būtība / īsi' : 'Essence / Compact'}
-                      </p>
-                      <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'essence' ? 'text-emerald-100' : 'text-stone-500'}`}>
-                        {isDe
-                          ? '2 Min. Kern-Erkenntnis und 1 Mikroschritt.'
-                          : isLv
-                          ? '2 min būtība un 1 mikrosolis.'
-                          : '2 min takeaways and 1 micro-step.'}
-                      </p>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        hapticSelection();
-                        setPreferredBookMode('full');
-                      }}
-                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                        preferredBookMode === 'full'
-                          ? 'bg-[#2E4736] text-white border-[#2E4736]'
-                          : 'bg-white text-stone-800 border-[#DDD6C8] hover:bg-stone-50'
-                      }`}
-                    >
-                      <p className="text-xs font-bold">
-                        {isDe ? 'Vollständiges Buch' : isLv ? 'Pilna nodaļa' : 'Full Chapter'}
-                      </p>
-                      <p className={`text-[11px] mt-0.5 ${preferredBookMode === 'full' ? 'text-emerald-100' : 'text-stone-500'}`}>
-                        {isDe
-                          ? 'Tiefer Lesefluss, Aufgaben und Audio.'
-                          : isLv
-                          ? 'Dziļa lasīšana, uzdevumi un audio.'
-                          : 'Deep immersion, quests and audio.'}
-                      </p>
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>
