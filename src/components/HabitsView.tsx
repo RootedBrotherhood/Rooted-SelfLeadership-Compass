@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Habit,
   HabitStep,
@@ -1037,7 +1038,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       )}
 
       {/* Modal zum Anlegen / Bearbeiten */}
-      {isModalOpen && (
+      {isModalOpen && createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6">
           <div
             role="dialog"
@@ -1687,7 +1688,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

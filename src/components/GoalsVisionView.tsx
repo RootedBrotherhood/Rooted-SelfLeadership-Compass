@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Goal, TimelineItem, VisionItem, Language, Habit, Commitment } from '../types';
 import { GoalsView } from './GoalsView';
 import { VisionBoardView } from './VisionBoardView';
@@ -101,7 +102,7 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
 
       {section === 'vision' && visionBoard}
 
-      {isVisionSheetOpen && section !== 'vision' && (
+      {isVisionSheetOpen && section !== 'vision' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -124,7 +125,8 @@ export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
             </header>
             {visionBoard}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
