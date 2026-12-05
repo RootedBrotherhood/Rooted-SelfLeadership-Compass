@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   getResetGameProgress,
   getResetGameSummary,
   getResetLevel,
+  getResetStreakStatus,
   getResetStreak,
   RESET_LEVEL_THRESHOLDS,
   toggleResetMission,
@@ -39,12 +40,64 @@ describe('reset game progression', () => {
   });
 
   it('does not change XP or level when a day is missed', () => {
-    const progress = toggleResetMission(undefined, 'morning-routine', '2026-04-01');
+    let progress = getResetGameProgress();
+    for (const date of ['2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04']) {
+      progress = toggleResetMission(progress, 'morning-routine', date);
+    }
     const before = getResetGameSummary(progress);
     const afterMissedDay = getResetGameSummary(getResetGameProgress(progress));
 
-    expect(getResetStreak([1, 2], 4)).toBe(0);
+    expect(getResetStreak([1, 2], 5, '2026-03-30')).toBe(0);
     expect(afterMissedDay.xp).toEqual(before.xp);
     expect(afterMissedDay.level).toEqual(before.level);
+  });
+});
+
+describe('weekly reset protection', () => {
+  const monday = '2026-03-30';
+
+  it('bridges the first missed day without counting it, including when today is completed', () => {
+    expect(getResetStreakStatus([1, 2], 4, monday, '2026-04-02')).toEqual({
+      streak: 2, protectionUsed: true,
+    });
+    expect(getResetStreak([1, 2, 4], 4, monday)).toBe(3);
+    expect(getResetStreak([1, 2], 3, monday)).toBe(2);
+  });
+
+  it('resets on the second missed day of a week and allows a new streak afterward', () => {
+    expect(getResetStreak([1, 2], 5, monday)).toBe(0);
+    expect(getResetStreak([1, 2, 5, 6], 6, monday)).toBe(2);
+  });
+
+  it('counts Sunday in the old week and Monday in the new week', () => {
+    expect(getResetStreakStatus([1, 2, 3, 4, 5, 6], 8, monday, '2026-04-05'))
+      .toEqual({ streak: 6, protectionUsed: true });
+    expect(getResetStreakStatus([1, 2, 3, 4, 5, 6], 9, monday, '2026-04-06'))
+      .toEqual({ streak: 6, protectionUsed: true });
+    expect(getResetStreakStatus([1, 2, 3, 4, 5, 6], 8, monday, '2026-04-06'))
+      .toEqual({ streak: 6, protectionUsed: false });
+  });
+
+  it('does not carry an unused protection day into the next week', () => {
+    expect(getResetStreakStatus([1, 2, 3, 4, 5, 6, 7], 10, monday, '2026-04-08'))
+      .toEqual({ streak: 0, protectionUsed: true });
+  });
+
+  it('uses the local date near midnight and when startDate is missing', () => {
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-04-06T06:30:00Z'));
+      expect(getResetStreakStatus([1, 2, 3, 4, 5, 6], 8, monday))
+        .toEqual({ streak: 6, protectionUsed: true });
+      expect(getResetStreakStatus([2], 2))
+        .toEqual({ streak: 1, protectionUsed: true });
+      vi.setSystemTime(new Date('2026-04-06T07:30:00Z'));
+      expect(getResetStreakStatus([1, 2, 3, 4, 5, 6], 8, monday))
+        .toEqual({ streak: 6, protectionUsed: false });
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
   });
 });

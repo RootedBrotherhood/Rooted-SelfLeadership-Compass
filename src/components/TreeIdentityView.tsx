@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
+import { RootedSheet } from './RootedSheet';
 import { TreeMetaphor } from './TreeMetaphor';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
@@ -603,11 +604,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       observations={state.shadowObservations || []}
       language={language}
       isCloudConnected={Boolean(state.supabaseSettings?.connected)}
-      isGuestSync={Boolean(
-        state.supabaseSettings?.connected &&
-          state.supabaseSettings?.syncKey &&
-          !state.supabaseSettings.syncKey.startsWith('user_')
-      )}
       existingTodayTaskTitles={(state.items || [])
         .filter((item) => item.date === getLocalDateString() && !item.isCompleted)
         .map((item) => item.title)}
@@ -971,6 +967,23 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 />
               </div>
             </div>
+
+            {onSaveShadowPattern && onDeleteShadowPattern && onSaveShadowObservation && onDeleteShadowObservation && (
+              <ShadowPatternTracker
+                patterns={state.shadowPatterns || []}
+                observations={state.shadowObservations || []}
+                language={language}
+                isCloudConnected={Boolean(state.supabaseSettings?.connected)}
+                existingTodayTaskTitles={(state.items || [])
+                  .filter((it) => it.date === getLocalDateString() && !it.isCompleted)
+                  .map((it) => it.title)}
+                onSavePattern={onSaveShadowPattern}
+                onDeletePattern={onDeleteShadowPattern}
+                onSaveObservation={onSaveShadowObservation}
+                onDeleteObservation={onDeleteShadowObservation}
+                onTransferStepToToday={onTransferPatternStepToToday}
+              />
+            )}
 
             {/* Unified Core Values & Living Values Compass (Single source of truth, no duplicate pills) */}
             <div className="p-5 bg-white rounded-2xl border border-[#DDD6C8] space-y-4">
@@ -1387,6 +1400,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
       {/* ================= MODAL: SKILL DETAILS & REFLEXIONS-IMPULS ================= */}
       {selectedSkill && (
+        <RootedSheet ariaLabel={selectedSkill.title} onClose={() => setSelectedSkill(null)}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3">
@@ -1606,10 +1620,20 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* ================= MODAL: SKILL ANLEGEN / BEARBEITEN ================= */}
       {isAddSkillOpen && (
+        <RootedSheet
+          ariaLabel={editingSkill
+            ? isDe ? 'Edit skill' : isLv ? 'Rediģēt prasmi' : 'Skill-Knoten bearbeiten'
+            : isDe ? 'Neuen Skill-Knoten anlegen' : isLv ? 'Izveidot jaunu prasmi' : 'Create skill'}
+          onClose={() => {
+            setIsAddSkillOpen(false);
+            setEditingSkill(null);
+          }}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
@@ -1767,6 +1791,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
       </div>
     </div>

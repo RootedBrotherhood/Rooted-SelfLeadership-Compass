@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { Language } from '../types';
+import { RootedSheet } from './RootedSheet';
 
 interface RootedWorkflowGuideProps {
   language: Language;
@@ -29,22 +30,21 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
   const isLv = language === 'lv';
 
   const t = {
-    guideBadge: isDe ? 'Rooted Leitfaden' : isLv ? 'Rooted rokasgrāmata' : 'Rooted Daily Flow',
     title: isDe
-      ? 'Wie funktioniert ein Tag mit Rooted?'
+      ? 'Dein Tagesrhythmus'
       : isLv
-      ? 'Kā darbojas diena ar Rooted?'
-      : 'How Does a Day with Rooted Work?',
+      ? 'Tavs dienas ritms'
+      : 'Your daily rhythm',
     subtitle: isDe
-      ? 'Drei einfache Zyklen für Klarheit, Fokus und erholsamen Feierabend.'
+      ? 'Morgen. Tag. Abend.'
       : isLv
-      ? 'Trīs vienkārši cikli skaidrībai, fokusam un mierīgam vakaram.'
-      : 'Three simple cycles for presence, focused action, and restful closure.',
-    morningTitle: isDe ? '1. Morgen: Ausrichtung' : isLv ? '1. Rīts: Virziens' : '1. Morning: Grounding',
+      ? 'Rīts. Diena. Vakars.'
+      : 'Morning. Day. Evening.',
+    morningTitle: isDe ? 'Morgen' : isLv ? 'Rīts' : 'Morning',
     morningTime: isDe ? '2 Minuten' : isLv ? '2 minūtes' : '2 minutes',
-    dayTitle: isDe ? '2. Tag: Wirksamkeit' : isLv ? '2. Diena: Rīcība' : '2. Day: Action',
+    dayTitle: isDe ? 'Tag' : isLv ? 'Diena' : 'Day',
     dayTime: isDe ? 'Tagsüber' : isLv ? 'Dienas gaitā' : 'Throughout day',
-    eveningTitle: isDe ? '3. Abend: 90s Abschluss' : isLv ? '3. Vakars: 90s noslēgums' : '3. Evening: 90s Closure',
+    eveningTitle: isDe ? 'Abend' : isLv ? 'Vakars' : 'Evening',
     eveningTime: isDe ? '90 Sekunden' : isLv ? '90 sekundes' : '90 seconds',
   };
 
@@ -57,20 +57,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
             <Compass className="w-5 h-5" />
           </span>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full">
-                {t.guideBadge}
-              </span>
-              <span className="text-[10px] text-stone-500 font-medium">
-                {isDe ? 'Ruhige Klarheit' : isLv ? 'Mierīga skaidrība' : 'Calm productivity'}
-              </span>
-            </div>
             <h3 className="text-base font-serif font-bold text-[#1C261F] mt-1">
               {t.title}
             </h3>
-            <p className="text-xs text-stone-600">
-              {t.subtitle}
-            </p>
+            <p className="text-xs text-stone-600">{t.subtitle}</p>
           </div>
         </div>
 
@@ -161,10 +151,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Sun className="w-4 h-4 text-amber-600" />
                   <span>
                     {isDe
-                      ? 'Schritt 1: Morgen-Ausrichtung (in 2 Minuten)'
+                      ? 'Morgen'
                       : isLv
-                      ? '1. solis: rīta virziens (2 minūtēs)'
-                      : 'Step 1: Morning Grounding (2 Minutes)'}
+                      ? 'Rīts'
+                      : 'Morning'}
                   </span>
                 </span>
                 <span className="text-[10px] text-stone-500 font-medium bg-white px-2 py-0.5 rounded-full border border-[#DDD6C8]">
@@ -180,10 +170,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Spüre Energie und Bereitschaft. Nimm dein inneres Wetter wahr.'
+                      ? 'Spüre, wie es dir geht.'
                       : isLv
-                      ? 'Sajūti enerģiju un gatavību. Ievēro savu iekšējo laikapstākli bez vērtējuma.'
-                      : 'Tap your energy and readiness. Notice your inner weather without judging.'}
+                      ? 'Sajūti, kā tev klājas.'
+                      : 'Notice how you feel.'}
                   </p>
                 </div>
 
@@ -194,10 +184,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Lies den heutigen Reset- oder Kompass-Impuls. Ein kurzer Gedanke für den Tag.'
+                      ? 'Ein kurzer Gedanke.'
                       : isLv
-                      ? 'Izlasiet šodienas reset vai kompasa impulsu. Īsa doma dienai.'
-                      : 'Read the day’s reset or compass impulse. A brief orienting anchor.'}
+                      ? 'Īsa doma dienai.'
+                      : 'One thought for today.'}
                   </p>
                 </div>
 
@@ -208,10 +198,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Benenne den einen wichtigsten Schritt für heute. Mehr braucht es nicht.'
+                      ? 'Wähle einen Schritt.'
                       : isLv
-                      ? 'Nosauc vienu svarīgāko soli šodienai. Vairāk nevajag.'
-                      : 'Name the single most important step for today. That is enough.'}
+                      ? 'Izvēlies vienu soli.'
+                      : 'Choose one step.'}
                   </p>
                 </div>
               </div>
@@ -226,10 +216,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Target className="w-4 h-4 text-emerald-700" />
                   <span>
                     {isDe
-                      ? 'Schritt 2: Wirksamkeit, eine Sache nach der anderen'
+                      ? 'Tagsüber'
                       : isLv
-                      ? '2. solis: iedarbība, viena lieta pēc otras'
-                      : 'Step 2: Focused action, one thing at a time'}
+                      ? 'Dienas gaitā'
+                      : 'Throughout the day'}
                   </span>
                 </span>
                 <span className="text-[10px] text-stone-500 font-medium bg-white px-2 py-0.5 rounded-full border border-[#DDD6C8]">
@@ -245,10 +235,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Nutze bei Bedarf den eingebauten Fokus-Timer (25 Min.). Eine einzige Sache zu Ende bringen.'
+                      ? 'Eine Sache, wenn es passt.'
                       : isLv
-                      ? 'Ja vajag, izmanto iebūvēto fokusa taimeri (25 min). Pabeidz vienu lietu.'
-                      : 'Use the built-in focus timer (25 min) if helpful. Finish one single thing cleanly.'}
+                      ? 'Viena lieta, ja tā der.'
+                      : 'One thing, if it fits.'}
                   </p>
                 </div>
 
@@ -259,10 +249,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   </div>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
-                      ? 'Kaltes Wasser, Stille oder Abstinenz: Ein Tipp im Tagesüberblick hält deinen Rhythmus sichtbar.'
+                      ? 'Eine Berührung hält den Rhythmus.'
                       : isLv
-                      ? 'Auksts ūdens, klusums vai atturība: viens pieskāriens dienas skatā parāda tavu ritmu.'
-                      : 'Cold water, stillness or abstinence: one tap in the day view keeps your rhythm visible.'}
+                      ? 'Viens pieskāriens uztur ritmu.'
+                      : 'One tap keeps your rhythm.'}
                   </p>
                 </div>
               </div>
@@ -277,10 +267,10 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                   <Moon className="w-4 h-4 text-indigo-700" />
                   <span>
                     {isDe
-                      ? 'Schritt 3: 90-Sekunden-Feierabend und Schlaffrieden'
+                      ? 'Abend'
                       : isLv
-                      ? '3. solis: 90 sekunžu vakara noslēgums'
-                      : 'Step 3: 90-second evening closure and rest'}
+                      ? 'Vakars'
+                      : 'Evening'}
                   </span>
                 </span>
                 <span className="text-[10px] text-stone-500 font-medium bg-white px-2 py-0.5 rounded-full border border-[#DDD6C8]">
@@ -290,7 +280,7 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
 
               <div className="p-3 bg-white rounded-xl border border-[#DDD6C8] space-y-2 text-xs">
                 <div className="font-bold text-stone-800">
-                  {isDe ? 'Die 4 Abschluss-Impulse:' : isLv ? '4 noslēguma impulsi:' : 'The 4 Closing Prompts:'}
+                  {isDe ? 'Rückblick' : isLv ? 'Atskats' : 'Reflect'}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-stone-600">
                   <div className="flex items-start gap-1.5">
@@ -316,13 +306,6 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
                     </span>
                   </div>
                 </div>
-                <p className="text-[10px] text-[#2E4736] font-medium pt-1 border-t border-[#DDD6C8]/60">
-                  {isDe
-                    ? 'Der Tag ist abgeschlossen. Dein Nervensystem darf komplett zur Ruhe kommen.'
-                    : isLv
-                    ? 'Diena ir noslēgta. Nervu sistēma drīkst pilnībā nomierināties.'
-                    : 'The day is closed. Your nervous system can fully rest.'}
-                </p>
               </div>
             </div>
           )}
@@ -333,6 +316,7 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
 
   if (isModal) {
     return (
+      <RootedSheet ariaLabel={t.title} onClose={() => onClose?.()}>
       <div
         role="dialog"
         aria-modal="true"
@@ -343,6 +327,7 @@ export const RootedWorkflowGuide: React.FC<RootedWorkflowGuideProps> = ({
           {content}
         </div>
       </div>
+      </RootedSheet>
     );
   }
 

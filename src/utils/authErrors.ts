@@ -1,8 +1,6 @@
 import { Language } from '../types';
 import { getT } from './i18n';
 
-export const MIN_PASSWORD_LENGTH = 6;
-
 interface AuthErrorLike {
   code?: string;
   status?: number;
@@ -35,16 +33,4 @@ export function mapAuthError(error: unknown, language: Language): string {
     return t.authErrWeakPassword;
   }
   return t.authErrGeneric;
-}
-
-/** Returns a friendly error text for an invalid new password pair, or null if valid. */
-export function validateNewPassword(
-  password: string,
-  repeat: string,
-  language: Language
-): string | null {
-  const t = getT(language);
-  if (password.length < MIN_PASSWORD_LENGTH) return t.recoveryTooShort;
-  if (password !== repeat) return t.recoveryMismatch;
-  return null;
 }

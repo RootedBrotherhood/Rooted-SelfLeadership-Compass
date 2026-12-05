@@ -109,7 +109,7 @@ export const translations = {
     deleteGoalNotice: 'Associated tasks will be retained, but will lose their goal association.',
     
     // Habits & Routines
-    habitsTitle: 'Rituals, Routines & Life Pillars',
+    habitsTitle: 'Routines',
     habitsSubtitle: 'Your daily anchors across Selfcare, Work & Focus, Body & Grounding, and Connection — always without pressure or guilt.',
     addHabitBtn: 'Add routine',
     catGrounding: 'Body & Grounding',
@@ -181,24 +181,21 @@ export const translations = {
     backupTitle: 'Data Backup (JSON)',
     downloadBackup: 'Download backup (.json)',
     restoreBackup: 'Restore backup',
+    localBackups: 'Saved backups',
+    backupStorageError: 'The backup could not be saved on this device.',
+    localBackupRestore: 'Restore saved backup',
+    localBackupConfirm: 'Replace this device’s state with the selected backup? Auto-sync will be turned off.',
+    localBackupRestored: 'Backup restored. Auto-sync is off.',
+    localBackupNotice: 'Stored unencrypted in the browser, without API keys.',
+    storageSaveError: 'Changes could not be saved on this device. Free browser storage, then try again.',
+    storageRetry: 'Try saving again',
+    switchAccountConfirm: 'Merge this device’s existing data with the new account? It may then be uploaded to that account.',
     saved: 'Saved',
     authErrInvalidCredentials: 'Email or password is incorrect.',
     authErrEmailNotConfirmed: 'Email not confirmed yet. Please check your inbox and spam folder.',
     authErrRateLimit: 'Too many attempts. Please wait a few minutes.',
     authErrWeakPassword: 'Password is too weak. Use at least 6 characters.',
     authErrGeneric: 'Something went wrong. Please try again.',
-    authForgotLink: 'Forgot password?',
-    authForgotPrompt: 'Enter your email. We will send you a reset link.',
-    authForgotSend: 'Send link',
-    authForgotSent: 'If an account exists, a link is on its way.',
-    authForgotBack: 'Back to login',
-    recoveryTitle: 'Set new password',
-    recoveryNewLabel: 'New password',
-    recoveryRepeatLabel: 'Repeat password',
-    recoveryTooShort: 'At least 6 characters.',
-    recoveryMismatch: 'Passwords do not match.',
-    recoverySave: 'Save password',
-    recoverySuccess: 'Password saved. You are logged in.',
   },
   de: {
     appTitle: 'Rooted',
@@ -308,7 +305,7 @@ export const translations = {
     deleteGoalNotice: 'Zugehörige Aufgaben bleiben erhalten, verlieren jedoch die Zielverknüpfung.',
     
     // Habits & Routines
-    habitsTitle: 'Rituale, Routinen & Lebensbereiche',
+    habitsTitle: 'Routinen',
     habitsSubtitle: 'Deine Routinen geben dir Halt – aufgeteilt in Selbstfürsorge, Arbeit & Fokus, Körper & Erdung sowie Beziehung & Umfeld, stets ohne Versagensdruck oder Schuldgefühle.',
     addHabitBtn: 'Eintrag hinzufügen',
     catGrounding: 'Körper & Erdung',
@@ -380,24 +377,21 @@ export const translations = {
     backupTitle: 'Datensicherung (JSON)',
     downloadBackup: 'Backup herunterladen (.json)',
     restoreBackup: 'Backup wiederherstellen',
+    localBackups: 'Gespeicherte Backups',
+    backupStorageError: 'Das Backup konnte auf diesem Gerät nicht gespeichert werden.',
+    localBackupRestore: 'Gespeichertes Backup wiederherstellen',
+    localBackupConfirm: 'Den Stand auf diesem Gerät durch das ausgewählte Backup ersetzen? Auto-Sync wird ausgeschaltet.',
+    localBackupRestored: 'Backup wiederhergestellt. Auto-Sync ist aus.',
+    localBackupNotice: 'Unverschlüsselt im Browserspeicher, ohne API-Schlüssel.',
+    storageSaveError: 'Änderungen konnten auf diesem Gerät nicht gespeichert werden. Gib Browserspeicher frei und versuche es erneut.',
+    storageRetry: 'Speichern erneut versuchen',
+    switchAccountConfirm: 'Die vorhandenen Daten dieses Geräts mit dem neuen Konto zusammenführen? Sie können anschließend in dieses Konto hochgeladen werden.',
     saved: 'Gespeichert',
     authErrInvalidCredentials: 'E-Mail oder Passwort stimmt nicht.',
     authErrEmailNotConfirmed: 'E-Mail noch nicht bestätigt. Bitte prüfe Posteingang und Spam-Ordner.',
     authErrRateLimit: 'Zu viele Versuche. Bitte warte ein paar Minuten.',
     authErrWeakPassword: 'Passwort zu schwach. Nutze mindestens 6 Zeichen.',
     authErrGeneric: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
-    authForgotLink: 'Passwort vergessen?',
-    authForgotPrompt: 'Gib deine E-Mail ein. Wir senden dir einen Link zum Zurücksetzen.',
-    authForgotSend: 'Link senden',
-    authForgotSent: 'Falls es ein Konto gibt, ist ein Link unterwegs.',
-    authForgotBack: 'Zurück zur Anmeldung',
-    recoveryTitle: 'Neues Passwort setzen',
-    recoveryNewLabel: 'Neues Passwort',
-    recoveryRepeatLabel: 'Passwort wiederholen',
-    recoveryTooShort: 'Mindestens 6 Zeichen.',
-    recoveryMismatch: 'Passwörter stimmen nicht überein.',
-    recoverySave: 'Passwort speichern',
-    recoverySuccess: 'Passwort gespeichert. Du bist angemeldet.',
   },
   lv: {
     appTitle: 'Rooted',
@@ -507,7 +501,7 @@ export const translations = {
     deleteGoalNotice: 'Piesaistītie uzdevumi tiks saglabāti, bet zaudēs saikni ar šo mērķi.',
     
     // Habits & Routines
-    habitsTitle: 'Rituāli, rutīnas un dzīves jomas',
+    habitsTitle: 'Rutīnas',
     habitsSubtitle: 'Tavi ikdienas enkuri rūpēm par sevi, darbam un fokusam, ķermenim un sazemēšanai, kā arī attiecībām – vienmēr bez spiediena vai vainas apziņas.',
     addHabitBtn: 'Pievienot rutīnu',
     catGrounding: 'Ķermenis un sazemēšanās',
@@ -579,35 +573,52 @@ export const translations = {
     backupTitle: 'Datu rezerves kopija (JSON)',
     downloadBackup: 'Lejupielādēt rezerves kopiju (.json)',
     restoreBackup: 'Atjaunot rezerves kopiju',
+    localBackups: 'Saglabātās rezerves kopijas',
+    backupStorageError: 'Rezerves kopiju nevarēja saglabāt šajā ierīcē.',
+    localBackupRestore: 'Atjaunot saglabāto kopiju',
+    localBackupConfirm: 'Aizstāt šīs ierīces datus ar izvēlēto kopiju? Automātiskā sinhronizācija tiks izslēgta.',
+    localBackupRestored: 'Kopija atjaunota. Automātiskā sinhronizācija ir izslēgta.',
+    localBackupNotice: 'Pārlūka krātuvē nešifrēti, bez API atslēgām.',
+    storageSaveError: 'Izmaiņas šajā ierīcē nevarēja saglabāt. Atbrīvo pārlūka krātuvi un mēģini vēlreiz.',
+    storageRetry: 'Mēģināt saglabāt vēlreiz',
+    switchAccountConfirm: 'Apvienot šīs ierīces datus ar jauno kontu? Pēc tam tie var tikt augšupielādēti šajā kontā.',
     saved: 'Saglabāts',
     authErrInvalidCredentials: 'E-pasts vai parole nav pareiza.',
     authErrEmailNotConfirmed: 'E-pasts vēl nav apstiprināts. Pārbaudi iesūtni un surogātpastu.',
     authErrRateLimit: 'Pārāk daudz mēģinājumu. Lūdzu, uzgaidi dažas minūtes.',
     authErrWeakPassword: 'Parole ir pārāk vāja. Izmanto vismaz 6 zīmes.',
     authErrGeneric: 'Kaut kas nogāja greizi. Lūdzu, mēģini vēlreiz.',
-    authForgotLink: 'Aizmirsi paroli?',
-    authForgotPrompt: 'Ievadi savu e-pastu. Mēs nosūtīsim atiestatīšanas saiti.',
-    authForgotSend: 'Sūtīt saiti',
-    authForgotSent: 'Ja konts pastāv, saite ir ceļā.',
-    authForgotBack: 'Atpakaļ uz pieslēgšanos',
-    recoveryTitle: 'Iestatīt jaunu paroli',
-    recoveryNewLabel: 'Jaunā parole',
-    recoveryRepeatLabel: 'Atkārtot paroli',
-    recoveryTooShort: 'Vismaz 6 zīmes.',
-    recoveryMismatch: 'Paroles nesakrīt.',
-    recoverySave: 'Saglabāt paroli',
-    recoverySuccess: 'Parole saglabāta. Tu esi pieteicies.',
   },
 };
 
-/** First-time guests land in German. Device language is intentionally ignored. */
-export const DEFAULT_LANGUAGE: Language = 'de';
+export function resolveBrowserLanguage(languages?: readonly string[]): Language {
+  const candidates =
+    languages ??
+    (typeof navigator === 'undefined'
+      ? []
+      : Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : navigator.language
+          ? [navigator.language]
+          : []);
+
+  for (const locale of candidates) {
+    const language = locale.trim().toLowerCase().split(/[-_]/)[0];
+    if (language === 'de' || language === 'en' || language === 'lv') {
+      return language;
+    }
+  }
+
+  return 'de';
+}
+
+/** Fresh installs use the browser language without IP-based detection. */
+export const DEFAULT_LANGUAGE: Language = resolveBrowserLanguage();
 
 const SUPPORTED_LANGUAGES: readonly Language[] = ['de', 'en', 'lv'];
 
 /**
- * A saved de/en/lv choice wins. Anything else (missing, empty, browser locale)
- * resolves to German so a fresh browser always starts in German.
+ * A saved de/en/lv choice wins. Missing or invalid values use the browser language.
  */
 export function resolveLanguage(value: unknown): Language {
   if (typeof value === 'string' && (SUPPORTED_LANGUAGES as readonly string[]).includes(value)) {
