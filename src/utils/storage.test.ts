@@ -278,6 +278,9 @@ describe('JSON backup', () => {
       expect(loaded.habits).toMatchObject(legacyState.habits);
       expect(loaded.resetSettings?.currentDay).toBe(4);
       expect(loaded.resetSettings?.completedDays).toEqual([1, 2, 3]);
+      expect(loaded.resetSettings?.gameProgress).toBeUndefined();
+      expect(loaded.resetSettings?.selectedChallengeIds).toBeUndefined();
+      expect(loaded.habits[0].completedDates).toEqual(['2026-05-01', '2026-05-02']);
       expect(loaded.bookProgress).toEqual(legacyState.bookProgress);
       expect(loaded.lernwelt).toEqual({
         lessonProgress: {},
