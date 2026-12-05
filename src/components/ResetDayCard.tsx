@@ -33,6 +33,8 @@ import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../uti
 import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
+import { useRootedVideos } from '../utils/rootedVideos';
+import { DayPracticeVideos } from './RootedVideoSections';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
 interface ResetDayCardProps {
@@ -175,6 +177,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   const currentMilestone = isResetMilestoneDay(currentDayNum)
     ? getResetMilestone(currentDayNum, language)
     : undefined;
+  const practiceVideos = useRootedVideos(supabaseSettings);
 
   useEffect(() => {
     let active = true;
@@ -1022,6 +1025,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   {isDe ? 'Video folgt' : isLv ? 'Video būs pieejams' : 'Video coming soon'}
                 </p>
               )}
+              <DayPracticeVideos videos={practiceVideos} day={currentDayNum} />
             </section>
           )}
 

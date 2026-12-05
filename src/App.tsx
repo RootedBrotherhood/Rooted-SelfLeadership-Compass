@@ -2305,6 +2305,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 resetCurrentDay={
                   state.resetSettings?.enabled ? state.resetSettings.currentDay : undefined
                 }
+                supabaseSettings={state.supabaseSettings}
                 language={state.language}
                 initialSubView={lernweltSubView}
                 initialTopicId={lernweltInitialTopicId}

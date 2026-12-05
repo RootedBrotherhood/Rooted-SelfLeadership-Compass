@@ -52,6 +52,7 @@ import { ResetKickoffModal } from './ResetKickoffModal';
 import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
+import { PracticeEntry, StartHereEntry } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -516,6 +517,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
+      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
+        <StartHereEntry settings={state.supabaseSettings} />
+      )}
+
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
         activeDaysCount={state.activeDays.length}
@@ -696,6 +701,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </span>
           )}
         </div>
+
+        <PracticeEntry settings={state.supabaseSettings} />
 
         {relevantHabits.length > 0 ? (
           <div className="space-y-2">

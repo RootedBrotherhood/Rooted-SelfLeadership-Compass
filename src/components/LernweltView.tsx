@@ -43,12 +43,15 @@ import {
   RESET_VIDEO_LESSONS,
 } from '../data/lernweltCatalog';
 import { calculateWorldProgress } from '../utils/lernweltProgress';
+import type { SupabaseSettings } from '../types';
+import { StartHereList } from './RootedVideoSections';
 
 export interface LernweltViewProps {
   lernweltState: LernweltUserState;
   habits: Habit[];
   todayItems: TimelineItem[];
   resetCurrentDay?: number;
+  supabaseSettings?: SupabaseSettings;
   language: Language;
   initialSubView?: 'home' | 'path' | 'lexikon' | 'videos';
   initialTopicId?: string | null;
@@ -244,6 +247,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   habits,
   todayItems,
   resetCurrentDay,
+  supabaseSettings,
   language,
   initialSubView = 'home',
   initialTopicId = null,
@@ -837,6 +841,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           ===================================================================== */}
       {activeSubView === 'path' && (
         <div className="space-y-6">
+          <StartHereList settings={supabaseSettings} />
           {/* Transparentes Fortschritts-Prinzip (kein XP-Abzug, keine Lock-Gates) */}
           <div className="bg-stone-100/90 border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -1418,6 +1423,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           ===================================================================== */}
       {activeSubView === 'videos' && (
         <div className="space-y-6">
+          <StartHereList settings={supabaseSettings} />
           {/* Ruhige Orientierung: Alle 10 Tage offen ohne Lock-Gate */}
           <div className="bg-stone-100/90 border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
