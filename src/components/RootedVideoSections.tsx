@@ -38,6 +38,9 @@ export function StartHereList({ settings }: { settings?: SupabaseSettings }) {
   const videos = videosForSlot(useRootedVideos(settings), 'start');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = videos.find((video) => video.id === selectedId);
+  useEffect(() => {
+    if (selectedId && !selected) setSelectedId(null);
+  }, [selectedId, selected]);
   return (
     <section className="rooted-card p-4 space-y-3">
       <h2 className="font-semibold text-[var(--text-main)]">Start hier</h2>

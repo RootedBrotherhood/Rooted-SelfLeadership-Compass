@@ -46,23 +46,24 @@ export function useRootedVideos(settings?: SupabaseSettings): RootedVideo[] {
   useEffect(() => {
     let active = true;
     let request = 0;
+    let userId: string | null | undefined;
     const load = () => {
       if (!active) return;
       const current = ++request;
-      setVideos([]);
       void fetchRootedVideos(settings).then((result) => {
         if (active && current === request) setVideos(result);
       });
     };
-    load();
     const client = getSupabaseClient(settings);
-    const subscription = client?.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') {
-        request++;
-        setVideos([]);
-      } else if (event === 'SIGNED_IN') {
-        queueMicrotask(load);
-      }
+    setVideos([]);
+    const subscription = client?.auth.onAuthStateChange((event, session) => {
+      if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+      const nextUserId = session?.user?.id ?? null;
+      if (nextUserId === userId) return;
+      userId = nextUserId;
+      request++;
+      setVideos([]);
+      if (nextUserId) queueMicrotask(load);
     }).data.subscription;
     return () => {
       active = false;
