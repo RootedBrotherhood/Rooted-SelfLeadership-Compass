@@ -31,6 +31,7 @@ import { AudiobookPlayer } from './components/AudiobookPlayer';
 import { WebSpeechNarrator } from './services/elevenlabs';
 import { isFeatureEnabled } from './config/features';
 import {
+  hasStoredRootedState,
   loadRootedState,
   saveRootedState,
   SAMPLE_GOALS,
@@ -106,8 +107,34 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 
-export const App: React.FC = () => {
-  const [state, setState] = useState<RootedState>(() => loadRootedState());
+interface AppEntryAction {
+  flow: 'signup' | 'login';
+  language: 'de' | 'en';
+  explicitLanguage: boolean;
+}
+
+interface AppProps {
+  initialEntry?: AppEntryAction;
+}
+
+export const App: React.FC<AppProps> = ({ initialEntry }) => {
+  const [appInitialization] = useState(() => {
+    const hasSavedState = hasStoredRootedState();
+    const loadedState = loadRootedState();
+    const entryAction = initialEntry || null;
+    const shouldApplyEntryLanguage =
+      entryAction && (!hasSavedState || entryAction.explicitLanguage);
+
+    return {
+      hasSavedState,
+      entryAction,
+      state:
+        shouldApplyEntryLanguage && entryAction
+          ? { ...loadedState, language: entryAction.language }
+          : loadedState,
+    };
+  });
+  const [state, setState] = useState<RootedState>(appInitialization.state);
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
   const [activeTab, setActiveTab] = useState<
     'today' | 'commitments' | 'vision' | 'habits' | 'goals' | 'tree' | 'book' | 'settings'
@@ -142,10 +169,21 @@ export const App: React.FC = () => {
   const [isAiChatOpen, setIsAiChatOpen] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
-  const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(false);
+  const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(
+    Boolean(appInitialization.entryAction)
+  );
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>('signup');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(Boolean(appInitialization.entryAction));
+  const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>(
+    appInitialization.entryAction?.flow === 'login' ? 'login' : 'signup'
+  );
+  const [authModalLanguage, setAuthModalLanguage] = useState<Language | null>(
+    appInitialization.entryAction?.language || null
+  );
+  const [hasExplicitLandingLanguage, setHasExplicitLandingLanguage] = useState(false);
+  const [returnToLandingAfterAuth, setReturnToLandingAfterAuth] = useState(
+    Boolean(appInitialization.entryAction)
+  );
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
   const shouldShowLandingPage =
@@ -390,6 +428,8 @@ export const App: React.FC = () => {
     downloadedState?: RootedState | null
   ) => {
     setIsAuthModalOpen(false);
+    setAuthModalLanguage(null);
+    setReturnToLandingAfterAuth(false);
     setHasDismissedLanding(true);
     setIsOnboardingOpen(false);
     if (downloadedState) {
@@ -461,6 +501,22 @@ export const App: React.FC = () => {
 
   const handleUpdateLanguage = (newLang: Language) => {
     setState((prev) => ({ ...prev, language: newLang }));
+  };
+
+  const applyLandingLanguage = (language: 'de' | 'en') => {
+    persistLandingLanguage(language);
+    if (hasExplicitLandingLanguage || !appInitialization.hasSavedState) {
+      handleUpdateLanguage(language);
+    }
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+    setAuthModalLanguage(null);
+    if (returnToLandingAfterAuth && !state.hasCompletedOnboarding) {
+      setHasDismissedLanding(false);
+    }
+    setReturnToLandingAfterAuth(false);
   };
 
   // #52 Critical Fix: Skip / Close on Onboarding sets hasCompletedOnboarding: true so reloading never traps the user again
@@ -1972,45 +2028,43 @@ export const App: React.FC = () => {
     return (
       <>
         <RootedLandingPage
-          initialLanguage={state.language === 'en' ? 'en' : 'de'}
+          initialLanguage={
+            appInitialization.hasSavedState
+              ? state.language === 'lv'
+                ? 'en'
+                : state.language === 'en'
+                ? 'en'
+                : 'de'
+              : undefined
+          }
           onLanguageChange={(lang) => {
+            setHasExplicitLandingLanguage(true);
             persistLandingLanguage(lang);
             handleUpdateLanguage(lang);
-          }}
-          onStartAsGuest={(lang) => {
-            persistLandingLanguage(lang);
-            handleUpdateLanguage(lang);
-            setHasDismissedLanding(true);
-            setIsOnboardingOpen(true);
           }}
           onCreateAccount={(lang) => {
-            persistLandingLanguage(lang);
-            handleUpdateLanguage(lang);
+            applyLandingLanguage(lang);
+            setAuthModalLanguage(lang);
             setAuthModalInitialTab('signup');
             setIsAuthModalOpen(true);
           }}
           onSignIn={(lang) => {
-            persistLandingLanguage(lang);
-            handleUpdateLanguage(lang);
+            applyLandingLanguage(lang);
+            setAuthModalLanguage(lang);
             setAuthModalInitialTab('login');
             setIsAuthModalOpen(true);
           }}
         />
         <RootedAuthModal
           isOpen={isAuthModalOpen}
-          onClose={() => setIsAuthModalOpen(false)}
-          language={state.language}
+          onClose={closeAuthModal}
+          language={authModalLanguage || state.language}
           initialTab={authModalInitialTab}
           supabaseSettings={state.supabaseSettings}
           syncStatus={syncStatus}
           onSyncNow={handleTriggerSync}
           onSignOut={handleSignOut}
           onSuccess={handleAuthSuccess}
-          onContinueAsGuest={() => {
-            setIsAuthModalOpen(false);
-            setHasDismissedLanding(true);
-            setIsOnboardingOpen(true);
-          }}
         />
       </>
     );
@@ -2536,15 +2590,15 @@ export const App: React.FC = () => {
       {/* Supabase Account & Login Modal */}
       <RootedAuthModal
         isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        language={state.language}
+        onClose={closeAuthModal}
+        language={authModalLanguage || state.language}
         initialTab={authModalInitialTab}
         supabaseSettings={state.supabaseSettings}
         syncStatus={syncStatus}
         onSyncNow={handleTriggerSync}
         onSignOut={handleSignOut}
         onSuccess={handleAuthSuccess}
-        onContinueAsGuest={() => setIsAuthModalOpen(false)}
+        onContinueAsGuest={appInitialization.entryAction ? undefined : closeAuthModal}
       />
 
       {/* Sektions-Willkommens- & Ausrichtungs-Tour */}
