@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Flame, Info } from 'lucide-react';
 import { Language, Habit, Commitment, ResetCustomChallenge } from '../types';
 import { canStartReset, getResetChallengeHabits, getResetCommitments } from '../utils/resetKickoff';
@@ -51,6 +51,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const [acceptedCommitments, setAcceptedCommitments] = useState<Commitment[]>([]);
   const [acknowledgedSafety, setAcknowledgedSafety] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const finishRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -63,7 +65,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   }, [isOpen, initialSelectedChallengeIds, initialCustomChallenges]);
 
   useEffect(() => {
-    if (!isOpen || canCancel) return;
+    if (!isOpen || canCancel || showInfo) return;
     const preventEscapeClose = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -72,7 +74,18 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     };
     document.addEventListener('keydown', preventEscapeClose, true);
     return () => document.removeEventListener('keydown', preventEscapeClose, true);
-  }, [isOpen, canCancel]);
+  }, [isOpen, canCancel, showInfo]);
+
+  useEffect(() => {
+    if (isOpen && !showInfo && step > 1) stepHeadingRef.current?.focus();
+  }, [isOpen, showInfo, step]);
+
+  useEffect(() => {
+    if (isOpen && !showInfo && step === 3 && acceptedCommitments.length > 0) {
+      if (acknowledgedSafety) finishRef.current?.focus();
+      else stepHeadingRef.current?.focus();
+    }
+  }, [isOpen, showInfo, step, acceptedCommitments, acknowledgedSafety]);
 
   if (!isOpen) return null;
   if (showInfo) {
@@ -148,7 +161,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
         </div>
 
         <main className="flex-1 space-y-3 overflow-y-auto p-4">
-          {step !== 1 && <h3 className="font-serif text-lg font-semibold text-[var(--text-main)]">
+          {step !== 1 && <h3 ref={stepHeadingRef} tabIndex={-1} className="font-serif text-lg font-semibold text-[var(--text-main)]">
             {titles.steps[step - 1]}
           </h3>}
           {step === 1 && <ResetOverview language={language} />}
@@ -225,6 +238,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
             </button>
           ) : (
             <button
+              ref={finishRef}
               type="button"
               onClick={finish}
               disabled={!canStartReset(step, acknowledgedSafety, acceptedCommitments)}
