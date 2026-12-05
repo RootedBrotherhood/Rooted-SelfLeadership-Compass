@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { BookChapter } from '../types/book';
 import { isFeatureEnabled } from '../config/features';
+import { RootedSheet } from './RootedSheet';
 import {
   TtsProvider,
   getStoredTtsProvider,
@@ -122,6 +123,7 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
     <>
       {/* 1. EXPANDED FULL-SCREEN / MODAL PLAYER */}
       {isExpanded && (
+        <RootedSheet ariaLabel="Audiobook player" onClose={onClose}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-md animate-fade-in">
           <div className="relative w-full max-w-lg bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
@@ -425,6 +427,7 @@ export const AudiobookPlayer: React.FC<AudiobookPlayerProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* 2. STICKY COMPACT MINI-PLAYER (Mobile: directly above Bottom Bar; Tablet/Desktop: bottom edge) */}

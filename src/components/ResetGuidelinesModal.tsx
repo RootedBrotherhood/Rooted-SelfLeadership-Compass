@@ -12,8 +12,10 @@ import {
   CheckCircle2,
   HeartHandshake,
   Check,
+  ArrowLeft,
 } from 'lucide-react';
 import { Language } from '../types';
+import { RootedSheet } from './RootedSheet';
 
 interface ResetGuidelinesModalProps {
   isOpen: boolean;
@@ -28,12 +30,16 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
   language = 'de',
   onOpenKickoff,
 }) => {
-  const [activeTab, setActiveTab] = useState<'framework' | 'standards' | 'safety'>('framework');
+  const [activeTab, setActiveTab] = useState<'framework' | 'standards' | 'safety' | null>(null);
 
   if (!isOpen) return null;
 
   const isDe = language === 'de';
   const isLv = language === 'lv';
+  const handleClose = () => {
+    setActiveTab(null);
+    onClose();
+  };
 
   const t = {
     modalTitle: isDe
@@ -42,18 +48,20 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
       ? 'Izprast Reset & Vadlīnijas'
       : 'Understanding Reset & Guidelines',
     subtitle: isDe
-      ? 'Gemeinsames Minimum, Persönlicher Plan, Wochenend- & Sicherheitsregeln'
+      ? 'Zeitmodell, Standards und Sicherheit'
       : isLv
-      ? 'Kopīgais minimums, personīgais plāns, nedēļas nogales un drošības robežas'
-      : 'Shared minimum, personal plan, weekend & safety boundaries',
-    tabFramework: isDe ? '1. Zeitmodell & Gruppe' : isLv ? '1. Laika modelis & Grupa' : '1. Time Model & Group',
-    tabStandards: isDe ? '2. Minimum & Persönlicher Plan' : isLv ? '2. Minimums & Personīgais plāns' : '2. Minimum & Personal Plan',
-    tabSafety: isDe ? '3. Schutz & Gesundheit' : isLv ? '3. Drošība & Veselība' : '3. Safety & Health Boundaries',
+      ? 'Laiks, principi un drošība'
+      : 'Timing, standards, and safety',
+    tabFramework: isDe ? 'Zeitmodell' : isLv ? 'Laika modelis' : 'Time model',
+    tabStandards: isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared minimum',
+    tabSafety: isDe ? 'Sicherheit' : isLv ? 'Drošība' : 'Safety',
+    btnBack: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     btnClose: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
     btnStart: isDe ? 'Zum Reset-Setup' : isLv ? 'Uz Reset iestatīšanu' : 'Open Reset Setup',
   };
 
   return (
+    <RootedSheet ariaLabel={t.modalTitle} onClose={handleClose}>
     <div
       role="dialog"
       aria-modal="true"
@@ -70,19 +78,25 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm sm:text-base font-bold font-serif text-[#1C261F]">
-                  {t.modalTitle}
-                </span>
-                <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EAF0EB] px-2 py-0.5 rounded-full border border-[#BFD4C3]">
-                  {isDe ? 'Dezember-Mischung' : isLv ? 'Decembra modelis' : 'December Mix'}
+                  {activeTab === null
+                    ? t.modalTitle
+                    : activeTab === 'framework'
+                    ? t.tabFramework
+                    : activeTab === 'standards'
+                    ? t.tabStandards
+                    : t.tabSafety}
                 </span>
               </div>
-              <p className="text-[11px] text-[#556358]">{t.subtitle}</p>
+              {activeTab === null && (
+                <p className="text-[11px] text-[#556358]">{t.subtitle}</p>
+              )}
             </div>
           </div>
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
+            aria-label={t.btnClose}
             className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-[#EDE8DE] transition-colors cursor-pointer"
             title={t.btnClose}
           >
@@ -90,50 +104,42 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
           </button>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-1.5 px-4 pt-3 pb-1 border-b border-[#DDD6C8]/60 bg-[#FAF7F2] shrink-0 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('framework')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
-              activeTab === 'framework'
-                ? 'bg-[#2E4736] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DDD6C8]/80'
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{t.tabFramework}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('standards')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
-              activeTab === 'standards'
-                ? 'bg-[#2E4736] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DDD6C8]/80'
-            }`}
-          >
-            <Flame className="w-3.5 h-3.5" />
-            <span>{t.tabStandards}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('safety')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
-              activeTab === 'safety'
-                ? 'bg-[#2E4736] text-white shadow-xs'
-                : 'bg-white text-stone-600 hover:text-stone-900 border border-[#DDD6C8]/80'
-            }`}
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>{t.tabSafety}</span>
-          </button>
-        </div>
-
-        {/* Tab Content */}
-        <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0 text-[#1C261F]">
+        {activeTab === null ? (
+          <nav aria-label={t.modalTitle} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3">
+            {([
+              { id: 'framework', icon: Calendar, title: t.tabFramework, description: isDe ? 'Zeitraum und Gruppe' : isLv ? 'Laiks un grupa' : 'Timing and group' },
+              { id: 'standards', icon: Flame, title: t.tabStandards, description: isDe ? 'Was gilt für alle?' : isLv ? 'Kas attiecas uz visiem?' : 'What applies to everyone?' },
+              { id: 'safety', icon: Shield, title: t.tabSafety, description: isDe ? 'Gesundheit und Grenzen' : isLv ? 'Veselība un robežas' : 'Health and boundaries' },
+            ] as const).map(({ id, icon: Icon, title, description }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className="flex w-full items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-left text-[var(--text-main)] hover:bg-[var(--bg-muted)]"
+              >
+                <Icon className="h-5 w-5 text-[var(--accent)]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{title}</span>
+                  <span className="block text-xs text-[var(--text-muted)]">{description}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </nav>
+        ) : (
+          <>
+            <div className="border-b border-[var(--border-subtle)] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab(null)}
+                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-main)]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                {t.btnBack}
+              </button>
+            </div>
+            {/* Topic details */}
+            <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1 min-h-0 text-[#1C261F]">
           {/* TAB 1: ZEITMODELL & GEMEINSCHAFT */}
           {activeTab === 'framework' && (
             <div className="space-y-4 animate-in fade-in duration-150">
@@ -482,8 +488,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
             </div>
           )}
         </div>
+          </>
+        )}
 
-        {/* Footer */}
+        {activeTab !== null && (
         <div className="px-5 py-3.5 bg-white/95 backdrop-blur-xs border-t border-[#DDD6C8] flex items-center justify-between shrink-0">
           <button
             type="button"
@@ -497,7 +505,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                onClose();
+                handleClose();
                 onOpenKickoff();
               }}
               className="px-4 py-2 rounded-xl bg-[#2E4736] hover:bg-[#203626] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
@@ -507,8 +515,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
             </button>
           )}
         </div>
+        )}
       </div>
     </div>
+    </RootedSheet>
   );
 };
 

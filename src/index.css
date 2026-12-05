@@ -213,6 +213,96 @@ h1, h2, h3, .font-serif {
   box-shadow: var(--shadow-card);
 }
 
+.rooted-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(4px);
+  animation: rooted-sheet-fade-in 180ms ease-out both;
+}
+
+.rooted-sheet-frame {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 1100px;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  outline: none;
+}
+
+.rooted-sheet-content {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex: 1 1 auto;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  overflow: hidden !important;
+}
+
+.rooted-sheet-content > * {
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  overflow-y: auto;
+}
+
+@media (min-width: 768px) {
+  .rooted-sheet-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .rooted-sheet-frame {
+    width: min(100%, 1040px);
+    height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-card);
+  }
+
+  .rooted-sheet-content {
+    border-radius: var(--radius-card);
+  }
+
+  .rooted-sheet-content > * {
+    border-radius: var(--radius-card) !important;
+  }
+}
+
+@keyframes rooted-sheet-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rooted-sheet-backdrop {
+    animation: none;
+  }
+}
+
 .rooted-card-premium {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -302,31 +392,12 @@ h1, h2, h3, .font-serif {
   border-color: var(--border-strong);
 }
 
-.lernwelt-intro-dialog:not([open]) {
-  display: none;
-}
-
-.lernwelt-intro-dialog {
-  width: min(66rem, calc(100vw - 2rem));
-  height: min(44rem, calc(100dvh - 2rem));
-  max-width: none;
-  max-height: calc(100dvh - 2rem);
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 24px;
+.lernwelt-intro-frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
   background: var(--bg-app);
   color: var(--text-main);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.24);
-}
-
-.lernwelt-intro-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-
-.lernwelt-intro-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.58);
 }
 
 .lernwelt-intro-content {
@@ -453,15 +524,6 @@ h1, h2, h3, .font-serif {
 }
 
 @media (max-width: 640px) {
-  .lernwelt-intro-dialog {
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
   .lernwelt-intro-content {
     gap: 1.5rem;
     padding:

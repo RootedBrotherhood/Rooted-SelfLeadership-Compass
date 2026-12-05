@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AiSettings, DailyCheckIn, EnergyLevel, Language } from '../types';
 import { getT } from '../utils/i18n';
 import { buildAiImpulseExplanation, fetchPersonalizedAiAdvice } from '../utils/ai';
+import { AiProvider, hasAiProviderConsent, setAiProviderConsent } from '../utils/aiConsent';
 import {
   ArrowRight,
   Check,
@@ -17,33 +18,6 @@ import {
 } from 'lucide-react';
 import { VoiceInputButton } from './VoiceInputButton';
 
-export function hasAiProviderConsent(
-  provider: 'openrouter' | 'openai',
-  aiSettings?: AiSettings,
-  aiConsent?: { provider: string; consentedAt: string; whisperConsented?: boolean }
-): boolean {
-  if (aiConsent?.provider === provider || aiSettings?.consentGivenProvider === provider) {
-    return true;
-  }
-  try {
-    return localStorage.getItem(`rooted_ai_consent_${provider}`) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-export function setAiProviderConsent(provider: 'openrouter' | 'openai', consented: boolean): void {
-  try {
-    if (consented) {
-      localStorage.setItem(`rooted_ai_consent_${provider}`, 'true');
-    } else {
-      localStorage.removeItem(`rooted_ai_consent_${provider}`);
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
 interface DailyCheckInCardProps {
   date: string;
   checkIn?: DailyCheckIn;
@@ -52,7 +26,7 @@ interface DailyCheckInCardProps {
   aiConsent?: { provider: string; consentedAt: string; whisperConsented?: boolean };
   onSaveCheckIn: (checkIn: DailyCheckIn) => void;
   onTransferKeyStep: (stepTitle: string) => void;
-  onGiveAiConsent?: (provider: 'openrouter' | 'openai') => void;
+  onGiveAiConsent?: (provider: AiProvider) => void;
   onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
 }
 

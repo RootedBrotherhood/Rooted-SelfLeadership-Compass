@@ -58,6 +58,7 @@ import {
   setStoredTtsProvider,
 } from '../services/openaiTts';
 import { AudiobookPlayer } from './AudiobookPlayer';
+import { RootedSheet } from './RootedSheet';
 
 interface BookReaderViewProps {
   language?: Language;
@@ -71,8 +72,8 @@ interface BookReaderViewProps {
   onSeekAudio?: (seconds: number) => void;
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
-  onOpenTour?: () => void;
   onBackToLernwelt?: () => void;
+  onOpenTour?: () => void;
   onOpenChapterLesson?: (chapterId: string) => void;
   onOpenChapterLexikon?: (chapterId: string) => void;
 }
@@ -319,8 +320,8 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onSeekAudio,
   onAddHabit,
   onNavigateToSkillTree,
-  onOpenTour,
   onBackToLernwelt,
+  onOpenTour,
   onOpenChapterLesson,
   onOpenChapterLexikon,
 }) => {
@@ -1703,6 +1704,10 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
 
       {/* UNIFIED AUDIO & TTS SETTINGS MODAL */}
       {isAudioSettingsOpen && (
+        <RootedSheet
+          ariaLabel="Audio and voice settings"
+          onClose={() => setIsAudioSettingsOpen(false)}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-lg bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#DDD6C8]/60 pb-3">
@@ -2002,6 +2007,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* INTEGRATED CLOUD TTS PLAYER (OpenAI TTS / ElevenLabs) */}

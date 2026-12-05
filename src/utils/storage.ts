@@ -12,9 +12,177 @@ import {
   LernweltUserState,
 } from '../types';
 import { getLocalDateString } from './date';
-import { resolveLanguage } from './i18n';
+import { DEFAULT_LANGUAGE, resolveLanguage } from './i18n';
 
 const STORAGE_KEY = 'rooted_state_v1';
+const BACKUP_PREFIX = 'rooted_backup_';
+
+export function listLocalBackups(): string[] {
+  return Object.keys(localStorage).filter((key) => key.startsWith(BACKUP_PREFIX)).sort().reverse();
+}
+
+export function backupRootedState(state: RootedState, login = false): string {
+  const { apiKey: _apiKey, whisperApiKey: _whisperApiKey, ...aiSettings } =
+    state.aiSettings || { provider: 'openrouter' as const };
+  const { anonKey: _anonKey, ...supabaseSettings } = state.supabaseSettings || { connected: false };
+  const json = JSON.stringify({ ...state, aiSettings, supabaseSettings });
+  const backups = listLocalBackups();
+  const oldestLogin = [...backups].reverse().find((key) => /_login(?:_\d+)?$/.test(key));
+  const existing = backups.find((key) => localStorage.getItem(key) === json);
+  const retained = new Set([...backups.slice(0, 3), ...(oldestLogin ? [oldestLogin] : [])]);
+  if (existing && retained.has(existing) && (!login || oldestLogin || /_login(?:_\d+)?$/.test(existing))) {
+    for (const key of backups) {
+      if (!retained.has(key)) localStorage.removeItem(key);
+    }
+    return existing;
+  }
+  const keep = new Set([...backups.slice(0, 2), ...(oldestLogin ? [oldestLogin] : [])]);
+  for (const key of backups) {
+    if (!keep.has(key)) localStorage.removeItem(key);
+  }
+  const prefix = `${BACKUP_PREFIX}${new Date().toISOString()}${login && !oldestLogin ? '_login' : ''}`;
+  let key = prefix;
+  let suffix = 0;
+  while (localStorage.getItem(key) !== null) key = `${prefix}_${++suffix}`;
+  localStorage.setItem(key, json);
+  if (localStorage.getItem(key) !== json) throw new Error('Backup konnte nicht gespeichert werden.');
+  return key;
+}
+
+export function hasOverwrittenData(original: RootedState, merged: RootedState): boolean {
+  const ignored = new Set(['updatedAt', 'lastModifiedAt', 'fieldModifiedAt', 'supabaseSettings']);
+  const keyOf = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    const record = value as Record<string, unknown>;
+    if (typeof record.id === 'string') return `id:${record.id}`;
+    if (typeof record.date === 'string') return `date:${record.date}`;
+    return undefined;
+  };
+  const lost = (before: unknown, after: unknown, root = false): boolean => {
+    if (before === undefined || before === null || before === '') return false;
+    if (Array.isArray(before)) {
+      if (!Array.isArray(after)) return before.length > 0;
+      return before.some((entry) => {
+        const id = keyOf(entry);
+        const match = id ? after.find((item) => keyOf(item) === id) : after.find((item) => JSON.stringify(item) === JSON.stringify(entry));
+        return match === undefined || lost(entry, match);
+      });
+    }
+    if (typeof before === 'object') {
+      if (!after || typeof after !== 'object' || Array.isArray(after)) return true;
+      return Object.entries(before).some(([key, value]) =>
+        !(key === 'updatedAt' || key === 'apiKey' || key === 'whisperApiKey' || (root && ignored.has(key))) &&
+        lost(value, (after as Record<string, unknown>)[key])
+      );
+    }
+    return before !== after;
+  };
+  return lost(original, merged, true);
+}
+
+export function backupIfOverwritten(original: RootedState, merged: RootedState, login = false): void {
+  if (hasOverwrittenData(original, merged)) backupRootedState(original, login);
+}
+
+export function readLocalBackup(key: string): RootedState | null {
+  if (!key.startsWith(BACKUP_PREFIX)) return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || data.version !== 1) return null;
+    for (const key of ['items', 'goals', 'habits', 'commitments', 'visionItems', 'activeDays']) {
+      if (data[key] !== undefined && !Array.isArray(data[key])) return null;
+    }
+    for (const key of ['identity', 'aiSettings', 'checkIns', 'reviews']) {
+      if (data[key] !== undefined &&
+          (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key]))) return null;
+    }
+    return { ...INITIAL_EMPTY_STATE, ...data } as RootedState;
+  } catch {
+    return null;
+  }
+}
+
+export function stampChangedEntries(previous: RootedState, next: RootedState, timestamp: string): RootedState {
+  if (previous === next) return next;
+  const result = { ...next } as RootedState;
+  const laterThan = (old?: string) => {
+    const oldTime = old ? Date.parse(old) : NaN;
+    return new Date(Math.max(Date.parse(timestamp), Number.isNaN(oldTime) ? 0 : oldTime + 1)).toISOString();
+  };
+  const ignored = new Set(['lastModifiedAt', 'fieldModifiedAt', 'supabaseSettings', 'googleCalendar',
+    'aiSettings', 'activeDays', 'theme', 'language', 'appMode', 'hasSeenAccountPrompt', 'seenGuides']);
+  const entryKey = (value: unknown) => {
+    if (!value || typeof value !== 'object') return undefined;
+    const record = value as Record<string, unknown>;
+    if (typeof record.id === 'string') return `id:${record.id}`;
+    if (typeof record.date === 'string') return `date:${record.date}`;
+    return undefined;
+  };
+  const stampEntries = (old: unknown, value: unknown): unknown => {
+    if (JSON.stringify(old) === JSON.stringify(value)) return value;
+    if (Array.isArray(value)) {
+      const oldArray = Array.isArray(old) ? old : [];
+      const byId = new Map(oldArray.map((entry) => [entryKey(entry), entry]));
+      return value.map((entry, index) => stampEntries(
+        entryKey(entry) ? byId.get(entryKey(entry)) : oldArray[index], entry
+      ));
+    }
+    if (!value || typeof value !== 'object') return value;
+    const record = value as Record<string, unknown>;
+    const oldRecord = old && typeof old === 'object' && !Array.isArray(old)
+      ? old as Record<string, unknown> : {};
+    const updated = Object.fromEntries(Object.keys(record).map((key) => [
+      key, stampEntries(oldRecord[key], record[key]),
+    ]));
+    if (entryKey(value)) {
+      updated.updatedAt = laterThan(typeof oldRecord.updatedAt === 'string' ? oldRecord.updatedAt : undefined);
+    }
+    return updated;
+  };
+  const fields = { ...next.fieldModifiedAt };
+  const stampFields = (old: unknown, value: unknown, path: string) => {
+    if (Array.isArray(value)) return;
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      if (typeof record.id === 'string' || typeof record.date === 'string') return;
+      const oldRecord = old && typeof old === 'object' && !Array.isArray(old)
+        ? old as Record<string, unknown> : {};
+      for (const key of Object.keys(record)) {
+        stampFields(oldRecord[key], record[key], `${path}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
+      }
+    } else {
+      if (JSON.stringify(old) !== JSON.stringify(value)) {
+        fields[path] = laterThan(previous.fieldModifiedAt?.[path]);
+      } else if (old !== undefined && !fields[path]) {
+        fields[path] = previous.lastModifiedAt || '1970-01-01T00:00:00.000Z';
+      }
+    }
+  };
+  const oldRecord = previous as unknown as Record<string, unknown>;
+  const newRecord = next as unknown as Record<string, unknown>;
+  const keysChanged = Object.keys(next).some((key) =>
+    !ignored.has(key) && JSON.stringify(oldRecord[key]) !== JSON.stringify(newRecord[key])
+  );
+  for (const key of Object.keys(next)) {
+    if (!ignored.has(key)) {
+      stampFields(oldRecord[key], newRecord[key], `/${key}`);
+      (result as unknown as Record<string, unknown>)[key] = stampEntries(oldRecord[key], newRecord[key]);
+    }
+  }
+  if (Object.keys(fields).length) result.fieldModifiedAt = fields;
+  result.lastModifiedAt = keysChanged ? laterThan(previous.lastModifiedAt) : previous.lastModifiedAt;
+  return result;
+}
+
+export function hasStoredRootedState(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 
 export const DEFAULT_IDENTITY: IdentityProfile = {
   name: '',
@@ -176,32 +344,9 @@ export const SAMPLE_HABITS: Habit[] = [
   },
 ];
 
-/** guest_ + 43 Zeichen Base64url (32 Byte). Muss zur RLS-Prüfung in supabase/schema.sql passen. */
-export const GUEST_SYNC_KEY_PATTERN = /^guest_[A-Za-z0-9_-]{43}$/;
-
-export function isGuestSyncKey(value: string): boolean {
-  return GUEST_SYNC_KEY_PATTERN.test(value);
-}
-
-export function generateRandomSyncKey(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  const token = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  const key = `guest_${token}`;
-  if (!isGuestSyncKey(key)) {
-    throw new Error('Generated guest sync key did not match the required pattern');
-  }
-  return key;
-}
-
 export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
   url: 'https://axkpfryqauxuxxtdzrxa.supabase.co',
   anonKey: 'sb_publishable_S0XvNKP7iQu70ec5wNev_Q_cEv9eqeg',
-  syncKey: '',
   autoSync: false,
   connected: false,
 };
@@ -247,7 +392,7 @@ export function normalizeLernweltState(raw?: Partial<LernweltUserState> | null):
 export const INITIAL_EMPTY_STATE: RootedState = {
   version: 1,
   theme: 'natural',
-  language: 'de',
+  language: DEFAULT_LANGUAGE,
   appMode: 'minimal',
   items: [],
   goals: [],
@@ -341,7 +486,6 @@ export function loadRootedState(): RootedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      saveRootedState(INITIAL_EMPTY_STATE);
       return INITIAL_EMPTY_STATE;
     }
     const parsed = JSON.parse(raw) as Partial<RootedState>;
@@ -414,6 +558,15 @@ export function loadRootedState(): RootedState {
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
           : false,
+      ...(typeof parsed.hasSeenAccountPrompt === 'boolean'
+        ? { hasSeenAccountPrompt: parsed.hasSeenAccountPrompt }
+        : {}),
+      ...(parsed.marketingConsent &&
+      typeof parsed.marketingConsent.granted === 'boolean' &&
+      typeof parsed.marketingConsent.at === 'string'
+        ? { marketingConsent: parsed.marketingConsent }
+        : {}),
+      ...(typeof parsed.todayFocusStep === 'string' ? { todayFocusStep: parsed.todayFocusStep } : {}),
       resetSettings: parsed.resetSettings
         ? {
             ...DEFAULT_RESET_SETTINGS,
@@ -436,6 +589,8 @@ export function loadRootedState(): RootedState {
         ? parsed.shadowObservations.filter((o) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
         : [],
       ...(typeof parsed.lastModifiedAt === 'string' ? { lastModifiedAt: parsed.lastModifiedAt } : {}),
+      ...(parsed.fieldModifiedAt && typeof parsed.fieldModifiedAt === 'object'
+        ? { fieldModifiedAt: parsed.fieldModifiedAt } : {}),
       ...(parsed.aiConsent &&
       typeof parsed.aiConsent === 'object' &&
       typeof parsed.aiConsent.provider === 'string' &&
@@ -453,14 +608,16 @@ export function loadRootedState(): RootedState {
   }
 }
 
-export function saveRootedState(state: RootedState): void {
+export function saveRootedState(state: RootedState): boolean {
   try {
     const stateToPersist: RootedState = state.lastModifiedAt
       ? state
       : { ...state, lastModifiedAt: new Date().toISOString() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
+    return true;
   } catch (e) {
     console.error('Fehler beim Speichern in localStorage:', e);
+    return false;
   }
 }
 
@@ -577,6 +734,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         checkIns: data.checkIns,
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
+        ...(typeof data.todayFocusStep === 'string' ? { todayFocusStep: data.todayFocusStep } : {}),
         ...(data.resetSettings && typeof data.resetSettings === 'object'
           ? {
               resetSettings: {
@@ -600,6 +758,8 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
           ? data.shadowObservations.filter((o: any) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
           : [],
         ...(typeof data.lastModifiedAt === 'string' ? { lastModifiedAt: data.lastModifiedAt } : {}),
+        ...(data.fieldModifiedAt && typeof data.fieldModifiedAt === 'object'
+          ? { fieldModifiedAt: data.fieldModifiedAt } : {}),
         ...(data.aiConsent &&
         typeof data.aiConsent === 'object' &&
         typeof data.aiConsent.provider === 'string' &&

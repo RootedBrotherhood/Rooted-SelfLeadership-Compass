@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
+import { RootedSheet } from './RootedSheet';
 import { TreeMetaphor } from './TreeMetaphor';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
@@ -23,7 +24,6 @@ import {
   Heart,
   Sprout,
   X,
-  Trash2,
   Layers,
   Edit2,
   RotateCcw,
@@ -149,7 +149,6 @@ interface TreeIdentityViewProps {
   onSaveCustomSkill?: (skill: SkillNode) => void;
   onDeleteCustomSkill?: (skillId: string) => void;
   onOpenBook?: (chapterId?: string) => void;
-  onOpenTour?: () => void;
   onSaveShadowPattern?: (pattern: ShadowPattern) => void;
   onDeleteShadowPattern?: (patternId: string) => void;
   onSaveShadowObservation?: (observation: ShadowObservation) => void;
@@ -169,7 +168,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onSaveCustomSkill,
   onDeleteCustomSkill,
   onOpenBook,
-  onOpenTour,
   onSaveShadowPattern,
   onDeleteShadowPattern,
   onSaveShadowObservation,
@@ -542,17 +540,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           </button>
         </div>
 
-        {onOpenTour && (
-          <button
-            type="button"
-            onClick={onOpenTour}
-            className="p-3 sm:px-3.5 sm:py-2.5 rounded-2xl border border-[#DDD6C8] bg-white hover:bg-[#FAF7F2] text-[#2E4736] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs shrink-0"
-            title={isDe ? 'Wie funktioniert der Kompass?' : isLv ? 'Kā darbojas Kompass?' : 'How Compass works'}
-          >
-            <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span className="hidden sm:inline">{isDe ? 'Tour' : isLv ? 'Ceļvedis' : 'Tour'}</span>
-          </button>
-        )}
       </div>
 
       {activeTab === 'goals' && goalsVisionNode && (
@@ -643,10 +630,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     : { label: isDe ? 'Krone' : isLv ? 'Vainags' : 'Crown', bg: 'bg-emerald-100/80 text-emerald-900 border-emerald-200' };
 
                 return (
-                  <div
+                  <button
                     key={skill.id}
+                    type="button"
                     onClick={() => setSelectedSkill(skill)}
-                    className="p-4 bg-white rounded-2xl border border-[#DDD6C8] hover:border-[#2E4736]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
+                    className="w-full p-4 bg-white rounded-2xl border border-[#DDD6C8] hover:border-[#2E4736]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between text-left group"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -685,32 +673,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                           >
                             {zoneBadge.label}
                           </span>
-                          {onSaveCustomSkill && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenEditSkill(skill);
-                              }}
-                              className="text-stone-400 hover:text-[#2E4736] p-1 rounded-lg transition-colors cursor-pointer"
-                              title={isDe ? 'Skill anpassen' : isLv ? 'Pielāgot prasmi' : 'Customize skill'}
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                          {skill.custom && onDeleteCustomSkill && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteCustomSkill(skill.id);
-                              }}
-                              className="text-stone-400 hover:text-red-600 p-1 rounded-lg cursor-pointer"
-                              title={isDe ? 'Skill löschen' : isLv ? 'Dzēst prasmi' : 'Delete skill'}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
                         </div>
                       </div>
 
@@ -753,7 +715,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -987,11 +949,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 observations={state.shadowObservations || []}
                 language={language}
                 isCloudConnected={Boolean(state.supabaseSettings?.connected)}
-                isGuestSync={Boolean(
-                  state.supabaseSettings?.connected &&
-                    state.supabaseSettings?.syncKey &&
-                    !state.supabaseSettings.syncKey.startsWith('user_')
-                )}
                 existingTodayTaskTitles={(state.items || [])
                   .filter((it) => it.date === getLocalDateString() && !it.isCompleted)
                   .map((it) => it.title)}
@@ -1384,6 +1341,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
       {/* ================= MODAL: SKILL DETAILS & REFLEXIONS-IMPULS ================= */}
       {selectedSkill && (
+        <RootedSheet ariaLabel={selectedSkill.title} onClose={() => setSelectedSkill(null)}>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3">
@@ -1603,10 +1561,20 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </div>
           </div>
         </div>
+        </RootedSheet>
       )}
 
       {/* ================= MODAL: SKILL ANLEGEN / BEARBEITEN ================= */}
       {isAddSkillOpen && (
+        <RootedSheet
+          ariaLabel={editingSkill
+            ? isDe ? 'Edit skill' : isLv ? 'Rediģēt prasmi' : 'Skill-Knoten bearbeiten'
+            : isDe ? 'Neuen Skill-Knoten anlegen' : isLv ? 'Izveidot jaunu prasmi' : 'Create skill'}
+          onClose={() => {
+            setIsAddSkillOpen(false);
+            setEditingSkill(null);
+          }}
+        >
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
@@ -1730,6 +1698,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </form>
           </div>
         </div>
+        </RootedSheet>
       )}
     </div>
   );

@@ -28,7 +28,6 @@ interface GoalsVisionViewProps {
   onDeleteVisionItem: (id: string) => void;
   onSetDailyAnchor: (id: string) => void;
   onReorderVisionItems: (items: VisionItem[]) => void;
-  onOpenTour?: () => void;
 }
 
 export const GoalsVisionView: React.FC<GoalsVisionViewProps> = ({
