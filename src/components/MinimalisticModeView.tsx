@@ -43,6 +43,7 @@ import {
   Moon,
   Repeat,
   X,
+  Activity,
 } from 'lucide-react';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { DailyReviewCard } from './DailyReviewCard';
@@ -90,6 +91,7 @@ interface MinimalisticModeViewProps {
   onOpenTour?: (section: 'today' | 'reset') => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
+  onOpenSport?: () => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -119,6 +121,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenTour,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
+  onOpenSport,
 }) => {
   const lang = state.language || 'de';
   const t = getT(lang);
@@ -684,14 +687,26 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               {isEn ? 'Daily Routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}
             </h2>
           </div>
-          {relevantHabits.length > 0 && (
-            <span
-              className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-tabular"
-              style={{ backgroundColor: 'var(--bg-accent-soft)', color: 'var(--accent)' }}
-            >
-              {relevantHabits.filter((h) => isHabitCompleted(h)).length}/{relevantHabits.length}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {onOpenSport && (
+              <button
+                type="button"
+                onClick={onOpenSport}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-muted)]"
+              >
+                <Activity className="h-3.5 w-3.5" />
+                {isEn ? 'Movement' : isLv ? 'Kustība' : 'Bewegung'}
+              </button>
+            )}
+            {relevantHabits.length > 0 && (
+              <span
+                className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-tabular"
+                style={{ backgroundColor: 'var(--bg-accent-soft)', color: 'var(--accent)' }}
+              >
+                {relevantHabits.filter((h) => isHabitCompleted(h)).length}/{relevantHabits.length}
+              </span>
+            )}
+          </div>
         </div>
 
         {relevantHabits.length > 0 ? (

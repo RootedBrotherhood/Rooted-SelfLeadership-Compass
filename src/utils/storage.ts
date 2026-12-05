@@ -433,6 +433,31 @@ export function loadRootedState(): RootedState {
       shadowObservations: Array.isArray(parsed.shadowObservations)
         ? parsed.shadowObservations.filter((o) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
         : [],
+      ...(Array.isArray(parsed.sportLogs)
+        ? {
+            sportLogs: parsed.sportLogs.filter(
+              (log) =>
+                log &&
+                typeof log.id === 'string' &&
+                typeof log.date === 'string' &&
+                ['walking', 'running', 'yoga', 'other'].includes(log.type)
+            ),
+          }
+        : {}),
+      ...(Array.isArray(parsed.bodyPhotos)
+        ? {
+            bodyPhotos: parsed.bodyPhotos.filter(
+              (photo) =>
+                photo &&
+                typeof photo.id === 'string' &&
+                typeof photo.date === 'string' &&
+                typeof photo.storagePath === 'string' &&
+                !photo.storagePath.includes('://') &&
+                !photo.storagePath.startsWith('/') &&
+                !photo.storagePath.split('/').some((part) => !part || part === '.' || part === '..')
+            ),
+          }
+        : {}),
       ...(typeof parsed.lastModifiedAt === 'string' ? { lastModifiedAt: parsed.lastModifiedAt } : {}),
       ...(parsed.aiConsent &&
       typeof parsed.aiConsent === 'object' &&

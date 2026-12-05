@@ -86,6 +86,47 @@ describe('calculateSkillTree', () => {
     );
   });
 
+  it('lets sport logs contribute to one optional value or skill', () => {
+    const idle = calculateSkillTree(
+      baseState({
+        identity: {
+          name: '',
+          values: ['Presence'],
+          targetIdentity: '',
+          currentIdentity: '',
+          empoweringBeliefs: '',
+          limitingBeliefs: '',
+          longTermVision: '',
+        },
+      })
+    );
+    const active = calculateSkillTree(
+      baseState({
+        identity: {
+          name: '',
+          values: ['Presence'],
+          targetIdentity: '',
+          currentIdentity: '',
+          empoweringBeliefs: '',
+          limitingBeliefs: '',
+          longTermVision: '',
+        },
+        sportLogs: Array.from({ length: 6 }, (_, index) => ({
+          id: `sport-${index}`,
+          date: `2026-06-0${index + 1}`,
+          type: 'walking' as const,
+          linkedValueId: 'Presence',
+          linkedSkillId: 'skill-consistency',
+        })),
+      })
+    );
+
+    expect(node(active, 'skill-values').level).toBeGreaterThan(node(idle, 'skill-values').level);
+    expect(node(active, 'skill-consistency').level).toBeGreaterThan(
+      node(idle, 'skill-consistency').level
+    );
+  });
+
   it('raises the book skill from book commitment logs and the return skill from active days', () => {
     const idle = calculateSkillTree(baseState());
     const writing = calculateSkillTree(

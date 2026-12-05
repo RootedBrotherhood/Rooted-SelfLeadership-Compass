@@ -18,6 +18,8 @@ import {
   SkillNode,
   ResetSettings,
   ResetCustomChallenge,
+  SportLog,
+  BodyPhoto,
   ShadowPattern,
   ShadowObservation,
   LernweltLesson,
@@ -70,10 +72,17 @@ import {
   toggleHabitMiniOnDate,
 } from './utils/habitSteps';
 import { calculateSkillTree } from './utils/skillTree';
+import {
+  addBodyPhoto,
+  addSportLog,
+  deleteBodyPhoto,
+  deleteSportLog,
+} from './utils/sportLog';
 import { TreeIdentityView } from './components/TreeIdentityView';
 import { HabitsView } from './components/HabitsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
+import { SportTrackingSheet } from './components/SportTrackingSheet';
 import { SettingsBackupView } from './components/SettingsBackupView';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
@@ -167,6 +176,7 @@ export const App: React.FC = () => {
   const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isSportSheetOpen, setIsSportSheetOpen] = useState(false);
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>('signup');
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
 
@@ -688,6 +698,46 @@ export const App: React.FC = () => {
         },
       };
     });
+  };
+
+  const handleSaveSportLog = (entry: SportLog) => {
+    setState((prev) => {
+      const result = addSportLog(
+        prev.sportLogs || [],
+        entry,
+        prev.resetSettings?.gameProgress,
+        prev.resetSettings?.customChallenges
+      );
+      return {
+        ...prev,
+        sportLogs: result.sportLogs,
+        resetSettings: {
+          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
+          gameProgress: result.gameProgress,
+        },
+      };
+    });
+  };
+
+  const handleDeleteSportLog = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      sportLogs: deleteSportLog(prev.sportLogs || [], id),
+    }));
+  };
+
+  const handleAddBodyPhoto = (photo: BodyPhoto) => {
+    setState((prev) => ({
+      ...prev,
+      bodyPhotos: addBodyPhoto(prev.bodyPhotos || [], photo),
+    }));
+  };
+
+  const handleDeleteBodyPhoto = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      bodyPhotos: deleteBodyPhoto(prev.bodyPhotos || [], id),
+    }));
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -2110,6 +2160,7 @@ export const App: React.FC = () => {
             onOpenTour={(sec) => handleOpenTour(sec)}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
+            onOpenSport={() => setIsSportSheetOpen(true)}
           />
         )}
 
@@ -2138,6 +2189,7 @@ export const App: React.FC = () => {
                 onToggleHabitStep={handleToggleHabitStep}
                 onToggleHabitMini={handleToggleHabitMini}
                 onImportResetRoutines={handleImportResetRoutines}
+                onOpenSport={() => setIsSportSheetOpen(true)}
               />
             }
             goalsVisionNode={
@@ -2278,6 +2330,23 @@ export const App: React.FC = () => {
         )}
         </main>
       </div>
+
+      <SportTrackingSheet
+        isOpen={isSportSheetOpen}
+        language={state.language}
+        selectedDate={selectedDate}
+        sportLogs={state.sportLogs || []}
+        bodyPhotos={state.bodyPhotos || []}
+        values={state.identity.values || []}
+        skills={skills}
+        resetSettings={state.resetSettings}
+        supabaseSettings={state.supabaseSettings}
+        onClose={() => setIsSportSheetOpen(false)}
+        onSaveSportLog={handleSaveSportLog}
+        onDeleteSportLog={handleDeleteSportLog}
+        onAddBodyPhoto={handleAddBodyPhoto}
+        onDeleteBodyPhoto={handleDeleteBodyPhoto}
+      />
 
       {/* Global Lernwelt 4-Card Lesson Player Modal (Issues #25–#29) */}
       {activeLessonModal && (

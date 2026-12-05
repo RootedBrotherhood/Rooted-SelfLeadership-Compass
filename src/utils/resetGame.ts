@@ -99,6 +99,9 @@ export function getResetGameProgress(progress?: ResetGameProgress): ResetGamePro
     xp: { ...EMPTY_XP, ...progress?.xp },
     awardedMissions: progress?.awardedMissions || [],
     completedMissionsByDate: progress?.completedMissionsByDate || {},
+    ...(progress?.sportXpAwardedDates
+      ? { sportXpAwardedDates: progress.sportXpAwardedDates }
+      : {}),
   };
 }
 
@@ -176,6 +179,9 @@ export function toggleResetMission(
     xp,
     awardedMissions: [...current.awardedMissions, awardKey],
     completedMissionsByDate,
+    ...(current.sportXpAwardedDates
+      ? { sportXpAwardedDates: current.sportXpAwardedDates }
+      : {}),
   };
 }
 
