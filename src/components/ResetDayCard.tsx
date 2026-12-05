@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { getLocalDateString } from '../utils/date';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
-import { getResetGameSummary, getResetStreak, toggleResetMission } from '../utils/resetGame';
+import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
 
@@ -106,7 +106,9 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
   const isCompleted = resetSettings.completedDays?.includes(currentDayNum);
   const gameSummary = getResetGameSummary(resetSettings.gameProgress);
-  const streak = getResetStreak(resetSettings.completedDays, currentDayNum);
+  const { streak, protectionUsed } = getResetStreakStatus(
+    resetSettings.completedDays, currentDayNum, resetSettings.startDate, todayStr
+  );
   const completedMissions = resetSettings.gameProgress?.completedMissionsByDate?.[todayStr] || [];
 
   // Pause-Erkennung: Wenn lastActiveDate älter als 1 Tag ist und Banner noch nicht dismissed
@@ -438,6 +440,18 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           <p className="text-xs sm:text-sm text-[#556358] font-medium leading-relaxed max-w-3xl">
             {currentDayData.subtitle} — <span className="text-[#2E4736] font-semibold">{currentDayData.coreFocus}</span>
           </p>
+          <div className="text-[11px] text-[var(--text-muted)]">
+            <p>{isDe ? 'Serie' : isLv ? 'Sērija' : 'Streak'}: {streak}</p>
+            <p>
+              {isDe ? 'Schutztag diese Woche' : isLv ? 'Aizsardzības diena šonedēļ' : 'Protection day this week'}:{' '}
+              {protectionUsed
+                ? (isDe ? 'genutzt' : isLv ? 'izmantota' : 'used')
+                : (isDe ? 'verfügbar' : isLv ? 'pieejama' : 'available')}
+            </p>
+            {protectionUsed && (
+              <p>{isDe ? 'Schutztag genutzt' : isLv ? 'Aizsardzības diena izmantota' : 'Protection day used'}</p>
+            )}
+          </div>
         </div>
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
@@ -546,9 +560,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 );
               })}
             </div>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              {isDe ? 'Serie' : isLv ? 'Sērija' : 'Streak'}: {streak}
-            </p>
             <ResetChallengePicker
               language={language}
               selectedIds={resetSettings.selectedChallengeIds}
