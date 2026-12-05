@@ -29,7 +29,7 @@ import {
   ReadingMode,
   ReaderFontSize,
 } from '../types/book';
-import { Habit } from '../types';
+import { Habit, Language } from '../types';
 import { BOOK_CHAPTERS, getChapterById, getNextChapter, getPrevChapter } from '../data/bookChapters';
 import { isFeatureEnabled } from '../config/features';
 import {
@@ -61,6 +61,7 @@ import { AudiobookPlayer } from './AudiobookPlayer';
 import { RootedSheet } from './RootedSheet';
 
 interface BookReaderViewProps {
+  language?: Language;
   initialChapterId?: string;
   readingProgressRecord?: Record<string, ReadingProgress>;
   onSaveProgress?: (chapterId: string, progress: Partial<ReadingProgress>) => void;
@@ -72,6 +73,7 @@ interface BookReaderViewProps {
   onAddHabit?: (habit: Partial<Habit>) => void;
   onNavigateToSkillTree?: (skillId?: string) => void;
   onBackToLernwelt?: () => void;
+  onOpenTour?: () => void;
   onOpenChapterLesson?: (chapterId: string) => void;
   onOpenChapterLexikon?: (chapterId: string) => void;
 }
@@ -307,6 +309,7 @@ const DEFAULT_SETTINGS: ReaderSettings = {
 };
 
 export const BookReaderView: React.FC<BookReaderViewProps> = ({
+  language = 'de',
   initialChapterId = BOOK_CHAPTERS[0].id,
   readingProgressRecord = {},
   onSaveProgress,
@@ -318,6 +321,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
   onAddHabit,
   onNavigateToSkillTree,
   onBackToLernwelt,
+  onOpenTour,
   onOpenChapterLesson,
   onOpenChapterLexikon,
 }) => {
@@ -890,6 +894,30 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
               <FileDown className="w-4 h-4" />
             </button>
 
+            {/* Section Tour Guide */}
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                aria-label={
+                  language === 'en'
+                    ? 'Open the Learning World introduction'
+                    : language === 'lv'
+                    ? 'Atvērt Mācību pasaules ievadu'
+                    : 'Lernwelt-Einführung öffnen'
+                }
+                className="p-2 rounded-xl text-[#2E4736] hover:text-[#1C261F] hover:bg-[#EAF0EB] transition-colors cursor-pointer"
+                title={
+                  language === 'en'
+                    ? 'Learning World introduction'
+                    : language === 'lv'
+                    ? 'Mācību pasaules ievads'
+                    : 'Lernwelt-Einführung'
+                }
+              >
+                <Compass className="w-4 h-4 text-[#2E4736]" />
+              </button>
+            )}
           </div>
         </div>
 

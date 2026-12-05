@@ -88,7 +88,11 @@ import { RootedOnboardingModal } from './components/RootedOnboardingModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
 import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
-import { SectionTourModal, TourSectionKey } from './components/SectionTourModal';
+import {
+  LernweltIntroDestination,
+  SectionTourModal,
+  TourSectionKey,
+} from './components/SectionTourModal';
 import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
@@ -826,7 +830,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     habitTitle?: string;
     goalTitle?: string;
     coreValue?: string;
-    bookMode?: 'essence' | 'full';
   }) => {
     setState((prev) => {
       const next = { ...prev };
@@ -1078,6 +1081,22 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       handleToggleAppMode('dashboard');
     }
     setLernweltDisplayMode('bookReader');
+    setActiveTab('book');
+  };
+
+  const handleOpenTourLernweltArea = (area: LernweltIntroDestination) => {
+    setLernweltInitialTopicId(null);
+    setLernweltInitialVideoDay(null);
+    if (area === 'book') {
+      handleOpenBook();
+      return;
+    }
+
+    if (state.appMode === 'minimal') {
+      handleToggleAppMode('dashboard');
+    }
+    setLernweltDisplayMode('lernwelt');
+    setLernweltSubView(area);
     setActiveTab('book');
   };
 
@@ -2324,11 +2343,12 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                     <span>← Zurück zur Lernwelt (Pfad, Wiki & Glossar)</span>
                   </button>
                   <span className="text-[11px] text-stone-500 hidden sm:inline">
-                    Buch & Hörbuch · Die vergessene Beziehung
+                    Buch · Die vergessene Beziehung
                   </span>
                 </div>
 
                 <BookReaderView
+                  language={state.language}
                   initialChapterId={selectedBookChapterId}
                   readingProgressRecord={state.bookProgress || {}}
                   onSaveProgress={handleSaveBookProgress}
@@ -2338,6 +2358,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                   isAudioPlaying={isAudioPlaying}
                   onSeekAudio={handleSeekAudio}
                   onBackToLernwelt={() => setLernweltDisplayMode('lernwelt')}
+                  onOpenTour={() => handleOpenTour('book')}
                   onOpenChapterLesson={handleOpenChapterLesson}
                   onOpenChapterLexikon={handleOpenChapterLexikon}
                   onAddHabit={(habitDraft) => {
@@ -2562,6 +2583,8 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         state={state}
         onClose={handleCloseTour}
         onSaveStepAction={handleSaveTourAction}
+        onOpenLernweltArea={handleOpenTourLernweltArea}
+        onOpenPrivacy={() => setActiveTab('settings')}
       />
     </div>
   );

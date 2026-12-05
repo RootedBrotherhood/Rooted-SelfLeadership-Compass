@@ -392,6 +392,158 @@ h1, h2, h3, .font-serif {
   border-color: var(--border-strong);
 }
 
+.lernwelt-intro-frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-app);
+  color: var(--text-main);
+}
+
+.lernwelt-intro-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 0;
+  padding: 2rem;
+}
+
+.lernwelt-intro-header,
+.lernwelt-intro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lernwelt-intro-header h2 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+}
+
+.lernwelt-intro-header p {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+}
+
+.lernwelt-intro-skip,
+.lernwelt-intro-privacy {
+  color: var(--text-muted);
+}
+
+.lernwelt-intro-skip {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  cursor: pointer;
+}
+
+.lernwelt-intro-skip svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.lernwelt-intro-tiles {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  min-height: 0;
+}
+
+.lernwelt-intro-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-height: 7rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lernwelt-intro-tile:hover {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.lernwelt-intro-tile > svg {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+
+.lernwelt-intro-tile span {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lernwelt-intro-tile strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.lernwelt-intro-tile small {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.lernwelt-intro-footer {
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.lernwelt-intro-privacy {
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.lernwelt-intro-start {
+  min-width: 8rem;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .lernwelt-intro-content {
+    gap: 1.5rem;
+    padding:
+      max(1.25rem, env(safe-area-inset-top))
+      max(1rem, env(safe-area-inset-right))
+      max(1.25rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+  }
+
+  .lernwelt-intro-tiles {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .lernwelt-intro-tile {
+    min-height: 5rem;
+    padding: 1rem;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
