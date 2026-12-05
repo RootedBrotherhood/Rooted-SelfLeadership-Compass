@@ -1,10 +1,79 @@
 import {
+  Habit,
   Language,
   ResetCustomChallenge,
   ResetGameProgress,
   ResetGameStat,
 } from '../types';
+import {
+  getCompletedStepsOnDate,
+  toggleAllHabitStepsOnDate,
+  toggleHabitStep,
+} from './habitSteps';
 import { getResetGameProgress, RESET_CHALLENGES } from './resetGame';
+
+export function isHabitFullyCompletedOnDate(habit: Habit, date: string): boolean {
+  return (
+    habit.completedDates.includes(date) &&
+    !habit.miniCompletedDates?.includes(date)
+  );
+}
+
+export function toggleHabitFullOnDate(habit: Habit, date: string): Habit {
+  if (isHabitFullyCompletedOnDate(habit, date)) {
+    if (habit.steps?.length) return toggleAllHabitStepsOnDate(habit, date);
+    return {
+      ...habit,
+      completedDates: habit.completedDates.filter((completedDate) => completedDate !== date),
+      miniCompletedDates: habit.miniCompletedDates?.filter(
+        (miniDate) => miniDate !== date
+      ),
+    };
+  }
+
+  if (habit.steps?.length) {
+    const miniCompletedDates = (habit.miniCompletedDates || []).filter(
+      (miniDate) => miniDate !== date
+    );
+    const completedDates = habit.completedDates.filter(
+      (completedDate) => completedDate !== date
+    );
+    return toggleAllHabitStepsOnDate(
+      { ...habit, completedDates, miniCompletedDates },
+      date
+    );
+  }
+
+  return {
+    ...habit,
+    completedDates: habit.completedDates.includes(date)
+      ? habit.completedDates
+      : [...habit.completedDates, date],
+    miniCompletedDates: habit.miniCompletedDates?.filter(
+      (miniDate) => miniDate !== date
+    ),
+  };
+}
+
+export function toggleHabitStepToFull(
+  habit: Habit,
+  date: string,
+  stepId: string
+): Habit {
+  const updated = toggleHabitStep(habit, date, stepId);
+  const steps = updated.steps || [];
+  const completedSteps = getCompletedStepsOnDate(updated, date);
+  const allStepsComplete =
+    steps.length > 0 && steps.every((step) => completedSteps.includes(step.id));
+  if (!allStepsComplete || !updated.miniCompletedDates?.includes(date)) return updated;
+
+  return {
+    ...updated,
+    miniCompletedDates: updated.miniCompletedDates.filter(
+      (miniDate) => miniDate !== date
+    ),
+  };
+}
 
 export type HabitGameXpCompletion = 'full' | 'mini';
 

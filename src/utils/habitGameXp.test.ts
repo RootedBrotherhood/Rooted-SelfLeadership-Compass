@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ResetGameProgress } from '../types';
-import { awardHabitGameXp, getHabitGameStat } from './habitGameXp';
+import { habit } from '../test/fixtures';
+import {
+  awardHabitGameXp,
+  getHabitGameStat,
+  isHabitFullyCompletedOnDate,
+  toggleHabitFullOnDate,
+  toggleHabitStepToFull,
+} from './habitGameXp';
+import { toggleHabitMiniOnDate } from './habitSteps';
 
 describe('getHabitGameStat', () => {
   it.each([
@@ -20,6 +28,69 @@ describe('getHabitGameStat', () => {
 });
 
 describe('awardHabitGameXp', () => {
+  it('tops mini XP up through the full-completion toggle without unchecking first', () => {
+    const date = '2026-12-05';
+    const routine = habit({ id: 'walk', routineType: 'wellbeing' });
+    const miniRoutine = toggleHabitMiniOnDate(routine, date);
+    const miniAward = awardHabitGameXp(
+      undefined,
+      undefined,
+      routine.id,
+      routine.routineType,
+      date,
+      'mini'
+    );
+    const fullRoutine = toggleHabitFullOnDate(miniRoutine, date);
+    const fullAward = awardHabitGameXp(
+      miniAward.gameProgress,
+      miniAward.awardedHabitXp,
+      routine.id,
+      routine.routineType,
+      date,
+      'full'
+    );
+
+    expect(isHabitFullyCompletedOnDate(fullRoutine, date)).toBe(true);
+    expect(fullRoutine.miniCompletedDates).not.toContain(date);
+    expect(fullAward.gameProgress.xp.body).toBe(5);
+    expect(fullAward.awardedHabitXp[`${date}:${routine.id}`]).toBe(5);
+  });
+
+  it('tops mini XP up when the last routine step completes', () => {
+    const date = '2026-12-05';
+    const routine = habit({
+      id: 'walk',
+      routineType: 'wellbeing',
+      steps: [
+        { id: 'first', title: 'First step', order: 0 },
+        { id: 'last', title: 'Last step', order: 1 },
+      ],
+    });
+    const miniRoutine = toggleHabitMiniOnDate(routine, date);
+    const miniAward = awardHabitGameXp(
+      undefined,
+      undefined,
+      routine.id,
+      routine.routineType,
+      date,
+      'mini'
+    );
+    const firstStep = toggleHabitStepToFull(miniRoutine, date, 'first');
+    const fullRoutine = toggleHabitStepToFull(firstStep, date, 'last');
+    const fullAward = awardHabitGameXp(
+      miniAward.gameProgress,
+      miniAward.awardedHabitXp,
+      routine.id,
+      routine.routineType,
+      date,
+      'full'
+    );
+
+    expect(isHabitFullyCompletedOnDate(fullRoutine, date)).toBe(true);
+    expect(fullAward.gameProgress.xp.body).toBe(5);
+    expect(fullAward.awardedHabitXp[`${date}:${routine.id}`]).toBe(5);
+  });
+
   it('awards five XP for full completion and two for the mini version', () => {
     const full = awardHabitGameXp(undefined, undefined, 'walk', 'wellbeing', '2026-12-05', 'full');
     const mini = awardHabitGameXp(undefined, undefined, 'walk', 'wellbeing', '2026-12-05', 'mini');
