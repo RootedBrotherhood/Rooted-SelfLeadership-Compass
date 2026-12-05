@@ -352,7 +352,7 @@ describe('JSON backup', () => {
     }
   });
 
-  it('strips AI and Whisper API keys before cloud sync and preserves local keys on download (#38)', () => {
+  it('keeps AI consent local while stripping keys from sync and preserving local values (#35, #38)', () => {
     const local = userState();
     local.aiSettings = {
       provider: 'openrouter',
@@ -369,8 +369,10 @@ describe('JSON backup', () => {
     };
 
     const scrubbed = stripSecretsForCloudSync(local);
-    expect(scrubbed.aiSettings.apiKey).toBe('');
-    expect(scrubbed.aiSettings.whisperApiKey).toBe('');
+    expect(scrubbed.aiSettings).not.toHaveProperty('apiKey');
+    expect(scrubbed.aiSettings).not.toHaveProperty('whisperApiKey');
+    expect(scrubbed.aiSettings.consentGivenProvider).toBeUndefined();
+    expect(scrubbed.aiConsent).toBeUndefined();
     expect(scrubbed.aiSettings.provider).toBe('openrouter');
     // Original state must not be mutated
     expect(local.aiSettings.apiKey).toBe('sk-or-v1-secret-ai-key');
@@ -381,6 +383,29 @@ describe('JSON backup', () => {
     expect(merged.aiSettings.whisperApiKey).toBe('gsk_secret_whisper_key');
     expect(merged.aiSettings.consentGivenProvider).toBe('openrouter');
     expect(merged.aiConsent).toEqual(local.aiConsent);
+  });
+
+  it('does not restore legacy API keys or AI consent from remote state', () => {
+    const remote = {
+      ...userState(),
+      aiConsent: {
+        provider: 'openrouter',
+        consentedAt: '2026-05-02T10:00:00.000Z',
+      },
+    };
+    remote.aiSettings = {
+      provider: 'openrouter',
+      apiKey: 'legacy-remote-key',
+      whisperApiKey: 'legacy-remote-whisper-key',
+      consentGivenProvider: 'openrouter',
+    };
+
+    const merged = mergeDownloadedStatePreservingLocalSecrets(remote, userState());
+
+    expect(merged.aiSettings).not.toHaveProperty('apiKey');
+    expect(merged.aiSettings).not.toHaveProperty('whisperApiKey');
+    expect(merged.aiSettings.consentGivenProvider).toBeUndefined();
+    expect(merged.aiConsent).toBeUndefined();
   });
 
   it('detects when local state has meaningful data and is newer than remote (#39)', () => {

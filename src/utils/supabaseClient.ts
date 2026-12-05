@@ -237,19 +237,21 @@ export async function testSupabaseConnection(
  * damit diese niemals in `rooted_sync.state_data` gespeichert werden (#38).
  */
 export function stripSecretsForCloudSync(state: RootedState): RootedState {
+  const aiSettings = { ...(state.aiSettings || { provider: 'openrouter' }) };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+  delete aiSettings.consentGivenProvider;
+
   return {
     ...state,
-    aiSettings: {
-      ...(state.aiSettings || { provider: 'openrouter' }),
-      apiKey: '',
-      whisperApiKey: '',
-    },
+    aiSettings,
+    aiConsent: undefined,
   };
 }
 
 /**
- * Bewahrt beim Herunterladen eines Cloud-Standes die lokalen API-Schlüssel
- * (`apiKey`, `whisperApiKey`, `consentGivenProvider`) auf diesem Gerät (#38).
+ * Bewahrt beim Herunterladen eines Cloud-Standes lokale API-Schlüssel und
+ * Anbietereinwilligungen auf diesem Gerät (#35, #38).
  */
 export function mergeDownloadedStatePreservingLocalSecrets(
   remoteState: RootedState,
@@ -257,19 +259,20 @@ export function mergeDownloadedStatePreservingLocalSecrets(
 ): RootedState {
   const localAi = localState?.aiSettings;
   const remoteAi = remoteState?.aiSettings || { provider: 'openrouter' };
+  const aiSettings = { ...remoteAi };
+  delete aiSettings.apiKey;
+  delete aiSettings.whisperApiKey;
+  delete aiSettings.consentGivenProvider;
+  if (localAi?.apiKey) aiSettings.apiKey = localAi.apiKey;
+  if (localAi?.whisperApiKey) aiSettings.whisperApiKey = localAi.whisperApiKey;
+  if (localAi?.consentGivenProvider) {
+    aiSettings.consentGivenProvider = localAi.consentGivenProvider;
+  }
+
   return {
     ...remoteState,
-    aiSettings: {
-      ...remoteAi,
-      apiKey: localAi?.apiKey || remoteAi.apiKey || '',
-      whisperApiKey: localAi?.whisperApiKey || remoteAi.whisperApiKey || '',
-      ...(localAi?.consentGivenProvider
-        ? { consentGivenProvider: localAi.consentGivenProvider }
-        : {}),
-    },
-    ...(localState?.aiConsent && !remoteState?.aiConsent
-      ? { aiConsent: localState.aiConsent }
-      : {}),
+    aiSettings,
+    aiConsent: localState?.aiConsent,
   };
 }
 
