@@ -38,6 +38,9 @@ export interface DailyCheckIn {
   gratitude?: string; // "Wofür bin ich heute dankbar?"
   feeling?: string; // "Wie fühle ich mich gerade?"
   aiAdvice?: string; // Individueller Ratschlag der KI
+  morningPagesDone?: boolean;
+  morningRoutineDone?: boolean;
+  workoutDone?: boolean;
   updatedAt: string;
 }
 

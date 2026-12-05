@@ -89,6 +89,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const bullets = [
     isDe ? 'Zehn aktive Tage in zwei Wochen.' : isLv ? 'Desmit aktīvas dienas divās nedēļās.' : 'Ten active days over two weeks.',
     isDe ? 'Morgenroutine, Abend-Check-in und Clean Shield sind Pflicht.' : isLv ? 'Rīta rutīna, vakara pārskats un Tīrs vairogs ir obligāti.' : 'Morning routine, evening check-in, and Clean Shield are required.',
+    isDe ? 'Workout Mo–Fr Pflicht, am Wochenende freiwillig.' : isLv ? 'Treniņš darba dienās obligāts, nedēļas nogalē brīvprātīgs.' : 'Workout required Monday–Friday, optional at weekends.',
     isDe ? 'Verpasste Tage kosten keinen Fortschritt.' : isLv ? 'Izlaistas dienas nemazina progresu.' : 'Missed days do not reduce progress.',
     isDe ? 'Bestehende Routinen und Historie bleiben erhalten.' : isLv ? 'Esošie ieradumi un vēsture paliek neskarti.' : 'Existing routines and history remain intact.',
   ];

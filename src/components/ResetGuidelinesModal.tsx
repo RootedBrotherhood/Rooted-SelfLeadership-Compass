@@ -365,10 +365,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
                 </div>
                 <p className="text-xs text-emerald-950 leading-relaxed">
                   {isDe
-                    ? 'Alles Weitere gehört in deinen persönlichen Plan und ist nicht automatisch Pflicht: weitere Verzichtspunkte (z. B. Alkohol, Zucker/Junkfood, Freizeit-Cannabis), tägliches Lesen, Buddy-Kontakt, Bewegung, Kälte (kalte Dusche), Digital Sunset oder weniger Koffein/Nikotin — wähle nur, was dich im Alltag trägt und gesundheitlich sicher ist.'
+                    ? 'Das Workout-Video ist an aktiven Tagen Montag bis Freitag Pflicht, am Wochenende freiwillig. Weitere Bewegung und Tagesvideos sind optional. Alles Weitere gehört in deinen persönlichen Plan: weitere Verzichtspunkte, Lesen, Buddy-Kontakt, Kälte oder Digital Sunset — wähle nur, was dich im Alltag trägt und gesundheitlich sicher ist.'
                     : isLv
-                    ? 'Viss pārējais ietilpst tavā personīgajā plānā un nav automātiski obligāts: papildu atturības punkti (piem., alkohols, cukurs/neveselīga pārtika, kaņepes), ikdienas lasīšana, Buddy kontakts, kustība, auksts ūdens, Digital Sunset vai mazāk kofeīna/nikotīna — izvēlies tikai to, kas tevi atbalsta un ir droši.'
-                    : 'Everything else belongs to your personal plan and is never automatically mandatory: additional abstinence items (e.g. alcohol, sugar/junk food, recreational cannabis), daily reading, buddy contact, movement, cold water, Digital Sunset, or less caffeine/nicotine — choose only what supports you and is safe.'}
+                    ? 'Treniņa video aktīvās darba dienās ir obligāts, nedēļas nogalē brīvprātīgs. Papildu kustība un dienas video ir neobligāti. Pārējo izvēlies savā personīgajā plānā.'
+                    : 'The workout video is required on active weekdays and optional at weekends. Other movement and daily videos are optional. Choose the rest in your personal plan.'}
                 </p>
               </div>
             </div>
