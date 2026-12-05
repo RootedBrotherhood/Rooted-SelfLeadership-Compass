@@ -329,6 +329,17 @@ describe('JSON backup', () => {
           level: 1,
           progress: 0,
           unlocked: true,
+          valueIds: ['Presence', 'Integrity'],
+        },
+        {
+          id: 'legacy-unassigned-skill',
+          zone: 'trunk',
+          title: 'Daily rhythm',
+          category: 'practice',
+          description: 'An older skill without value assignments',
+          level: 2,
+          progress: 25,
+          unlocked: true,
         },
       ],
     });

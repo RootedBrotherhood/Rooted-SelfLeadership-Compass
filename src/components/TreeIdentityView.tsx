@@ -6,6 +6,7 @@ import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
 import { CompassLevel } from '../utils/compassNavigation';
+import { getSkillsForValue, getUnassignedSkills, toggleSkillValue } from '../utils/valueSkills';
 import {
   Shield,
   Sparkles,
@@ -24,8 +25,6 @@ import {
   Heart,
   Sprout,
   X,
-  Trash2,
-  Layers,
   Edit2,
   RotateCcw,
   Camera,
@@ -188,8 +187,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const isLv = language === 'lv';
 
   const [activeTab, setActiveTab] = useState<'identity' | 'goals' | 'tree'>(initialSubTab);
-  const [selectedZone, setSelectedZone] = useState<TreeZone | 'all'>('all');
-  const [selectedScope, setSelectedScope] = useState<'all' | 'reset' | 'expansion' | 'personal'>('all');
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
   const closeLevelButtonRef = useRef<HTMLButtonElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -250,11 +247,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   };
 
   const handleTreeZoneSelect = (zone: CompassLevel | 'all') => {
-    if (zone === 'all') {
-      setSelectedZone('all');
-      return;
-    }
-    openCompassLevel(zone);
+    if (zone !== 'all') openCompassLevel(zone);
   };
 
   // Identity Form State
@@ -284,6 +277,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const [newSkillZone, setNewSkillZone] = useState<TreeZone>('crown');
   const [newSkillPrompt, setNewSkillPrompt] = useState('');
   const [newSkillScope, setNewSkillScope] = useState<'reset' | 'expansion' | 'personal'>('expansion');
+  const [newSkillValueIds, setNewSkillValueIds] = useState<string[]>([]);
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -427,13 +421,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const allSkills: EnrichedSkillNode[] = rawSkills
     .map(sanitizeSkill)
     .map((skill) => enrichSkillWithAutomatedProgress(skill, state));
-  const filteredSkills = allSkills.filter((s) => {
-    const matchesZone = selectedZone === 'all' || s.zone === selectedZone;
-    const itemScope = s.scope || (s.custom ? 'personal' : 'reset');
-    const matchesScope = selectedScope === 'all' || itemScope === selectedScope;
-    return matchesZone && matchesScope;
-  });
-
   // Dynamische Vitalitäts- und Verwurzelungsberechnung für Kernwerte
   const valueVitalities = calculateValueVitality(state);
 
@@ -475,6 +462,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     setNewSkillZone('crown');
     setNewSkillPrompt('');
     setNewSkillScope('personal');
+    setNewSkillValueIds([]);
     setIsAddSkillOpen(true);
   };
 
@@ -486,6 +474,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     setNewSkillZone(skill.zone);
     setNewSkillPrompt(skill.reflectionPrompt || '');
     setNewSkillScope(skill.scope || (skill.custom ? 'personal' : 'expansion'));
+    setNewSkillValueIds(skill.valueIds?.slice(0, 2) || []);
     setIsAddSkillOpen(true);
   };
 
@@ -502,6 +491,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         zone: newSkillZone,
         reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
         scope: newSkillScope,
+        valueIds: newSkillValueIds,
         custom: true,
       };
       onSaveCustomSkill(updated);
@@ -521,6 +511,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         iconName: 'Sparkles',
         reflectionPrompt: newSkillPrompt.trim() || 'Welchen kleinen Schritt mache ich heute in diesem Bereich?',
         scope: newSkillScope,
+        valueIds: newSkillValueIds,
         custom: true,
       };
       onSaveCustomSkill(newSkill);
@@ -560,6 +551,37 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         return <Sparkles className="w-4 h-4 text-[#2E4736]" />;
     }
   };
+
+  const renderValueSkill = (skill: EnrichedSkillNode) => (
+    <div
+      key={skill.id}
+      className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2"
+    >
+      <button
+        type="button"
+        onClick={() => setSelectedSkill(skill)}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+      >
+        {renderSkillIcon(skill.iconName)}
+        <span className="truncate text-xs font-semibold text-[var(--text-main)]">
+          {skill.title}
+        </span>
+        <span className="shrink-0 text-[10px] text-[var(--text-muted)]">
+          {isDe ? `Stufe ${skill.level}` : isLv ? `${skill.level}. līmenis` : `Level ${skill.level}`}
+        </span>
+      </button>
+      {onSaveCustomSkill && (
+        <button
+          type="button"
+          onClick={() => handleOpenEditSkill(skill)}
+          aria-label={`${isDe ? 'Skill zuordnen' : isLv ? 'Piesaistīt prasmi' : 'Assign skill'}: ${skill.title}`}
+          className="shrink-0 rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-app)] hover:text-[var(--text-main)]"
+        >
+          <Edit2 className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </div>
+  );
 
   const compassLevelTitle = activeCompassLevel
     ? {
@@ -651,12 +673,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         )}
 
       {/* View Switcher: Kompass (Identität & Kernwerte) vs Skilltree */}
-      {!activeCompassLevel && <div className="flex items-center gap-2">
-        <div className="flex-1 flex items-center justify-between gap-3 p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
+      {!activeCompassLevel && <nav aria-label={isDe ? 'Kompassbereiche' : isLv ? 'Kompasa sadaļas' : 'Compass sections'} className="flex gap-2 overflow-x-auto whitespace-nowrap p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
           <button
             type="button"
             onClick={() => openCompassLevel('roots')}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'identity'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
@@ -666,11 +687,20 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             <span>{isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => openCompassLevel('trunk')}
+            className="shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold text-stone-600 transition-all hover:text-stone-900 cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <Repeat className="w-4 h-4 text-[#2E4736]" />
+            <span>{isDe ? 'Routinen' : isLv ? 'Rutīnas' : 'Routines'}</span>
+          </button>
+
           {goalsVisionNode && (
             <button
               type="button"
               onClick={() => openCompassLevel('branches')}
-              className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 activeTab === 'goals'
                   ? 'bg-white text-[#1C261F] shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -683,8 +713,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
           <button
             type="button"
+            onClick={() => openCompassLevel('soil')}
+            className="shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold text-stone-600 transition-all hover:text-stone-900 cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <Eye className="w-4 h-4 text-[#2E4736]" />
+            <span>{isDe ? 'Muster' : isLv ? 'Modeļi' : 'Patterns'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('tree')}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'tree'
                 ? 'bg-white text-[#1C261F] shadow-xs'
                 : 'text-stone-600 hover:text-stone-900'
@@ -693,8 +732,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             <Sprout className="w-4 h-4 text-[#2E4736]" />
             <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
           </button>
-        </div>
-      </div>}
+      </nav>}
 
       {activeTab === 'goals' &&
         goalsVisionNode &&
@@ -705,202 +743,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       {/* ================= TAB 1: SKILL TREE ================= */}
       {activeTab === 'tree' && !activeCompassLevel && (
         <div className="space-y-6">
-          {/* Interaktiver Lebensbaum */}
           <TreeMetaphor
             activeDaysCount={activeDaysCount}
-            selectedZone={selectedZone}
+            selectedZone="all"
             onSelectZone={handleTreeZoneSelect}
             language={language}
           />
-
-          {/* Sektion Skill-Karten */}
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
-              <div>
-                <h3 className="text-base font-bold font-serif text-[#1C261F] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#2E4736]" />
-                  <span>
-                    {selectedZone === 'all'
-                      ? (isDe ? 'Alle Entwicklungs-Knoten' : 'All Skill Nodes')
-                      : selectedZone === 'roots'
-                      ? (isDe ? 'Wurzel-Kompetenzen (Identität & Halt)' : 'Root Competencies')
-                      : selectedZone === 'trunk'
-                      ? (isDe ? 'Stamm-Kompetenzen (Rhythmus & Gewohnheiten)' : 'Trunk Competencies')
-                      : (isDe ? 'Kronen-Kompetenzen (Schöpferkraft & Wirkung)' : 'Crown Competencies')}
-                  </span>
-                </h3>
-                <p className="text-xs text-stone-600">
-                  {isDe
-                    ? 'Diese Skills spiegeln deine persönliche Geschichte und wachsen mit deinen echten Handlungen in der App mit.'
-                    : 'These skills grow dynamically with your actual actions and habits.'}
-                </p>
-              </div>
-
-              {onSaveCustomSkill && (
-                <button
-                  type="button"
-                  onClick={handleOpenAddSkill}
-                  className="px-3.5 py-2 bg-white hover:bg-[#FAF7F2] border border-[#DDD6C8] hover:border-[#BFD4C3] text-xs font-bold text-[#1C261F] rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer self-start sm:self-auto"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#2E4736]" />
-                  <span>{isDe ? 'Skill hinzufügen' : 'Add Skill'}</span>
-                </button>
-              )}
-            </div>
-
-            {/* Scope Filter Tabs: Alle, Reset-Basisskills, Erweiterte Meisterschaft, Eigene */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-              {[
-                { id: 'all' as const, label: isDe ? 'Alle Bereiche' : 'All Areas', icon: '' },
-                { id: 'reset' as const, label: isDe ? '10-Tage-Reset Skills' : '10-Day Reset', icon: '' },
-                { id: 'expansion' as const, label: isDe ? 'Erweiterte Meisterschaft' : 'Mastery', icon: '' },
-                { id: 'personal' as const, label: isDe ? 'Eigene Skills' : 'Custom', icon: '' },
-              ].map((pill) => {
-                const isActive = selectedScope === pill.id;
-                return (
-                  <button
-                    key={pill.id}
-                    type="button"
-                    onClick={() => setSelectedScope(pill.id)}
-                    className={`px-3 py-1.5 rounded-xl font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 text-xs ${
-                      isActive
-                        ? 'bg-[#2E4736] text-white shadow-xs'
-                        : 'bg-white hover:bg-[#FAF7F2] text-stone-600 border border-[#DDD6C8]'
-                    }`}
-                  >
-                    <span>{pill.icon}</span>
-                    <span>{pill.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Grid der Skill-Karten */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {filteredSkills.map((skill) => {
-                const zoneBadge =
-                  skill.zone === 'roots'
-                    ? { label: isDe ? 'Wurzel' : isLv ? 'Sakne' : 'Root', bg: 'bg-amber-100/80 text-amber-900 border-amber-200' }
-                    : skill.zone === 'trunk'
-                    ? { label: isDe ? 'Stamm' : isLv ? 'Stumbrs' : 'Trunk', bg: 'bg-stone-200/80 text-stone-800 border-stone-300' }
-                    : { label: isDe ? 'Krone' : isLv ? 'Vainags' : 'Crown', bg: 'bg-emerald-100/80 text-emerald-900 border-emerald-200' };
-
-                return (
-                  <div
-                    key={skill.id}
-                    onClick={() => setSelectedSkill(skill)}
-                    className="p-4 bg-white rounded-2xl border border-[#DDD6C8] hover:border-[#2E4736]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="p-2 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] group-hover:scale-105 transition-transform">
-                            {renderSkillIcon(skill.iconName)}
-                          </span>
-                          <div>
-                            <h4 className="text-xs font-bold text-[#1C261F]">
-                              {skill.title}
-                            </h4>
-                            <span className="text-[10px] text-stone-500 block">
-                              {skill.category}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
-                          {skill.scope === 'reset' && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                              Reset
-                            </span>
-                          )}
-                          {skill.scope === 'expansion' && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                              {isDe ? 'Meister' : isLv ? 'Meistarība' : 'Mastery'}
-                            </span>
-                          )}
-                          {(skill.scope === 'personal' || skill.custom) && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                              {isDe ? 'Eigen' : isLv ? 'Savs' : 'Custom'}
-                            </span>
-                          )}
-                          <span
-                            className={`text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${zoneBadge.bg}`}
-                          >
-                            {zoneBadge.label}
-                          </span>
-                          {onSaveCustomSkill && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenEditSkill(skill);
-                              }}
-                              className="text-stone-400 hover:text-[#2E4736] p-1 rounded-lg transition-colors cursor-pointer"
-                              title={isDe ? 'Skill anpassen' : isLv ? 'Pielāgot prasmi' : 'Customize skill'}
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                          {skill.custom && onDeleteCustomSkill && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteCustomSkill(skill.id);
-                              }}
-                              className="text-stone-400 hover:text-red-600 p-1 rounded-lg cursor-pointer"
-                              title={isDe ? 'Skill löschen' : isLv ? 'Dzēst prasmi' : 'Delete skill'}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <p className="text-[11px] text-stone-600 leading-relaxed mb-3 line-clamp-2">
-                        {skill.description}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1.5 pt-2 border-t border-[#DDD6C8]/50">
-                      <div className="flex items-center justify-between text-[10px]">
-                        <span className="font-bold text-[#2E4736]">
-                          {isDe ? `Stufe ${skill.level}` : isLv ? `${skill.level}. līmenis` : `Level ${skill.level}`} · {getSkillLevelLabel(skill.level, language)}
-                        </span>
-                        <span className="text-stone-500 font-medium">
-                          {skill.progress}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full bg-[#EDE8DE] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#2E4736] rounded-full transition-all duration-500"
-                          style={{ width: `${skill.progress}%` }}
-                        />
-                      </div>
-                      {(skill.matchedHabits.length > 0 || skill.goalBoostCount > 0) && (
-                        <div className="flex items-center gap-1.5 text-[10px] text-[#2E4736] font-medium pt-0.5">
-                          <Zap className="w-3 h-3 text-emerald-700 shrink-0" />
-                          <span className="truncate">
-                            {skill.matchedHabits.length > 0
-                              ? isDe
-                                ? `Automatisch gestärkt durch ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'Routine' : 'Routinen'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
-                                : isLv
-                                ? `Automātiski stiprināts ar ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'rutīnu' : 'rutīnām'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
-                                : `Auto-strengthened by ${skill.matchedHabits.length} ${skill.matchedHabits.length === 1 ? 'routine' : 'routines'}${skill.totalHabitCompletions > 0 ? ` (${skill.totalHabitCompletions}×)` : ''}`
-                              : isDe
-                              ? `Gestärkt durch ${skill.goalBoostCount} Ziel-Schritte`
-                              : isLv
-                              ? `Stiprināts ar ${skill.goalBoostCount} mērķa soļiem`
-                              : `Boosted by ${skill.goalBoostCount} goal steps`}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
       )}
 
@@ -1141,15 +989,15 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                     </h4>
                     <p className="text-[11px] text-stone-500">
                       {isDe
-                        ? 'Deine Kernwerte und ihre sanfte Vitalität, genährt durch deine täglichen Gewohnheiten.'
+                        ? 'Werte geben dir das Warum; Skills zeigen, wie du sie lebst.'
                         : isLv
-                        ? 'Tavas pamatvērtības un to vitalitāte, ko baro ikdienas ieradumi.'
-                        : 'Your core values and their gentle vitality, nourished by your daily rhythms.'}
+                        ? 'Vērtības ir tavs kāpēc; prasmes rāda, kā tās īstenot.'
+                        : 'Values are your why; skills show how you live them.'}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex gap-2 w-full sm:w-auto sm:min-w-[260px]">
+                <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:min-w-[260px]">
                   <input
                     type="text"
                     value={newValInput}
@@ -1161,7 +1009,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       }
                     }}
                     placeholder={isDe ? 'Wert hinzufügen (z.B. Präsenz)' : isLv ? 'Pievienot vērtību' : 'Add value (e.g. Presence)'}
-                    className="flex-1 text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
+                    className="min-w-0 flex-1 text-xs px-3 py-2 bg-[#FAF7F2] border border-[#DDD6C8] rounded-xl text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                   />
                   <button
                     type="button"
@@ -1171,6 +1019,15 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   >
                     +
                   </button>
+                  {onSaveCustomSkill && (
+                    <button
+                      type="button"
+                      onClick={handleOpenAddSkill}
+                      className="px-3 py-2 text-xs font-semibold bg-white hover:bg-[#FAF7F2] border border-[#DDD6C8] text-[#2E4736] rounded-xl cursor-pointer transition-colors"
+                    >
+                      {isDe ? 'Skill +' : isLv ? 'Prasme +' : 'Skill +'}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1304,9 +1161,34 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                             </span>
                           </div>
                         )}
+
+                        <div className="space-y-1.5 border-t border-[#DDD6C8]/60 pt-2">
+                          <span className="text-[10px] font-semibold text-stone-500">
+                            {isDe ? 'Skills, die einzahlen' : isLv ? 'Prasmes, kas palīdz' : 'Skills contributing'}
+                          </span>
+                          {getSkillsForValue(allSkills, valName).length > 0 ? (
+                            <div className="space-y-1">
+                              {getSkillsForValue(allSkills, valName).map(renderValueSkill)}
+                            </div>
+                          ) : (
+                            <p className="text-[10px] italic text-stone-400">
+                              {isDe ? 'Noch kein Skill zugeordnet.' : isLv ? 'Vēl nav piesaistīta prasme.' : 'No skill assigned yet.'}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
+                </div>
+              )}
+              {getUnassignedSkills(allSkills, profile.values).length > 0 && (
+                <div className="space-y-2 border-t border-[#DDD6C8] pt-4">
+                  <h5 className="text-xs font-bold text-[#1C261F]">
+                    {isDe ? 'Noch ohne Wert' : isLv ? 'Vēl bez vērtības' : 'Not yet linked to a value'}
+                  </h5>
+                  <div className="space-y-1">
+                    {getUnassignedSkills(allSkills, profile.values).map(renderValueSkill)}
+                  </div>
                 </div>
               )}
             </div>
@@ -1827,6 +1709,40 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   className="w-full px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-xs text-[#1C261F] focus:outline-hidden focus:border-[#2E4736]"
                 />
               </div>
+
+              <fieldset>
+                <legend className="text-xs font-bold text-stone-700">
+                  {isDe ? 'Werte zuordnen (bis zu 2)' : isLv ? 'Piesaistīt vērtības (līdz 2)' : 'Assign values (up to 2)'}
+                </legend>
+                {profile.values.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {profile.values.map((value) => {
+                      const isSelected = newSkillValueIds.includes(value);
+                      const isAtLimit = newSkillValueIds.length >= 2 && !isSelected;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={isSelected}
+                          disabled={isAtLimit}
+                          onClick={() => setNewSkillValueIds((current) => toggleSkillValue(current, value))}
+                          className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                            isSelected
+                              ? 'border-[#2E4736] bg-[#2E4736] text-white'
+                              : 'border-[#DDD6C8] bg-white text-stone-700 hover:bg-[#FAF7F2]'
+                          } disabled:cursor-not-allowed disabled:opacity-50`}
+                        >
+                          {value}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-1 text-[11px] text-stone-500">
+                    {isDe ? 'Lege zuerst einen Kernwert an.' : isLv ? 'Vispirms pievieno pamatvērtību.' : 'Add a core value first.'}
+                  </p>
+                )}
+              </fieldset>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
