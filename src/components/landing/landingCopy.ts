@@ -205,10 +205,10 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
   en: {
     metaTitle: 'Rooted — Your personal space for clarity and alignment',
     metaDescription:
-      'A compass for clarity and direction. Notice what is present, choose a path, take a workable step. No pressure, no streaks.',
+      'A compass for clarity and alignment. Notice what is present, choose a path, take a workable step. No pressure, no streaks.',
     eyebrow: 'Rooted',
-    headline: 'Your compass for clarity and direction',
-    lead: 'Rooted helps you notice what is present, choose a direction of your own, and turn it into a workable step in real life. No performance pressure, no streaks, no comparison.',
+    headline: 'Your compass for clarity and alignment',
+    lead: 'Rooted helps you notice what is present, choose an alignment of your own, and turn it into a workable step in real life. No performance pressure, no streaks, no comparison.',
     primaryCta: 'Create an account',
     signInLink: 'I already have an account',
     whatRootedIsTitle: 'What Rooted is',
