@@ -44,14 +44,12 @@
     "small-serif": 2
   },
   "src/components/DailyCheckInCard.tsx": {
-    "font-bold": 6,
-    "font-semibold": 9,
-    "uppercase": 5,
-    "tracking": 5,
-    "small-text": 10,
-    "hex-color": 64,
-    "small-pill": 2,
-    "small-serif": 2
+    "font-bold": 1,
+    "font-semibold": 6,
+    "uppercase": 3,
+    "tracking": 3,
+    "small-text": 1,
+    "hex-color": 12
   },
   "src/components/DailyReviewCard.tsx": {
     "font-bold": 4,
