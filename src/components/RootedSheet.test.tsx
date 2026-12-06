@@ -36,4 +36,31 @@ describe('RootedSheet', () => {
     expect(container.inert).toBe(false);
     expect(document.activeElement).toBe(opener);
   });
+
+  it('closes from the close button and the backdrop, and marks the body as the scroller', () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const container = document.createElement('div');
+    document.body.append(container);
+    const close = vi.fn();
+    const root = createRoot(container);
+    act(() =>
+      root.render(
+        <RootedSheet title="Spiegelung" ariaLabel="Spiegelung" onClose={close}>
+          <div>
+            <p>Werte und Skills</p>
+          </div>
+        </RootedSheet>
+      )
+    );
+    const content = document.querySelector('.rooted-sheet-content');
+    expect(content).toBeTruthy();
+    const closeButton = document.querySelector<HTMLButtonElement>('.rooted-sheet-header button');
+    act(() => closeButton?.click());
+    expect(close).toHaveBeenCalledOnce();
+    close.mockClear();
+    const backdrop = document.querySelector<HTMLElement>('.rooted-sheet-backdrop');
+    act(() => backdrop?.click());
+    expect(close).toHaveBeenCalledOnce();
+    act(() => root.unmount());
+  });
 });

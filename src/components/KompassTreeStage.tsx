@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { CompassLevel } from '../utils/compassNavigation';
 import { COMPASS_AREAS, compassHotspots } from '../utils/compassAreas';
+import { useCompassStyle } from '../design/useCompassStyle';
+import { compassIconSvg, RootedIcon } from './RootedIcon';
 import { Language } from '../types';
 
 interface KompassTreeStageProps {
@@ -52,6 +54,7 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
   onSaveFocus,
 }) => {
   const copy = COPY[language] ?? COPY.de;
+  const [style] = useCompassStyle();
   const [draft, setDraft] = useState(focusValue);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
   return (
     <div className="kompass-stage">
       <p className="t-meta">{copy.hint}</p>
-      <div className="kompass-tree-frame">
+      <div className="kompass-tree-frame" data-compass-style={style}>
         <div className="kompass-tree-slot" data-testid="kompass-tree-slot">
           {tree}
         </div>
@@ -123,7 +126,11 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
                 data-testid={`kompass-area-${area.id}`}
                 onClick={() => onOpenArea(area.id)}
               >
-                {area.label[language] ?? area.label.de}
+                <RootedIcon svg={compassIconSvg(area.id)} />
+                <span className="kompass-area-copy">
+                  <span>{area.label[language] ?? area.label.de}</span>
+                  <span className="t-meta">{area.hint[language] ?? area.hint.de}</span>
+                </span>
               </button>
             </li>
           ))}

@@ -50,4 +50,6 @@ export const anchorSrc = (page: AnchorPage, style: CompassStyle) =>
   `/assets/page-anchors/anchor-${page}-${style}.webp`;
 
 export const compassPreviewSrc = (style: CompassStyle) =>
-  `/assets/compass/compass-style-${style}.webp`;
+  style === 'living-tree'
+    ? '/assets/tree/tree-a-lake.webp'
+    : `/assets/compass/compass-style-${style}.webp`;
