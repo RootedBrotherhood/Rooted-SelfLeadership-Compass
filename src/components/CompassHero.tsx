@@ -1,10 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import type { CompassLevel } from '../utils/compassNavigation';
+import { wideHeroUrl } from '../assets/heroes-wide/wideHero';
 import { treeState } from '../design/treeState';
 import { useCompassStyle } from '../design/useCompassStyle';
 
 const RiveTree = lazy(() => import('./RiveTree'));
+const KOMPASS_WIDE = wideHeroUrl('kompass');
 
 type Zone = CompassLevel;
 
@@ -13,6 +15,23 @@ interface CompassHeroProps {
   resetDay: number;
   routineShare: number;
   onSelectZone?: (zone: Zone) => void;
+}
+
+function useWideStage() {
+  const query = '(min-width: 1024px)';
+  const [wide, setWide] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia(query).matches;
+  });
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia(query);
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return wide;
 }
 
 function usePrefersReducedMotion() {
@@ -69,22 +88,27 @@ const STYLE_ART = {
 /** Fills the tree slot. Hotspots stay on the frame around this graphic. */
 export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; routineShare: number }) {
   const [style] = useCompassStyle();
+  const wideStage = useWideStage();
   const reduced = usePrefersReducedMotion();
   const motion = treeState({ resetDay, routineShare, prefersReducedMotion: reduced });
   const art = STYLE_ART[style];
+  // The animated artboard is a small tree on a ground shape. On the wide stage that reads as a
+  // broken crop, so the crossfade runs only below 1024px. Desktop keeps the lake painting.
+  const animate = style === 'living-tree' && !wideStage;
+  const animateRef = useRef(animate);
+  animateRef.current = animate;
   const [rivePhase, setRivePhase] = useState<'pending' | 'live' | 'static'>(
-    style === 'living-tree' ? 'pending' : 'static',
+    animate ? 'pending' : 'static',
   );
   const fail = useCallback(() => setRivePhase((phase) => (phase === 'live' ? phase : 'static')), []);
-  const ready = useCallback(() => setRivePhase('live'), []);
+  const ready = useCallback(() => {
+    if (!animateRef.current) return;
+    setRivePhase('live');
+  }, []);
 
   useEffect(() => {
-    if (style !== 'living-tree') {
-      setRivePhase('static');
-      return;
-    }
-    setRivePhase('pending');
-  }, [style]);
+    setRivePhase(animate ? 'pending' : 'static');
+  }, [animate]);
 
   useEffect(() => {
     if (rivePhase !== 'pending') return;
@@ -99,7 +123,7 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
     if (img?.complete && img.naturalWidth > 0) setStillReady(true);
   }, [art.src]);
   const label = style === 'brass-compass' ? 'Messing-Kompass' : style === 'tree-ring' ? 'Baum im Kompassring' : 'Lebensbaum';
-  const showRive = style === 'living-tree' && rivePhase === 'live' && stillReady;
+  const showRive = animate && rivePhase === 'live' && stillReady;
 
   return (
     <div
@@ -113,6 +137,9 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
       data-wind={motion.wind ? 'true' : 'false'}
     >
       <picture>
+        {style === 'living-tree' && KOMPASS_WIDE ? (
+          <source media="(min-width: 1024px)" srcSet={KOMPASS_WIDE} />
+        ) : null}
         <img
           src={art.src}
           alt=""
@@ -125,7 +152,7 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
           onLoad={() => setStillReady(true)}
         />
       </picture>
-      {style === 'living-tree' && rivePhase !== 'static' && (
+      {animate && rivePhase !== 'static' && (
         <div className="compass-rive" aria-hidden="true">
           <HeroBoundary onError={fail}>
             <Suspense fallback={null}>

@@ -749,6 +749,21 @@ button.rc-hot {
   border-radius: 50%;
   clip-path: circle(50%);
 }
+/* Markers follow the animated tree once it has replaced the painting. */
+@media (max-width: 1023px) {
+  .kompass-tree-frame:has(.is-rive-live) [data-testid='kompass-hotspot-crown'] {
+    top: 49%;
+    left: 55%;
+  }
+  .kompass-tree-frame:has(.is-rive-live) [data-testid='kompass-hotspot-trunk'] {
+    top: 58%;
+    left: 51%;
+  }
+  .kompass-tree-frame:has(.is-rive-live) [data-testid='kompass-hotspot-roots'] {
+    top: 66%;
+    left: 48%;
+  }
+}
 
 .kompass-area-list button {
   flex-direction: row;
@@ -977,18 +992,29 @@ button.rc-hot {
     background: url('./assets/heroes-wide/kompass-wide.webp') center / cover no-repeat;
     pointer-events: none;
   }
-  /* The painting is portrait. Size it to the stage height so the crown stays in frame, and keep Rive in that same box. */
   .kompass-tree-frame[data-compass-style='living-tree'] .compass-tree-fill picture,
   .kompass-tree-frame[data-compass-style='living-tree'] .compass-rive {
-    inset: 0 auto;
-    left: 50%;
-    width: calc(100% * 768 / 1376 * 9 / 16);
+    inset: 0;
+    width: 100%;
     height: 100%;
-    transform: translateX(-50%);
+    transform: none;
   }
   .kompass-tree-frame[data-compass-style='living-tree'] .compass-tree-fill picture img {
     object-fit: cover;
     object-position: center;
+  }
+  /* Markers sit on the wide lake tree: crown, trunk, reflection. */
+  .kompass-tree-frame[data-compass-style='living-tree'] [data-testid='kompass-hotspot-crown'] {
+    top: 24%;
+    left: 54%;
+  }
+  .kompass-tree-frame[data-compass-style='living-tree'] [data-testid='kompass-hotspot-trunk'] {
+    top: 46%;
+    left: 55%;
+  }
+  .kompass-tree-frame[data-compass-style='living-tree'] [data-testid='kompass-hotspot-roots'] {
+    top: 72%;
+    left: 42%;
   }
   .kompass-tree-frame[data-compass-style='brass-compass'] picture,
   .kompass-tree-frame[data-compass-style='tree-ring'] picture {
@@ -1009,10 +1035,6 @@ button.rc-hot {
     border-radius: 50%;
     clip-path: circle(50%);
     background: transparent;
-  }
-  /* The portrait and the circle sit centred in the wide stage. Keep each marker on the same point of the artwork. */
-  .kompass-tree-frame[data-compass-style='living-tree'] .kompass-hotspot {
-    left: calc(50% + (var(--hot-left) - 50%) * 768 / 1376 * 9 / 16);
   }
   .kompass-tree-frame[data-compass-style='brass-compass'] .kompass-hotspot,
   .kompass-tree-frame[data-compass-style='tree-ring'] .kompass-hotspot {
