@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS public.reset_videos (
   day smallint PRIMARY KEY CHECK (day BETWEEN 1 AND 10),
   title text NOT NULL,
-  url text NOT NULL
+  url text NOT NULL CHECK (url LIKE 'https://%')
 );
 
 ALTER TABLE public.reset_videos ENABLE ROW LEVEL SECURITY;
