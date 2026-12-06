@@ -30,13 +30,13 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function VideoContent({ video }: { video: RootedVideo }) {
+export function VideoContent({ video }: { video: RootedVideo }) {
   if (!isPlayable(video)) return null;
   if (isYouTubeUrl(video.url)) return <YouTubeEmbed url={video.url} title={video.title} />;
   return <video controls playsInline preload="metadata" src={video.url} title={video.title} className="aspect-video w-full rounded-xl bg-[var(--bg-muted)]" />;
 }
 
-function isPlayable(video: RootedVideo): boolean {
+export function isPlayable(video: RootedVideo): boolean {
   try {
     if (new URL(video.url).protocol !== 'https:') return false;
     return !isYouTubeUrl(video.url) || !!extractYouTubeId(video.url);

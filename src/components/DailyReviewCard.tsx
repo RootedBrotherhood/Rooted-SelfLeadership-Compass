@@ -6,6 +6,7 @@ import { Moon, Check, Copy, Sparkles, ChevronDown, ChevronUp } from 'lucide-reac
 interface DailyReviewCardProps {
   date: string;
   review?: DailyReview;
+  previousGratitude?: string;
   language?: Language;
   onSaveReview: (review: DailyReview) => void;
   onCopyForNotion?: () => void;
@@ -14,6 +15,7 @@ interface DailyReviewCardProps {
 export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   date,
   review,
+  previousGratitude,
   language = 'en',
   onSaveReview,
   onCopyForNotion,
@@ -147,6 +149,11 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
         {/* 2. Wofür bin ich dankbar? */}
         <div>
+          {previousGratitude && (
+            <p className="mb-2 text-xs text-[var(--text-muted)]">
+              {isEn ? 'Earlier morning entry:' : isLv ? 'Iepriekšējais rīta ieraksts:' : 'Früherer Morgeneintrag:'} {previousGratitude}
+            </p>
+          )}
           <label
             htmlFor="evening-gratitude-input"
             className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
