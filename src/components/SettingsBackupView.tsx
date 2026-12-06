@@ -63,7 +63,6 @@ import {
   Copy,
   CheckCircle2,
   Bot,
-  Mic,
   Flame,
   Compass,
   Smartphone,
@@ -150,17 +149,13 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
     }
   };
 
-  // KI & Whisper State
+  // KI State
   const [aiApiKey, setAiApiKey] = useState(state.aiSettings?.apiKey || '');
   const [aiProvider, setAiProvider] = useState<'openrouter' | 'openai'>(
     state.aiSettings?.provider || 'openrouter'
   );
   const [aiModel, setAiModel] = useState(
     state.aiSettings?.model || (state.aiSettings?.provider === 'openai' ? 'gpt-4o-mini' : 'google/gemini-2.0-flash-001')
-  );
-  const [whisperApiKey, setWhisperApiKey] = useState(state.aiSettings?.whisperApiKey || '');
-  const [whisperProvider, setWhisperProvider] = useState<'groq' | 'openai'>(
-    state.aiSettings?.whisperProvider || 'groq'
   );
   const [aiSavedNotice, setAiSavedNotice] = useState(false);
   const [aiConsentRevokedNotice, setAiConsentRevokedNotice] = useState(false);
@@ -363,7 +358,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
         aiSettings: {
           ...restored.aiSettings,
           apiKey: restored.aiSettings.apiKey || state.aiSettings.apiKey,
-          whisperApiKey: restored.aiSettings.whisperApiKey || state.aiSettings.whisperApiKey,
         },
       };
       backupIfOverwritten(state, next);
@@ -418,8 +412,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
       apiKey: aiApiKey.trim() || undefined,
       provider: aiProvider,
       model: aiModel.trim() || undefined,
-      whisperApiKey: whisperApiKey.trim() || undefined,
-      whisperProvider: whisperProvider,
       consentGivenProvider: state.aiSettings?.consentGivenProvider,
     };
     onUpdateAiSettings?.(updated);
@@ -706,17 +698,17 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
           </li>
           <li>
             {isEn
-              ? 'AI is optional. With your key and consent, inputs go to OpenRouter or OpenAI; Whisper uses Groq or OpenAI.'
+              ? 'AI is optional. With your key and consent, inputs go to OpenRouter or OpenAI.'
               : isLv
-              ? 'AI nav obligāts. Ar tavu atslēgu un piekrišanu ievade tiek sūtīta OpenRouter vai OpenAI; Whisper izmanto Groq vai OpenAI.'
-              : 'KI ist optional. Mit deinem Schlüssel und deiner Einwilligung gehen Eingaben an OpenRouter oder OpenAI; Whisper nutzt Groq oder OpenAI.'}
+              ? 'AI nav obligāts. Ar tavu atslēgu un piekrišanu ievade tiek sūtīta OpenRouter vai OpenAI.'
+              : 'KI ist optional. Mit deinem Schlüssel und deiner Einwilligung gehen Eingaben an OpenRouter oder OpenAI.'}
           </li>
           <li>
             {isEn
-              ? 'Without a key, AI impulses stay local; voice input uses your browser’s Web Speech API.'
+              ? 'Without a key, AI impulses stay local.'
               : isLv
-              ? 'Bez atslēgas AI impulsi paliek lokāli; balss ievade izmanto pārlūka Web Speech API.'
-              : 'Ohne Schlüssel bleiben KI-Impulse lokal; Spracheingabe nutzt die Web Speech API deines Browsers.'}
+              ? 'Bez atslēgas AI impulsi paliek lokāli.'
+              : 'Ohne Schlüssel bleiben KI-Impulse lokal.'}
           </li>
         </ul>
       </div>
@@ -1390,65 +1382,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             />
             <p className="text-[11px] text-[#7C8B80] mt-1">
               {isEn
-                ? 'Your API keys (OpenRouter / OpenAI and Groq / OpenAI Whisper) stay exclusively on this device (localStorage) and are stripped out before any Supabase cloud sync. Only when you use an AI feature or Whisper with your consent are the relevant inputs sent to your chosen provider (OpenRouter, OpenAI, or Groq); without a Whisper key, voice input uses your browser’s Web Speech API.'
+                ? 'Your API keys (OpenRouter / OpenAI) stay exclusively on this device (localStorage) and are stripped out before any Supabase cloud sync. Only when you use an AI feature with your consent are the relevant inputs sent to your chosen provider (OpenRouter or OpenAI).'
                 : isLv
-                ? 'Jūsu API atslēgas (OpenRouter / OpenAI un Groq / OpenAI Whisper) paliek tikai šajā ierīcē (localStorage) un tiek izfiltrētas pirms Supabase mākoņa sinhronizācijas. Tikai lietojot AI vai Whisper ar jūsu piekrišanu, dati tiek sūtīti izvēlētajam sniedzējam (OpenRouter, OpenAI vai Groq); bez Whisper atslēgas balss ievade izmanto pārlūka Web Speech API.'
-                : 'Deine API-Schlüssel (OpenRouter / OpenAI sowie Groq / OpenAI Whisper) bleiben ausschließlich auf diesem Gerät (localStorage) und werden vor einer Supabase-Cloud-Synchronisation herausgefiltert. Erst wenn du KI-Funktionen oder Whisper mit deiner Einwilligung nutzt, gehen die jeweiligen Eingaben an den gewählten Anbieter (OpenRouter, OpenAI oder Groq); ohne Whisper-Schlüssel nutzt die Spracheingabe die Web Speech API deines Browsers.'}
-            </p>
-          </div>
-
-          {/* Whisper Speech Recognition */}
-          <div className="pt-4 border-t border-[#DDD6C8]/60 space-y-3">
-            <div className="flex items-center gap-2">
-              <Mic className="w-4 h-4 text-[#2E4736]" />
-              <h4 className="text-xs font-bold text-[#1C261F]">
-                {isEn ? 'Voice Recording & Whisper Transcription' : isLv ? 'Balss ieraksts un Whisper transkripcija' : 'Sprachaufnahme & Whisper-Transkription'}
-              </h4>
-            </div>
-            <p className="text-[11px] text-[#556358] leading-relaxed">
-              {isEn ? (
-                <>Standard browser dictation uses the Web Speech API. With an optional <strong>Whisper</strong> key (Groq or OpenAI), voice notes are recorded via microphone and transcribed after your consent.</>
-              ) : isLv ? (
-                <>Standarta pārlūka diktāts izmanto Web Speech API. Ar izvēles <strong>Whisper</strong> atslēgu (Groq vai OpenAI) balss piezīmes tiek transkribētas pēc jūsu piekrišanas.</>
-              ) : (
-                <>Standard-Browser-Diktat nutzt die Web Speech API. Mit optionalem <strong>Whisper</strong>-Schlüssel (Groq oder OpenAI) werden Audionotizen nach deiner Einwilligung präzise transkribiert.</>
-              )}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  {isEn ? 'Whisper Provider' : isLv ? 'Whisper sniedzējs' : 'Whisper Anbieter'}
-                </label>
-                <select
-                  value={whisperProvider}
-                  onChange={(e) => setWhisperProvider(e.target.value as 'groq' | 'openai')}
-                  className="rooted-input w-full text-xs px-3 py-2"
-                >
-                  <option value="groq">{isEn ? 'Groq Whisper (Recommended, ultra-fast, ~$0.0007/min)' : 'Groq Whisper (Empfohlen, ultraschnell, ~$0.0007/min)'}</option>
-                  <option value="openai">OpenAI Whisper (whisper-1, ~$0.006/min)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-[#556358] mb-1">
-                  {isEn ? 'Whisper API Key (Groq or OpenAI)' : isLv ? 'Whisper API atslēga (Groq vai OpenAI)' : 'Whisper API-Key (Groq oder OpenAI)'}
-                </label>
-                <input
-                  type="password"
-                  value={whisperApiKey}
-                  onChange={(e) => setWhisperApiKey(e.target.value)}
-                  placeholder={isEn ? 'gsk_... or sk-...' : 'gsk_... oder sk-...'}
-                  className="rooted-input w-full text-xs px-3 py-2 font-mono text-[11px]"
-                />
-              </div>
-            </div>
-            <p className="text-[10px] text-[#7C8B80]">
-              {isEn ? (
-                <>Tip: A free API key from <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> delivers instant real-time transcriptions.</>
-              ) : (
-                <>Tipp: Ein kostenloser API-Key bei <a href="https://console.groq.com" target="_blank" rel="noreferrer" className="underline font-medium text-[#2E4736]">Groq Console</a> liefert sofortige Transkriptionen in Echtzeit.</>
-              )}
+                ? 'Jūsu API atslēgas (OpenRouter / OpenAI) paliek tikai šajā ierīcē (localStorage) un tiek izfiltrētas pirms Supabase mākoņa sinhronizācijas. Tikai lietojot AI ar jūsu piekrišanu, dati tiek sūtīti izvēlētajam sniedzējam (OpenRouter vai OpenAI).'
+                : 'Deine API-Schlüssel (OpenRouter / OpenAI) bleiben ausschließlich auf diesem Gerät (localStorage) und werden vor einer Supabase-Cloud-Synchronisation herausgefiltert. Erst wenn du KI-Funktionen mit deiner Einwilligung nutzt, gehen die jeweiligen Eingaben an den gewählten Anbieter (OpenRouter oder OpenAI).'}
             </p>
           </div>
 
@@ -1460,15 +1397,15 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
             >
               {aiConsentRevokedNotice
                 ? isEn
-                  ? '✓ AI & Whisper consent revoked'
+                  ? '✓ AI consent revoked'
                   : isLv
-                  ? '✓ AI un Whisper piekrišana atsaukta'
-                  : '✓ KI- & Whisper-Einwilligung widerrufen'
+                  ? '✓ AI piekrišana atsaukta'
+                  : '✓ KI-Einwilligung widerrufen'
                 : isEn
-                ? 'Revoke AI & Whisper consent'
+                ? 'Revoke AI consent'
                 : isLv
-                ? 'Atsaukt AI un Whisper piekrišanu'
-                : 'KI- & Whisper-Einwilligung widerrufen'}
+                ? 'Atsaukt AI piekrišanu'
+                : 'KI-Einwilligung widerrufen'}
             </button>
 
             <button
@@ -1480,7 +1417,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
                   <Check className="w-3.5 h-3.5" /> {t.saved}
                 </span>
               ) : (
-                isEn ? 'Save AI & Voice Settings' : isLv ? 'Saglabāt AI un balss iestatījumus' : 'KI- & Spracheinstellungen speichern'
+                isEn ? 'Save AI Settings' : isLv ? 'Saglabāt AI iestatījumus' : 'KI-Einstellungen speichern'
               )}
             </button>
           </div>
@@ -1510,11 +1447,11 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
         <p className="text-xs text-[#556358] leading-relaxed">
           {isEn ? (
-            <>After signing in with Google or an email link, your app state syncs to Supabase in the EU (Frankfurt). Personal AI and Whisper API keys stay on this device and are excluded from sync. You can turn off automatic sync or delete your server copy here.</>
+            <>After signing in with Google or an email link, your app state syncs to Supabase in the EU (Frankfurt). Personal AI API keys stay on this device and are excluded from sync. You can turn off automatic sync or delete your server copy here.</>
           ) : isLv ? (
-            <>Pēc pieteikšanās ar Google vai e-pasta saiti lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte). Personīgās AI un Whisper API atslēgas paliek šajā ierīcē un netiek sinhronizētas. Vari izslēgt automātisko sinhronizāciju vai dzēst servera kopiju šeit.</>
+            <>Pēc pieteikšanās ar Google vai e-pasta saiti lietotnes stāvoklis tiek sinhronizēts ar Supabase serveri ES (Frankfurte). Personīgās AI API atslēgas paliek šajā ierīcē un netiek sinhronizētas. Vari izslēgt automātisko sinhronizāciju vai dzēst servera kopiju šeit.</>
           ) : (
-            <>Nach der Anmeldung mit Google oder E-Mail-Link wird dein App-Stand mit Supabase in der EU (Frankfurt) synchronisiert. Eigene KI- und Whisper-API-Schlüssel bleiben auf diesem Gerät und werden nicht synchronisiert. Du kannst die automatische Synchronisierung ausschalten oder deine Server-Kopie hier löschen.</>
+            <>Nach der Anmeldung mit Google oder E-Mail-Link wird dein App-Stand mit Supabase in der EU (Frankfurt) synchronisiert. Eigene KI-API-Schlüssel bleiben auf diesem Gerät und werden nicht synchronisiert. Du kannst die automatische Synchronisierung ausschalten oder deine Server-Kopie hier löschen.</>
           )}
         </p>
 

@@ -187,11 +187,11 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         },
         {
           heading: 'Lokale API-Schlüssel bleiben auf dem Gerät',
-          body: 'Eigene API-Schlüssel für optionale KI- oder Sprachfunktionen werden ausschließlich lokal auf deinem Gerät gespeichert und vor einer Cloud-Synchronisation aus dem übertragenen Stand herausgefiltert.',
+          body: 'Eigene API-Schlüssel für optionale KI- und Vorlese-Funktionen werden ausschließlich lokal auf deinem Gerät gespeichert und vor einer Cloud-Synchronisation aus dem übertragenen Stand herausgefiltert.',
         },
         {
-          heading: 'Optionale KI- und Sprachfunktionen nur mit Einwilligung',
-          body: 'Ohne eigenen Schlüssel bleiben Tagesimpulse lokal in der App. Erst wenn du optionale KI-Funktionen (KI-Impuls, KI-Coach oder Whisper-Transkription) ausdrücklich aktivierst und einen Schlüssel hinterlegst, werden die jeweiligen Eingaben an den gewählten Anbieter (OpenRouter, OpenAI oder Groq) gesendet. Für Spracheingaben ohne Whisper-Schlüssel kann die Web Speech API deines Browsers genutzt werden.',
+          heading: 'Optionale KI- und Vorlese-Funktionen nur mit Einwilligung',
+          body: 'Ohne eigenen Schlüssel bleiben Tagesimpulse lokal in der App. Erst wenn du optionale KI- und Vorlese-Funktionen (KI-Impuls, KI-Coach, Vorlesen) ausdrücklich aktivierst und einen Schlüssel hinterlegst, werden die jeweiligen Eingaben an den gewählten Anbieter (OpenRouter, OpenAI oder ElevenLabs) gesendet.',
         },
         {
           heading: 'Keine automatische Weitergabe an Dritte oder Community',
@@ -281,11 +281,11 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
         },
         {
           heading: 'Local API keys stay on your device',
-          body: 'Personal API keys for optional AI or voice features are stored strictly on your local device and are stripped out before any cloud sync payload is sent.',
+          body: 'Personal API keys for optional AI and read-aloud features are stored strictly on your local device and are stripped out before any cloud sync payload is sent.',
         },
         {
-          heading: 'Optional AI and voice features only with explicit consent',
-          body: 'Without an API key, daily prompts stay local inside the app. Only if you explicitly enable optional AI features (AI prompt, AI coach, or Whisper transcription) and provide a key are the relevant inputs sent to your chosen provider (OpenRouter, OpenAI, or Groq). For voice input without a Whisper key, your browser’s Web Speech API can be used.',
+          heading: 'Optional AI and read-aloud features only with explicit consent',
+          body: 'Without an API key, daily prompts stay local inside the app. Only if you explicitly enable optional AI and read-aloud features (AI prompt, AI coach, read-aloud) and provide a key are the relevant inputs sent to your chosen provider (OpenRouter, OpenAI, or ElevenLabs).',
         },
         {
           heading: 'No automatic sharing to third parties or community',
