@@ -80,6 +80,7 @@ interface MinimalisticModeViewProps {
   onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
   onSaveReview: (review: DailyReview) => void;
   onOpenCompass: () => void;
+  onOpenRoutines: () => void;
   onOpenTodayTimeline: () => void;
   onCopyNotion: () => void;
   onOpenOnboarding?: () => void;
@@ -117,7 +118,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onGiveAiConsent,
   onLogAiFeedback,
   onSaveReview,
-  onOpenCompass,
+  onOpenRoutines,
   onOpenTodayTimeline: _onOpenTodayTimeline,
   onCopyNotion,
   onUpdateResetSettings,
@@ -753,11 +754,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </p>
             <button
               type="button"
-              onClick={onOpenCompass}
+              onClick={onOpenRoutines}
               className="font-semibold underline underline-offset-2 cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
-              {isEn ? 'Open compass →' : isLv ? 'Atvērt kompasu →' : 'Kompass öffnen →'}
+              {isEn ? 'Open routines →' : isLv ? 'Atvērt rutīnas →' : 'Routinen öffnen →'}
             </button>
           </div>
         )}
