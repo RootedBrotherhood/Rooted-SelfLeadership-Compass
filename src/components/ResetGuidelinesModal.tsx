@@ -15,6 +15,106 @@ interface ResetGuidelinesModalProps {
 type GuidelineArea = 'overview' | 'minimum' | 'personal' | 'safety';
 type DetailArea = Exclude<GuidelineArea, 'overview'>;
 
+export const getResetGuidelineContent = (language: Language): Record<DetailArea, { title: string; bullets: string[] }> => {
+  const isDe = language === 'de';
+  const isLv = language === 'lv';
+  return isDe
+    ? {
+        minimum: {
+          title: 'Gemeinsames Minimum',
+          bullets: [
+            '15 Minuten morgens und abends; die Form darf sanft sein.',
+            'Frei schreiben; drei Seiten sind eine Empfehlung, eine kurze Seite ist möglich.',
+            'Wie fühle ich mich? Wofür bin ich dankbar? Was habe ich gelernt?',
+            'An aktiven Tagen in der WhatsApp-Gruppe; Tiefe und Format sind freiwillig.',
+            'Keine Pornografie, privates Social-Media-Scrolling, Kurzvideos, Unterhaltungs-Streaming oder Videospiele. Arbeit und Kursmaterial sind ausgenommen; Musik ist erlaubt.',
+          ],
+        },
+        personal: {
+          title: 'Persönlicher Plan',
+          bullets: [
+            'Optionale Herausforderungen wählst du selbst und kannst sie anpassen.',
+            'Eine sanfte Form zählt; kleine Schritte sind willkommen.',
+            'Deine eigenen Routinen und ihre Historie bleiben erhalten. Bestehende Routinen, Notizen und dein Profil werden nicht gelöscht und nicht still überschrieben.',
+            'Alles Weitere gehört in deinen persönlichen Plan und ist nicht automatisch Pflicht: weitere Verzichtspunkte (z. B. Alkohol, Zucker/Junkfood, Freizeit-Cannabis), tägliches Lesen, Buddy-Kontakt, Bewegung, Kälte (kalte Dusche), Digital Sunset oder weniger Koffein/Nikotin — wähle nur, was dich im Alltag trägt und gesundheitlich sicher ist.',
+          ],
+        },
+        safety: {
+          title: 'Schutz / Gesundheit',
+          bullets: [
+            'Rooted ersetzt keine medizinische oder psychotherapeutische Behandlung.',
+            'Medikamente nie selbst ändern; Entzug nur mit medizinischer Begleitung.',
+            'Bewegung und Kälte bleiben freiwillig; passe deinen Plan an.',
+            'Du entscheidest über die Tiefe deines Gruppen-Check-ins.',
+            'Der tägliche Gruppen-Check-in findet in der WhatsApp-Gruppe statt. Nichts wird von selbst an Skool geschickt. Ohne Anmeldung bleiben Notizen, Check-ins und Reflexionen auf diesem Gerät; mit Konto werden sie auf dem Supabase-Server in der EU (Frankfurt) synchronisiert. Eigene API-Schlüssel bleiben lokal.',
+          ],
+        },
+      }
+    : isLv
+    ? {
+        minimum: {
+          title: 'Kopīgais minimums',
+          bullets: [
+            '15 minūtes no rīta un vakarā; forma drīkst būt saudzīga.',
+            'Brīva rakstīšana; trīs lappuses ir ieteikums, der arī viena īsa lappuse.',
+            'Kā es jūtos? Par ko esmu pateicīgs? Ko iemācījos?',
+            'Aktīvajās dienās WhatsApp grupā; dziļumu un formātu izvēlies pats.',
+            'Bez pornogrāfijas, privātas sociālo tīklu ritināšanas, īsvideo, izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums; mūzika ir atļauta.',
+          ],
+        },
+        personal: {
+          title: 'Personīgais plāns',
+          bullets: [
+            'Izvēlies papildu izaicinājumus pats un pielāgo tos.',
+            'Saudzīga forma ir pietiekama; mazi soļi ir vērtīgi.',
+            'Esošie ieradumi un to vēsture paliek neskarti. Esošās rutīnas, piezīmes un profils netiek izdzēsti un netiek klusi pārrakstīti.',
+            'Viss pārējais ietilpst tavā personīgajā plānā un nav automātiski obligāts: papildu atturības punkti (piem., alkohols, cukurs/neveselīga pārtika, kaņepes), ikdienas lasīšana, Buddy kontakts, kustība, auksts ūdens, Digital Sunset vai mazāk kofeīna/nikotīna — izvēlies tikai to, kas tevi atbalsta un ir droši.',
+          ],
+        },
+        safety: {
+          title: 'Drošība / veselība',
+          bullets: [
+            'Rooted neaizstāj medicīnisku vai psihoterapeitisku aprūpi.',
+            'Nemaini zāles patstāvīgi; abstinencei vajadzīga medicīniska uzraudzība.',
+            'Kustība un aukstums ir brīvprātīgi; pielāgo savu plānu.',
+            'Tu izvēlies, cik daudz dalīties grupas čekinā.',
+            'Ikdienas grupas čekins notiek WhatsApp grupā. Nekas pats netiek sūtīts uz Skool. Bez konta piezīmes, čekini un refleksijas paliek šajā ierīcē; ar kontu tās tiek sinhronizētas Supabase serverī ES (Frankfurte). Personīgās API atslēgas paliek lokāli ierīcē.',
+          ],
+        },
+      }
+    : {
+        minimum: {
+          title: 'Shared minimum',
+          bullets: [
+            '15 minutes in the morning and evening; a gentle form is welcome.',
+            'Write freely; three pages are a recommendation, one short page is welcome.',
+            'How do I feel? What am I grateful for? What did I learn?',
+            'On active days in the WhatsApp group; choose your depth and format.',
+            'No pornography, private social media scrolling, short videos, entertainment streaming or video games. Work and course material are exempt; music is allowed.',
+          ],
+        },
+        personal: {
+          title: 'Personal plan',
+          bullets: [
+            'Choose optional challenges yourself and adjust them as needed.',
+            'A gentle version counts; small steps are welcome.',
+            'Your existing routines and their history remain intact. Your existing routines, notes, and profile are not deleted and not silently overwritten.',
+            'Everything else belongs to your personal plan and is never automatically mandatory: additional abstinence items (e.g. alcohol, sugar/junk food, recreational cannabis), daily reading, buddy contact, movement, cold water, Digital Sunset, or less caffeine/nicotine — choose only what supports you and is safe.',
+          ],
+        },
+        safety: {
+          title: 'Safety / health',
+          bullets: [
+            'Rooted does not replace medical or psychotherapeutic care.',
+            'Never change medication yourself; withdrawal needs medical supervision.',
+            'Movement and cold exposure are optional; adapt your plan.',
+            'Choose how much to share in your group check-in.',
+            'The daily group check-in takes place in the WhatsApp group. Nothing is sent to Skool automatically. Without an account, notes, check-ins and reflections stay on this device; with an account, they sync to the Supabase server in the EU (Frankfurt). Personal API keys stay local on this device.',
+          ],
+        },
+      };
+};
+
 export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
   isOpen,
   onClose,
@@ -39,95 +139,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
 
   const isDe = language === 'de';
   const isLv = language === 'lv';
-  const content: Record<DetailArea, { title: string; bullets: string[] }> = isDe
-    ? {
-        minimum: {
-          title: 'Gemeinsames Minimum',
-          bullets: [
-            '15 Minuten morgens und abends; die Form darf sanft sein.',
-            'Frei schreiben; drei Seiten sind eine Empfehlung, eine kurze Seite ist möglich.',
-            'Wie fühle ich mich? Wofür bin ich dankbar? Was habe ich gelernt?',
-            'An aktiven Tagen in der WhatsApp-Gruppe; Tiefe und Format sind freiwillig.',
-            'Keine Pornografie, privates Social-Media-Scrolling, Kurzvideos, Unterhaltungs-Streaming oder Videospiele. Arbeit und Kursmaterial sind ausgenommen; Musik ist erlaubt.',
-          ],
-        },
-        personal: {
-          title: 'Persönlicher Plan',
-          bullets: [
-            'Optionale Herausforderungen wählst du selbst und kannst sie anpassen.',
-            'Eine sanfte Form zählt; kleine Schritte sind willkommen.',
-            'Deine eigenen Routinen und ihre Historie bleiben erhalten.',
-          ],
-        },
-        safety: {
-          title: 'Schutz / Gesundheit',
-          bullets: [
-            'Rooted ersetzt keine medizinische oder psychotherapeutische Behandlung.',
-            'Medikamente nie selbst ändern; Entzug nur mit medizinischer Begleitung.',
-            'Bewegung und Kälte bleiben freiwillig; passe deinen Plan an.',
-            'Du entscheidest über die Tiefe deines Gruppen-Check-ins.',
-          ],
-        },
-      }
-    : isLv
-    ? {
-        minimum: {
-          title: 'Kopīgais minimums',
-          bullets: [
-            '15 minūtes no rīta un vakarā; forma drīkst būt saudzīga.',
-            'Brīva rakstīšana; trīs lappuses ir ieteikums, der arī viena īsa lappuse.',
-            'Kā es jūtos? Par ko esmu pateicīgs? Ko iemācījos?',
-            'Aktīvajās dienās WhatsApp grupā; dziļumu un formātu izvēlies pats.',
-            'Bez pornogrāfijas, privātas sociālo tīklu ritināšanas, īsvideo, izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums; mūzika ir atļauta.',
-          ],
-        },
-        personal: {
-          title: 'Personīgais plāns',
-          bullets: [
-            'Izvēlies papildu izaicinājumus pats un pielāgo tos.',
-            'Saudzīga forma ir pietiekama; mazi soļi ir vērtīgi.',
-            'Esošie ieradumi un to vēsture paliek neskarti.',
-          ],
-        },
-        safety: {
-          title: 'Drošība / veselība',
-          bullets: [
-            'Rooted neaizstāj medicīnisku vai psihoterapeitisku aprūpi.',
-            'Nemaini zāles patstāvīgi; abstinencei vajadzīga medicīniska uzraudzība.',
-            'Kustība un aukstums ir brīvprātīgi; pielāgo savu plānu.',
-            'Tu izvēlies, cik daudz dalīties grupas čekinā.',
-          ],
-        },
-      }
-    : {
-        minimum: {
-          title: 'Shared minimum',
-          bullets: [
-            '15 minutes in the morning and evening; a gentle form is welcome.',
-            'Write freely; three pages are a recommendation, one short page is welcome.',
-            'How do I feel? What am I grateful for? What did I learn?',
-            'On active days in the WhatsApp group; choose your depth and format.',
-            'No pornography, private social media scrolling, short videos, entertainment streaming or video games. Work and course material are exempt; music is allowed.',
-          ],
-        },
-        personal: {
-          title: 'Personal plan',
-          bullets: [
-            'Choose optional challenges yourself and adjust them as needed.',
-            'A gentle version counts; small steps are welcome.',
-            'Your existing routines and their history remain intact.',
-          ],
-        },
-        safety: {
-          title: 'Safety / health',
-          bullets: [
-            'Rooted does not replace medical or psychotherapeutic care.',
-            'Never change medication yourself; withdrawal needs medical supervision.',
-            'Movement and cold exposure are optional; adapt your plan.',
-            'Choose how much to share in your group check-in.',
-          ],
-        },
-      };
+  const content = getResetGuidelineContent(language);
 
   const labels: Record<GuidelineArea, string> = {
     overview: isDe ? 'Ablauf' : isLv ? 'Norise' : 'Overview',
@@ -138,19 +150,19 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
   const bulletTitles: Record<DetailArea, string[]> = isDe
     ? {
         minimum: ['Meditation und Stille', 'Morning Pages', 'Abend-Rückblick', 'Gruppen-Check-in', 'Clean Shield'],
-        personal: ['Herausforderungen', 'Sanfte Schritte', 'Deine Routinen'],
-        safety: ['Medizinische Begleitung', 'Medikamente und Entzug', 'Freiwilligkeit', 'Teilen'],
+        personal: ['Herausforderungen', 'Sanfte Schritte', 'Deine Routinen', 'Beispiele'],
+        safety: ['Medizinische Begleitung', 'Medikamente und Entzug', 'Freiwilligkeit', 'Teilen', 'Daten und Gruppe'],
       }
     : isLv
     ? {
         minimum: ['Meditācija un klusums', 'Rīta lappuses', 'Vakara pārskats', 'Grupas čekins', 'Tīrs vairogs'],
-        personal: ['Izaicinājumi', 'Saudzīgi soļi', 'Tavi ieradumi'],
-        safety: ['Medicīniskā aprūpe', 'Zāles un abstinence', 'Brīvprātība', 'Dalīšanās'],
+        personal: ['Izaicinājumi', 'Saudzīgi soļi', 'Tavi ieradumi', 'Piemēri'],
+        safety: ['Medicīniskā aprūpe', 'Zāles un abstinence', 'Brīvprātība', 'Dalīšanās', 'Dati un grupa'],
       }
     : {
         minimum: ['Meditation and stillness', 'Morning Pages', 'Evening review', 'Group check-in', 'Clean Shield'],
-        personal: ['Challenges', 'Gentle steps', 'Your routines'],
-        safety: ['Medical care', 'Medication and withdrawal', 'Choice', 'Sharing'],
+        personal: ['Challenges', 'Gentle steps', 'Your routines', 'Examples'],
+        safety: ['Medical care', 'Medication and withdrawal', 'Choice', 'Sharing', 'Data and group'],
       };
 
   const close = () => {
