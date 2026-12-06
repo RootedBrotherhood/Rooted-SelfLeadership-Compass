@@ -8,6 +8,9 @@ import { useCompassStyle } from '../design/useCompassStyle';
 const RiveTree = lazy(() => import('./RiveTree'));
 const KOMPASS_WIDE = wideHeroUrl('kompass');
 
+/** The current artboard is a small tree on an empty ground. Keep the painting until a better .riv exists. */
+export const ENABLE_RIVE_TREE = false;
+
 type Zone = CompassLevel;
 
 interface CompassHeroProps {
@@ -92,9 +95,7 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
   const reduced = usePrefersReducedMotion();
   const motion = treeState({ resetDay, routineShare, prefersReducedMotion: reduced });
   const art = STYLE_ART[style];
-  // The animated artboard is a small tree on a ground shape. On the wide stage that reads as a
-  // broken crop, so the crossfade runs only below 1024px. Desktop keeps the lake painting.
-  const animate = style === 'living-tree' && !wideStage;
+  const animate = ENABLE_RIVE_TREE && style === 'living-tree' && !wideStage;
   const animateRef = useRef(animate);
   animateRef.current = animate;
   const [rivePhase, setRivePhase] = useState<'pending' | 'live' | 'static'>(
@@ -252,7 +253,7 @@ export const CompassHero: React.FC<CompassHeroProps> = ({
           }}
         />
       )}
-      {style === 'living-tree' && rivePhase !== 'static' && (
+      {ENABLE_RIVE_TREE && style === 'living-tree' && rivePhase !== 'static' && (
         <div className="compass-rive" aria-hidden="true">
           <HeroBoundary onError={fail}>
             <Suspense fallback={null}>
