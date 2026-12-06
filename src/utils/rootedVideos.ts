@@ -10,6 +10,7 @@ export interface RootedVideo {
   day: number | null;
   title: string;
   url: string;
+  duration_seconds?: number | null;
 }
 
 export function videosForSlot(videos: RootedVideo[], slot: RootedVideo['slot'], day?: number): RootedVideo[] {
@@ -26,7 +27,7 @@ export async function fetchRootedVideos(settings?: SupabaseSettings): Promise<Ro
     if (sessionError || !sessionData.session?.user) return [];
     const { data, error } = await client
       .from('rooted_videos')
-      .select('id,kind,slot,position,day,title,url')
+      .select('*')
       .order('position');
     if (error || !data) return [];
     return (data as RootedVideo[]).filter((video) => {

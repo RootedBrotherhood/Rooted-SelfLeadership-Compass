@@ -2,6 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { ResetKickoffModal } from './ResetKickoffModal';
 import { getResetHabitsForLevel } from '../utils/resetKickoff';
 
@@ -32,6 +33,14 @@ describe('ResetKickoffModal', () => {
     document.body.append(container);
     act(() => root.render(<ResetKickoffModal isOpen onClose={close} language="de" onConfirmKickoff={confirm} />));
   };
+
+  it('shows the weekday workout in the German health guidelines', () => {
+    document.body.append(container);
+    act(() => root.render(<ResetGuidelinesModal isOpen onClose={close} language="de" />));
+    click(button('Schutz / Gesundheit'));
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Info: Freiwilligkeit"]')!);
+    expect(document.body.textContent).toContain('Das kurze Morgen-Workout ist Mo–Fr Teil des Resets');
+  });
 
   it('closes without starting via the close button, back button, or Escape', () => {
     render();
