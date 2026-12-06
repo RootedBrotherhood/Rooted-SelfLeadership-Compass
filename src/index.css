@@ -599,3 +599,93 @@ h2, h3, b, strong {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Kompass tree stage: hotspot pills sit on whatever graphic fills the slot. */
+.kompass-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.kompass-tree-frame {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: 380px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.kompass-tree-slot {
+  position: absolute;
+  inset: 0;
+}
+
+.kompass-tree-slot > * {
+  height: 100%;
+  width: 100%;
+}
+
+.kompass-hotspot {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  transform: translate(0, -50%);
+}
+
+.kompass-hotspot-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--text-main);
+  background: transparent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg-app) 55%, transparent);
+}
+
+.kompass-hotspot-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-app) 78%, transparent);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+}
+
+.kompass-hotspot[aria-pressed='true'] .kompass-hotspot-label {
+  border-color: var(--accent);
+}
+
+.kompass-area-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kompass-area-list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
