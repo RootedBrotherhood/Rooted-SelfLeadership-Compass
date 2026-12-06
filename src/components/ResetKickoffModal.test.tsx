@@ -61,14 +61,9 @@ describe('ResetKickoffModal', () => {
     click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
     next();
     expect(document.body.textContent).toContain('2 / 4');
-    const levels = document.querySelectorAll<HTMLInputElement>('input[name="reset-level"]');
-    expect(levels[0].checked).toBe(true);
-    click(levels[1]);
-    click(button('Zurück'));
-    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zur gemeinsamen Basis"]')!);
-    click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
-    next();
-    expect(document.querySelectorAll<HTMLInputElement>('input[name="reset-level"]')[1].checked).toBe(true);
+    expect(document.body.textContent).toContain('Die gemeinsamen Basis-Routinen sind schon für dich drin.');
+    expect(document.body.textContent).not.toContain('empfohlen');
+    expect(document.querySelector('input[name="reset-level"]')).toBeNull();
     next();
     expect(document.body.textContent).toContain('3 / 4');
     for (const name of ['Morgenroutine', 'Abend-Check-in', 'Clean Shield']) {
@@ -86,6 +81,7 @@ describe('ResetKickoffModal', () => {
     expect(document.body.textContent).not.toMatch(/\b(XP|Level|Spielwerte|Körper|Geist|Disziplin|Verbindung)\b/);
     next();
     expect(document.body.textContent).toContain('4 / 4');
+    expect(document.body.textContent).toContain('Das Kernversprechen ist der eine Satz für diese zehn Tage.');
     expect(document.body.textContent).toContain('Gemeinsame Basis und ehrliche Selbstführung.');
     const start = button('Reset starten');
     expect(start.disabled).toBe(true);
@@ -100,8 +96,8 @@ describe('ResetKickoffModal', () => {
     click(start);
     expect(confirm).toHaveBeenCalledOnce();
     const [level, habits, commitments, selected, custom] = confirm.mock.calls[0];
-    expect(level).toBe(2);
-    expect(habits.map((habit: { id: string }) => habit.id)).toEqual(expect.arrayContaining(getResetHabitsForLevel(2, 'de').map((habit) => habit.id)));
+    expect(level).toBe(1);
+    expect(habits.map((habit: { id: string }) => habit.id)).toEqual(expect.arrayContaining(getResetHabitsForLevel(1, 'de').map((habit) => habit.id)));
     expect(habits.map((habit: { id: string }) => habit.id)).toContain('reset-challenge-cold-shower');
     expect(commitments[0].id).toBe('reset-commitment-core');
     expect(selected).toContain('cold-shower');
