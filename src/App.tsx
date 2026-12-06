@@ -18,8 +18,6 @@ import {
   SkillNode,
   ResetSettings,
   ResetCustomChallenge,
-  SportLog,
-  BodyPhoto,
   ShadowPattern,
   ShadowObservation,
   LernweltLesson,
@@ -71,8 +69,8 @@ import { getT } from './utils/i18n';
 import {
   recalculateCompletedDatesForCurrentSteps,
   wouldCreateAnchorCycle,
-  toggleHabitMiniOnDate,
 } from './utils/habitSteps';
+import { addTodo, toggleTodoOnDate, updateTodoText } from './utils/dayTodos';
 import {
   awardHabitGameXp,
   HabitGameXpCompletion,
@@ -81,18 +79,11 @@ import {
   toggleHabitStepToFull,
 } from './utils/habitGameXp';
 import { calculateSkillTree } from './utils/skillTree';
-import {
-  addBodyPhoto,
-  addSportLog,
-  deleteBodyPhoto,
-  deleteSportLog,
-} from './utils/sportLog';
 import { clearAiConsentFromState } from './utils/aiConsent';
 import { TreeIdentityView } from './components/TreeIdentityView';
 import { HabitsView } from './components/HabitsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
-import { SportTrackingSheet } from './components/SportTrackingSheet';
 import { SettingsBackupView } from './components/SettingsBackupView';
 import { ItemModal } from './components/ItemModal';
 import { FocusTimerModal } from './components/FocusTimerModal';
@@ -262,7 +253,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isOnboardingKickoffOpen, setIsOnboardingKickoffOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(Boolean(appInitialization.entryAction));
-  const [isSportSheetOpen, setIsSportSheetOpen] = useState(false);
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>(
     appInitialization.entryAction?.flow === 'login' ? 'login' : 'signup'
   );
@@ -389,7 +379,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             title: tpl.title,
             description: tpl.description,
             reasonWhy: tpl.description,
-            smallVersion: tpl.smallVersion,
             returnPlan: tpl.returnPlan,
           };
         }
@@ -552,28 +541,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       let updatedCheckIns = prev.checkIns;
 
       if (cleanStep) {
-        // 1. In Timeline-Items eintragen oder bestehenden Key-Focus aktualisieren
-        const existingKeyFocusIdx = prev.items.findIndex(
-          (it) => it.date === todayStr && it.isKeyFocus
-        );
-        if (existingKeyFocusIdx >= 0) {
-          updatedItems = prev.items.map((it, idx) =>
-            idx === existingKeyFocusIdx ? { ...it, title: cleanStep } : it
-          );
-        } else {
-          const newFocusItem: TimelineItem = {
-            id: `keystep-${todayStr}-${Date.now()}`,
-            title: cleanStep,
-            type: 'task',
-            date: todayStr,
-            isKeyFocus: true,
-            isCompleted: false,
-            createdAt: new Date().toISOString(),
-          };
-          updatedItems = [newFocusItem, ...prev.items];
-        }
-
-        // 2. Im heutigen Morgen-Check-in eintragen
         const existingCheckIn = prev.checkIns[todayStr] || {
           date: todayStr,
           presentAndNeeded: '',
@@ -600,6 +567,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           ? { ...prev.identity, name: name.trim() }
           : prev.identity,
         todayFocusStep: cleanStep || prev.todayFocusStep,
+        todos: cleanStep
+          ? addTodo(prev.todos || [], cleanStep, todayStr, `todo-${todayStr}-${Date.now()}`)
+          : prev.todos,
         items: updatedItems,
         checkIns: updatedCheckIns,
         lastModifiedAt: new Date().toISOString(),
@@ -712,46 +682,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         },
       };
     });
-  };
-
-  const handleSaveSportLog = (entry: SportLog) => {
-    setState((prev) => {
-      const result = addSportLog(
-        prev.sportLogs || [],
-        entry,
-        prev.resetSettings?.gameProgress,
-        prev.resetSettings?.customChallenges
-      );
-      return {
-        ...prev,
-        sportLogs: result.sportLogs,
-        resetSettings: {
-          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          gameProgress: result.gameProgress,
-        },
-      };
-    });
-  };
-
-  const handleDeleteSportLog = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      sportLogs: deleteSportLog(prev.sportLogs || [], id),
-    }));
-  };
-
-  const handleAddBodyPhoto = (photo: BodyPhoto) => {
-    setState((prev) => ({
-      ...prev,
-      bodyPhotos: addBodyPhoto(prev.bodyPhotos || [], photo),
-    }));
-  };
-
-  const handleDeleteBodyPhoto = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      bodyPhotos: deleteBodyPhoto(prev.bodyPhotos || [], id),
-    }));
   };
 
   const handleUpdateSupabaseSettings = (supabaseSettings: SupabaseSettings) => {
@@ -933,7 +863,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       };
 
       if (actionData.section === 'today' && actionData.focusStep) {
+        const todayStr = getLocalDateString();
         next.todayFocusStep = actionData.focusStep;
+        next.todos = addTodo(prev.todos || [], actionData.focusStep, todayStr, `todo-tour-${Date.now()}`);
       }
       if (actionData.section === 'reset') {
         next.resetSettings = {
@@ -950,7 +882,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           routineType: 'wellbeing',
           category: 'grounding',
           frequency: 'daily',
-          smallVersion: '',
           returnPlan: '',
           completedDates: [],
           createdAt: new Date().toISOString(),
@@ -1310,11 +1241,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const handleAdoptChallengeToToday = (
     lesson: LernweltLesson,
     customWhenThen: string,
-    useMini: boolean
+    _useMini: boolean
   ) => {
-    const itemTitle = useMini
-      ? `${lesson.practice.title} (Mini: ${lesson.practice.miniVersion})`
-      : customWhenThen;
+    const itemTitle = customWhenThen;
     const itemNotes = `Lernwelt-Impuls aus: ${lesson.title} (${lesson.id})`;
 
     setState((prev) => {
@@ -1376,7 +1305,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           title: lesson.practice.title,
           description: customWhenThen,
           anchorMoment: anchorMoment || lesson.practice.defaultAnchorMoment,
-          smallVersion: lesson.practice.miniVersion,
           category: lesson.practice.routineCategory || 'grounding',
           routineType: 'grounding',
           frequency: 'daily',
@@ -1607,8 +1535,8 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             frequency: commitment.frequency || 'daily',
             status: commitment.status || 'active',
             isYouTubeCommitment: commitment.isYouTubeCommitment,
-            smallVersion: commitment.smallVersion || (isEn ? 'A 2-minute version for tough days' : 'Eine 2-Minuten-Version für schwere Tage'),
-            returnPlan: commitment.returnPlan || (isEn ? 'After a break, restart the next day with the mini-version without blame.' : 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.'),
+            smallVersion: commitment.smallVersion,
+            returnPlan: commitment.returnPlan || (isEn ? 'After a pause, return the next day and do the commitment itself.' : 'Nach einer Pause am nächsten Tag ohne Vorwurf die Verpflichtung selbst tun.'),
             nextConcreteAction: commitment.nextConcreteAction,
             logs: commitment.logs || {},
             createdAt: new Date().toISOString(),
@@ -1733,53 +1661,33 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const handleTransferKeyStep = (stepTitle: string) => {
     const cleanTitle = stepTitle.trim();
     if (!cleanTitle) return;
+    handleAddTodo(cleanTitle, selectedDate);
+  };
 
-    setState((prev) => {
-      const todayStr = getLocalDateString();
-      const existingIndex = prev.items.findIndex(
-        (it) => it.date === selectedDate && it.isKeyFocus
-      );
+  const handleAddTodo = (text: string, date: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setState((prev) => ({
+      ...prev,
+      todos: addTodo(prev.todos || [], trimmed, date, `todo-${date}-${Date.now()}`),
+      lastModifiedAt: new Date().toISOString(),
+    }));
+  };
 
-      let updatedItems: TimelineItem[];
-      if (existingIndex >= 0) {
-        updatedItems = prev.items.map((it, idx) =>
-          idx === existingIndex ? { ...it, title: cleanTitle } : it
-        );
-      } else {
-        const newItem: TimelineItem = {
-          id: `keystep-${selectedDate}-${Date.now()}`,
-          title: cleanTitle,
-          type: 'task',
-          date: selectedDate,
-          isKeyFocus: true,
-          isCompleted: false,
-          createdAt: new Date().toISOString(),
-        };
-        updatedItems = [newItem, ...prev.items];
-      }
+  const handleToggleTodo = (todoId: string, date: string) => {
+    setState((prev) => ({
+      ...prev,
+      todos: toggleTodoOnDate(prev.todos || [], todoId, date),
+      lastModifiedAt: new Date().toISOString(),
+    }));
+  };
 
-      const existingCheckIn = prev.checkIns[selectedDate] || {
-        date: selectedDate,
-        presentAndNeeded: '',
-        keyStep: cleanTitle,
-        updatedAt: new Date().toISOString(),
-      };
-
-      return {
-        ...prev,
-        items: updatedItems,
-        lastModifiedAt: new Date().toISOString(),
-        checkIns: {
-          ...prev.checkIns,
-          [selectedDate]: {
-            ...existingCheckIn,
-            keyStep: cleanTitle,
-            updatedAt: new Date().toISOString(),
-          },
-        },
-        todayFocusStep: selectedDate === todayStr ? cleanTitle : prev.todayFocusStep,
-      };
-    });
+  const handleUpdateTodo = (todoId: string, text: string) => {
+    setState((prev) => ({
+      ...prev,
+      todos: updateTodoText(prev.todos || [], todoId, text),
+      lastModifiedAt: new Date().toISOString(),
+    }));
   };
 
   const handleSaveCheckIn = (checkIn: DailyCheckIn) => {
@@ -1987,36 +1895,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         isHabitFullyCompletedOnDate(completedHabit, dateStr)
           ? {
               resetSettings: updateHabitGameXp(prev, previousHabit, dateStr, 'full'),
-            }
-          : {}),
-      };
-    });
-  };
-
-  const handleToggleHabitMini = (habitId: string, dateStr: string) => {
-    setState((prev) => {
-      const previousHabit = prev.habits.find((habit) => habit.id === habitId);
-      const wasMiniCompleted = Boolean(
-        previousHabit?.miniCompletedDates?.includes(dateStr)
-      );
-      const wasFullyCompleted = previousHabit
-        ? isHabitFullyCompletedOnDate(previousHabit, dateStr)
-        : false;
-      const habits = prev.habits.map((h) => {
-        if (h.id !== habitId) return h;
-        return toggleHabitMiniOnDate(h, dateStr);
-      });
-      const completedHabit = habits.find((habit) => habit.id === habitId);
-      return {
-        ...prev,
-        habits,
-        ...(previousHabit &&
-        !wasMiniCompleted &&
-        !wasFullyCompleted &&
-        completedHabit &&
-        completedHabit.miniCompletedDates?.includes(dateStr)
-          ? {
-              resetSettings: updateHabitGameXp(prev, previousHabit, dateStr, 'mini'),
             }
           : {}),
       };
@@ -2307,7 +2185,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onSelectDate={setSelectedDate}
             onToggleHabit={handleToggleHabitForDate}
             onToggleHabitStep={handleToggleHabitStep}
-            onToggleHabitMini={handleToggleHabitMini}
+            onAddTodo={handleAddTodo}
+            onToggleTodo={handleToggleTodo}
+            onUpdateTodo={handleUpdateTodo}
             onToggleCommitmentAction={handleToggleCommitmentAction}
             onToggleCompleteItem={handleToggleComplete}
             onDeleteItem={handleDeleteItem}
@@ -2331,7 +2211,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onOpenResetVideo={handleOpenResetVideo}
             onOpenTodayLernweltImpulse={handleOpenTodayLernweltImpulse}
             onToggleDismissTodayHint={handleToggleDismissTodayHint}
-            onOpenSport={() => setIsSportSheetOpen(true)}
           />
         )}
 
@@ -2348,9 +2227,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
               onToggleHabitStep={handleToggleHabitStep}
-              onToggleHabitMini={handleToggleHabitMini}
               onImportResetRoutines={handleImportResetRoutines}
-              onOpenSport={() => setIsSportSheetOpen(true)}
             />
           </div>
         )}
@@ -2467,7 +2344,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                       routineType: habitDraft.routineType || 'personal',
                       category: habitDraft.category || 'grounding',
                       frequency: habitDraft.frequency || 'daily',
-                      smallVersion: habitDraft.smallVersion || '',
                       returnPlan: habitDraft.returnPlan || '',
                       completedDates: [],
                       createdAt: new Date().toISOString(),
@@ -2511,23 +2387,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         )}
         </main>
       </div>
-
-      <SportTrackingSheet
-        isOpen={isSportSheetOpen}
-        language={state.language}
-        selectedDate={selectedDate}
-        sportLogs={state.sportLogs || []}
-        bodyPhotos={state.bodyPhotos || []}
-        values={state.identity.values || []}
-        skills={skills}
-        resetSettings={state.resetSettings}
-        supabaseSettings={state.supabaseSettings}
-        onClose={() => setIsSportSheetOpen(false)}
-        onSaveSportLog={handleSaveSportLog}
-        onDeleteSportLog={handleDeleteSportLog}
-        onAddBodyPhoto={handleAddBodyPhoto}
-        onDeleteBodyPhoto={handleDeleteBodyPhoto}
-      />
 
       {/* Global Lernwelt 4-Card Lesson Player Modal (Issues #25–#29) */}
       {activeLessonModal && (

@@ -18,11 +18,11 @@ import { getT } from '../utils/i18n';
 import { hapticTap, hapticSuccess } from '../utils/haptics';
 import {
   isHabitDoneOnDate,
-  isHabitMiniDoneOnDate,
   getCompletedStepsOnDate,
-  orderHabitsByStack,
 } from '../utils/habitSteps';
-import { getHabitConsistency } from '../utils/habitConsistency';
+import { isHabitDueOnDate, getHabitConsistency } from '../utils/habitConsistency';
+import { sortHabitsByTime } from '../utils/habitSchedule';
+import { todosVisibleOnDate } from '../utils/dayTodos';
 import { calculateSkillTree } from '../utils/skillTree';
 import { getHabitGameStat, getHabitGameStatLabel, SHOW_GAME_STATS } from '../utils/habitGameXp';
 import {
@@ -32,9 +32,7 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowRight,
-  Edit3,
   Calendar,
-  Compass,
   Clock,
   MapPin,
   Link2,
@@ -43,9 +41,7 @@ import {
   Shield,
   Sun,
   Moon,
-  Repeat,
   X,
-  Activity,
 } from 'lucide-react';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { DailyReviewCard } from './DailyReviewCard';
@@ -68,7 +64,9 @@ interface MinimalisticModeViewProps {
   ) => void;
   onToggleHabit?: (habitId: string, date: string) => void;
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
-  onToggleHabitMini?: (habitId: string, date: string) => void;
+  onAddTodo: (text: string, date: string) => void;
+  onToggleTodo: (todoId: string, date: string) => void;
+  onUpdateTodo: (todoId: string, text: string) => void;
   onToggleCompleteItem: (itemId: string) => void;
   onDeleteItem: (itemId: string) => void;
   onMoveItemDate: (itemId: string, newDate: string) => void;
@@ -97,7 +95,6 @@ interface MinimalisticModeViewProps {
   onOpenResetVideo?: (day: number) => void;
   onOpenTodayLernweltImpulse?: () => void;
   onToggleDismissTodayHint?: (dismissed: boolean) => void;
-  onOpenSport?: () => void;
 }
 
 export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
@@ -107,8 +104,10 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onToggleCommitmentAction: _onToggleCommitmentAction,
   onToggleHabit,
   onToggleHabitStep,
-  onToggleHabitMini,
-  onToggleCompleteItem,
+  onAddTodo,
+  onToggleTodo,
+  onUpdateTodo,
+  onToggleCompleteItem: _onToggleCompleteItem,
   onDeleteItem: _onDeleteItem,
   onMoveItemDate: _onMoveItemDate,
   onSaveItem: _onSaveItem,
@@ -126,7 +125,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onOpenResetVideo,
   onOpenTodayLernweltImpulse: _onOpenTodayLernweltImpulse,
   onToggleDismissTodayHint: _onToggleDismissTodayHint,
-  onOpenSport,
 }) => {
   const lang = state.language || 'de';
   const t = getT(lang);
@@ -137,7 +135,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     return l === 'en';
   }
 
-  const [keyStepInput, setKeyStepInput] = useState('');
+  const [todoDraft, setTodoDraft] = useState('');
   const [isMorningModalOpen, setIsMorningModalOpen] = useState(false);
   const [isEveningModalOpen, setIsEveningModalOpen] = useState(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -151,19 +149,14 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const todayStr = getLocalDateString();
   const isViewingToday = selectedDate === todayStr;
 
-  const dayOfWeek = new Date(selectedDate).getDay();
-  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
   const allHabits = state.habits || [];
   const allHabitsById = new Map<string, Habit>(allHabits.map((h) => [h.id, h]));
   const skillsById = new Map(calculateSkillTree(state).map((skill) => [skill.id, skill]));
 
-  const filteredRelevantHabits = allHabits.filter((h) => {
-    if (h.frequency === 'weekdays' && isWeekend) return false;
-    if (h.frequency === 'weekends' && !isWeekend) return false;
-    return true;
-  });
-
-  const relevantHabits = orderHabitsByStack(filteredRelevantHabits);
+  const relevantHabits = sortHabitsByTime(
+    allHabits.filter((habit) => isHabitDueOnDate(habit, selectedDate))
+  );
+  const visibleTodos = todosVisibleOnDate(state.todos || [], selectedDate);
 
   const isHabitCompleted = (h: Habit) => {
     const key = `${h.id}:${selectedDate}`;
@@ -198,7 +191,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     containerBgClass = 'bg-[#FAF7F2]/60'
   ) => {
     const done = isHabitCompleted(habit);
-    const isMiniDone = isHabitMiniDoneOnDate(habit, selectedDate);
     const isAbstinence = habit.routineType === 'abstinence';
     const consistency = getHabitConsistency(habit, selectedDate);
 
@@ -280,11 +272,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 >
                   {habit.title}
                 </span>
-                {isMiniDone && (
-                  <span className="text-[10px] font-semibold text-[#8E644D] bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200/80">
-                    Mini
-                  </span>
-                )}
               </div>
 
               {done ? (
@@ -334,11 +321,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#2E4736] border border-[#DDD6C8] hover:bg-[#EDE8DE] cursor-pointer font-tabular"
               >
                 <ListChecks className="w-3 h-3" />
-                <span>
-                  {isMiniDone && completedStepIds.length < sortedSteps.length
-                    ? 'Mini'
-                    : `${completedStepIds.length}/${sortedSteps.length}`}
-                </span>
+                <span>{`${completedStepIds.length}/${sortedSteps.length}`}</span>
                 {isStepsExpanded ? (
                   <ChevronUp className="w-3 h-3" />
                 ) : (
@@ -347,7 +330,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               </button>
             )}
 
-            <span className={phaseBadgeClass}>{phaseBadgeLabel}</span>
+            {phaseBadgeLabel ? <span className={phaseBadgeClass}>{phaseBadgeLabel}</span> : null}
           </div>
         </div>
 
@@ -390,46 +373,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </div>
         )}
 
-        {/* #12 2-Minute Mini-Version Toggle */}
-        {!isAbstinence && habit.smallVersion && onToggleHabitMini && (
-          <div className="pt-1.5 border-t border-[#DDD6C8]/40 flex items-center justify-between text-[11px] pl-8">
-            <span className="text-[#556358]">
-              {isEn ? 'Low energy?' : isLv ? 'Maz enerģijas?' : 'Wenig Energie?'}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isMiniDone) hapticSuccess();
-                else hapticTap();
-                onToggleHabitMini(habit.id, selectedDate);
-              }}
-              className={`px-2 py-0.5 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
-                isMiniDone
-                  ? 'bg-amber-50 text-[#8E644D] border border-amber-200 font-semibold'
-                  : 'bg-white text-[#556358] border border-[#DDD6C8] hover:bg-stone-100'
-              }`}
-            >
-              {isMiniDone && <Check className="w-3 h-3 text-[#8E644D]" />}
-              <span>{`Mini: „${habit.smallVersion}“`}</span>
-            </button>
-          </div>
-        )}
       </div>
     );
   };
 
-  // 3. Heutiger Key Step
-  const keyStepItem = state.items.find(
-    (it) => it.date === selectedDate && it.isKeyFocus
-  );
   const checkIn = state.checkIns[selectedDate];
   const morningRoutine = allHabitsById.get('reset-habit-stillness');
-  const displayStepText =
-    keyStepItem?.title ||
-    checkIn?.keyStep ||
-    (selectedDate === todayStr ? state.todayFocusStep : '') ||
-    '';
 
   // 5. Heutiger Rückblick
   const currentReview = state.reviews[selectedDate] || {
@@ -440,11 +389,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     updatedAt: '',
   };
 
-  const handleKeyStepSubmit = (text: string) => {
-    const trimmed = text.trim();
+  const commitTodoDraft = () => {
+    const trimmed = todoDraft.trim();
     if (!trimmed) return;
-    onSaveCheckInKeyStep(trimmed);
-    setKeyStepInput('');
+    onAddTodo(trimmed, selectedDate);
+    setTodoDraft('');
   };
 
   const hasMorningCheckIn = Boolean(
@@ -608,127 +557,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
-      {/* 4. KEY FOCUS FOR TODAY (optional, 1 ruhiger Fokus-Schritt) */}
-      <section className="rooted-card p-4 space-y-2.5">
-        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-          <span className="flex items-center gap-1.5">
-            <Compass className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-            <span>
-              {isEn ? 'Key Focus for Today' : isLv ? 'Šodienas galvenais fokuss' : 'Key Focus für heute'}
-            </span>
-          </span>
-        </div>
-
-        {displayStepText ? (
-          <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <button
-              type="button"
-              onClick={() => {
-                if (keyStepItem) {
-                  if (!keyStepItem.isCompleted) hapticSuccess();
-                  else hapticTap();
-                  onToggleCompleteItem(keyStepItem.id);
-                }
-              }}
-              className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
-            >
-              <span
-                className="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors"
-                style={
-                  keyStepItem?.isCompleted
-                    ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-text)' }
-                    : { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card)' }
-                }
-              >
-                {keyStepItem?.isCompleted && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-              </span>
-              <span
-                className={`text-sm font-medium truncate ${
-                  keyStepItem?.isCompleted ? 'line-through opacity-60' : ''
-                }`}
-              >
-                {displayStepText}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setKeyStepInput(displayStepText)}
-              className="p-1.5 rounded-lg hover:bg-[var(--bg-muted)] text-[var(--text-muted)] cursor-pointer shrink-0"
-              title={isEn ? 'Edit focus step' : 'Fokus-Schritt anpassen'}
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : null}
-
-        {(!displayStepText || keyStepInput) && (
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={keyStepInput}
-              onChange={(e) => setKeyStepInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && keyStepInput.trim()) {
-                  handleKeyStepSubmit(keyStepInput);
-                  setKeyStepInput('');
-                }
-              }}
-              placeholder={
-                isEn
-                  ? 'What is the one thing that matters most today?'
-                  : isLv
-                  ? 'Kas šodien ir vissvarīgākais?'
-                  : 'Welcher eine Schritt zählt heute am meisten?'
-              }
-              className="rooted-input flex-1 text-xs px-3 py-2"
-            />
-            <button
-              type="button"
-              disabled={!keyStepInput.trim()}
-              onClick={() => {
-                if (keyStepInput.trim()) {
-                  handleKeyStepSubmit(keyStepInput);
-                  setKeyStepInput('');
-                }
-              }}
-              className="rooted-btn-primary px-3 py-2 text-xs disabled:opacity-40 cursor-pointer shrink-0"
-            >
-              {isEn ? 'Save' : isLv ? 'Saglabāt' : 'Setzen'}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* 5. EINE EINHEITLICHE ROUTINEN-LISTE (Daily Routines direkt zum Abhaken) */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className="rooted-card p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Repeat className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-            <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-main)' }}>
-              {isEn ? 'Daily Routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            {onOpenSport && (
-              <button
-                type="button"
-                onClick={onOpenSport}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--bg-muted)]"
-              >
-                <Activity className="h-3.5 w-3.5" />
-                {isEn ? 'Movement' : isLv ? 'Kustība' : 'Bewegung'}
-              </button>
-            )}
-            {relevantHabits.length > 0 && (
-              <span
-                className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-tabular"
-                style={{ backgroundColor: 'var(--bg-accent-soft)', color: 'var(--accent)' }}
-              >
-                {relevantHabits.filter((h) => isHabitCompleted(h)).length}/{relevantHabits.length}
-              </span>
-            )}
-          </div>
-        </div>
+        <h2 className="t-label" style={{ color: 'var(--text-main)' }}>
+          {isEn ? 'Daily routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}
+        </h2>
 
         <PracticeEntry settings={state.supabaseSettings} />
 
@@ -763,6 +596,75 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </div>
         )}
       </section>
+
+      <section className="rooted-card p-4 sm:p-5 space-y-3">
+        <h2 className="t-label" style={{ color: 'var(--text-main)' }}>
+          {isEn ? 'To-dos' : isLv ? 'Uzdevumi' : 'To-dos'}
+        </h2>
+        <input
+          type="text"
+          value={todoDraft}
+          onChange={(event) => setTodoDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              commitTodoDraft();
+            }
+          }}
+          onBlur={commitTodoDraft}
+          placeholder={isEn ? 'Add' : isLv ? 'Pievienot' : 'Hinzufügen'}
+          aria-label={isEn ? 'Add a to-do' : isLv ? 'Pievienot uzdevumu' : 'To-do hinzufügen'}
+          className="w-full border-b border-[var(--border-subtle)] bg-transparent py-3 t-body text-[var(--text-main)] outline-none focus:border-[var(--accent)]"
+        />
+        {visibleTodos.length > 0 && (
+          <ul className="space-y-1">
+            {visibleTodos.map((todo) => (
+              <li key={todo.id} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-pressed={todo.doneOnDate}
+                  aria-label={todo.doneOnDate
+                    ? (isEn ? 'Mark open' : isLv ? 'Atvērt' : 'Wieder öffnen')
+                    : (isEn ? 'Mark done' : isLv ? 'Atzīmēt' : 'Erledigt')}
+                  onClick={() => onToggleTodo(todo.id, selectedDate)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center"
+                >
+                  <span
+                    className="flex h-5 w-5 items-center justify-center rounded-md border"
+                    style={
+                      todo.doneOnDate
+                        ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-text)' }
+                        : { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card)' }
+                    }
+                  >
+                    {todo.doneOnDate && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                </button>
+                <input
+                  type="text"
+                  defaultValue={todo.text}
+                  key={`${todo.id}:${todo.text}`}
+                  aria-label={todo.text}
+                  onBlur={(event) => {
+                    const next = event.target.value.trim();
+                    if (next !== todo.text) onUpdateTodo(todo.id, next);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  className={`min-w-0 flex-1 border-b border-transparent bg-transparent py-2 t-body outline-none focus:border-[var(--accent)] ${
+                    todo.doneOnDate ? 'line-through opacity-60' : 'text-[var(--text-main)]'
+                  }`}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      </div>
 
       {/* MORNING CHECK-IN POP-UP MODAL */}
       {isMorningModalOpen && (

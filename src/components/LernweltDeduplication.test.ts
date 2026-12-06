@@ -98,21 +98,21 @@ describe('Lernwelt without duplicated entries', () => {
     const cards = [0, 1, 2, 3].map((card) => renderCard(card));
     expect(occurrences(cards.join(''), escaped(lesson.pullQuote!))).toBe(1);
     expect(cards[0]).toContain(escaped(lesson.pullQuote!));
-    expect(occurrences(cards.join(''), escaped(lesson.practice.miniVersion))).toBe(1);
-    expect(cards[2]).toContain(escaped(lesson.practice.miniVersion));
+    expect(cards.join('')).not.toContain('30-Sek.-Mini-Version');
+    expect(cards.join('')).not.toContain('30s mini version');
     expect(occurrences(cards.join(''), escaped(lesson.practice.safetyNotice!))).toBe(1);
     expect(cards[2]).toContain(escaped(lesson.practice.safetyNotice!));
     expect(occurrences(cards.join(''), `${lesson.practice.durationMinutes} Min.`)).toBe(1);
     expect(cards[2]).toContain(`${lesson.practice.durationMinutes} Min.`);
-    expect(cards[3]).toContain('Vollversion');
-    expect(cards[3]).toContain('Mini-Version');
+    expect(cards[3]).not.toContain('Mini-Version');
   });
 
-  it.each(['full', 'short60', 'mini30'])('labels the mini version for the %s timer in both languages', (preset) => {
-    for (const [language, label] of [['de', '30-Sek.-Mini-Version:'], ['en', '30s mini version:']] as const) {
+  it.each(['full', 'short60'])('does not offer a mini-version timer for %s', (preset) => {
+    for (const language of ['de', 'en'] as const) {
       const html = renderCard(2, language, preset);
-      expect(occurrences(html, label)).toBe(1);
-      expect(html).toContain(escaped(ALL_LERNWELT_LESSONS[0].practice.miniVersion));
+      expect(html).not.toContain('30-Sek.-Mini-Version');
+      expect(html).not.toContain('30s mini version');
+      expect(html).not.toContain('30 Sek. Mini-Version');
     }
   });
 });

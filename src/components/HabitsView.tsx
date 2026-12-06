@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   Habit,
   HabitStep,
+  HabitTimeSlot,
   Goal,
   Language,
   RoutineType,
@@ -14,12 +15,11 @@ import { getT } from '../utils/i18n';
 import { RootedSheet } from './RootedSheet';
 import {
   isHabitDoneOnDate,
-  isHabitMiniDoneOnDate,
   getCompletedStepsOnDate,
   wouldCreateAnchorCycle,
-  orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
+import { formatHabitSchedule, sortHabitsByTime, WEEKDAY_NUMBERS } from '../utils/habitSchedule';
 import { getHabitGameStat, getHabitGameStatLabel, SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { getHabitCalendarDays } from '../utils/habitCalendar';
 import {
@@ -43,7 +43,6 @@ import {
   ArrowUp,
   ArrowDown,
   ListChecks,
-  Activity,
   MoreHorizontal,
 } from 'lucide-react';
 
@@ -58,9 +57,7 @@ interface HabitsViewProps {
   onDeleteHabit: (habitId: string) => void;
   onToggleHabitDate: (habitId: string, date: string) => void;
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
-  onToggleHabitMini?: (habitId: string, date: string) => void;
   onImportResetRoutines?: () => void;
-  onOpenSport?: () => void;
 }
 
 export const HabitsView: React.FC<HabitsViewProps> = ({
@@ -74,9 +71,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onDeleteHabit,
   onToggleHabitDate,
   onToggleHabitStep,
-  onToggleHabitMini,
   onImportResetRoutines,
-  onOpenSport,
 }) => {
   const t = getT(language);
   const isEn = language === 'en';
@@ -94,7 +89,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [routineType, setRoutineType] = useState<RoutineType>('wellbeing');
-  const [frequency, setFrequency] = useState<'daily' | 'weekdays' | 'weekends'>('daily');
+  type ScheduleChoice = 'daily' | 'weekdays' | 'weekends' | 'weekly' | 'days';
+  const [schedule, setSchedule] = useState<ScheduleChoice>('daily');
+  const [customDays, setCustomDays] = useState<number[]>([]);
+  const [timeSlot, setTimeSlot] = useState<HabitTimeSlot | ''>('');
   const [category, setCategory] = useState<'grounding' | 'body' | 'mind' | 'focus'>('mind');
   const [goalId, setGoalId] = useState<string>('');
   const [selectedValues, setSelectedValues] = useState<string[]>([]);
@@ -110,7 +108,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [plannedPlace, setPlannedPlace] = useState('');
   const [anchorHabitId, setAnchorHabitId] = useState('');
   const [anchorMoment, setAnchorMoment] = useState('');
-  const [smallVersion, setSmallVersion] = useState('');
   const [returnPlan, setReturnPlan] = useState('');
 
   const today = getLocalDateString();
@@ -152,13 +149,28 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     }
   };
 
-  const handleToggleMiniWithReward = (habit: Habit, dateStr: string) => {
-    if (!onToggleHabitMini) return;
-    const isMiniDone = isHabitMiniDoneOnDate(habit, dateStr);
-    onToggleHabitMini(habit.id, dateStr);
-    if (!isMiniDone) {
-      triggerReward(habit, dateStr);
+  const applySchedule = (habit?: Habit) => {
+    if (!habit || habit.frequency === 'daily') {
+      setSchedule('daily');
+      setCustomDays([]);
+    } else if (habit.frequency === 'weekdays' || habit.frequency === 'weekends') {
+      setSchedule(habit.frequency);
+      setCustomDays([]);
+    } else {
+      const days = habit.customDays || [];
+      setSchedule(days.length > 1 ? 'days' : 'weekly');
+      setCustomDays(days);
     }
+    setTimeSlot(habit?.timeSlot || '');
+  };
+
+  const toggleScheduleDay = (day: number) => {
+    setCustomDays((current) => {
+      if (schedule === 'weekly') return [day];
+      return current.includes(day)
+        ? current.filter((item) => item !== day)
+        : [...current, day].sort((a, b) => a - b);
+    });
   };
 
   const handleAddStepInModal = () => {
@@ -216,7 +228,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setTitle('');
     setDescription('');
     setRoutineType(initialType);
-    setFrequency('daily');
+    applySchedule();
     setCategory(
       initialType === 'work' || initialType === 'business'
         ? 'focus'
@@ -236,7 +248,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setPlannedPlace('');
     setAnchorHabitId('');
     setAnchorMoment('');
-    setSmallVersion('');
     setReturnPlan('');
     setIsModalOpen(true);
   };
@@ -246,7 +257,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setTitle(h.title);
     setDescription(h.description || '');
     setRoutineType(h.routineType || 'wellbeing');
-    setFrequency(h.frequency);
+    applySchedule(h);
     setCategory(h.category || 'grounding');
     setGoalId(h.goalId || '');
     setSelectedValues((h.linkedValueIds || []).slice(0, 1));
@@ -264,7 +275,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     setPlannedPlace(h.plannedPlace || '');
     setAnchorHabitId(h.anchorHabitId || '');
     setAnchorMoment(h.anchorMoment || '');
-    setSmallVersion(h.smallVersion || '');
     setReturnPlan(h.returnPlan || '');
     setIsModalOpen(true);
   };
@@ -318,7 +328,14 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       title: title.trim(),
       description: description.trim() || undefined,
       routineType,
-      frequency,
+      frequency: schedule === 'weekly' || schedule === 'days' ? 'custom' : schedule,
+      customDays:
+        schedule === 'weekly'
+          ? [customDays[0] || 1]
+          : schedule === 'days'
+            ? (customDays.length > 0 ? customDays : [1])
+            : undefined,
+      timeSlot: timeSlot || undefined,
       category,
       goalId: goalId || undefined,
       linkedValueIds: selectedValues.length > 0 ? selectedValues : undefined,
@@ -329,7 +346,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       plannedPlace: plannedPlace.trim() || undefined,
       anchorHabitId: safeAnchorId,
       anchorMoment: anchorMoment.trim() || undefined,
-      smallVersion: smallVersion.trim() || undefined,
       returnPlan: returnPlan.trim() || undefined,
       abstinenceStartDate: routineType === 'abstinence' ? abstinenceStartDate : undefined,
       cleanDaysTarget:
@@ -371,7 +387,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     return getNormalizedPillar(h) === activeTab;
   });
 
-  const orderedHabits = orderHabitsByStack(filteredHabits);
+  const orderedHabits = sortHabitsByTime(filteredHabits);
   const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
 
   return (
@@ -388,16 +404,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
-          {onOpenSport && (
-            <button
-              type="button"
-              onClick={onOpenSport}
-              className="rooted-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Activity className="w-3.5 h-3.5" />
-              {isEn ? 'Movement' : isLv ? 'Kustība' : 'Bewegung'}
-            </button>
-          )}
           {onImportResetRoutines && (
             <div className="relative">
               <button
@@ -518,7 +524,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             const isClarityTracker =
               isAbstinence || habit.routineType === 'clarity';
             const isCompletedToday = isHabitDoneOnDate(habit, today);
-            const isMiniToday = isHabitMiniDoneOnDate(habit, today);
             const totalDaysCompleted = new Set([
               ...habit.completedDates,
               ...(habit.miniCompletedDates || []),
@@ -595,11 +600,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
                       {!isAbstinence && (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#EDE8DE] text-[#556358]">
-                          {habit.frequency === 'daily'
-                            ? t.frequencyDaily
-                            : habit.frequency === 'weekdays'
-                            ? isEn ? 'Mon–Fri' : isLv ? 'P–Pk' : 'Mo–Fr'
-                            : isEn ? 'Weekends' : isLv ? 'Brīvdienas' : 'Wochenende'}
+                          {formatHabitSchedule(habit, language)}
                         </span>
                       )}
 
@@ -624,14 +625,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               ? `Sērija: ${consistency.currentStreak} ${consistency.currentStreak === 1 ? 'diena' : 'dienas'}`
                               : `Serie: ${consistency.currentStreak} ${consistency.currentStreak === 1 ? 'Tag' : 'Tage'} in Folge`}
                           </span>
-                        </span>
-                      )}
-
-                      {/* #12 Mini-Version Badge when completed via Mini today */}
-                      {isMiniToday && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-[#8E644D] border border-amber-200/80">
-                          <Check className="w-3 h-3" />
-                          <span>{isEn ? 'Mini done' : isLv ? 'Mini izpildīts' : 'Mini erledigt'}</span>
                         </span>
                       )}
 
@@ -695,10 +688,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       <div className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8] text-[11px] text-[#556358] space-y-1">
                         <p className="font-medium text-[#1C261F]">
                           {isEn
-                            ? 'A quiet day lay in between – today is a good moment to gently step back in (even as a mini-version).'
+                            ? 'A quiet day lay in between – today is a good moment to gently step back in.'
                             : isLv
-                            ? 'Starpā bija mierīga diena – šodien ir labs brīdis maigi atgriezties (arī kā mini versijai).'
-                            : 'Ein ruhiger Tag lag dazwischen – heute ist ein guter Moment, sanft wieder einzusteigen (auch als Mini-Version).'}
+                            ? 'Starpā bija mierīga diena – šodien ir labs brīdis maigi atgriezties.'
+                            : 'Ein ruhiger Tag lag dazwischen – heute ist ein guter Moment, sanft wieder einzusteigen.'}
                         </p>
                         {habit.returnPlan && (
                           <p className="text-[10px] text-[#556358]">
@@ -727,9 +720,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             {isEn ? 'Steps today' : isLv ? 'Soļi šodien' : 'Teilschritte heute'}
                           </span>
                           <span className="px-1.5 py-0.2 rounded bg-[#EDE8DE] text-[#2E4736] text-[10px] font-semibold font-tabular">
-                            {isMiniToday && completedStepIdsToday.length < sortedSteps.length
-                              ? 'Mini'
-                              : `${completedStepIdsToday.length}/${sortedSteps.length}`}
+                            {`${completedStepIdsToday.length}/${sortedSteps.length}`}
                           </span>
                           {isStepsExpanded ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#556358]" />
@@ -781,36 +772,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                             })}
                           </div>
                         )}
-                      </div>
-                    )}
-
-                    {/* #12 2-Minute Rule Mini-Version Toggle for Today */}
-                    {!isAbstinence && habit.smallVersion && onToggleHabitMini && (
-                      <div className="pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleMiniWithReward(habit, today)}
-                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
-                            isMiniToday
-                              ? 'bg-[#F2F6F3] border-[#A8C4B0] text-[#2E4736] font-semibold'
-                              : 'bg-white border-[#DDD6C8] text-[#556358] hover:bg-[#FAF7F2] hover:text-[#1C261F]'
-                          }`}
-                        >
-                          {isMiniToday && <Check className="w-3 h-3 text-[#2E4736]" />}
-                          <span>
-                            {isMiniToday
-                              ? isEn
-                                ? `Mini done: ${habit.smallVersion}`
-                                : isLv
-                                ? `Mini izpildīts: ${habit.smallVersion}`
-                                : `Mini erledigt: ${habit.smallVersion}`
-                              : isEn
-                              ? `Use mini-version: ${habit.smallVersion}`
-                              : isLv
-                              ? `Izmantot mini versiju: ${habit.smallVersion}`
-                              : `Mini-Version nutzen: ${habit.smallVersion}`}
-                          </span>
-                        </button>
                       </div>
                     )}
 
@@ -889,9 +850,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>
                           {isCompletedToday
-                            ? isMiniToday
-                              ? isEn ? 'Mini done' : isLv ? 'Mini izpildīts' : 'Mini erledigt'
-                              : isEn ? 'Done today' : isLv ? 'Šodien izdarīts' : 'Heute erledigt'
+                            ? isEn ? 'Done today' : isLv ? 'Šodien izdarīts' : 'Heute erledigt'
                             : isEn ? 'Check off today' : isLv ? 'Atzīmēt šodien' : 'Heute abhaken'}
                         </span>
                       </button>
@@ -1053,7 +1012,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       <div className="flex items-center gap-1.5">
                         {past7Days.map(({ dateStr, weekdayName, isToday }) => {
                           const done = isHabitDoneOnDate(habit, dateStr);
-                          const miniDone = isHabitMiniDoneOnDate(habit, dateStr);
                           return (
                             <button
                               key={dateStr}
@@ -1061,16 +1019,12 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               onClick={() => handleToggleDateWithReward(habit, dateStr)}
                               className={`w-6 h-6 rounded-md flex flex-col items-center justify-center text-[10px] font-bold transition-all cursor-pointer ${
                                 done
-                                  ? miniDone
-                                    ? 'bg-[#5A7D65] text-white shadow-xs'
-                                    : 'bg-[#2E4736] text-white shadow-xs'
+                                  ? 'bg-[#2E4736] text-white shadow-xs'
                                   : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
                               } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
                               title={`${dateStr} - ${
                                 done
-                                  ? miniDone
-                                    ? isEn ? 'Completed (Mini)' : 'Erledigt (Mini)'
-                                    : isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt'
+                                  ? isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt'
                                   : isEn ? 'Quiet day' : isLv ? 'Mierīga diena' : 'Ruhiger Tag'
                               }`}
                             >
@@ -1295,14 +1249,45 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                       {isEn ? 'Frequency' : isLv ? 'Ritms' : 'Rhythmus'}
                     </label>
                     <select
-                      value={frequency}
-                      onChange={(e) => setFrequency(e.target.value as any)}
+                      id="routine-schedule"
+                      aria-label={isEn ? 'Schedule' : isLv ? 'Ritms' : 'Rhythmus'}
+                      value={schedule}
+                      onChange={(e) => setSchedule(e.target.value as ScheduleChoice)}
                       className="rooted-input w-full text-xs px-3 py-2 rounded-xl bg-white"
                     >
                       <option value="daily">{t.frequencyDaily}</option>
-                      <option value="weekdays">{isEn ? 'Weekdays only (Mon–Fri)' : isLv ? 'Tikai darba dienās' : 'Nur Wochentage (Mo–Fr)'}</option>
-                      <option value="weekends">{isEn ? 'Weekends only' : isLv ? 'Tikai brīvdienās' : 'Nur Wochenende'}</option>
+                      <option value="weekdays">{isEn ? 'Weekdays (Mon–Fri)' : isLv ? 'Darba dienās' : 'Wochentage (Mo–Fr)'}</option>
+                      <option value="weekends">{isEn ? 'Weekends' : isLv ? 'Brīvdienās' : 'Wochenende'}</option>
+                      <option value="weekly">{isEn ? 'Weekly' : isLv ? 'Reizi nedēļā' : 'Wöchentlich'}</option>
+                      <option value="days">{isEn ? 'Specific days' : isLv ? 'Noteiktas dienas' : 'Bestimmte Tage'}</option>
                     </select>
+                    {(schedule === 'weekly' || schedule === 'days') && (
+                      <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={isEn ? 'Weekdays' : isLv ? 'Nedēļas dienas' : 'Wochentage'}>
+                        {WEEKDAY_NUMBERS.map((day) => {
+                          const labels = isEn
+                            ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                            : isLv
+                              ? ['P', 'O', 'T', 'C', 'Pk', 'S', 'Sv']
+                              : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+                          const selected = customDays.includes(day);
+                          return (
+                            <button
+                              key={day}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleScheduleDay(day)}
+                              className={`flex h-11 min-w-11 items-center justify-center rounded-xl border t-label ${
+                                selected
+                                  ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)] text-[var(--text-main)]'
+                                  : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
+                              }`}
+                            >
+                              {labels[day - 1]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -1343,6 +1328,19 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                     />
                   </div>
                 </div>
+                <label className="block text-[11px] text-[#556358] mb-1">
+                  {isEn ? 'Time of day, if no clock time' : isLv ? 'Dienas laiks bez pulksteņa' : 'Tageszeit, wenn keine Uhrzeit'}
+                </label>
+                <select
+                  value={timeSlot}
+                  onChange={(event) => setTimeSlot(event.target.value as HabitTimeSlot | '')}
+                  className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                >
+                  <option value="">—</option>
+                  <option value="morning">{isEn ? 'Morning' : isLv ? 'Rīts' : 'Morgen'}</option>
+                  <option value="day">{isEn ? 'Day' : isLv ? 'Diena' : 'Tag'}</option>
+                  <option value="evening">{isEn ? 'Evening' : isLv ? 'Vakars' : 'Abend'}</option>
+                </select>
               </div>
 
               {/* #10 Habit Stacking (Anchor Habit or Moment) */}
@@ -1537,60 +1535,28 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 </div>
               </div>
 
-              {/* #12 2-Minute Rule (Small Version & Gentle Return Plan) */}
               {routineType !== 'abstinence' && (
                 <div className="space-y-2.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#DDD6C8]">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
+                  <label className="block text-[11px] text-[#556358] mb-1">
                     {isEn
-                      ? '2-Minute Rule & Gentle Return'
+                      ? 'Gentle return after a pause (optional)'
                       : isLv
-                      ? '2 minūšu likums un maiga atgriešanās'
-                      : '2-Minuten-Regel & Sanfter Wiedereinstieg'}
+                      ? 'Maiga atgriešanās pēc pauzes (neobl.)'
+                      : 'Sanfter Wiedereinstieg nach einer Pause (optional)'}
                   </label>
-                  <div>
-                    <label className="block text-[11px] text-[#556358] mb-1">
-                      {isEn
-                        ? '2-minute mini-version for low-energy days (optional)'
+                  <input
+                    type="text"
+                    value={returnPlan}
+                    onChange={(e) => setReturnPlan(e.target.value)}
+                    placeholder={
+                      isEn
+                        ? 'e.g., Return tomorrow and do the routine itself'
                         : isLv
-                        ? '2 minūšu mini versija grūtām dienām (neobl.)'
-                        : '2-Minuten-Mini-Version für schwere Tage (optional)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={smallVersion}
-                      onChange={(e) => setSmallVersion(e.target.value)}
-                      placeholder={
-                        isEn
-                          ? 'e.g., 3 conscious breaths / 1 outreach message'
-                          : isLv
-                          ? 'piem., 3 apzinātas elpas'
-                          : 'z. B. 3 bewusste Atemzüge / 1 kurze Nachricht'
-                      }
-                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] text-[#556358] mb-1">
-                      {isEn
-                        ? 'Gentle return plan after a pause (optional)'
-                        : isLv
-                        ? 'Maigas atgriešanās plāns pēc pauzes (neobl.)'
-                        : 'Sanfter Wiedereinstieg nach einer Pause (optional)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={returnPlan}
-                      onChange={(e) => setReturnPlan(e.target.value)}
-                      placeholder={
-                        isEn
-                          ? 'e.g., Start tomorrow with the 2-minute version without self-blame'
-                          : isLv
-                          ? 'piem., Rīt atsākt ar mini versiju bez pārmetumiem'
-                          : 'z. B. Morgen ohne Vorwurf mit der Mini-Version wieder einsteigen'
-                      }
-                      className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
-                    />
-                  </div>
+                        ? 'piem., Rīt atgriezties pie pašas rutīnas'
+                        : 'z. B. Morgen ohne Vorwurf die Routine selbst tun'
+                    }
+                    className="rooted-input w-full text-xs px-2.5 py-1.5 rounded-lg bg-white"
+                  />
                 </div>
               )}
 

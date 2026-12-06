@@ -894,6 +894,74 @@ describe('JSON backup', () => {
     ).toBe(false);
   });
 
+  it('keeps version 1, legacy mini days and sport logs, and migrates a key focus into todos', () => {
+    const today = getLocalDateString();
+    const state = baseState({
+      todayFocusStep: 'Schreiben',
+      habits: [
+        habit({
+          id: 'yoga',
+          frequency: 'custom',
+          customDays: [1, 3, 5],
+          timeSlot: 'evening',
+          plannedTime: '18:30',
+          miniCompletedDates: ['2026-05-02'],
+          completedDates: ['2026-05-02'],
+          smallVersion: 'Nur 1 Atemzug',
+        }),
+      ],
+      checkIns: {
+        '2026-05-02': {
+          date: '2026-05-02',
+          presentAndNeeded: '',
+          keyStep: 'Atmen',
+          updatedAt: '2026-05-02T08:00:00.000Z',
+        },
+      },
+      items: [
+        {
+          id: 'focus-1',
+          title: 'Atmen',
+          type: 'task',
+          date: '2026-05-02',
+          isCompleted: true,
+          isKeyFocus: true,
+          createdAt: '2026-05-02T08:00:00.000Z',
+        },
+      ],
+      sportLogs: [{ id: 'walk-1', date: '2026-05-02', type: 'walking', durationMinutes: 20 }],
+      bodyPhotos: [{ id: 'photo-1', date: '2026-05-02', storagePath: 'owner/photo-1.jpg' }],
+    });
+    delete state.todos;
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+    });
+
+    try {
+      saveRootedState(state);
+      const loaded = loadRootedState();
+      expect(loaded.version).toBe(1);
+      expect(loaded.habits[0].miniCompletedDates).toEqual(['2026-05-02']);
+      expect(loaded.habits[0].smallVersion).toBe('Nur 1 Atemzug');
+      expect(loaded.habits[0].customDays).toEqual([1, 3, 5]);
+      expect(loaded.habits[0].plannedTime).toBe('18:30');
+      expect(loaded.sportLogs).toEqual(state.sportLogs);
+      expect(loaded.bodyPhotos).toEqual(state.bodyPhotos);
+      expect(loaded.todos?.[0]).toMatchObject({ createdOn: '2026-05-02', text: 'Atmen', done: true });
+      expect(loaded.todos?.some((todo) => todo.createdOn === today && todo.text === 'Schreiben')).toBe(true);
+
+      const again = loadRootedState();
+      expect(again.todos).toEqual(loaded.todos);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('labels AI vs local compass impulses and lists only check-in inputs in Why text (#41, #44)', () => {
     const checkIn = {
       date: '2026-05-02',

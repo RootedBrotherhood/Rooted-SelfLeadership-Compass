@@ -5,7 +5,6 @@ import { RootedSheet } from './RootedSheet';
 import {
   Compass,
   CheckCircle2,
-  Clock,
   Sparkles,
   RotateCcw,
   Plus,
@@ -48,7 +47,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [reasonWhy, setReasonWhy] = useState('');
-  const [smallVersion, setSmallVersion] = useState('');
   const [returnPlan, setReturnPlan] = useState('');
   const [nextConcreteAction, setNextConcreteAction] = useState('');
   const [frequency, setFrequency] = useState<'daily' | 'weekdays' | 'custom'>('daily');
@@ -58,7 +56,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
     setTitle('');
     setDescription('');
     setReasonWhy('');
-    setSmallVersion('');
     setReturnPlan('');
     setNextConcreteAction('');
     setFrequency('daily');
@@ -70,7 +67,6 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
     setTitle(c.title);
     setDescription(c.description || '');
     setReasonWhy(c.reasonWhy);
-    setSmallVersion(c.smallVersion);
     setReturnPlan(c.returnPlan);
     setNextConcreteAction(c.nextConcreteAction || '');
     setFrequency(c.frequency);
@@ -95,20 +91,14 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
       title: title.trim(),
       description: description.trim() || undefined,
       reasonWhy: reasonWhy.trim(),
-      smallVersion:
-        smallVersion.trim() ||
-        (isEn
-          ? 'A 2-minute version for tough days'
-          : isLv
-          ? '2 minūšu versija grūtām dienām'
-          : 'Eine 2-Minuten-Version für schwere Tage'),
+      smallVersion: editingCommitment?.smallVersion,
       returnPlan:
         returnPlan.trim() ||
         (isEn
-          ? 'After a break, restart the next day with the mini-version without self-reproach.'
+          ? 'After a pause, return the next day and do the commitment itself.'
           : isLv
-          ? 'Pēc pārtraukuma nākamajā dienā atsākt ar mini versiju bez pārmetumiem.'
-          : 'Nach einer Unterbrechung am nächsten Tag ohne Vorwurf mit der Mini-Version wieder starten.'),
+          ? 'Pēc pauzes nākamajā dienā atgriezties pie pašas apņemšanās.'
+          : 'Nach einer Pause am nächsten Tag ohne Vorwurf die Verpflichtung selbst tun.'),
       nextConcreteAction: nextConcreteAction.trim() || undefined,
       frequency,
       status: editingCommitment ? editingCommitment.status : 'active',
@@ -164,8 +154,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
       <div className="space-y-6">
         {commitments.map((c) => {
           const todayLog: CommitmentLog = c.logs[selectedDate] || {};
-          const isTodayRecorded = Boolean(todayLog.recorded);
-          const isSmallVersionUsed = Boolean(todayLog.completedSmallVersion);
+          const isTodayRecorded = Boolean(todayLog.recorded || todayLog.completedSmallVersion || todayLog.smallVersion);
 
           return (
             <div
@@ -299,41 +288,10 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                     {isTodayRecorded && <Check className="w-4 h-4 stroke-[3]" />}
                   </div>
                 </button>
-
-                {/* Optional Mini-Version for tough days */}
-                <div className="pt-2 border-t border-[#DDD6C8]/40 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[#556358]">
-                      {isEn ? 'Low energy today?' : isLv ? 'Maz enerģijas šodien?' : 'Wenig Energie heute?'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onToggleCommitmentAction(c.id, selectedDate, 'completedSmallVersion')
-                      }
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 ${
-                        isSmallVersionUsed
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-stone-100 text-[#556358] hover:bg-stone-200'
-                      }`}
-                    >
-                      {isSmallVersionUsed ? (
-                        <>
-                          <Check className="w-3 h-3 text-amber-700" />
-                          <span>{isEn ? 'Mini-version active' : isLv ? 'Mini versija aktīva' : 'Mini-Version aktiviert'}</span>
-                        </>
-                      ) : (
-                        <span>
-                          {isEn ? `Use mini-version: "${c.smallVersion}"` : isLv ? `Izmantot mini versiju: „${c.smallVersion}“` : `Mini-Version nutzen: „${c.smallVersion}“`}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-                </div>
               </div>
 
               {/* THREE ANCHOR BOXES: Meaning, Mini-Version & Return Plan */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 {/* 1. Meaning / Reason Why */}
                 <div className="p-3.5 rounded-xl bg-white/60 border border-[#DDD6C8]/60 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8E644D]">
@@ -345,18 +303,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   </p>
                 </div>
 
-                {/* 2. Mini-Version for tough days */}
-                <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/50 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{isEn ? 'Small Version (Low-Energy)' : isLv ? 'Mazā versija (zemai enerģijai)' : 'Kleine Version (Low-Energy)'}</span>
-                  </div>
-                  <p className="text-xs text-[#1C261F] font-medium leading-relaxed">
-                    {c.smallVersion}
-                  </p>
-                </div>
-
-                {/* 3. Gentle Return Plan */}
+                {/* Gentle Return Plan */}
                 <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/50 space-y-1">
                   <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -492,33 +439,17 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    {isEn ? 'Mini-version for tough days *' : isLv ? 'Mini versija grūtām dienām *' : 'Mini-Version für schwere Tage *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={smallVersion}
-                    onChange={(e) => setSmallVersion(e.target.value)}
-                    placeholder={isEn ? 'e.g., 5 min mindful breathing seated' : isLv ? 'piem., 5 min apzināta elpošana' : 'z. B. 5 Min bewusstes Atmen im Sitzen'}
-                    className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#1C261F] mb-1">
-                    {isEn ? 'Next doable step' : isLv ? 'Nākamais reālistiskais solis' : 'Nächster machbarer Schritt'}
-                  </label>
-                  <input
-                    type="text"
-                    value={nextConcreteAction}
-                    onChange={(e) => setNextConcreteAction(e.target.value)}
-                    placeholder={isEn ? 'e.g., Lay out cushion & set timer' : isLv ? 'piem., Sagatavot spilvenu un taimeri' : 'z. B. Kissen bereitlegen & Wecker stellen'}
-                    className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#1C261F] mb-1">
+                  {isEn ? 'Next doable step' : isLv ? 'Nākamais reālistiskais solis' : 'Nächster machbarer Schritt'}
+                </label>
+                <input
+                  type="text"
+                  value={nextConcreteAction}
+                  onChange={(e) => setNextConcreteAction(e.target.value)}
+                  placeholder={isEn ? 'e.g., Lay out cushion & set timer' : isLv ? 'piem., Sagatavot spilvenu un taimeri' : 'z. B. Kissen bereitlegen & Wecker stellen'}
+                  className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
+                />
               </div>
 
               <div>
@@ -530,7 +461,7 @@ export const CommitmentsView: React.FC<CommitmentsViewProps> = ({
                   required
                   value={returnPlan}
                   onChange={(e) => setReturnPlan(e.target.value)}
-                  placeholder={isEn ? 'e.g., Restart the next day with the 5-min version without guilt.' : isLv ? 'piem., Nākamajā dienā atsākt ar 5 min versiju bez vainas apziņas.' : 'z. B. Am nächsten Tag ohne Vorwurf mit der 5-Min-Version wieder starten.'}
+                  placeholder={isEn ? 'e.g., Return the next day and do it, without blame.' : isLv ? 'piem., Nākamajā dienā atgriezties bez pārmetumiem.' : 'z. B. Am nächsten Tag ohne Vorwurf die Verpflichtung selbst tun.'}
                   className="rooted-input w-full text-xs px-3 py-2 rounded-xl"
                 />
               </div>

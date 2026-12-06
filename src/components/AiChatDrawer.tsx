@@ -113,9 +113,6 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
         .filter((c) => c.status === 'active')
         .map((c) => {
           let s = `- ${c.title} (Reason: ${c.reasonWhy || 'Internal calling'})`;
-          if (c.smallVersion) {
-            s += ` [Mini-Version für schwierige Tage: ${c.smallVersion}]`;
-          }
           if (c.returnPlan) {
             s += ` [Wiedereinstiegs-Plan: ${c.returnPlan}]`;
           }

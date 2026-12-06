@@ -34,12 +34,12 @@
     "small-serif": 13
   },
   "src/components/CommitmentsView.tsx": {
-    "font-bold": 12,
-    "font-semibold": 11,
-    "uppercase": 7,
-    "tracking": 7,
-    "small-text": 14,
-    "hex-color": 49,
+    "font-bold": 11,
+    "font-semibold": 9,
+    "uppercase": 6,
+    "tracking": 6,
+    "small-text": 11,
+    "hex-color": 44,
     "small-pill": 2,
     "small-serif": 2
   },
@@ -85,20 +85,20 @@
   },
   "src/components/HabitChecklistCard.tsx": {
     "font-bold": 3,
-    "font-semibold": 9,
+    "font-semibold": 7,
     "uppercase": 1,
     "tracking": 1,
-    "small-text": 15,
-    "hex-color": 78,
+    "small-text": 13,
+    "hex-color": 69,
     "small-pill": 2
   },
   "src/components/HabitsView.tsx": {
     "font-bold": 6,
-    "font-semibold": 37,
-    "uppercase": 16,
-    "tracking": 16,
-    "small-text": 36,
-    "hex-color": 186,
+    "font-semibold": 33,
+    "uppercase": 15,
+    "tracking": 15,
+    "small-text": 34,
+    "hex-color": 175,
     "small-pill": 1,
     "small-serif": 3
   },
@@ -110,7 +110,7 @@
     "small-serif": 1
   },
   "src/components/LernweltLessonPlayerModal.tsx": {
-    "font-semibold": 24,
+    "font-semibold": 23,
     "uppercase": 7,
     "tracking": 7,
     "small-text": 4,
@@ -127,13 +127,11 @@
     "small-serif": 3
   },
   "src/components/MinimalisticModeView.tsx": {
-    "font-bold": 4,
-    "font-semibold": 12,
-    "uppercase": 2,
-    "tracking": 2,
-    "small-text": 15,
-    "hex-color": 32,
-    "small-pill": 3,
+    "font-bold": 3,
+    "font-semibold": 7,
+    "small-text": 10,
+    "hex-color": 25,
+    "small-pill": 2,
     "small-serif": 4
   },
   "src/components/ResetDayCard.tsx": {
@@ -222,10 +220,6 @@
     "small-text": 14,
     "hex-color": 109,
     "small-pill": 3
-  },
-  "src/components/SportTrackingSheet.tsx": {
-    "font-semibold": 3,
-    "small-text": 1
   },
   "src/components/TimelineView.tsx": {
     "font-bold": 8,

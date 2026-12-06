@@ -7,7 +7,7 @@ export interface LernweltPractice {
   whenThenPrompt: string; // e.g. "Nach dem [Anker] mache ich [Mini-Übung]"
   defaultAnchorMoment: string;
   defaultActionText: string;
-  miniVersion: string; // <= 30 seconds
+  miniVersion?: string; // Historisches Feld, wird nicht mehr als Erledigt-Abkürzung angeboten.
   routineCategory?: 'grounding' | 'mind' | 'body' | 'focus';
   linkedSkillId?: string;
   experimentDaysTarget?: number; // e.g. 3 freely chosen days in 7 days
