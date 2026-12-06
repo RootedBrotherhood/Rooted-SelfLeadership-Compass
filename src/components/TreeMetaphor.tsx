@@ -8,6 +8,8 @@ interface TreeMetaphorProps {
   className?: string;
   compact?: boolean;
   language?: Language;
+  /** `slot` draws only the tree, for the Kompass overlay to sit on top. */
+  presentation?: 'card' | 'slot';
   selectedZone?: TreeZone | 'all';
   onSelectZone?: (zone: CompassLevel | 'all') => void;
 }
@@ -17,9 +19,11 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   className = '',
   compact = false,
   language = 'en',
+  presentation = 'card',
   selectedZone = 'all',
-  onSelectZone,
+  onSelectZone: zoneSelect,
 }) => {
+  const onSelectZone = presentation === 'slot' ? undefined : zoneSelect;
   // Stufen-Texte für DE, EN, LV
   const isEn = language === 'en';
   const isLv = language === 'lv';
@@ -88,10 +92,12 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
     onSelectZone?.(zone);
   };
 
+  const slot = presentation === 'slot';
+
   return (
-    <div className={`bg-gradient-to-b from-[#FAF7F2] to-[#F2EDE4] border border-[#DDD6C8] rounded-3xl p-6 text-center shadow-xs transition-all ${className}`}>
+    <div className={slot ? `h-full w-full ${className}` : `bg-gradient-to-b from-[#FAF7F2] to-[#F2EDE4] border border-[#DDD6C8] rounded-3xl p-6 text-center shadow-xs transition-all ${className}`}>
       {/* SVG Baum-Illustration */}
-      <div className="relative w-48 h-48 mx-auto mb-3 flex items-center justify-center">
+      <div className={slot ? 'h-full w-full' : 'relative w-48 h-48 mx-auto mb-3 flex items-center justify-center'}>
         <svg
           viewBox="0 0 200 200"
           className="w-full h-full drop-shadow-sm select-none transition-all duration-700 ease-out"
@@ -369,7 +375,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
       </div>
 
       {/* Text Info */}
-      <div className="max-w-md mx-auto space-y-1.5">
+      {!slot && <div className="max-w-md mx-auto space-y-1.5">
         <span className="inline-block px-3 py-1 bg-[#EAF0EB] text-[#2E4736] text-xs font-bold rounded-full uppercase tracking-wider">
           {stageTitle} · {activeDaysCount}{' '}
           {isEn
@@ -389,7 +395,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
             ? 'Nav progresa zuduma pauzēs. Tavas saknes paliek stingri zemē.'
             : 'Kein Verlust von Fortschritt bei Pausen. Deine Wurzeln bleiben fest im Boden.'}
         </p>
-      </div>
+      </div>}
 
       {/* Tree level navigation */}
       {onSelectZone && (

@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
 import { RootedSheet } from './RootedSheet';
 import { TreeMetaphor } from './TreeMetaphor';
+import { KompassTreeStage } from './KompassTreeStage';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
 import { getT } from '../utils/i18n';
 import { CompassLevel } from '../utils/compassNavigation';
+import { compassAreaById } from '../utils/compassAreas';
 import { getSkillsForValue, getUnassignedSkills, toggleSkillValue } from '../utils/valueSkills';
 import {
   Shield,
@@ -144,8 +146,9 @@ interface TreeIdentityViewProps {
   activeDays: string[];
   identity: IdentityProfile;
   language?: Language;
-  initialSubTab?: 'identity' | 'goals' | 'tree';
   goalsVisionNode?: React.ReactNode;
+  todayFocus?: string;
+  onSaveTodayFocus?: (step: string) => void;
   onOpenRoutines: () => void;
   activeCompassLevel: CompassLevel | null;
   onOpenCompassLevel: (level: CompassLevel) => void;
@@ -167,8 +170,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   activeDays: _activeDays,
   identity,
   language = 'en',
-  initialSubTab = 'identity',
   goalsVisionNode,
+  todayFocus = '',
+  onSaveTodayFocus,
   onOpenRoutines,
   activeCompassLevel,
   onOpenCompassLevel,
@@ -187,74 +191,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const isDe = language === 'de';
   const isLv = language === 'lv';
 
-  const [activeTab, setActiveTab] = useState<
-    'identity' | 'goals' | 'patterns' | 'tree'
-  >(initialSubTab);
+  const [markedArea, setMarkedArea] = useState<CompassLevel | null>(activeCompassLevel);
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
-  const closeLevelButtonRef = useRef<HTMLButtonElement | null>(null);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
-  const levelDialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!activeCompassLevel) return;
-    if (activeCompassLevel === 'roots') {
-      setActiveTab('identity');
-    } else if (activeCompassLevel === 'branches' || activeCompassLevel === 'crown') {
-      setActiveTab('goals');
-    } else if (activeCompassLevel === 'soil') {
-      setActiveTab('patterns');
-    } else {
-      setActiveTab('tree');
-    }
-  }, [activeCompassLevel]);
-
-  useEffect(() => {
-    if (!activeCompassLevel) {
-      returnFocusRef.current?.focus();
-      return;
-    }
-
-    closeLevelButtonRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onCloseCompassLevel();
-        return;
-      }
-      if (event.key === 'Tab') {
-        const focusableElements = Array.from(
-          levelDialogRef.current?.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          ) || []
-        ).filter((element) => element.getClientRects().length > 0);
-        if (focusableElements.length === 0) {
-          event.preventDefault();
-          return;
-        }
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [activeCompassLevel, onCloseCompassLevel]);
-
-  const openCompassLevel = (level: CompassLevel) => {
-    returnFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const openArea = (level: CompassLevel) => {
+    setMarkedArea(level);
     onOpenCompassLevel(level);
-  };
-
-  const handleTreeZoneSelect = (zone: CompassLevel | 'all') => {
-    if (zone === 'trunk') onOpenRoutines();
-    else if (zone !== 'all') openCompassLevel(zone);
   };
 
   // Identity Form State
@@ -590,15 +532,9 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     </div>
   );
 
+  const highlightedArea = activeCompassLevel ?? markedArea;
   const compassLevelTitle = activeCompassLevel
-    ? {
-        soil: isDe ? 'Boden · Muster' : isLv ? 'Augsne · modeļi' : 'Soil · Patterns',
-        roots: isDe ? 'Wurzeln · Werte & Identität' : isLv ? 'Saknes · vērtības un identitāte' : 'Roots · Values & Identity',
-        trunk: isDe ? 'Stamm · Routinen' : isLv ? 'Stumbrs · rutīnas' : 'Trunk · Routines',
-        branches: isDe ? 'Äste · Ziele' : isLv ? 'Zari · mērķi' : 'Branches · Goals',
-        fruits: isDe ? 'Früchte · Verlauf' : isLv ? 'Augļi · ceļš' : 'Fruits · Journey',
-        crown: isDe ? 'Krone · Vision' : isLv ? 'Vainags · vīzija' : 'Crown · Vision',
-      }[activeCompassLevel]
+    ? (compassAreaById(activeCompassLevel).label[language] ?? compassAreaById(activeCompassLevel).label.de)
     : '';
 
   const shadowTrackerNode = onSaveShadowPattern &&
@@ -622,218 +558,96 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   ) : null;
 
   return (
-    <div
-      ref={levelDialogRef}
-      role={activeCompassLevel ? 'dialog' : undefined}
-      aria-modal={activeCompassLevel ? 'true' : undefined}
-      aria-labelledby={activeCompassLevel ? 'compass-level-title' : undefined}
-      tabIndex={activeCompassLevel ? -1 : undefined}
-      className={
-        activeCompassLevel
-          ? 'fixed inset-0 z-50 overflow-y-auto bg-[var(--bg-app)] p-0 sm:p-6'
-          : 'space-y-6 animate-fade-in max-w-4xl mx-auto pb-12'
-      }
-    >
-      <div
-        className={
-          activeCompassLevel
-            ? 'min-h-full bg-[var(--bg-app)] sm:mx-auto sm:my-2 sm:h-[min(90vh,960px)] sm:max-w-[1080px] sm:overflow-y-auto sm:rounded-3xl sm:border sm:border-[var(--border-subtle)] sm:bg-[var(--bg-surface)] sm:p-6'
-            : ''
-        }
-      >
-        {activeCompassLevel && (
-          <div className="px-4 pb-8 sm:px-0">
-            <header className="sticky top-0 z-10 -mx-4 mb-5 flex items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0">
-              <button
-                ref={closeLevelButtonRef}
-                type="button"
-                onClick={onCloseCompassLevel}
-                aria-label={isDe ? 'Zurück zum Kompass' : isLv ? 'Atpakaļ uz kompasu' : 'Back to compass'}
-                className="rooted-btn-secondary inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
-              >
-                <ArrowRight className="h-4 w-4 rotate-180" />
-              </button>
-              <h2 id="compass-level-title" className="text-lg font-serif font-semibold text-[var(--text-main)]">
-                {compassLevelTitle}
-              </h2>
-            </header>
-
-            {activeCompassLevel === 'soil' && shadowTrackerNode}
-            {activeCompassLevel === 'fruits' && (
-              <div className="rooted-card mx-auto max-w-xl p-6 text-center">
-                <p className="text-sm text-[var(--text-muted)]">
-                  {isDe
-                    ? 'Hier bekommt dein Weg Raum. Ein Verlauf folgt später.'
-                    : isLv
-                    ? 'Šeit būs vieta tavam ceļam. Pārskats sekos vēlāk.'
-                    : 'This is a quiet space for your journey. A history view can come later.'}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-      {/* View Switcher: Kompass (Identität & Kernwerte) vs Skilltree */}
-      {!activeCompassLevel && <nav aria-label={isDe ? 'Kompassbereiche' : isLv ? 'Kompasa sadaļas' : 'Compass sections'} className="flex gap-2 overflow-x-auto whitespace-nowrap p-1.5 bg-[#EDE8DE] rounded-2xl border border-[#DDD6C8]/60">
-          <button
-            type="button"
-            onClick={() => setActiveTab('identity')}
-            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'identity'
-                ? 'bg-white text-[#1C261F] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Compass className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}</span>
-          </button>
-
-          {goalsVisionNode && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('goals')}
-              className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === 'goals'
-                  ? 'bg-white text-[#1C261F] shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              <Sparkles className="w-4 h-4 text-[#2E4736]" />
-              <span>{isDe ? 'Ziele & Visionen' : isLv ? 'Mērķi un vīzijas' : 'Goals & Visions'}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('patterns')}
-            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'patterns'
-                ? 'bg-white text-[#1C261F] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Eye className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Muster' : isLv ? 'Modeļi' : 'Patterns'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('tree')}
-            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'tree'
-                ? 'bg-white text-[#1C261F] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Sprout className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Wurzel-Baum' : isLv ? 'Sakņu koks' : 'Rooted Tree'}</span>
-          </button>
-      </nav>}
-
-      {activeTab === 'identity' && !activeCompassLevel && (
-        <section className="rooted-card space-y-4 p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-serif font-semibold text-[var(--text-main)]">
-                {isDe ? 'Werte & Skills' : isLv ? 'Vērtības un prasmes' : 'Values & Skills'}
-              </h2>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                {profile.values.length} {isDe ? 'Werte' : isLv ? 'vērtības' : 'values'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openCompassLevel('roots')}
-              className="rooted-btn-secondary inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm"
-            >
-              <Edit2 className="h-4 w-4" />
-              {isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}
-            </button>
-          </div>
-
-          {profile.values.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {profile.values.map((value) => {
-                const skillsForValue = getSkillsForValue(allSkills, value);
-                return (
-                  <div
-                    key={value}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
-                  >
-                    <h3 className="text-sm font-semibold text-[var(--text-main)]">{value}</h3>
-                    <div className="mt-2 space-y-1">
-                      {skillsForValue.length > 0 ? (
-                        skillsForValue.map(renderValueSkill)
-                      ) : (
-                        <p className="text-xs text-[var(--text-muted)]">
-                          {isDe ? 'Noch keine Skills' : isLv ? 'Vēl nav prasmju' : 'No skills yet'}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-sm text-[var(--text-muted)]">
-              {isDe ? 'Füge deinen ersten Wert hinzu.' : isLv ? 'Pievieno pirmo vērtību.' : 'Add your first value.'}
-            </p>
-          )}
-        </section>
-      )}
-
-      {activeTab === 'goals' &&
-        goalsVisionNode &&
-        (!activeCompassLevel || activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && (
-          <div className="animate-fade-in">{goalsVisionNode}</div>
-        )}
-
-      {activeTab === 'patterns' && !activeCompassLevel && (
-        <section className="rooted-card space-y-3 p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-serif font-semibold text-[var(--text-main)]">
-              {isDe ? 'Muster' : isLv ? 'Modeļi' : 'Patterns'}
-            </h2>
-            <button
-              type="button"
-              onClick={() => openCompassLevel('soil')}
-              className="rooted-btn-secondary inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm"
-            >
-              <Eye className="h-4 w-4" />
-              {isDe ? 'Beobachten' : isLv ? 'Novērot' : 'Observe'}
-            </button>
-          </div>
-          {(state.shadowPatterns || []).length > 0 ? (
-            <ul className="divide-y divide-[var(--border-subtle)]">
-              {(state.shadowPatterns || []).map((pattern) => (
-                <li key={pattern.id} className="py-2 text-sm text-[var(--text-main)]">
-                  {pattern.title}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-[var(--text-muted)]">
-              {isDe ? 'Noch keine Muster notiert.' : isLv ? 'Vēl nav pievienotu modeļu.' : 'No patterns noted yet.'}
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* ================= TAB 1: SKILL TREE ================= */}
-      {activeTab === 'tree' && !activeCompassLevel && (
-        <div className="space-y-6">
+    <div className="mx-auto max-w-4xl animate-fade-in space-y-6 pb-12">
+      <KompassTreeStage
+        language={language}
+        selectedId={highlightedArea}
+        onOpenArea={openArea}
+        focusValue={todayFocus}
+        onSaveFocus={onSaveTodayFocus}
+        tree={
           <TreeMetaphor
             activeDaysCount={activeDaysCount}
-            selectedZone="all"
-            onSelectZone={handleTreeZoneSelect}
             language={language}
+            presentation="slot"
           />
-        </div>
-      )}
+        }
+      />
 
-      {/* ================= TAB 2: IDENTITÄT & WERTE (KOMPASS) ================= */}
-      {activeTab === 'identity' && activeCompassLevel === 'roots' && (
+      {activeCompassLevel && (
+        <RootedSheet
+          ariaLabel={compassLevelTitle}
+          title={compassLevelTitle}
+          closeLabel={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
+          onClose={onCloseCompassLevel}
+        >
+          <div className="min-h-full bg-[var(--bg-app)] px-4 pb-8 sm:bg-[var(--bg-surface)] sm:px-6">
+            {activeCompassLevel === 'soil' && shadowTrackerNode}
+            {activeCompassLevel === 'fruits' && (
+              <p className="t-body text-[var(--text-muted)]">
+                {isDe
+                  ? 'Hier bekommt dein Weg Raum. Ein Verlauf folgt später.'
+                  : isLv
+                  ? 'Šeit būs vieta tavam ceļam. Pārskats sekos vēlāk.'
+                  : 'This is a quiet space for your journey. A history view can come later.'}
+              </p>
+            )}
+            {activeCompassLevel === 'trunk' && (
+              <div className="space-y-4 py-2">
+                <p className="t-body">
+                  {isDe
+                    ? 'Routinen, die dich tragen.'
+                    : isLv
+                    ? 'Rutīnas, kas tevi nes.'
+                    : 'Routines that carry you.'}
+                </p>
+                <button
+                  type="button"
+                  className="rooted-btn-primary min-h-11 px-4"
+                  onClick={onOpenRoutines}
+                >
+                  {isDe ? 'Routinen öffnen' : isLv ? 'Atvērt rutīnas' : 'Open routines'}
+                </button>
+              </div>
+            )}
+
+            {activeCompassLevel === 'roots' && (
+              <>
+                <section className="mb-6 space-y-4">
+                  <h3 className="t-title">
+                    {isDe ? 'Werte und Skills' : isLv ? 'Vērtības un prasmes' : 'Values and skills'}
+                  </h3>
+                  {profile.values.length > 0 ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {profile.values.map((value) => {
+                        const skillsForValue = getSkillsForValue(allSkills, value);
+                        return (
+                          <div
+                            key={value}
+                            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                          >
+                            <p className="t-label">{value}</p>
+                            <div className="mt-2 space-y-1">
+                              {skillsForValue.length > 0 ? (
+                                skillsForValue.map(renderValueSkill)
+                              ) : (
+                                <p className="t-meta">
+                                  {isDe ? 'Noch keine Skills' : isLv ? 'Vēl nav prasmju' : 'No skills yet'}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="t-body text-[var(--text-muted)]">
+                      {isDe ? 'Füge deinen ersten Wert hinzu.' : isLv ? 'Pievieno pirmo vērtību.' : 'Add your first value.'}
+                    </p>
+                  )}
+                </section>
         <div className="rooted-card p-6 space-y-6">
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDD6C8] pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -1479,6 +1293,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </div>
           </form>
         </div>
+              </>
+            )}
+
+            {(activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && goalsVisionNode}
+          </div>
+        </RootedSheet>
       )}
 
       {/* ================= MODAL: SKILL DETAILS & REFLEXIONS-IMPULS ================= */}
@@ -1876,7 +1696,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         </div>
         </RootedSheet>
       )}
-      </div>
     </div>
   );
 };

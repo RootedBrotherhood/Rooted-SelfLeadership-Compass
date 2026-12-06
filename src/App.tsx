@@ -107,6 +107,7 @@ import {
   getInitialNavigation,
   resolveAppTab,
 } from './utils/compassNavigation';
+import { compassGoalsSection } from './utils/compassAreas';
 import {
   mergeResetHabitsAndCommitments,
   getResetHabitsForLevel,
@@ -2240,11 +2241,22 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             activeDays={state.activeDays}
             identity={state.identity}
             language={state.language}
-            initialSubTab="tree"
             activeCompassLevel={activeCompassLevel}
             onOpenCompassLevel={openCompassLevel}
             onCloseCompassLevel={closeCompassLevel}
             onOpenRoutines={() => setActiveTab('habits')}
+            todayFocus={state.checkIns[getLocalDateString()]?.keyStep || state.todayFocusStep || ''}
+            onSaveTodayFocus={(step) => {
+              const today = getLocalDateString();
+              const existing = state.checkIns[today];
+              handleSaveCheckIn({
+                ...existing,
+                date: today,
+                presentAndNeeded: existing?.presentAndNeeded || '',
+                keyStep: step,
+                updatedAt: new Date().toISOString(),
+              });
+            }}
             goalsVisionNode={
               <GoalsVisionView
                 goals={state.goals}
@@ -2254,7 +2266,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 commitments={state.commitments}
                 identityValues={state.identity.values}
                 language={state.language}
-                section={activeCompassLevel === 'crown' ? 'vision' : 'goals'}
+                section={compassGoalsSection(activeCompassLevel)}
                 onSaveGoal={handleSaveGoal}
                 onDeleteGoal={handleDeleteGoal}
                 onCreateStepForGoal={handleCreateStepForGoal}
