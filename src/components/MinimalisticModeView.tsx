@@ -559,7 +559,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4">
       <section className="rooted-card p-4 sm:p-5 space-y-3">
         <h2 className="t-label" style={{ color: 'var(--text-main)' }}>
           {isEn ? 'Daily routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}

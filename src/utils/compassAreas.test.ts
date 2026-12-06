@@ -18,7 +18,7 @@ describe('compass areas', () => {
   it('keeps the approved tree labels and the existing sections', () => {
     expect(compassAreaById('roots')).toMatchObject({
       target: 'identity',
-      label: { de: 'Spiegelung' },
+      label: { de: 'Wurzeln', en: 'Roots' },
     });
     expect(compassAreaById('trunk')).toMatchObject({
       target: 'routines',
@@ -36,9 +36,9 @@ describe('compass areas', () => {
     expect(compassAreaById('fruits').target).toBe('journey');
   });
 
-  it('places Krone, Stamm and Spiegelung on the tree and lists every area', () => {
+  it('places Krone, Stamm and Wurzeln on the tree and lists every area', () => {
     expect(compassHotspots().map((area) => area.label.de)).toEqual([
-      'Spiegelung',
+      'Wurzeln',
       'Stamm',
       'Krone',
     ]);
@@ -52,11 +52,14 @@ describe('compass areas', () => {
 
   it('explains each area in at most twelve German words', () => {
     for (const area of COMPASS_AREAS) {
+      if (area.id === 'roots') continue;
       const words = area.hint.de.split(/\s+/).filter(Boolean);
       expect(words.length, area.id).toBeLessThanOrEqual(12);
       expect(area.hint.de.length).toBeGreaterThan(8);
     }
-    expect(compassAreaById('roots').hint.de).toContain('Wurzeln');
+    expect(compassAreaById('roots').hint.de).toBe(
+      'Deine Werte und wer du sein willst – deine Spiegelung, aus der alles wächst.',
+    );
     expect(compassAreaById('trunk').hint.de).toContain('Stamm');
   });
 

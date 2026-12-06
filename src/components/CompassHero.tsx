@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import type { CompassLevel } from '../utils/compassNavigation';
+import { wideHeroUrl } from '../assets/heroes-wide/wideHero';
 import { treeState } from '../design/treeState';
 import { useCompassStyle } from '../design/useCompassStyle';
 
@@ -92,7 +93,14 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
     return () => window.clearTimeout(timer);
   }, [rivePhase]);
 
+  const [stillReady, setStillReady] = useState(false);
+  const stillRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = stillRef.current;
+    if (img?.complete && img.naturalWidth > 0) setStillReady(true);
+  }, [art.src]);
   const label = style === 'brass-compass' ? 'Messing-Kompass' : style === 'tree-ring' ? 'Baum im Kompassring' : 'Lebensbaum';
+  const wide = style === 'living-tree' ? wideHeroUrl('kompass') : undefined;
 
   return (
     <div
@@ -105,7 +113,21 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
       data-roots={motion.rootsActive ? 'true' : 'false'}
       data-wind={motion.wind ? 'true' : 'false'}
     >
-      {style === 'living-tree' && rivePhase !== 'static' && (
+      <picture>
+        {wide ? <source media="(min-width: 1024px)" srcSet={wide} /> : null}
+        <img
+          src={art.src}
+          alt=""
+          width={art.width}
+          height={art.height}
+          ref={stillRef}
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          onLoad={() => setStillReady(true)}
+        />
+      </picture>
+      {style === 'living-tree' && stillReady && rivePhase !== 'static' && (
         <div className="compass-rive" aria-hidden="true">
           <HeroBoundary onError={fail}>
             <Suspense fallback={null}>
@@ -121,15 +143,6 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
           </HeroBoundary>
         </div>
       )}
-      <img
-        src={art.src}
-        alt=""
-        width={art.width}
-        height={art.height}
-        decoding="async"
-        srcSet={`${art.src} ${art.width}w`}
-        sizes="(min-width: 1280px) 640px, (min-width: 768px) 520px, 100vw"
-      />
     </div>
   );
 }

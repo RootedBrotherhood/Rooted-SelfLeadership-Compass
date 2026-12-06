@@ -652,9 +652,13 @@ input, textarea, select {
   box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus-ring);
 }
 
+.rc-stylepick {
+  grid-template-columns: repeat(3, minmax(72px, 1fr));
+}
 .rc-stylepick button {
   display: block;
   width: 100%;
+  min-width: 0;
   border-radius: var(--radius-lg);
   padding: var(--space-2);
   background: var(--color-surface-inset);
@@ -663,6 +667,9 @@ input, textarea, select {
   cursor: pointer;
   color: inherit;
   font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  overflow: visible;
 }
 .rc-stylepick button[data-selected="true"] {
   border: 1.5px solid var(--color-accent);
@@ -686,10 +693,12 @@ button.rc-hot {
   overflow: hidden;
   background: transparent;
 }
-.compass-tree-fill > img {
+.compass-tree-fill picture,
+.compass-tree-fill picture img {
   position: absolute;
   inset: 0;
   z-index: 1;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -697,7 +706,7 @@ button.rc-hot {
   background: transparent;
   transition: opacity var(--dur-enter) var(--ease-standard);
 }
-.compass-tree-fill.is-rive-live > img {
+.compass-tree-fill.is-rive-live picture {
   opacity: 0;
 }
 .compass-tree-fill .compass-rive {
@@ -716,7 +725,7 @@ button.rc-hot {
   background: transparent !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .compass-tree-fill > img {
+  .compass-tree-fill picture {
     transition: none;
   }
 }
@@ -797,28 +806,16 @@ button.rc-hot {
   position: relative;
   overflow: hidden;
   background: var(--color-bg);
+  width: 100%;
 }
 .page-hero--scene {
   height: 300px;
 }
-.page-hero__bleed {
-  position: absolute;
-  inset: 0;
+.page-hero picture,
+.page-hero__image {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 40%;
-  filter: blur(28px);
-  transform: scale(1.08);
-  pointer-events: none;
-}
-.page-hero__image {
-  position: relative;
-  z-index: 1;
-  display: block;
-  height: 100%;
-  width: min(100%, 1024px);
-  margin-inline: auto;
   object-fit: cover;
   object-position: center 40%;
   border: 0;
@@ -829,9 +826,6 @@ button.rc-hot {
   justify-content: center;
   height: 280px;
   background: radial-gradient(circle at 50% 46%, var(--color-bg-lift) 0, var(--color-bg) 70%);
-}
-.page-hero--medallion .page-hero__bleed {
-  display: none;
 }
 .page-hero--medallion .page-hero__image {
   width: min(260px, 70%);
@@ -870,8 +864,15 @@ button.rc-hot {
   min-width: 0;
   width: 100%;
 }
+.rc-screen.app-shell {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
 .app-column {
-  width: min(100%, 840px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 840px;
   margin-inline: auto;
   padding-inline: 16px;
 }
@@ -894,6 +895,7 @@ button.rc-hot {
   display: block;
   width: 100%;
   height: 104px;
+  min-height: 104px;
   object-fit: cover;
   object-position: center 32%;
   border-radius: var(--radius-md);
@@ -903,8 +905,10 @@ button.rc-hot {
   display: block;
   width: 168px;
   height: 168px;
-  object-fit: contain;
-  object-position: center;
+  min-width: 168px;
+  min-height: 168px;
+  object-fit: cover;
+  object-position: center 28%;
   border-radius: 50%;
   background: var(--color-surface);
 }
@@ -926,6 +930,33 @@ button.rc-hot {
     overflow-y: auto;
     border-right: 1px solid var(--color-border);
     background: var(--color-bg);
+  }
+}
+@media (min-width: 1024px) {
+  .app-column {
+    width: 840px;
+    max-width: calc(100% - 32px);
+  }
+  .kompass-tree-frame,
+  .kompass-tree-frame[data-compass-style='living-tree'] {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 16 / 9;
+  }
+  .compass-tree-fill picture,
+  .compass-tree-fill picture img {
+    object-fit: cover;
+    object-position: center 35%;
+  }
+  .kompass-tree-frame[data-compass-style='brass-compass'],
+  .kompass-tree-frame[data-compass-style='tree-ring'] {
+    width: min(100%, 560px);
+    aspect-ratio: 1 / 1;
+  }
+  .kompass-tree-frame[data-compass-style='brass-compass'] picture img,
+  .kompass-tree-frame[data-compass-style='tree-ring'] picture img {
+    object-fit: contain;
+    object-position: center;
   }
 }
 @media (min-width: 1240px) {

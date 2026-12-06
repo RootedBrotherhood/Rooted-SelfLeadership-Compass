@@ -1,26 +1,32 @@
 import React from 'react';
+import { wideHeroUrl, type WideHeroName } from '../assets/heroes-wide/wideHero';
 import { anchorSrc, useCompassStyle, type AnchorPage } from '../design/useCompassStyle';
 
-const NATIVE = 1024;
+const WIDE_NAME: Partial<Record<AnchorPage, WideHeroName>> = {
+  today: 'heute',
+  routines: 'routinen',
+  learn: 'lernwelt',
+};
 
-/** One hero per page. The sharp image never scales past its native width. */
+/** One hero per page. Wide files are optional; without them the current image covers the band. */
 export const PageAnchor: React.FC<{ page: AnchorPage }> = ({ page }) => {
   const [style] = useCompassStyle();
   const src = anchorSrc(page, style);
-  const scene = style === 'living-tree';
+  const wideName = WIDE_NAME[page];
+  const wide = style === 'living-tree' && wideName ? wideHeroUrl(wideName) : undefined;
 
-  if (!scene) {
+  if (style !== 'living-tree') {
     return (
       <div className="page-hero page-hero--medallion" aria-hidden="true">
         <img
           className="page-hero__image"
           src={src}
           alt=""
-          width={NATIVE}
-          height={NATIVE}
+          width={1024}
+          height={1024}
+          loading="eager"
           decoding="async"
-          srcSet={`${src} ${NATIVE}w`}
-          sizes="280px"
+          fetchPriority="high"
         />
       </div>
     );
@@ -28,24 +34,19 @@ export const PageAnchor: React.FC<{ page: AnchorPage }> = ({ page }) => {
 
   return (
     <div className="page-hero page-hero--scene" aria-hidden="true">
-      <img
-        className="page-hero__bleed"
-        src={src}
-        alt=""
-        width={NATIVE}
-        height={NATIVE}
-        decoding="async"
-      />
-      <img
-        className="page-hero__image"
-        src={src}
-        alt=""
-        width={NATIVE}
-        height={NATIVE}
-        decoding="async"
-        srcSet={`${src} ${NATIVE}w`}
-        sizes="(min-width: 1280px) 1024px, 100vw"
-      />
+      <picture>
+        {wide ? <source media="(min-width: 1024px)" srcSet={wide} /> : null}
+        <img
+          className="page-hero__image"
+          src={src}
+          alt=""
+          width={1024}
+          height={1024}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+      </picture>
     </div>
   );
 };

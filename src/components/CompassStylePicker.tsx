@@ -18,7 +18,7 @@ export const CompassStylePreview: React.FC = () => {
   const src = compassPreviewSrc(style);
   return (
     <div className="rc-stylepreview" aria-hidden="true">
-      <img src={src} alt="" width={768} height={768} decoding="async" />
+      <img src={src} alt="" width={168} height={168} loading="eager" decoding="sync" fetchPriority="high" />
     </div>
   );
 };
@@ -50,9 +50,11 @@ export const CompassStylePicker: React.FC<{ language: Language; label: string }>
                 className="thumb"
                 src={compassPreviewSrc(option)}
                 alt=""
-                width={256}
-                height={256}
-                decoding="async"
+                width={160}
+                height={104}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
               />
               <span className="name">{styleName(option, language)}</span>
             </button>
