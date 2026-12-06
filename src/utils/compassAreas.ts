@@ -29,6 +29,8 @@ export interface CompassArea {
   /** Position on the tree frame. Absent areas are list-only. */
   hotspot: CompassHotspot | null;
   label: Record<Language, string>;
+  /** One short line: what the area holds, and where it sits in the tree. */
+  hint: Record<Language, string>;
 }
 
 export const COMPASS_AREAS: readonly CompassArea[] = [
@@ -37,36 +39,66 @@ export const COMPASS_AREAS: readonly CompassArea[] = [
     target: 'identity',
     hotspot: { top: '74%', left: '38%' },
     label: { de: 'Spiegelung', en: 'Reflection', lv: 'Atspulgs' },
+    hint: {
+      de: 'Deine Werte und wer du sein willst – die Wurzeln.',
+      en: 'Your values and who you are becoming — the roots.',
+      lv: 'Tavas vērtības un tas, kas tu esi — saknes.',
+    },
   },
   {
     id: 'trunk',
     target: 'routines',
     hotspot: { top: '48%', left: '56%' },
     label: { de: 'Stamm', en: 'Trunk', lv: 'Stumbrs' },
+    hint: {
+      de: 'Deine Routinen – der Stamm, der dich trägt.',
+      en: 'Your routines — the trunk that carries you.',
+      lv: 'Tavas rutīnas — stumbrs, kas tevi nes.',
+    },
   },
   {
     id: 'branches',
     target: 'life-areas',
     hotspot: null,
     label: { de: 'Äste', en: 'Branches', lv: 'Zari' },
+    hint: {
+      de: 'Deine Lebensbereiche – wohin deine Energie wächst.',
+      en: 'Your life areas — where your energy grows.',
+      lv: 'Tavas dzīves jomas — kur aug tava enerģija.',
+    },
   },
   {
     id: 'crown',
     target: 'goals-and-vision',
     hotspot: { top: '28%', left: '62%' },
     label: { de: 'Krone', en: 'Crown', lv: 'Vainags' },
+    hint: {
+      de: 'Ziele und Vision – wohin du dich ausrichtest.',
+      en: 'Goals and vision — where you are heading.',
+      lv: 'Mērķi un vīzija — uz kurieni tu vēršies.',
+    },
   },
   {
     id: 'soil',
     target: 'patterns',
     hotspot: null,
     label: { de: 'Muster', en: 'Patterns', lv: 'Modeļi' },
+    hint: {
+      de: 'Was dich bremst – erkennen statt kämpfen.',
+      en: 'What slows you — seen, rather than fought.',
+      lv: 'Kas tevi bremzē — ievērot, nevis cīnīties.',
+    },
   },
   {
     id: 'fruits',
     target: 'journey',
     hotspot: null,
     label: { de: 'Früchte', en: 'Fruits', lv: 'Augļi' },
+    hint: {
+      de: 'Was du schon geerntet hast.',
+      en: 'What you have already gathered.',
+      lv: 'Ko tu jau esi novācis.',
+    },
   },
 ];
 

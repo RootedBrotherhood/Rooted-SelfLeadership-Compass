@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { RuntimeLoader } from '@rive-app/canvas';
+import {
+  Alignment,
+  EventType,
+  Fit,
+  Layout,
+  RuntimeLoader,
+} from '@rive-app/canvas';
 import riveWasmUrl from '@rive-app/canvas/rive.wasm?url';
 import {
   useRive,
   useViewModelInstanceBoolean,
   useViewModelInstanceNumber,
 } from '@rive-app/react-canvas';
+
+const treeLayout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
 
 let wasmConfigured = false;
 function ensureWasm() {
@@ -23,25 +31,42 @@ type Props = {
   onFail: () => void;
 };
 
-/** Lazy-loaded. The painting stays visible if this never becomes ready. */
+/**
+ * The canvas stays under the static painting until the runtime has drawn
+ * a frame. A black loading surface or a "RIVE" label is never added here.
+ * A watermark drawn by the runtime itself can remain.
+ */
 export default function RiveTree({ growth, wind, rootsActive, crownActive, onReady, onFail }: Props) {
   ensureWasm();
   const readyRef = useRef(onReady);
   const failRef = useRef(onFail);
   readyRef.current = onReady;
   failRef.current = onFail;
-  const handleLoad = useCallback(() => readyRef.current(), []);
+  const revealed = useRef(false);
   const handleFail = useCallback(() => failRef.current(), []);
 
-  const { rive, RiveComponent } = useRive({
-    src: '/assets/lebensbaum-waldgruen.riv',
-    artboard: 'Lebensbaum',
-    stateMachines: 'Tree',
-    autoplay: true,
-    autoBind: true,
-    onLoad: handleLoad,
-    onLoadError: handleFail,
-  });
+  const { rive, RiveComponent } = useRive(
+    {
+      src: '/assets/lebensbaum-waldgruen.riv',
+      artboard: 'Lebensbaum',
+      stateMachines: 'Tree',
+      autoplay: true,
+      autoBind: true,
+      layout: treeLayout,
+      onLoadError: handleFail,
+      onRiveReady: (instance) => {
+        instance.resizeDrawingSurfaceToCanvas();
+        const reveal = () => {
+          if (revealed.current) return;
+          revealed.current = true;
+          instance.off(EventType.Draw, reveal);
+          readyRef.current();
+        };
+        instance.on(EventType.Draw, reveal);
+      },
+    },
+    { shouldResizeCanvasToContainer: true },
+  );
 
   const viewModel = rive?.viewModelInstance ?? null;
   const growthInput = useViewModelInstanceNumber('growth', viewModel);
@@ -62,5 +87,16 @@ export default function RiveTree({ growth, wind, rootsActive, crownActive, onRea
     crownInput.setValue(crownActive);
   }, [crownActive, crownInput]);
 
-  return <RiveComponent />;
+  useEffect(() => {
+    if (!rive) return;
+    const resize = () => rive.resizeDrawingSurfaceToCanvas();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [rive]);
+
+  return (
+    <RiveComponent
+      style={{ width: '100%', height: '100%', background: 'transparent', display: 'block' }}
+    />
+  );
 }

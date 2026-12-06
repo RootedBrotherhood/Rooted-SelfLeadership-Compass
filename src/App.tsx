@@ -2046,9 +2046,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   }
 
   return (
-    <div className="rc-screen pb-24 min-[600px]:pb-6">
+    <div className={`rc-screen app-shell pb-24 min-[600px]:pb-6${isSidebarCollapsed ? ' is-nav-collapsed' : ''}`}>
       {storageWarning}
-      <header className="rc-header">
+      <header className="rc-header app-column">
         <div>
           <div className="rc-header__brand">
             <img className="rc-header__logo" src="/assets/logo-lebensbaum.svg" alt="Rooted" width={32} height={32} />
@@ -2077,13 +2077,12 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       {activeTab === 'settings' && <CompassStylePreview />}
 
       {/* Tablet Navigation Rail (600px–1239px) + Desktop Collapsible Sidebar (>=1240px) + Main */}
-      <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
-        {/* Tablet Rail (600px - 1239px) */}
+      <div className="w-full py-5">
         <aside
           aria-label={isEn ? 'Navigation Rail' : 'Navigationsleiste'}
-          className="hidden min-[600px]:flex min-[1240px]:hidden flex-col shrink-0 w-20"
+          className="app-rail"
         >
-          <div className="sticky top-20 rooted-card p-2 space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             {primaryNavItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -2110,11 +2109,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         {/* Desktop Collapsible Sidebar (>=1240px) */}
         <aside
           aria-label={isEn ? 'Sidebar Navigation' : 'Seitenleiste'}
-          className={`hidden min-[1240px]:flex flex-col shrink-0 transition-all duration-200 ${
-            isSidebarCollapsed ? 'w-16' : 'w-52'
-          }`}
+          className="app-sidebar"
         >
-          <div className="sticky top-20 rooted-card p-2 space-y-1">
+          <div className="flex flex-col gap-1">
             <div className="flex items-center justify-end pb-1 mb-1 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
               <button
                 type="button"
@@ -2158,7 +2155,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1">
+        <main className="app-column min-w-0">
         {/* Tab 1: Heute (Ruhige Tagesansicht) */}
         {activeTab === 'today' && (
           <MinimalisticModeView
@@ -2197,7 +2194,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         )}
 
         {activeTab === 'habits' && (
-          <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
+          <div className="w-full space-y-6 animate-fade-in pb-12">
             <HabitsView
               habits={state.habits}
               goals={state.goals}
@@ -2210,6 +2207,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onToggleHabitDate={handleToggleHabitForDate}
               onToggleHabitStep={handleToggleHabitStep}
               onImportResetRoutines={handleImportResetRoutines}
+              onOpenToday={() => setActiveTab('today')}
             />
           </div>
         )}

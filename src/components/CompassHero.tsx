@@ -46,58 +46,90 @@ class HeroBoundary extends React.Component<
   }
 }
 
-function RiveOverlay({
-  motion,
-}: {
-  motion: ReturnType<typeof treeState>;
-}) {
-  const [phase, setPhase] = useState<'pending' | 'live' | 'static'>('pending');
-  const fail = useCallback(() => setPhase((current) => (current === 'live' ? current : 'static')), []);
-  const ready = useCallback(() => setPhase('live'), []);
+const TREE_ART = {
+  src: '/assets/tree/tree-a-lake.webp',
+  width: 768,
+  height: 1376,
+} as const;
 
-  useEffect(() => {
-    if (phase !== 'pending') return;
-    const timer = window.setTimeout(() => setPhase((current) => (current === 'pending' ? 'static' : current)), 4000);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
+const STYLE_ART = {
+  'living-tree': TREE_ART,
+  'brass-compass': {
+    src: '/assets/compass/compass-style-brass-compass.webp',
+    width: 1024,
+    height: 1024,
+  },
+  'tree-ring': {
+    src: '/assets/compass/compass-style-tree-ring.webp',
+    width: 1024,
+    height: 1024,
+  },
+} as const;
 
-  if (phase === 'static') return null;
-
-  return (
-    <div className={phase === 'live' ? 'compass-rive is-live' : 'compass-rive'} aria-hidden="true">
-      <HeroBoundary onError={fail}>
-        <Suspense fallback={null}>
-          <RiveTree
-            growth={motion.growth}
-            wind={motion.wind}
-            rootsActive={motion.rootsActive}
-            crownActive={motion.crownActive}
-            onReady={ready}
-            onFail={fail}
-          />
-        </Suspense>
-      </HeroBoundary>
-    </div>
-  );
-}
-
-/** Fills #136's tree slot. Hotspots stay on the frame around this graphic. */
+/** Fills the tree slot. Hotspots stay on the frame around this graphic. */
 export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; routineShare: number }) {
+  const [style] = useCompassStyle();
   const reduced = usePrefersReducedMotion();
   const motion = treeState({ resetDay, routineShare, prefersReducedMotion: reduced });
+  const art = STYLE_ART[style];
+  const [rivePhase, setRivePhase] = useState<'pending' | 'live' | 'static'>(
+    style === 'living-tree' ? 'pending' : 'static',
+  );
+  const fail = useCallback(() => setRivePhase((phase) => (phase === 'live' ? phase : 'static')), []);
+  const ready = useCallback(() => setRivePhase('live'), []);
+
+  useEffect(() => {
+    if (style !== 'living-tree') {
+      setRivePhase('static');
+      return;
+    }
+    setRivePhase('pending');
+  }, [style]);
+
+  useEffect(() => {
+    if (rivePhase !== 'pending') return;
+    const timer = window.setTimeout(() => setRivePhase((phase) => (phase === 'pending' ? 'static' : phase)), 12000);
+    return () => window.clearTimeout(timer);
+  }, [rivePhase]);
+
+  const label = style === 'brass-compass' ? 'Messing-Kompass' : style === 'tree-ring' ? 'Baum im Kompassring' : 'Lebensbaum';
 
   return (
     <div
-      className="compass-tree-fill"
+      className={rivePhase === 'live' ? 'compass-tree-fill is-rive-live' : 'compass-tree-fill'}
       role="img"
-      aria-label="Lebensbaum"
+      aria-label={label}
+      data-compass-style={style}
       data-growth={motion.growth}
       data-crown={motion.crownActive ? 'true' : 'false'}
       data-roots={motion.rootsActive ? 'true' : 'false'}
       data-wind={motion.wind ? 'true' : 'false'}
     >
-      <img src="/assets/tree/tree-a-lake.webp" alt="" width={768} height={1376} />
-      <RiveOverlay motion={motion} />
+      {style === 'living-tree' && rivePhase !== 'static' && (
+        <div className="compass-rive" aria-hidden="true">
+          <HeroBoundary onError={fail}>
+            <Suspense fallback={null}>
+              <RiveTree
+                growth={motion.growth}
+                wind={motion.wind}
+                rootsActive={motion.rootsActive}
+                crownActive={motion.crownActive}
+                onReady={ready}
+                onFail={fail}
+              />
+            </Suspense>
+          </HeroBoundary>
+        </div>
+      )}
+      <img
+        src={art.src}
+        alt=""
+        width={art.width}
+        height={art.height}
+        decoding="async"
+        srcSet={`${art.src} ${art.width}w`}
+        sizes="(min-width: 1280px) 640px, (min-width: 768px) 520px, 100vw"
+      />
     </div>
   );
 }

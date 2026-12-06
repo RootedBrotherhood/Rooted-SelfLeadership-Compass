@@ -267,7 +267,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span
-                  className={`text-xs sm:text-sm font-medium truncate ${
+                  className={`min-w-0 whitespace-normal break-words text-xs sm:text-sm font-medium ${
                     done ? 'line-through text-[#7C8B80]' : 'text-[#1C261F]'
                   }`}
                 >
@@ -410,7 +410,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   );
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-4 sm:py-8 space-y-5 animate-fade-in text-[var(--text-main)]">
+    <div className="w-full space-y-5 py-4 animate-fade-in text-[var(--text-main)]">
       {/* 1. Kompakter Header: Datum & optionaler 10-Tage-Reset */}
       <div className="flex items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-1.5 min-w-0">

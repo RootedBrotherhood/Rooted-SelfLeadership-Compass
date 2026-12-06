@@ -50,6 +50,16 @@ describe('compass areas', () => {
     ]);
   });
 
+  it('explains each area in at most twelve German words', () => {
+    for (const area of COMPASS_AREAS) {
+      const words = area.hint.de.split(/\s+/).filter(Boolean);
+      expect(words.length, area.id).toBeLessThanOrEqual(12);
+      expect(area.hint.de.length).toBeGreaterThan(8);
+    }
+    expect(compassAreaById('roots').hint.de).toContain('Wurzeln');
+    expect(compassAreaById('trunk').hint.de).toContain('Stamm');
+  });
+
   it('opens goals with vision only from the crown', () => {
     expect(compassGoalsSection('crown')).toBe('all');
     expect(compassGoalsSection('branches')).toBe('goals');

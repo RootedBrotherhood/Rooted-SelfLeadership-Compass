@@ -96,7 +96,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onRestoreState,
   onSync,
   onUpdateLanguage,
-  onUpdateTheme,
   onUpdateAiSettings,
   onRevokeAiConsent,
   onUpdateGoogleCalendar,
@@ -112,14 +111,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   const t = getT(state.language);
   const isEn = state.language === 'en';
   const isLv = state.language === 'lv';
-  const themeOptions: { id: AppTheme; label: string }[] = [
-    { id: 'natural', label: isEn ? 'Light' : isLv ? 'Gaišs' : 'Hell' },
-    { id: 'dark', label: isEn ? 'Dark' : isLv ? 'Tumšs' : 'Dunkel' },
-    {
-      id: 'high-contrast',
-      label: isEn ? 'High contrast' : isLv ? 'Augsts kontrasts' : 'Hoher Kontrast',
-    },
-  ];
   const resetCurriculum = getResetCurriculum(state.language);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const icsFileInputRef = useRef<HTMLInputElement>(null);
@@ -559,10 +550,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto animate-fade-in">
+    <div className="w-full space-y-6 animate-fade-in">
       <CompassStylePicker
         language={state.language}
-        label={isEn ? 'Appearance' : isLv ? 'Izskats' : 'Darstellung'}
+        label={isEn ? 'Compass style' : isLv ? 'Kompasa stils' : 'Kompass-Stil'}
       />
       {/* Header */}
       <div className="border-b border-[#DDD6C8] pb-4">
@@ -658,31 +649,6 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
               </span>
             </button>
           )}
-        </div>
-        <div className="flex items-center justify-between gap-4 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
-          <label htmlFor="rooted-theme" className="text-sm font-semibold" style={{ color: 'var(--text-main)' }}>
-            {isEn ? 'Appearance' : isLv ? 'Izskats' : 'Darstellung'}
-          </label>
-          <select
-            id="rooted-theme"
-            value={state.theme}
-            onChange={(event) => {
-              const selectedTheme = themeOptions.find((option) => option.id === event.target.value);
-              if (selectedTheme) onUpdateTheme(selectedTheme.id);
-            }}
-            className="min-h-11 rounded-xl border px-3 text-sm"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-main)',
-            }}
-          >
-            {themeOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
