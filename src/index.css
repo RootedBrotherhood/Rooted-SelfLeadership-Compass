@@ -42,7 +42,7 @@ h1, .t-title-xl, .t-title {
   letter-spacing: -0.015em;
 }
 
-h2, h3 {
+h2, h3, b, strong {
   font-weight: 500;
 }
 
