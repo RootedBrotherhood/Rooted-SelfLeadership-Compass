@@ -203,7 +203,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
     },
   },
   en: {
-    metaTitle: 'Rooted — Your personal space for clarity and direction',
+    metaTitle: 'Rooted — Your personal space for clarity and alignment',
     metaDescription:
       'A compass for clarity and direction. Notice what is present, choose a path, take a workable step. No pressure, no streaks.',
     eyebrow: 'Rooted',
