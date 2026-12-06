@@ -779,7 +779,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-bold uppercase tracking-wider text-[#1C261F] block">
-                        {isDe ? 'Was darf einfacher werden? (Die 2-Minuten-Version)' : 'What could be simplified? (The 2-minute version)'}
+                        {isDe ? 'Was darf einfacher werden?' : 'What could be simpler?'}
                       </label>
                       <textarea
                         rows={2}

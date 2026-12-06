@@ -93,7 +93,6 @@ Zur Vermeidung von Überlastung und Vermischung gilt eine klare Trennung zweier 
 ### A. YouTube: Aufnahme vs. Veröffentlichung strikt trennen
 - **Aufnahme (`recorded`):** Das tägliche Commitment besteht im **Aufnehmen** (Kamera an, 5–10 Minuten frei sprechen, Präsenz üben).
 - **Veröffentlichung (`published`):** Das Hochladen, Schneiden und Veröffentlichen ist eine **separate, optionale Handlung**. Es gibt keinen Zwang zum täglichen Veröffentlichen.
-- **Mini-Version für schwierige Tage:** Wenn Energie oder Zeit knapp sind, reicht eine 1-minütige Sprachnotiz oder ein einzelner Gedanke.
 
 ### B. Begleiter & Nicht-Bewertung
 - Keine Urteile, keine Strafpunkte, keine „Streaks“, die bei Unterbrechung auf Null fallen und Scham erzeugen.

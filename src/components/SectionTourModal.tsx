@@ -473,12 +473,12 @@ export const SectionTourModal: React.FC<SectionTourModalProps> = ({
             : isLv
             ? 'Ne pašoptimizācijai, bet lai sajustu savu patieso spēku.'
             : 'Not for rigid KPI tracking, but to step into your grounded strength.',
-          philosophyTitle: isDe ? 'Die 2-Minuten-Regel & Schamfreier Wiedereinstieg' : isLv ? '2 minūšu likums' : 'The 2-Minute Rule & Shame-Free Return',
+          philosophyTitle: isDe ? 'Schamfreier Wiedereinstieg' : isLv ? 'Atgriešanās bez kauna' : 'A return without blame',
           philosophyText: isDe
-            ? 'Jede Routine besitzt eine Mini-Version für schwierige Tage (z. B. 2 Minuten ruhige Präsenz statt 30 Minuten Workout). Wenn du einen Tag verpasst, bricht kein Zähler zusammen: Du kehrst einfach am nächsten Tag freundlich zurück.'
+            ? 'Eine Routine wird gemacht oder nicht gemacht. Wenn du einen Tag verpasst, bricht kein Zähler zusammen: Du kehrst am nächsten Tag freundlich zur Routine selbst zurück.'
             : isLv
-            ? 'Katram ieradumam ir 2 minūšu mini-versija grūtām dienām. Ja izlaid dienu, nekas nesabrūk — tu vienkārši mierīgi atgriezies nākamajā dienā.'
-            : 'Every routine has a 2-minute micro-version for hard days. If you miss a day, nothing breaks: you simply return with self-compassion the next day.',
+            ? 'Rutīna ir izdarīta vai nav. Ja izlaid dienu, nekas nesabrūk — nākamajā dienā tu mierīgi atgriezies pie pašas rutīnas.'
+            : 'A routine is done or not done. If you miss a day, nothing breaks: the next day you return to the routine itself.',
           workflowTitle: isDe ? 'Wie du Routinen im Alltag lebst' : isLv ? 'Kā praktizēt ikdienā' : 'How to Live Routines Daily',
           workflowPoints: isDe
             ? [

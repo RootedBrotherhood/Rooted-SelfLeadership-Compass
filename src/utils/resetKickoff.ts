@@ -9,7 +9,6 @@ export interface ResetRoutineTemplate {
   routineType: Habit['routineType'];
   category: Habit['category'];
   frequency: Habit['frequency'];
-  smallVersion: string;
   returnPlan: string;
   isAbstinenceTracker?: boolean;
   minLevel: 1 | 2;
@@ -35,7 +34,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       routineType: 'grounding',
       category: 'grounding',
       frequency: 'daily',
-      smallVersion: isDe ? '2 Minuten ruhiges, tiefes Atmen in sanfter Form' : isLv ? '2 minūtes apzinātas elpošanas saudzīgā formā' : '2 minutes of conscious, gentle breathing',
       returnPlan: isDe ? 'Morgen früh sanft für 5 Minuten hinsetzen ohne Bewertung' : isLv ? 'Rīt no rīta apsēsties uz 5 minūtēm bez vērtējuma' : 'Sit tomorrow morning for 5 minutes without self-judgment',
       minLevel: 1,
     },
@@ -54,7 +52,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
-      smallVersion: isDe ? '2 Minuten ruhiges Ausatmen, 3 Abendfragen kurz beantworten & Lebenszeichen in WhatsApp' : isLv ? '2 minūtes mierīgas elpas, 3 vakara jautājumi & īsa ziņa WhatsApp' : '2 minutes of calm breathing, brief 3 evening questions & quick WhatsApp check-in',
       returnPlan: isDe ? 'Einfach heute Abend vor dem Schlafen kurz innehalten und die 3 Fragen beantworten' : isLv ? 'Vienkārši šovakar pirms miega īsi apstāties un atbildēt uz 3 jautājumiem' : 'Simply pause tonight before sleep for a brief breath and the 3 evening questions',
       minLevel: 1,
     },
@@ -74,7 +71,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       category: 'focus',
       frequency: 'daily',
       isAbstinenceTracker: true,
-      smallVersion: isDe ? 'Bei Reiz 3 tiefe Atemzüge nehmen und kurz innehalten' : isLv ? 'Pie impulsa 3 dziļas elpas un apstāšanās' : 'Take 3 deep breaths and pause when an urge arises',
       returnPlan: isDe ? 'Sofort wieder in den geschützten Rahmen zurückkehren, kein Schamgefühl' : isLv ? 'Nekavējoties atgriezies savā ritmā bez vainas sajūtas' : 'Return immediately to your center, zero shame',
       minLevel: 1,
     },
@@ -93,7 +89,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
-      smallVersion: isDe ? '1 kurze Seite oder 3 Minuten freies Schreiben ohne Schönheitsdruck' : isLv ? '1 īsa lappuse vai 3 minūtes brīvas rakstīšanas' : '1 short page or 3 minutes of free writing without pressure',
       returnPlan: isDe ? 'Notizheft oder Schreibfeld für morgen früh bereitlegen' : isLv ? 'Šovakar sagatavot piezīmju bloku rītdienai' : 'Prepare your journal or writing space for tomorrow morning',
       minLevel: 1,
     },
@@ -112,7 +107,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       routineType: 'grounding',
       category: 'body',
       frequency: 'daily',
-      smallVersion: isDe ? 'Kaltes Wasser über Handgelenke und Gesicht oder 5 Min Bewegung' : isLv ? 'Auksts ūdens uz plaukstu locītavām un sejas vai 5 min kustība' : 'Cold water splash on face and wrists or 5 min gentle movement',
       returnPlan: isDe ? 'Morgen früh sanft starten oder Baustein ohne Druck pausieren' : isLv ? 'Rīt no rīta sākt saudzīgi vai bez spiediena iepauzēt' : 'Start gently tomorrow morning or pause this optional module without pressure',
       minLevel: 2,
     },
@@ -131,7 +125,6 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
       routineType: 'wellbeing',
       category: 'focus',
       frequency: 'daily',
-      smallVersion: isDe ? '15 Minuten vor dem Schlafen Smartphone weglegen' : isLv ? '15 minūtes pirms miega nolikt telefonu' : 'Put phone away 15 minutes before sleep',
       returnPlan: isDe ? 'Persönlichen Plan entspannt anpassen, sodass er im Alltag trägt' : isLv ? 'Mierīgi pielāgot personīgo plānu savai ikdienai' : 'Calmly adapt your personal plan so it genuinely supports your daily life',
       minLevel: 2,
     },
@@ -178,7 +171,6 @@ export const getResetHabitsForLevel = (level: 1 | 2, language: Language): Habit[
       abstinenceStartDate: t.isAbstinenceTracker ? todayStr : undefined,
       cleanDaysTarget: t.isAbstinenceTracker ? 10 : undefined,
       reasonWhy: t.description,
-      smallVersion: t.smallVersion,
       returnPlan: t.returnPlan,
       createdAt: createdDate,
     }));
@@ -210,7 +202,6 @@ export const getResetChallengeHabits = (
         abstinenceStartDate: challenge.id === 'clean-shield' ? todayStr : undefined,
         cleanDaysTarget: challenge.id === 'clean-shield' ? 10 : undefined,
         reasonWhy: base?.description || challenge.title[language],
-        smallVersion: base?.smallVersion || challenge.title[language],
         returnPlan: base?.returnPlan || challenge.title[language],
         createdAt: createdDate,
       };
@@ -226,7 +217,6 @@ export const getResetChallengeHabits = (
       linkedSkillId: 'skill-grounding',
       completedDates: [],
       reasonWhy: challenge.title,
-      smallVersion: challenge.title,
       returnPlan: challenge.title,
       createdAt: createdDate,
     })),
@@ -316,11 +306,6 @@ export const getResetCommitments = (language: Language): Commitment[] => {
       frequency: 'daily',
       status: 'active',
       category: 'wellbeing',
-      smallVersion: isDe
-        ? 'Sanfte Form der Stille, 1 kurze Seite schreiben, die 3 Abendfragen und ein kurzes Lebenszeichen in der WhatsApp-Gruppe'
-        : isLv
-        ? 'Saudzīgs klusums, 1 īsa lappuse, 3 vakara jautājumi un īsa ziņa WhatsApp grupā'
-        : 'Gentle stillness, 1 short page of writing, the 3 evening questions, and a brief check-in in the WhatsApp group',
       returnPlan: isDe
         ? 'Ohne Schuldgefühle sofort beim nächsten Tagesimpuls wieder anknüpfen'
         : isLv

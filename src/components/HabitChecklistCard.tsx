@@ -22,10 +22,10 @@ import {
 } from '../utils/haptics';
 import {
   isHabitDoneOnDate,
-  isHabitMiniDoneOnDate,
   getCompletedStepsOnDate,
-  orderHabitsByStack,
 } from '../utils/habitSteps';
+import { isHabitDueOnDate } from '../utils/habitConsistency';
+import { sortHabitsByTime } from '../utils/habitSchedule';
 import { SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { getHabitConsistency } from '../utils/habitConsistency';
 
@@ -38,7 +38,6 @@ interface HabitChecklistCardProps {
   language?: Language;
   onToggleHabit: (habitId: string, date: string) => void;
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
-  onToggleHabitMini?: (habitId: string, date: string) => void;
   onOpenHabitsTab: () => void;
 }
 
@@ -51,7 +50,6 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   language = 'en',
   onToggleHabit,
   onToggleHabitStep,
-  onToggleHabitMini,
   onOpenHabitsTab,
 }) => {
   const isEn = language === 'en';
@@ -60,12 +58,8 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
   const [recentReward, setRecentReward] = useState<{ habitId: string; text: string } | null>(null);
   const [expandedStepsByHabit, setExpandedStepsByHabit] = useState<Record<string, boolean>>({});
 
-  const dayOfWeek = new Date(date).getDay(); // 0 = So, 6 = Sa
-  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-
   const filteredRelevantHabits = habits.filter((h) => {
-    if (h.frequency === 'weekdays' && isWeekend) return false;
-    if (h.frequency === 'weekends' && !isWeekend) return false;
+    if (!isHabitDueOnDate(h, date)) return false;
     if (filterType !== 'all') {
       const type = h.routineType || 'personal';
       if (type !== filterType) return false;
@@ -73,14 +67,10 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
     return true;
   });
 
-  const relevantHabits = orderHabitsByStack(filteredRelevantHabits);
+  const relevantHabits = sortHabitsByTime(filteredRelevantHabits);
   const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
 
-  const allRelevantForDate = habits.filter((h) => {
-    if (h.frequency === 'weekdays' && isWeekend) return false;
-    if (h.frequency === 'weekends' && !isWeekend) return false;
-    return true;
-  });
+  const allRelevantForDate = habits.filter((h) => isHabitDueOnDate(h, date));
 
   const completedCount = allRelevantForDate.filter((h) => isHabitDoneOnDate(h, date)).length;
   const totalCount = allRelevantForDate.length;
@@ -156,7 +146,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         )}
       </div>
 
-      {/* Mini-Filter */}
+      {/* Filter */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
         <button
           type="button"
@@ -223,7 +213,6 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
         <div className="space-y-2">
           {relevantHabits.map((habit) => {
             const isCompleted = isHabitDoneOnDate(habit, date);
-            const isMiniDone = isHabitMiniDoneOnDate(habit, date);
             const linkedGoal = goals.find((g) => g.id === habit.goalId);
             const isAbstinence = habit.routineType === 'abstinence';
             const isBusiness = habit.routineType === 'business';
@@ -307,11 +296,6 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                         >
                           {habit.title}
                         </span>
-                        {isMiniDone && (
-                          <span className="text-[10px] font-semibold text-[#8E644D] bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200/80">
-                            Mini
-                          </span>
-                        )}
                         {isAbstinence && (
                           <span className="text-[10px] font-semibold text-[#2E4736] bg-[#EDE8DE] px-1.5 py-0.2 rounded border border-[#DDD6C8]/40">
                             {isEn ? 'Clarity' : isLv ? 'Skaidrība' : 'Klarheit'}
@@ -393,9 +377,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                       >
                         <ListChecks className="w-3 h-3" />
                         <span>
-                          {isMiniDone && completedStepIds.length < sortedSteps.length
-                            ? 'Mini'
-                            : `${completedStepIds.length}/${sortedSteps.length}`}
+                          {`${completedStepIds.length}/${sortedSteps.length}`}
                         </span>
                         {isStepsExpanded ? (
                           <ChevronUp className="w-3 h-3" />
@@ -466,34 +448,6 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
                   </div>
                 )}
 
-                {/* #12 2-Minute Mini-Version Button */}
-                {!isAbstinence && habit.smallVersion && onToggleHabitMini && (
-                  <div className="pt-1.5 border-t border-[#DDD6C8]/40 flex items-center justify-between text-[11px] pl-8">
-                    <span className="text-[#556358]">
-                      {isEn ? '2-min mini:' : isLv ? '2 min mini:' : '2-Min-Mini:'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!isMiniDone && !isCompleted) {
-                          triggerRewardFeedback(habit);
-                        } else {
-                          hapticTap();
-                        }
-                        onToggleHabitMini(habit.id, date);
-                      }}
-                      className={`px-2 py-0.5 rounded-lg font-medium transition-colors cursor-pointer inline-flex items-center gap-1 ${
-                        isMiniDone
-                          ? 'bg-amber-50 text-[#8E644D] border border-amber-200 font-semibold'
-                          : 'bg-[#FAF7F2] text-[#556358] border border-[#DDD6C8] hover:bg-[#EDE8DE]'
-                      }`}
-                    >
-                      {isMiniDone && <Check className="w-3 h-3 text-[#8E644D]" />}
-                      <span>{habit.smallVersion}</span>
-                    </button>
-                  </div>
-                )}
               </div>
             );
           })}

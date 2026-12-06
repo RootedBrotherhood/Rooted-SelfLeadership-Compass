@@ -77,7 +77,7 @@ export function getHabitCalendarDays(
       status = 'completed';
     } else if (protectedDates.has(date)) {
       status = 'protected';
-    } else if (isWeekend) {
+    } else if (isWeekend && habit.frequency !== 'custom') {
       status = 'weekend';
     } else if (isHabitDueOnDate(habit, date)) {
       status = 'missed';

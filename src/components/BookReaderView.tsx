@@ -709,7 +709,6 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
         title: chapter.questAction.habitDraft.title,
         category: chapter.questAction.habitDraft.category || 'grounding',
         routineType: 'personal',
-        smallVersion: chapter.questAction.habitDraft.smallVersion,
         returnPlan: chapter.questAction.habitDraft.returnPlan,
         frequency: 'daily',
         completedDates: [],
@@ -1230,7 +1229,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                       Vorschlag als tägliche Routine:
                     </span>
                     <span className="text-stone-600">
-                      {chapter.questAction.habitDraft.title} ({chapter.questAction.habitDraft.smallVersion})
+                      {chapter.questAction.habitDraft.title}
                     </span>
                   </div>
                   <button
@@ -1453,9 +1452,6 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
                 </span>
                 <p className="font-semibold text-sm text-[#1C261F]">
                   {chapter.questAction.habitDraft.title}
-                </p>
-                <p className="text-xs text-stone-500">
-                  Mini-Version: {chapter.questAction.habitDraft.smallVersion}
                 </p>
               </div>
               <button

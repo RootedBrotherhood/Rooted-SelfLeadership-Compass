@@ -58,7 +58,7 @@ export interface LernweltLessonPlayerModalProps {
 }
 
 type CardIndex = 0 | 1 | 2 | 3;
-type TimerPreset = 'full' | 'short60' | 'mini30';
+type TimerPreset = 'full' | 'short60';
 
 function formatSeconds(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -115,7 +115,6 @@ export const LernweltLessonPlayerModal: React.FC<
   // When-Then Builder & Adoption State (Card 4)
   const [anchorInput, setAnchorInput] = useState<string>('');
   const [actionInput, setActionInput] = useState<string>('');
-  const [useMiniForToday, setUseMiniForToday] = useState<boolean>(false);
   const [experimentNote, setExperimentNote] = useState<string>('');
   const [justAddedToday, setJustAddedToday] = useState<boolean>(false);
   const [justAddedRoutine, setJustAddedRoutine] = useState<boolean>(false);
@@ -143,7 +142,6 @@ export const LernweltLessonPlayerModal: React.FC<
   const targetTimerSeconds = useMemo(() => {
     if (!lesson) return 180;
     if (timerPreset === 'short60') return 60;
-    if (timerPreset === 'mini30') return 30;
     return Math.max(1, lesson.practice.durationMinutes) * 60;
   }, [lesson, timerPreset]);
 
@@ -159,7 +157,6 @@ export const LernweltLessonPlayerModal: React.FC<
     setTimerFinished(false);
     setAnchorInput(lesson.practice.defaultAnchorMoment || '');
     setActionInput(lesson.practice.defaultActionText || '');
-    setUseMiniForToday(false);
     setExperimentNote('');
     setJustAddedToday(false);
     setJustAddedRoutine(false);
@@ -214,7 +211,6 @@ export const LernweltLessonPlayerModal: React.FC<
       : [];
     const practiceTitleLower = lesson.practice.title.toLowerCase();
     const defaultActionLower = lesson.practice.defaultActionText.toLowerCase();
-    const miniLower = lesson.practice.miniVersion.toLowerCase();
 
     return safeItems.some((item) => {
       if (item.date !== todayStr) return false;
@@ -230,7 +226,6 @@ export const LernweltLessonPlayerModal: React.FC<
           titleLower.includes(practiceTitleLower)) ||
         (defaultActionLower.length > 0 &&
           titleLower.includes(defaultActionLower)) ||
-        (miniLower.length > 0 && titleLower.includes(miniLower)) ||
         titleLower.includes(customWhenThen.toLowerCase())
       );
     });
@@ -344,7 +339,7 @@ export const LernweltLessonPlayerModal: React.FC<
 
   const handleAdoptToToday = () => {
     if (isAlreadyInToday) return;
-    onAdoptChallengeToToday(lesson, customWhenThen, useMiniForToday);
+    onAdoptChallengeToToday(lesson, customWhenThen, false);
     setJustAddedToday(true);
   };
 
@@ -730,25 +725,7 @@ export const LernweltLessonPlayerModal: React.FC<
                       >
                         60 Sek. {isEn ? 'Short' : 'Kurz-Variante'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setTimerPreset('mini30')}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                          timerPreset === 'mini30'
-                            ? 'bg-emerald-800 text-white dark:bg-emerald-700'
-                            : 'bg-white text-stone-600 hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300'
-                        }`}
-                      >
-                        30 Sek. Mini-Version
-                      </button>
                     </div>
-                  </div>
-
-                  <div className="mt-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
-                    <span className="font-semibold">
-                      {isEn ? '30s mini version:' : '30-Sek.-Mini-Version:'}
-                    </span>{' '}
-                    {lesson.practice.miniVersion}
                   </div>
 
                   <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
@@ -937,31 +914,6 @@ export const LernweltLessonPlayerModal: React.FC<
                         ? 'Places this impulse into your Today timeline without creating a permanent routine.'
                         : 'Legt den Impuls als einzelnen Schritt in deinen heutigen Tag – ohne dauerhafte Routine.'}
                     </p>
-
-                    <div className="mt-3 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setUseMiniForToday(false)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                          !useMiniForToday
-                            ? 'bg-stone-800 text-white dark:bg-stone-200 dark:text-stone-900'
-                            : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
-                        }`}
-                      >
-                        {isEn ? 'Full Version' : 'Vollversion'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setUseMiniForToday(true)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                          useMiniForToday
-                            ? 'bg-stone-800 text-white dark:bg-stone-200 dark:text-stone-900'
-                            : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
-                        }`}
-                      >
-                        {isEn ? '≤ 30s Mini-Version' : '≤ 30 Sek. Mini-Version'}
-                      </button>
-                    </div>
                   </div>
 
                   <button
@@ -995,8 +947,8 @@ export const LernweltLessonPlayerModal: React.FC<
                     </h4>
                     <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
                       {isEn
-                        ? 'Creates a recurring habit with your anchor moment and automatic ≤ 30s Mini-Version.'
-                        : 'Verankert die Übung samt Anker-Moment und 30-Sekunden-Mini-Version in deinen Routinen.'}
+                        ? 'Creates a recurring habit with your anchor moment.'
+                        : 'Verankert die Übung samt Anker-Moment in deinen Routinen.'}
                     </p>
                   </div>
 
@@ -1100,8 +1052,8 @@ export const LernweltLessonPlayerModal: React.FC<
                           ? 'Counted for today in the 7-day experiment'
                           : 'Heute bereits für das 7-Tage-Experiment gezählt'
                         : isEn
-                        ? 'Count today for the 7-day experiment (Full or Mini)'
-                        : 'Heute für das 7-Tage-Experiment zählen (Voll oder Mini-Version)'}
+                        ? 'Count today for the 7-day experiment'
+                        : 'Heute für das 7-Tage-Experiment zählen'}
                     </button>
                   </div>
                 </div>

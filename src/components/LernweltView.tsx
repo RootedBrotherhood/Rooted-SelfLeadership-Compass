@@ -622,10 +622,10 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
               oder{' '}
               <button
                 type="button"
-                onClick={() => setSearchQuery('Mini-Version')}
+                onClick={() => setSearchQuery('Kurze Übung')}
                 className="text-emerald-700 underline font-medium"
               >
-                Mini-Version
+                Kurze Übung
               </button>
               .
             </p>

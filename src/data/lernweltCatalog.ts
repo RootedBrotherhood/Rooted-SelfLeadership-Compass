@@ -193,23 +193,23 @@ In Kapitel 13 wird die Forschung zum expressiven Schreiben (Pennebaker) beschrie
   },
   {
     id: 'topic-zwei-minuten-regel',
-    slug: 'zwei-minuten-regel-mini-version',
-    title: '2-Minuten-Regel (Mini-Version)',
+    slug: 'kurze-uebung-ganze-handlung',
+    title: 'Kurze Übung, ganze Handlung',
     shortDefinition:
-      'An vollen oder schweren Tagen schrumpft jede Gewohnheit auf ihre kleinste machbare Form (30–120 Sekunden). Diese Mini-Version hält den Selbstkontakt lebendig und zählt zu 100 % als Präsenz.',
+      'Eine kurze Übung ist die Handlung selbst. Sie ist keine kleinere Ersatzstufe, die einen Tag als erledigt markiert.',
     everydayContext:
-      'Alles-oder-nichts-Denken („Wenn ich keine 20 Minuten meditieren kann, lasse ich es ganz“) ist der häufigste Grund, warum Routinen abbrechen. Ein einziger bewusster Atemzug hält die Verbindung aufrecht.',
-    wikiContentMarkdown: `## Die Mini-Version: Kontinuität vor Intensität
+      'Alles-oder-nichts-Denken („Wenn ich keine 20 Minuten habe, lasse ich es ganz“) bricht Routinen ab. Die Übung, die du dir vornimmst, machst du ganz – auch wenn sie nur zwei Minuten dauert.',
+    wikiContentMarkdown: `## Die Übung zählt ganz
 
-**Kurzantwort:** Jede Praxis in der Lernwelt und im Kompass besitzt eine **Mini-Version von maximal 30 bis 120 Sekunden**. An Tagen, an denen Energie oder Zeit knapp sind, ersetzt diese Mini-Version die volle Übung – ohne Abwertung und ohne Schuldgefühl.
+**Kurzantwort:** Eine kurze Praxis, etwa zwei Minuten atmen oder eine Seite schreiben, ist die ganze Handlung. Es gibt in der App keine zweite, kleinere Form, die denselben Tag als erledigt zählt.
 
-### Warum kleine Schritte das Fundament bauen
-In Kapitel 13 und 14 wird deutlich: Innere Stabilität wächst selten durch seltene heroische Kraftakte, sondern durch verlässliche, kleine Wiederholungen. Wenn du an einem stürmischen Arbeitstag 30 Sekunden deine Füße auf dem Boden spürst und einmal ruhig ausatmest, hast du dein Versprechen an dich selbst gehalten.
+### Warum die kurze Form die Übung ist
+Innere Stabilität wächst durch Wiederholung. Wenn die Übung zwei Minuten Fußsohlen spüren ist, dann ist das die Übung. Sie ersetzt nichts und wird nicht als Abkürzung abgehakt.
 
-### Beispiele für Mini-Versionen
-- **Statt 15 Min. Meditation:** 1 bewusster Atemzug + Fußsohlen auf dem Boden spüren.
-- **Statt 3 Seiten Morning Pages:** 3 ehrliche Stichworte ins Notizbuch.
-- **Statt langem Abend-Review:** Vor dem Einschlafen eine Sache benennen, für die du heute dankbar bist.`,
+### Beispiele
+- Zwei Minuten den Boden unter den Füßen spüren.
+- Eine Seite frei schreiben.
+- Vor dem Einschlafen eine Sache benennen, für die du dankbar bist.`,
     sourceChapterId: 'kapitel-4',
     linkedLessonIds: [
       'lesson-meditation-1',
@@ -284,7 +284,7 @@ Ob in der Meditation (wenn die Gedanken abschweifen) oder im Alltag (wenn ein st
 ### Drei Schritte für den Wiedereinstieg nach einer Pause
 1. **Kein Nachholen:** Versuche niemals, verpasste Einheiten doppelt nachzuarbeiten.
 2. **Scham weglassen:** Ein ausgelassener Tag sagt nichts über deinen Wert oder deine Verlässlichkeit aus.
-3. **Kleinste Schwelle wählen:** Starte heute mit der 30-Sekunden-Mini-Version. Damit bist du sofort wieder mitten im Prozess.`,
+3. **Wieder einsteigen:** Starte heute mit der Übung selbst. Damit bist du wieder mitten im Prozess.`,
     sourceChapterId: 'kapitel-5',
     linkedLessonIds: ['lesson-meditation-3', 'lesson-kompass-2'],
     isResetPriority: true,
@@ -350,8 +350,6 @@ Meditation beginnt viel bodenständiger – als einfacher Selbstkontakt. Dein K�
           defaultAnchorMoment: 'Hinsetzen an meinen Arbeitsplatz',
           defaultActionText:
             '2 Minuten Fußsohlen auf dem Boden spüren und im Raum ankommen',
-          miniVersion:
-            '1 bewusster Atemzug + beide Fußsohlen spürbar auf dem Boden wahrnehmen (15 Sek.).',
           routineCategory: 'grounding',
           linkedSkillId: 'skill-breath',
         },
@@ -398,8 +396,6 @@ Studien – etwa aus Stanford zum sogenannten *Physiologischen Seufzer* (zweimal
           defaultAnchorMoment: 'Zuklappen des Laptops oder Beenden eines Calls',
           defaultActionText:
             '3 Minuten sanft verlängertes Ausatmen zur Entlastung des Nervensystems',
-          miniVersion:
-            '2 ruhige Seufzer-Atemzüge (doppelt sanft durch die Nase ein, lang durch den Mund aus – 25 Sek.).',
           routineCategory: 'body',
           linkedSkillId: 'skill-breath',
         },
@@ -442,8 +438,6 @@ Entscheidend ist der Tonfall, mit dem du zurückkehrst. Wenn du dich innerlich m
           defaultAnchorMoment: 'Aufstehen am Morgen oder ersten Glas Wasser',
           defaultActionText:
             '3 Minuten Anker-Praxis (Atem oder Fußsohlen) ohne Selbstkritik beim Abschweifen',
-          miniVersion:
-            '30 Sekunden Körperhaltung wahrnehmen, Kiefer lockern und einmal ruhig ausatmen.',
           routineCategory: 'mind',
           linkedSkillId: 'skill-breath',
         },
@@ -490,8 +484,6 @@ Damit daraus kein neuer Perfektionszwang entsteht, testen wir diese Brücke als 
           defaultAnchorMoment: 'ersten Kaffee am Morgen (vor dem Öffnen der Nachrichten)',
           defaultActionText:
             '60 Sekunden sanfte Box-Atmung oder 3 ruhige Atemzüge mit Fußkontakt',
-          miniVersion:
-            '3 ruhige Atemzüge vor dem Öffnen der nächsten App oder Tür (20 Sek.).',
           routineCategory: 'grounding',
           linkedSkillId: 'skill-breath',
           experimentDaysTarget: 3,
@@ -561,8 +553,6 @@ Selbstbeziehung beginnt nicht mit einem großen Lebensumbau, sondern mit dem ehr
           defaultAnchorMoment: 'Hinsetzen zum Essen oder Kaffee',
           defaultActionText:
             '2 Minuten ohne Bildschirm essen, trinken oder aus dem Fenster schauen',
-          miniVersion:
-            'Vor dem Entsperren des Smartphones einmal ausatmen und kurz spüren: Was suche ich gerade wirklich? (15 Sek.)',
           routineCategory: 'grounding',
           linkedSkillId: 'skill-grounding',
         },
@@ -608,8 +598,6 @@ Hier helfen zwei Dinge zusammen: eine klare äußere Vereinbarung (wie der *Clea
           defaultAnchorMoment: 'Beginn der letzten Stunde vor dem Schlafen',
           defaultActionText:
             'Smartphone außer Reichweite legen und 3 ruhige Atemzüge nehmen',
-          miniVersion:
-            '3 ruhige Atemzüge nehmen, bevor ich einem automatischen Ablenkungs-Impuls folge (20 Sek.).',
           routineCategory: 'focus',
           linkedSkillId: 'skill-grounding',
         },
@@ -673,8 +661,6 @@ Anstatt dich für dieses Muster zu verurteilen, hilft eine wohlwollende Frage: �
           defaultAnchorMoment: 'Aufwachen am Morgen (vor dem Blick ins Postfach)',
           defaultActionText:
             '3 Minuten freie Gedanken-Notiz (Morning Pages Kurzform) ohne Schönheitsdruck',
-          miniVersion:
-            'Vor einer Zusage einmal ausatmen und sagen: „Ich gebe dir später Bescheid“ (15 Sek.).',
           routineCategory: 'mind',
           linkedSkillId: 'skill-integrity',
         },
@@ -712,16 +698,14 @@ Zweitens ruht sie auf **Rückkehr-Kompetenz**. Selbst wenn ein Tag komplett stil
           title: '2 Minuten Mini-Anker definieren & bewusstes Innehalten',
           durationMinutes: 2,
           instructions:
-            'Lege eine Hand ruhig auf den Brustkorb oder Bauch und lasse eine Aufgabe, die heute noch nicht fertig ist, innerlich für 2 Minuten ruhen. Formuliere für dich deine kleinste machbare Tagesform: Was ist meine 30-Sekunden-Mini-Version, mit der ich mir heute treu bleibe?',
+            'Lege eine Hand ruhig auf den Brustkorb oder Bauch und lasse eine Aufgabe, die heute noch nicht fertig ist, innerlich für 2 Minuten ruhen. Die zwei Minuten sind die ganze Übung.',
           safetyNotice:
             'Wenn die Berührung auf dem Brustkorb ungewohnt ist, lasse die Hände einfach locker auf den Oberschenkeln ruhen.',
           whenThenPrompt:
-            'Nach dem [Anker] mache ich meine 30-Sekunden-Mini-Version ohne Alles-oder-nichts-Druck.',
+            'Nach dem [Anker] halte ich zwei Minuten inne, ohne Alles-oder-nichts-Druck.',
           defaultAnchorMoment: 'Zähneputzen am Morgen oder Abend',
           defaultActionText:
             '30 Sekunden ruhiges Ausatmen und kurzer ehrlicher Check-in mit mir selbst',
-          miniVersion:
-            '1 bewusster Atemzug + mir selbst sagen: „Auch ein kleiner Schritt zählt heute voll“ (15 Sek.).',
           routineCategory: 'grounding',
           linkedSkillId: 'skill-integrity',
         },
@@ -731,7 +715,6 @@ Zweitens ruht sie auf **Rückkehr-Kompetenz**. Selbst wenn ein Tag komplett stil
         ],
         safetyChecklist: [
           'Explizite Entlastung von Streak-Zwang und Nachhol-Druck',
-          'Mini-Version zählt vollwertig',
         ],
       },
     ],

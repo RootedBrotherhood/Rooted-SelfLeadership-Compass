@@ -94,8 +94,8 @@ export interface Commitment {
   // Optional / Legacy
   isYouTubeCommitment?: boolean;
   
-  // Schutzmechanismen gegen Überforderung & Schuldgefühle
-  smallVersion: string; // "Mini-Version für schwierige Tage (z.B. 2 Minuten ruhige Präsenz)"
+  // Historische Mini-Form bleibt lesbar, wird nicht mehr angezeigt oder neu erzeugt.
+  smallVersion?: string;
   returnPlan: string; // "Sanfter Wiedereinstieg nach Unterbrechung"
   nextConcreteAction?: string; // Nächster machbarer Schritt
   
@@ -148,13 +148,26 @@ export interface HabitStep {
   order: number;
 }
 
+export type HabitFrequency = 'daily' | 'weekdays' | 'weekends' | 'custom';
+export type HabitTimeSlot = 'morning' | 'day' | 'evening';
+
+export interface DayTodo {
+  id: string;
+  text: string;
+  createdOn: string; // YYYY-MM-DD
+  done: boolean;
+  completedOn?: string; // YYYY-MM-DD, Tag des Abhakens
+}
+
 export interface Habit {
   id: string;
   updatedAt?: string;
   title: string;
   description?: string;
   routineType?: RoutineType; // Lebensbereiche & Typen
-  frequency: 'daily' | 'weekdays' | 'weekends';
+  frequency: HabitFrequency;
+  customDays?: number[]; // 1 = Montag … 7 = Sonntag, nur bei frequency 'custom'
+  timeSlot?: HabitTimeSlot; // Sortierhilfe, wenn keine Uhrzeit gesetzt ist
   category?: 'grounding' | 'body' | 'mind' | 'focus';
   goalId?: string; // Optional verknüpftes Ziel
   linkedValueIds?: string[]; // Verknüpfte Kernwerte (Identity Core Values)
@@ -334,6 +347,7 @@ export interface RootedState {
   hasSeenAccountPrompt?: boolean;
   marketingConsent?: { granted: boolean; at: string };
   todayFocusStep?: string;
+  todos?: DayTodo[];
   customSkills?: SkillNode[];
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
   bookProgress?: Record<string, import('./book').ReadingProgress>; // Fortschritt im Buch & Quests

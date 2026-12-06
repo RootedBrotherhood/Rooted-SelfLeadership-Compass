@@ -119,7 +119,7 @@ export const translations = {
     
     // Commitments
     commitmentsTitle: 'Commitments & Daily Actions',
-    commitmentsSubtitle: 'Connect your vision with non-negotiable reality steps. With dependable execution, protected mini-versions for tough days, and guilt-free return plans.',
+    commitmentsSubtitle: 'Connect your vision with real steps. With daily follow-through and a return without blame.',
     addCommitmentBtn: 'Add new commitment',
     frequencyDaily: 'Daily',
     frequencyWeekdays: 'Weekdays',
@@ -315,7 +315,7 @@ export const translations = {
     
     // Commitments
     commitmentsTitle: 'Commitments & Tägliche Handlungen',
-    commitmentsSubtitle: 'Verbinde deine Vision mit verbindlichen, echten Schritten in der Wirklichkeit. Mit verlässlicher täglicher Umsetzung, geschützten Mini-Versionen für schwere Tage und schamfreien Wiedereinstiegs-Plänen.',
+    commitmentsSubtitle: 'Verbinde deine Vision mit verbindlichen Schritten. Mit täglicher Umsetzung und einem Wiedereinstieg ohne Vorwurf.',
     addCommitmentBtn: 'Weiteres Commitment anlegen',
     frequencyDaily: 'Täglich',
     frequencyWeekdays: 'Werktage',
@@ -511,7 +511,7 @@ export const translations = {
     
     // Commitments
     commitmentsTitle: 'Apņemšanās un ikdienas rīcība',
-    commitmentsSubtitle: 'Savieno savu vīziju ar reālu rīcību. Ar mini-versijām grūtām dienām un vieglu atgriešanos.',
+    commitmentsSubtitle: 'Savieno savu vīziju ar reālu rīcību. Ar ikdienas izpildi un vieglu atgriešanos.',
     addCommitmentBtn: 'Pievienot apņemšanos',
     frequencyDaily: 'Katru dienu',
     frequencyWeekdays: 'Darba dienās',

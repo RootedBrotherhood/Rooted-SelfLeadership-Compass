@@ -1,5 +1,6 @@
 import { Habit } from '../types';
 import { parseLocalDate, shiftDateString } from './date';
+import { isoWeekday, sanitizeCustomDays } from './habitSchedule';
 import { isHabitDoneOnDate } from './habitSteps';
 
 export interface HabitConsistencyResult {
@@ -20,6 +21,11 @@ export function isHabitDueOnDate(habit: Habit, dateStr: string): boolean {
       return dayOfWeek >= 1 && dayOfWeek <= 5;
     case 'weekends':
       return dayOfWeek === 0 || dayOfWeek === 6;
+    case 'custom': {
+      const days = sanitizeCustomDays(habit.customDays);
+      if (!days) return false;
+      return days.includes(isoWeekday(dateStr));
+    }
     case 'daily':
     default:
       return true;

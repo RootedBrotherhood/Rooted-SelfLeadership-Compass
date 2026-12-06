@@ -12,6 +12,8 @@ import {
   LernweltUserState,
 } from '../types';
 import { getLocalDateString } from './date';
+import { migrateLegacyFocusToTodos } from './dayTodos';
+import { sanitizeCustomDays, sanitizeTimeSlot } from './habitSchedule';
 import { DEFAULT_LANGUAGE, resolveLanguage } from './i18n';
 
 const STORAGE_KEY = 'rooted_state_v1';
@@ -176,6 +178,44 @@ export function stampChangedEntries(previous: RootedState, next: RootedState, ti
   return result;
 }
 
+function normalizeStoredHabit(habit: Habit): Habit {
+  const frequency =
+    habit.frequency === 'weekdays' || habit.frequency === 'weekends' || habit.frequency === 'custom'
+      ? habit.frequency
+      : 'daily';
+  const customDays = sanitizeCustomDays(habit.customDays);
+  const timeSlot = sanitizeTimeSlot(habit.timeSlot);
+  return {
+    ...habit,
+    routineType: habit.routineType || 'personal',
+    frequency,
+    completedDates: Array.isArray(habit.completedDates) ? habit.completedDates : [],
+    ...(Array.isArray(habit.steps) ? { steps: habit.steps } : {}),
+    ...(habit.stepCompletions && typeof habit.stepCompletions === 'object'
+      ? { stepCompletions: habit.stepCompletions }
+      : {}),
+    ...(Array.isArray(habit.miniCompletedDates) ? { miniCompletedDates: habit.miniCompletedDates } : {}),
+    ...(customDays ? { customDays } : {}),
+    ...(timeSlot ? { timeSlot } : {}),
+  };
+}
+
+function normalizeStoredTodos(
+  rawTodos: unknown,
+  today: string,
+  todayFocusStep: string | undefined,
+  checkIns: RootedState['checkIns'],
+  items: RootedState['items']
+) {
+  return migrateLegacyFocusToTodos({
+    todos: rawTodos,
+    today,
+    todayFocusStep,
+    checkIns,
+    items,
+  });
+}
+
 export function hasStoredRootedState(): boolean {
   try {
     return localStorage.getItem(STORAGE_KEY) !== null;
@@ -204,8 +244,7 @@ export const DEFAULT_COMMITMENTS: Commitment[] = [
     frequency: 'daily',
     status: 'active',
     isYouTubeCommitment: false,
-    smallVersion: '5 minutes of conscious breathing',
-    returnPlan: 'Simply return the next morning with the 5-minute version without judgment.',
+    returnPlan: 'Return the next morning and do the practice itself, without judgment.',
     nextConcreteAction: 'Set up cushion, set timer, and sit in quiet stillness',
     logs: {},
     createdAt: new Date().toISOString(),
@@ -218,7 +257,6 @@ export const DEFAULT_COMMITMENTS: Commitment[] = [
     frequency: 'daily',
     status: 'active',
     isYouTubeCommitment: false,
-    smallVersion: '15 minutes of uninterrupted focus on one single task',
     returnPlan: 'Identify the next smallest action and begin without pressure.',
     nextConcreteAction: 'Open the document or workspace and engage for 15 minutes',
     logs: {},
@@ -232,7 +270,6 @@ export const DEFAULT_COMMITMENTS: Commitment[] = [
     frequency: 'daily',
     status: 'active',
     isYouTubeCommitment: false,
-    smallVersion: '5-10 minute gentle walk or stretching',
     returnPlan: 'Take a short walk outside and take 5 deep breaths.',
     nextConcreteAction: 'Put on shoes and step outside for a 15-minute walk',
     logs: {},
@@ -524,20 +561,7 @@ export function loadRootedState(): RootedState {
       appMode: parsed.appMode || 'minimal',
       items: Array.isArray(parsed.items) ? parsed.items : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-      habits: Array.isArray(parsed.habits)
-        ? parsed.habits.map((h) => ({
-            ...h,
-            routineType: h.routineType || 'personal',
-            completedDates: Array.isArray(h.completedDates) ? h.completedDates : [],
-            ...(Array.isArray(h.steps) ? { steps: h.steps } : {}),
-            ...(h.stepCompletions && typeof h.stepCompletions === 'object'
-              ? { stepCompletions: h.stepCompletions }
-              : {}),
-            ...(Array.isArray(h.miniCompletedDates)
-              ? { miniCompletedDates: h.miniCompletedDates }
-              : {}),
-          }))
-        : [],
+      habits: Array.isArray(parsed.habits) ? parsed.habits.map((h) => normalizeStoredHabit(h)) : [],
       commitments: Array.isArray(parsed.commitments) ? parsed.commitments : [],
       visionItems: Array.isArray(parsed.visionItems) ? parsed.visionItems : [],
       identity: normalizedIdentity,
@@ -567,6 +591,13 @@ export function loadRootedState(): RootedState {
         ? { marketingConsent: parsed.marketingConsent }
         : {}),
       ...(typeof parsed.todayFocusStep === 'string' ? { todayFocusStep: parsed.todayFocusStep } : {}),
+      todos: normalizeStoredTodos(
+        parsed.todos,
+        today,
+        typeof parsed.todayFocusStep === 'string' ? parsed.todayFocusStep : undefined,
+        parsed.checkIns || {},
+        Array.isArray(parsed.items) ? parsed.items : []
+      ),
       resetSettings: parsed.resetSettings
         ? {
             ...DEFAULT_RESET_SETTINGS,
@@ -726,17 +757,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         items: data.items,
         goals: data.goals,
         habits: Array.isArray(data.habits)
-          ? data.habits.map((h: Habit) => ({
-              ...h,
-              completedDates: Array.isArray(h.completedDates) ? h.completedDates : [],
-              ...(Array.isArray(h.steps) ? { steps: h.steps } : {}),
-              ...(h.stepCompletions && typeof h.stepCompletions === 'object'
-                ? { stepCompletions: h.stepCompletions }
-                : {}),
-              ...(Array.isArray(h.miniCompletedDates)
-                ? { miniCompletedDates: h.miniCompletedDates }
-                : {}),
-            }))
+          ? data.habits.map((h: Habit) => normalizeStoredHabit(h))
           : SAMPLE_HABITS,
         commitments: Array.isArray(data.commitments) && data.commitments.length > 0
           ? data.commitments
@@ -758,6 +779,13 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         reviews: data.reviews,
         activeDays: Array.isArray(data.activeDays) ? data.activeDays : [today],
         ...(typeof data.todayFocusStep === 'string' ? { todayFocusStep: data.todayFocusStep } : {}),
+        todos: normalizeStoredTodos(
+          data.todos,
+          today,
+          typeof data.todayFocusStep === 'string' ? data.todayFocusStep : undefined,
+          data.checkIns,
+          Array.isArray(data.items) ? data.items : []
+        ),
         ...(data.resetSettings && typeof data.resetSettings === 'object'
           ? {
               resetSettings: {
@@ -778,6 +806,31 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
         shadowObservations: Array.isArray(data.shadowObservations)
           ? data.shadowObservations.filter((o: any) => o && typeof o.id === 'string' && typeof o.patternId === 'string')
           : [],
+        ...(Array.isArray(data.sportLogs)
+          ? {
+              sportLogs: data.sportLogs.filter(
+                (log: { id?: string; date?: string; type?: string }) =>
+                  log &&
+                  typeof log.id === 'string' &&
+                  typeof log.date === 'string' &&
+                  ['walking', 'running', 'yoga', 'other'].includes(log.type || '')
+              ),
+            }
+          : {}),
+        ...(Array.isArray(data.bodyPhotos)
+          ? {
+              bodyPhotos: data.bodyPhotos.filter(
+                (photo: { id?: string; date?: string; storagePath?: string }) =>
+                  photo &&
+                  typeof photo.id === 'string' &&
+                  typeof photo.date === 'string' &&
+                  typeof photo.storagePath === 'string' &&
+                  !photo.storagePath.includes('://') &&
+                  !photo.storagePath.startsWith('/') &&
+                  !photo.storagePath.split('/').some((part) => !part || part === '.' || part === '..')
+              ),
+            }
+          : {}),
         ...(typeof data.lastModifiedAt === 'string' ? { lastModifiedAt: data.lastModifiedAt } : {}),
         ...(data.fieldModifiedAt && typeof data.fieldModifiedAt === 'object'
           ? { fieldModifiedAt: data.fieldModifiedAt } : {}),
