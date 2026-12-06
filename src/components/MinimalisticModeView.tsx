@@ -971,7 +971,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       <ResetKickoffModal
         isOpen={isKickoffModalOpen}
         onClose={() => setIsKickoffModalOpen(false)}
-        canCancel={Boolean(state.resetSettings?.enabled)}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}

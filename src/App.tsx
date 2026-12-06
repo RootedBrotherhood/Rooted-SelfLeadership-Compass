@@ -121,6 +121,7 @@ import {
   getResetHabitsForLevel,
   getResetHabitTemplates,
   getResetCommitments,
+  hasGivenCorePromise,
   mergeResetGoal,
   shouldOpenOnboardingKickoff,
 } from './utils/resetKickoff';
@@ -646,6 +647,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   };
 
   const handleImportResetRoutines = () => {
+    if (!hasGivenCorePromise(state.commitments)) {
+      setIsOnboardingKickoffOpen(true);
+      return;
+    }
     const todayStr = getLocalDateString();
     setState((prev) => {
       const lang = prev.language || 'de';
@@ -2487,6 +2492,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
+              onOpenResetKickoff={() => setIsOnboardingKickoffOpen(true)}
               onUpdateResetSettings={handleUpdateResetSettings}
             />
           </div>
@@ -2657,7 +2663,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       <ResetKickoffModal
         isOpen={isOnboardingKickoffOpen}
         onClose={() => setIsOnboardingKickoffOpen(false)}
-        canCancel={Boolean(state.resetSettings?.enabled)}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}

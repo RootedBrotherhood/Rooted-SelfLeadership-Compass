@@ -18,7 +18,6 @@ const CORE_PROMISE_TEXT = {
 interface ResetKickoffModalProps {
   isOpen: boolean;
   onClose: () => void;
-  canCancel: boolean;
   language: Language;
   currentLevel?: 1 | 2;
   initialSelectedChallengeIds?: string[];
@@ -35,7 +34,6 @@ interface ResetKickoffModalProps {
 export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   isOpen,
   onClose,
-  canCancel,
   language,
   currentLevel = 1,
   initialSelectedChallengeIds,
@@ -65,18 +63,6 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     setAcknowledgedSafety(false);
     setShowInfo(false);
   }, [isOpen, currentLevel, initialSelectedChallengeIds, initialCustomChallenges]);
-
-  useEffect(() => {
-    if (!isOpen || canCancel || showInfo) return;
-    const preventEscapeClose = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
-    document.addEventListener('keydown', preventEscapeClose, true);
-    return () => document.removeEventListener('keydown', preventEscapeClose, true);
-  }, [isOpen, canCancel, showInfo]);
 
   useEffect(() => {
     if (isOpen && !showInfo) stepHeadingRef.current?.focus();
@@ -177,11 +163,10 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     <RootedSheet
       ariaLabel={titles.modal}
       title={`${step} / 4`}
-      showClose={canCancel}
       closeLabel={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
       onClose={onClose}
       footer={<>
-        {step > 1 && <button type="button" onClick={() => setStep((step - 1) as 1 | 2 | 3 | 4)} className="min-h-[48px] px-3 text-sm text-[var(--text-muted)]">{titles.back}</button>}
+        <button type="button" onClick={() => step === 1 ? onClose() : setStep((step - 1) as 1 | 2 | 3 | 4)} className="min-h-[48px] px-3 text-sm text-[var(--text-muted)]">{titles.back}</button>
         {step < 4 ? (
           <button type="button" onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)} className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)]">{titles.next}</button>
         ) : (

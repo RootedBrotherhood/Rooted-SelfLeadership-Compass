@@ -28,18 +28,24 @@ describe('ResetKickoffModal', () => {
     close.mockReset();
   });
 
-  const render = (canCancel = false) => {
+  const render = () => {
     document.body.append(container);
-    act(() => root.render(<ResetKickoffModal isOpen canCancel={canCancel} onClose={close} language="de" onConfirmKickoff={confirm} />));
+    act(() => root.render(<ResetKickoffModal isOpen onClose={close} language="de" onConfirmKickoff={confirm} />));
   };
+
+  it('closes without starting via the close button, back button, or Escape', () => {
+    render();
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Schließen"]')!);
+    click(button('Zurück'));
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(close).toHaveBeenCalledTimes(3);
+    expect(confirm).not.toHaveBeenCalled();
+  });
 
   it('shows four steps, preserves selections across the information sheet, and submits level and challenges', () => {
     render();
     expect(document.body.textContent).toContain('1 / 4');
     expect(document.body.textContent).toContain('mindestens 1½ Stunden');
-    expect([...document.querySelectorAll('button')].some((item) => item.textContent?.includes('Abbrechen'))).toBe(false);
-    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
-    expect(close).not.toHaveBeenCalled();
     click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zum gemeinsamen Minimum"]')!);
     expect(document.body.textContent).toContain('Gemeinsames Minimum');
     click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
@@ -93,7 +99,7 @@ describe('ResetKickoffModal', () => {
   });
 
   it('submits the default level and permits closing an active reset', () => {
-    render(true);
+    render();
     next(); next(); next();
     click(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
     click(button('Ich gebe das Kernversprechen ab'));
