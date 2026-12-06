@@ -32,6 +32,7 @@ import {
 import { Habit, Language } from '../types';
 import { BOOK_CHAPTERS, getChapterById, getNextChapter, getPrevChapter } from '../data/bookChapters';
 import { isFeatureEnabled } from '../config/features';
+import { SHOW_GAME_STATS } from '../utils/habitGameXp';
 import {
   getStoredElevenLabsKey,
   setStoredElevenLabsKey,
@@ -674,7 +675,7 @@ export const BookReaderView: React.FC<BookReaderViewProps> = ({
     }
     showToast(
       nextCompleted
-        ? `Kapitel ${chapter.number} als gelesen markiert! +50 XP`
+        ? `Kapitel ${chapter.number} als gelesen markiert!${SHOW_GAME_STATS ? ' +50 XP' : ''}`
         : 'Status aktualisiert'
     );
   };

@@ -20,7 +20,7 @@ import {
   orderHabitsByStack,
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
-import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
+import { getHabitGameStat, getHabitGameStatLabel, SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { getHabitCalendarDays } from '../utils/habitCalendar';
 import {
   Plus,
@@ -134,7 +134,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       rewardText = `${rewardText} · ${habit.linkedValueIds[0]}`;
     } else if (firstSkillId) {
       const matchedSkill = skills?.find((s) => s.id === firstSkillId);
-      rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : isLv ? 'Prasme' : 'Fähigkeit')}`;
+      rewardText = SHOW_GAME_STATS
+        ? `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : isLv ? 'Prasme' : 'Fähigkeit')}`
+        : (isEn ? 'Completed' : isLv ? 'Pabeigts' : 'Erledigt');
     }
     setRecentReward({ habitId: habit.id, date: dateStr, text: rewardText });
     setTimeout(() => {
@@ -1171,10 +1173,10 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </button>
                 </div>
 
-                <p className="text-[11px] text-[var(--text-muted)]">
+                {SHOW_GAME_STATS && <p className="text-[11px] text-[var(--text-muted)]">
                   {isEn ? 'Adds to' : isLv ? 'Ieskaita' : 'Zahlt ein auf'}{' '}
                   {getHabitGameStatLabel(getHabitGameStat(routineType), language)}
-                </p>
+                </p>}
 
                 <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
                   <input

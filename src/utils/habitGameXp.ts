@@ -12,6 +12,9 @@ import {
 } from './habitSteps';
 import { getResetGameProgress, RESET_CHALLENGES } from './resetGame';
 
+// OFFEN: Lasse entscheidet – Anzeige versteckt, Daten bleiben
+export const SHOW_GAME_STATS = false;
+
 export function isHabitFullyCompletedOnDate(habit: Habit, date: string): boolean {
   return (
     habit.completedDates.includes(date) &&
