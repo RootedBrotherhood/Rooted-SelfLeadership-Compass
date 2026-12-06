@@ -28,6 +28,15 @@ Vite/React/TypeScript-PWA auf Vercel, Daten in Supabase. Produktkontext: `docs/p
 - Keine Tour-Buttons in Sektionsköpfen. Touren erscheinen einmal beim Erstbesuch und später über Einstellungen → „Einführung erneut ansehen“.
 - Referenz für Dichte und Ruhe ist die Heute-Seite (`src/components/MinimalisticModeView.tsx`). Nur Tokens aus `src/index.css` verwenden.
 
+## Design-Regeln
+
+- Typ-Stufen: `t-title-xl`, `t-title`, `t-body-l`, `t-body`, `t-label`, `t-meta`.
+- Serif für große Titel; kleine Überschriften und Fließtext in Inter.
+- Keine neuen `font-bold`, `font-semibold`, `uppercase`, weiten Laufweiten oder 9–11px-Texte.
+- Keine neuen Hex-Farbklassen, kleinen Pillen oder Serif-Klassen für kleine Texte.
+- Touchflächen mindestens 44 × 44 px; Abstände im 4px-Raster.
+- Baseline nicht erhöhen; bei gesunkenen Werten mit `npm run design:baseline` senken.
+
 ## Ablauf pro Issue
 
 1. **Planen.** Issue und betroffene Dateien lesen. Kurzer Plan: Ziel, Dateien, Risiken, Testansatz. Erst dann Code.

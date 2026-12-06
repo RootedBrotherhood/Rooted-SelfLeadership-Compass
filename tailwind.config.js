@@ -50,8 +50,13 @@ export default {
         deepSlate: '#18221B',
       },
       fontFamily: {
-        serif: ['"Newsreader"', 'Georgia', 'Cambria', 'serif'],
+        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
+      // Brücke gegen Fake-Bold; entfällt, wenn alle Screens umgestellt sind (Phase 13).
+      fontWeight: {
+        semibold: '500',
+        bold: '500',
       },
     },
   },

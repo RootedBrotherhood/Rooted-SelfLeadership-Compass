@@ -430,7 +430,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
         {/* Title and Subtitle with Full Width */}
         <div className="mt-3.5 space-y-1">
-          <h2 className="text-xl sm:text-2xl font-editorial font-bold text-[#1C261F] leading-snug">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C261F] leading-snug">
             {currentDayData.title}
           </h2>
           <p className="text-xs sm:text-sm text-[#556358] font-medium leading-relaxed max-w-3xl">
@@ -880,7 +880,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             {/* Impulse */}
-            <blockquote className="p-3.5 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-sm font-editorial italic text-stone-800 leading-relaxed shadow-2xs">
+            <blockquote className="p-3.5 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-sm font-serif italic text-stone-800 leading-relaxed shadow-2xs">
               {isDe ? `„${currentDayData.compassCompanion.impulse}“` : `"${currentDayData.compassCompanion.impulse}"`}
             </blockquote>
 

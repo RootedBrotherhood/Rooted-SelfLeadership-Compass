@@ -78,7 +78,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={copy.close}
-            className="rounded-full p-2 text-[var(--text-muted)] hover:bg-black/5"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-black/5"
           >
             <X size={20} />
           </button>
@@ -87,7 +87,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center">
           {step === 'name' && (
             <>
-              <h1 id="rooted-onboarding-title" className="font-serif text-3xl text-[var(--text-main)]">
+              <h1 id="rooted-onboarding-title" className="t-title-xl text-[var(--text-main)]">
                 {copy.nameTitle}
               </h1>
               <input
