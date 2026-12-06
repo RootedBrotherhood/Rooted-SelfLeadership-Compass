@@ -1,17 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
-import { getChapterWorldById, getResetVideoByDay } from '../data/lernweltCatalog';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { getResetVideoByDay } from '../data/lernweltCatalog';
 import { getResetCurriculum } from '../data/resetCurriculum';
-import type { ChapterWorld, Language, LernweltLesson, SupabaseSettings } from '../types';
+import type { Language, SupabaseSettings } from '../types';
 import { formatShortDate, getLocalDateString } from '../utils/date';
 import {
   RESET_DAY_MODULES,
   courseDayFromRequest,
   dayListTitle,
+  moduleIdForDay,
+  resetDayReading,
   soloResetDay,
   videosByDay,
   type LiveResetVideo,
 } from '../utils/resetCourse';
 import { useResetVideos, type ResetVideoLoad } from '../utils/resetVideos';
+import { CalmColumn } from './CalmColumn';
 import { RootedSheet } from './RootedSheet';
 import { StartHereList } from './RootedVideoSections';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
@@ -99,6 +103,50 @@ export function ResetDayPanel({
   );
 }
 
+export function ResetDayLessonBody({ day }: { day: number }) {
+  const reading = resetDayReading(day);
+  if (!reading) return null;
+  return (
+    <CalmColumn title={reading.title}>
+      <p className="t-body-l text-[var(--text-main)]">{reading.body}</p>
+    </CalmColumn>
+  );
+}
+
+function CourseModule({
+  id,
+  title,
+  line,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string;
+  title: string;
+  line: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section data-reset-module={id} className="space-y-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-11 w-full items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-left"
+      >
+        <span className="min-w-0">
+          <span className="t-body-l block text-[var(--text-main)]">{title}</span>
+          <span className="t-meta mt-1 block">{line}</span>
+        </span>
+        <ChevronDown className={`h-5 w-5 shrink-0 text-[var(--text-muted)] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open ? children : null}
+    </section>
+  );
+}
+
 export function ResetCoursePage({
   language,
   settings,
@@ -106,7 +154,6 @@ export function ResetCoursePage({
   resetStartDate,
   requestedDay = null,
   videoLoad,
-  onOpenLesson,
   onRequestHandled,
   onStartSoloReset,
 }: {
@@ -116,7 +163,6 @@ export function ResetCoursePage({
   resetStartDate?: string;
   requestedDay?: number | null;
   videoLoad?: ResetVideoLoad;
-  onOpenLesson: (lesson: LernweltLesson, world?: ChapterWorld) => void;
   onRequestHandled?: () => void;
   onStartSoloReset?: (start: { startDate: string; currentDay: number }) => void;
 }) {
@@ -126,27 +172,50 @@ export function ResetCoursePage({
     () => (load.status === 'ready' ? videosByDay(load.videos) : new Map<number, LiveResetVideo>()),
     [load]
   );
+  const activeDay = typeof currentDay === 'number' && currentDay >= 1 && currentDay <= 10 ? currentDay : null;
+  const currentModuleId = activeDay ? moduleIdForDay(activeDay) : null;
   const [open, setOpen] = useState<OpenTarget>(() => courseDayFromRequest(requestedDay));
   const [startOpen, setStartOpen] = useState(false);
   const [startDate, setStartDate] = useState(() => getLocalDateString());
+  const [openModules, setOpenModules] = useState<Set<string>>(() => new Set(currentModuleId ? [currentModuleId] : []));
+  const [reading, setReading] = useState(false);
 
   useEffect(() => {
     const day = courseDayFromRequest(requestedDay);
-    if (day) setOpen(day);
+    if (day) {
+      setReading(false);
+      setOpen(day);
+    }
   }, [requestedDay]);
+
+  useEffect(() => {
+    if (!currentModuleId) return;
+    setOpenModules((current) => {
+      if (current.has(currentModuleId)) return current;
+      const next = new Set(current);
+      next.add(currentModuleId);
+      return next;
+    });
+  }, [currentModuleId]);
 
   const close = () => {
     setOpen(null);
+    setReading(false);
     onRequestHandled?.();
   };
 
-  const openLesson = (day: number) => {
-    const lesson = getResetVideoByDay(day);
-    const world = lesson?.linkedWorldId ? getChapterWorldById(lesson.linkedWorldId) : undefined;
-    const basics = world?.lessons[0];
-    if (!lesson || !world || !basics) return;
-    onOpenLesson(basics, world);
-    close();
+  const toggleModule = (id: string) => {
+    setOpenModules((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const showDay = (day: number) => {
+    setReading(false);
+    setOpen(day);
   };
 
   const beginSolo = () => {
@@ -154,10 +223,9 @@ export function ResetCoursePage({
     if (day === null || !onStartSoloReset) return;
     onStartSoloReset({ startDate, currentDay: day });
     setStartOpen(false);
-    if (day >= 1) setOpen(day);
+    if (day >= 1) showDay(day);
   };
 
-  const activeDay = typeof currentDay === 'number' && currentDay >= 1 && currentDay <= 10 ? currentDay : null;
   const preparing = typeof currentDay === 'number' && currentDay < 1;
   const moduleCopy = {
     physiology: {
@@ -188,7 +256,7 @@ export function ResetCoursePage({
           {pick(language, 'Zehn Tage, jederzeit offen.', 'Ten days, open any time.', 'Desmit dienas, vienmēr atvērtas.')}
         </p>
         {activeDay && (
-          <button type="button" className={primaryButton} onClick={() => setOpen(activeDay)}>
+          <button type="button" className={primaryButton} onClick={() => showDay(activeDay)}>
             {pick(language, `Tag ${activeDay} öffnen`, `Open day ${activeDay}`, `Atvērt ${activeDay}. dienu`)}
           </button>
         )}
@@ -211,11 +279,17 @@ export function ResetCoursePage({
         )}
       </header>
 
-      <section data-reset-module="start" className="space-y-2">
+      <CourseModule
+        id="start"
+        title="Start hier"
+        line={pick(language, 'Sieben Schritte vor Tag 1.', 'Seven steps before day 1.', 'Septiņi soļi pirms 1. dienas.')}
+        open={openModules.has('start')}
+        onToggle={() => toggleModule('start')}
+      >
         <StartHereList
           settings={settings}
           fullSheet
-          subtitle={pick(language, 'Sieben Schritte vor Tag 1.', 'Seven steps before day 1.', 'Septiņi soļi pirms 1. dienas.')}
+          showHeading={false}
           emptyHint={pick(
             language,
             'Nach der Anmeldung kannst du sie abspielen.',
@@ -223,14 +297,17 @@ export function ResetCoursePage({
             'Pēc pieteikšanās vari tās skatīties.'
           )}
         />
-      </section>
+      </CourseModule>
 
       {RESET_DAY_MODULES.map((module) => (
-        <section key={module.id} data-reset-module={module.id} className="space-y-3">
-          <div className="space-y-1">
-            <h2 className="t-body-l text-[var(--text-main)]">{moduleCopy[module.id].title}</h2>
-            <p className="t-meta">{moduleCopy[module.id].line}</p>
-          </div>
+        <CourseModule
+          key={module.id}
+          id={module.id}
+          title={moduleCopy[module.id].title}
+          line={moduleCopy[module.id].line}
+          open={openModules.has(module.id)}
+          onToggle={() => toggleModule(module.id)}
+        >
           <div className="space-y-2">
             {module.days.map((day) => {
               const lesson = getResetVideoByDay(day);
@@ -243,7 +320,7 @@ export function ResetCoursePage({
                   aria-current={current ? 'true' : undefined}
                   onClick={() => {
                     const next = courseDayFromRequest(day);
-                    if (next) setOpen(next);
+                    if (next) showDay(next);
                   }}
                   className={`flex min-h-11 w-full items-center gap-4 rounded-xl border px-4 py-3 text-left ${
                     current
@@ -260,14 +337,16 @@ export function ResetCoursePage({
               );
             })}
           </div>
-        </section>
+        </CourseModule>
       ))}
 
-      <section data-reset-module="brotherhood" className="space-y-3">
-        <div className="space-y-1">
-          <h2 className="t-body-l text-[var(--text-main)]">Brotherhood</h2>
-          <p className="t-meta">{pick(language, 'Abschluss nach Tag 10.', 'After day 10.', 'Pēc 10. dienas.')}</p>
-        </div>
+      <CourseModule
+        id="brotherhood"
+        title="Brotherhood"
+        line={pick(language, 'Abschluss nach Tag 10.', 'After day 10.', 'Pēc 10. dienas.')}
+        open={openModules.has('brotherhood')}
+        onToggle={() => toggleModule('brotherhood')}
+      >
         <button
           type="button"
           onClick={() => setOpen('brotherhood')}
@@ -275,21 +354,39 @@ export function ResetCoursePage({
         >
           {pick(language, 'Abschlusskreis öffnen', 'Open the closing circle', 'Atvērt noslēguma apli')}
         </button>
-      </section>
+      </CourseModule>
 
       {openDay && (
-        <RootedSheet title={openTitle} ariaLabel={openTitle} closeLabel={pick(language, 'Schließen', 'Close', 'Aizvērt')} onClose={close}>
-          <div className="h-full overflow-y-auto px-4 pb-8">
-            <div className="mx-auto max-w-3xl py-4">
-              <ResetDayPanel
-                day={openDay}
-                language={language}
-                video={openVideo}
-                status={load.status}
-                onOpenLesson={getResetVideoByDay(openDay)?.linkedWorldId ? () => openLesson(openDay) : undefined}
-              />
+        <RootedSheet
+          title={reading ? pick(language, 'Lektion', 'Lesson', 'Nodarbība') : openTitle}
+          ariaLabel={reading ? pick(language, 'Lektion', 'Lesson', 'Nodarbība') : openTitle}
+          closeLabel={pick(language, 'Schließen', 'Close', 'Aizvērt')}
+          onClose={close}
+          footer={
+            reading ? (
+              <button type="button" className={`${primaryButton} w-full`} onClick={() => setReading(false)}>
+                {pick(language, 'Zurück', 'Back', 'Atpakaļ')}
+              </button>
+            ) : undefined
+          }
+        >
+          {reading ? (
+            <div className="h-full min-h-0">
+              <ResetDayLessonBody day={openDay} />
             </div>
-          </div>
+          ) : (
+            <div className="h-full overflow-y-auto px-4 pb-8">
+              <div className="mx-auto max-w-3xl py-4">
+                <ResetDayPanel
+                  day={openDay}
+                  language={language}
+                  video={openVideo}
+                  status={load.status}
+                  onOpenLesson={resetDayReading(openDay) ? () => setReading(true) : undefined}
+                />
+              </div>
+            </div>
+          )}
         </RootedSheet>
       )}
 

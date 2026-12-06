@@ -264,6 +264,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     }
     return null;
   });
+  const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSubView) {
@@ -456,6 +457,9 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     ).length;
   }, [lernweltState?.lessonProgress]);
 
+  const entryCardClass =
+    'rooted-card flex min-h-36 items-center gap-4 p-6 text-left transition-colors hover:border-[var(--accent)] sm:min-h-44 sm:p-8';
+
   const entryTiles = [
     {
       label: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
@@ -487,26 +491,25 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     >
       {activeSubView === 'home' && (
         <section className="mx-auto max-w-4xl space-y-5">
-          <h1 className="text-2xl font-serif font-semibold text-[var(--text-main)]">
+          <h1 className="t-title text-[var(--text-main)]">
             {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
           </h1>
-          <div className="flex flex-col items-start">
-            <button
-              type="button"
-              onClick={() => setActiveSubView('videos')}
-              className="t-body min-h-11 text-left text-[var(--accent)]"
-            >
-              {language === 'en' ? 'Open the Reset course' : language === 'lv' ? 'Uz Reset kursu' : 'Zum Reset-Kurs'}
-            </button>
-            <SelfLeadershipEntry language={language} onOpenLesson={onOpenLesson} />
-          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <button type="button" onClick={() => setActiveSubView('videos')} className={entryCardClass}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
+                <Film className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <span className="text-lg font-medium text-[var(--text-main)]">
+                {language === 'en' ? 'Open the Reset course' : language === 'lv' ? 'Uz Reset kursu' : 'Zum Reset-Kurs'}
+              </span>
+            </button>
+            <SelfLeadershipEntry language={language} className={entryCardClass} />
             {entryTiles.map(({ label, icon: Icon, onClick }) => (
               <button
                 key={label}
                 type="button"
                 onClick={onClick}
-                className="rooted-card flex min-h-36 items-center gap-4 p-6 text-left transition-colors hover:border-[var(--accent)] sm:min-h-44 sm:p-8"
+                className={entryCardClass}
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
                   <Icon className="h-6 w-6" />
@@ -823,12 +826,31 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                         );
                         const experimentDaysCount =
                           progress?.experimentCompletedDates?.length || 0;
+                        const isExpanded = expandedLessonId === lesson.id;
 
                         return (
                           <div
                             key={lesson.id}
-                            className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 hover:border-emerald-300 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                            data-lesson={lesson.id}
+                            className="rounded-xl bg-white border border-stone-200 hover:border-emerald-300 transition-all"
                           >
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              onClick={() => setExpandedLessonId(isExpanded ? null : lesson.id)}
+                              className="flex min-h-11 w-full items-start gap-3 p-4 text-left sm:p-5"
+                            >
+                              <span className="min-w-0 flex-1">
+                                <span className="t-body block text-[var(--text-main)]">{lesson.title}</span>
+                                <span className="t-meta mt-1 block truncate">{lesson.subtitle}</span>
+                              </span>
+                              <ChevronDown
+                                className={`mt-0.5 h-5 w-5 shrink-0 text-[var(--text-muted)] ${isExpanded ? 'rotate-180' : ''}`}
+                                aria-hidden="true"
+                              />
+                            </button>
+                            {isExpanded && (
+                            <div className="flex flex-col gap-4 px-4 pb-4 sm:px-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between">
                             <div className="space-y-2.5 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 {/* Status Badge */}
@@ -877,15 +899,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                                 )}
                               </div>
 
-                              <div>
-                                <h4 className="text-base font-semibold text-stone-900">
-                                  {lesson.title}
-                                </h4>
-                                <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
-                                  {lesson.subtitle}
-                                </p>
-                              </div>
-
                               <p className="text-xs text-stone-500 italic bg-stone-50 px-3 py-2 rounded-lg border border-stone-200/60">
                                 „{lesson.everydayEntry}“
                               </p>
@@ -929,11 +942,11 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                             </div>
 
                             {/* Aktions-Buttons: Lektion im Player öffnen & Buchkapitel */}
-                            <div className="flex sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">
+                            <div className="flex flex-col items-stretch gap-2">
                               <button
                                 type="button"
                                 onClick={() => onOpenLesson(lesson, world)}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-medium shadow-sm transition-colors"
+                                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-white shadow-sm transition-colors hover:bg-emerald-800"
                               >
                                 <Play className="w-4 h-4" />
                                 <span>
@@ -947,12 +960,14 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                                 onClick={() =>
                                   onOpenBookReader(lesson.sourceChapterId)
                                 }
-                                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+                                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-xs text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
                               >
                                 <BookOpen className="w-3.5 h-3.5" />
                                 <span>Quelle im Buch lesen</span>
                               </button>
                             </div>
+                            </div>
+                            )}
                           </div>
                         );
                       })}
@@ -1282,7 +1297,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           currentDay={resetCurrentDay}
           resetStartDate={resetStartDate}
           requestedDay={selectedVideoDay}
-          onOpenLesson={onOpenLesson}
           onRequestHandled={() => setSelectedVideoDay(null)}
           onStartSoloReset={onStartSoloReset}
         />

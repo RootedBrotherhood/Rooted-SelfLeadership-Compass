@@ -119,7 +119,7 @@
     "small-serif": 5
   },
   "src/components/LernweltView.tsx": {
-    "font-semibold": 22,
+    "font-semibold": 20,
     "uppercase": 6,
     "tracking": 6,
     "small-text": 8,

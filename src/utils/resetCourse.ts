@@ -1,3 +1,4 @@
+import { getResetVideoByDay } from '../data/lernweltCatalog';
 import { parseLocalDate } from './date';
 
 export interface LiveResetVideo {
@@ -81,4 +82,12 @@ export function videosByDay(rows: readonly unknown[]): Map<number, LiveResetVide
 
 export function dayListTitle(title: string, day: number): string {
   return title.replace(new RegExp(`^Tag\\s*${day}\\s*:\\s*`, 'i'), '').trim() || title;
+}
+
+/** Existing reset-video text for one day. No new lesson prose. */
+export function resetDayReading(day: number): { title: string; body: string } | null {
+  const video = getResetVideoByDay(day);
+  const body = video?.summary.trim() ?? '';
+  if (!video || !body) return null;
+  return { title: dayListTitle(video.title, day), body };
 }
