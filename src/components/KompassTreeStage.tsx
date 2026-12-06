@@ -74,7 +74,12 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
             key={area.id}
             type="button"
             className="kompass-hotspot"
-            style={{ top: area.hotspot?.top, left: area.hotspot?.left }}
+            style={
+              {
+                '--hot-top': area.hotspot?.top,
+                '--hot-left': area.hotspot?.left,
+              } as React.CSSProperties
+            }
             aria-pressed={selectedId === area.id}
             data-testid={`kompass-hotspot-${area.id}`}
             onClick={() => onOpenArea(area.id)}

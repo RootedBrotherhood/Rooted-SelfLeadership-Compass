@@ -12,7 +12,7 @@ import {
   useViewModelInstanceNumber,
 } from '@rive-app/react-canvas';
 
-const treeLayout = new Layout({ fit: Fit.Cover, alignment: Alignment.Center });
+const treeLayout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
 
 let wasmConfigured = false;
 function ensureWasm() {
