@@ -30,8 +30,8 @@ import {
 import { getLocalDateString } from '../utils/date';
 import { RootedSheet } from './RootedSheet';
 import { hapticTap, hapticSuccess, hapticLevelUp, hapticSelection } from '../utils/haptics';
-import { getResetGameSummary, getResetStreakStatus, toggleResetMission } from '../utils/resetGame';
-import { ResetChallengePicker } from './ResetChallengePicker';
+import { getResetGameSummary, getResetStreakStatus } from '../utils/resetGame';
+import { SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { fetchResetVideo, ResetVideo } from '../utils/resetVideos';
 import { useRootedVideos } from '../utils/rootedVideos';
 import { DayPracticeVideos } from './RootedVideoSections';
@@ -114,10 +114,9 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
   const isCompleted = resetSettings.completedDays?.includes(currentDayNum);
   const gameSummary = getResetGameSummary(resetSettings.gameProgress);
-  const { streak, protectionUsed } = getResetStreakStatus(
+  const { protectionUsed } = getResetStreakStatus(
     resetSettings.completedDays, currentDayNum, resetSettings.startDate, todayStr
   );
-  const completedMissions = resetSettings.gameProgress?.completedMissionsByDate?.[todayStr] || [];
 
   // Pause-Erkennung: Wenn lastActiveDate älter als 1 Tag ist und Banner noch nicht dismissed
   const isAfterPause =
@@ -193,17 +192,6 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
       active = false;
     };
   }, [currentDayNum, supabaseSettings]);
-
-  const handleToggleMission = (missionId: string) => {
-    onUpdateResetSettings({
-      gameProgress: toggleResetMission(
-        resetSettings.gameProgress,
-        missionId,
-        todayStr,
-        resetSettings.customChallenges
-      ),
-    });
-  };
 
   const handleSaveMilestone = (day: number) => {
     hapticSuccess();
@@ -318,20 +306,13 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
       <div className="p-4 sm:p-5 bg-gradient-to-r from-[#FAF7F2] to-white border-b border-[#DDD6C8]/70">
         {/* Top Meta & Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {/* Status Badges */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF0EB] text-[#2E4736] border border-[#BFD4C3]/60 shadow-xs">
-              <Flame className="w-3.5 h-3.5 text-[#2E4736] shrink-0" />
-              <span>{isDe ? '10-Tage-Reset · Brotherhood' : isLv ? '10 Dienu Reset · Brotherhood' : '10-Day Reset · Brotherhood'}</span>
-            </span>
-            <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200/60">
-              {currentDayData.stageTitle}
-            </span>
-            {isCompleted && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200/80">
-                <Check className="w-3 h-3 text-emerald-700 shrink-0" />
-                <span>{isDe ? 'Vollendet' : isLv ? 'Pabeigts' : 'Completed'}</span>
-              </span>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-editorial text-[var(--text-main)]">
+              {isDe ? `Tag ${currentDayNum} von 10` : isLv ? `${currentDayNum}. diena no 10` : `Day ${currentDayNum} of 10`}
+            </h2>
+            <p className="text-sm text-[var(--text-muted)]">{currentDayData.title}</p>
+            {protectionUsed && (
+              <p className="text-sm text-[var(--text-muted)]">{isDe ? 'Schutztag genutzt' : isLv ? 'Aizsardzības diena izmantota' : 'Protection day used'}</p>
             )}
           </div>
 
@@ -430,24 +411,9 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
         {/* Title and Subtitle with Full Width */}
         <div className="mt-3.5 space-y-1">
-          <h2 className="text-xl sm:text-2xl font-editorial font-bold text-[#1C261F] leading-snug">
-            {currentDayData.title}
-          </h2>
           <p className="text-xs sm:text-sm text-[#556358] font-medium leading-relaxed max-w-3xl">
             {currentDayData.subtitle} — <span className="text-[#2E4736] font-semibold">{currentDayData.coreFocus}</span>
           </p>
-          <div className="text-[11px] text-[var(--text-muted)]">
-            <p>{isDe ? 'Serie' : isLv ? 'Sērija' : 'Streak'}: {streak}</p>
-            <p>
-              {isDe ? 'Schutztag diese Woche' : isLv ? 'Aizsardzības diena šonedēļ' : 'Protection day this week'}:{' '}
-              {protectionUsed
-                ? (isDe ? 'genutzt' : isLv ? 'izmantota' : 'used')
-                : (isDe ? 'verfügbar' : isLv ? 'pieejama' : 'available')}
-            </p>
-            {protectionUsed && (
-              <p>{isDe ? 'Schutztag genutzt' : isLv ? 'Aizsardzības diena izmantota' : 'Protection day used'}</p>
-            )}
-          </div>
         </div>
 
         {/* 3. TAGE-NAVIGATOR (0 bis 10) */}
@@ -516,7 +482,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           )}
 
-          <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+          {SHOW_GAME_STATS && <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-[var(--text-main)]">
                 {isDe ? 'Spielwerte' : isLv ? 'Spēles vērtības' : 'Game stats'}
@@ -556,18 +522,31 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 );
               })}
             </div>
-            <ResetChallengePicker
-              language={language}
-              selectedIds={resetSettings.selectedChallengeIds}
-              customChallenges={resetSettings.customChallenges || []}
-              onChangeSelected={(selectedChallengeIds) => onUpdateResetSettings({ selectedChallengeIds })}
-              onChangeCustom={(customChallenges) => onUpdateResetSettings({ customChallenges })}
-              completedIds={completedMissions}
-              onToggleComplete={handleToggleMission}
-            />
-          </section>
+          </section>}
 
           {/* TRACK A: GEMEINSAMES MINIMUM & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label={isDe ? 'Reset-Plan' : isLv ? 'Reset plāns' : 'Reset plan'}>
+            {([1, 2] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={resetSettings.level === level}
+                onClick={() => {
+                  hapticTap();
+                  onUpdateResetSettings({ level });
+                }}
+                className={`px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
+                  resetSettings.level === level
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-subtle)]'
+                }`}
+              >
+                {level === 1
+                  ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')
+                  : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')}
+              </button>
+            ))}
+          </div>
           <div className="rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 overflow-hidden transition-all">
             {!isRulesExpanded ? (
               <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -583,10 +562,12 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                       {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">
-                      {isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum'}
+                      {resetSettings.level === 2
+                        ? (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')
+                        : (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')}
                     </span>
                     <span className="text-[10px] text-[#556358] font-medium">
-                      ({currentDayData.originalStandards.level1.length} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
+                      ({currentDayData.originalStandards.level1.length + (resetSettings.level === 2 ? currentDayData.originalStandards.level2.length : 0)} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
                     </span>
                   </div>
                 </button>
@@ -649,6 +630,13 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                     <li key={`l1-${idx}`} className="flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#2E4736] mt-1.5 shrink-0" />
                       <span className="leading-snug">{item}</span>
+                    </li>
+                  ))}
+                  {resetSettings.level === 2 && currentDayData.originalStandards.level2.map((item, idx) => (
+                    <li key={`l2-${idx}`} className="flex items-start gap-2 text-stone-800">
+                      <span className="leading-snug">
+                        <strong>[{isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal Plan'}]</strong> {item}
+                      </span>
                     </li>
                   ))}
                 </ul>

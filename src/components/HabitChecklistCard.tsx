@@ -26,6 +26,7 @@ import {
   getCompletedStepsOnDate,
   orderHabitsByStack,
 } from '../utils/habitSteps';
+import { SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { getHabitConsistency } from '../utils/habitConsistency';
 
 interface HabitChecklistCardProps {
@@ -106,7 +107,9 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
       rewardText = `${isEn ? '+10 Vitality ' : isLv ? '+10 Vitalitāte ' : '+10 Vitalität '} · ${habit.linkedValueIds[0]}`;
     } else if (habit.linkedSkillId) {
       const matchedSkill = skills?.find((s) => s.id === habit.linkedSkillId);
-      rewardText = `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`;
+      rewardText = SHOW_GAME_STATS
+        ? `+10 XP · ${matchedSkill?.title || (isEn ? 'Skill' : 'Fähigkeit')}`
+        : (isEn ? 'Completed' : isLv ? 'Pabeigts' : 'Erledigt');
     }
     setRecentReward({ habitId: habit.id, text: rewardText });
     setTimeout(() => {

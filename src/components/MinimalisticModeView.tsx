@@ -24,7 +24,7 @@ import {
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
 import { calculateSkillTree } from '../utils/skillTree';
-import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
+import { getHabitGameStat, getHabitGameStatLabel, SHOW_GAME_STATS } from '../utils/habitGameXp';
 import {
   Check,
   ChevronLeft,
@@ -296,8 +296,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     .filter(Boolean)
                     .join(', ') ||
                     (isEn ? 'Skill missing' : isLv ? 'Trūkst prasmes' : 'Skill fehlt')}
-                  {' · '}
-                  {getHabitGameStatLabel(getHabitGameStat(habit.routineType), lang)}
+                  {SHOW_GAME_STATS && <> · {getHabitGameStatLabel(getHabitGameStat(habit.routineType), lang)}</>}
                 </span>
               ) : habit.linkedValueIds && habit.linkedValueIds.length > 0 ? (
                 <span className="text-[10px] text-emerald-800 font-medium block mt-0.5">
