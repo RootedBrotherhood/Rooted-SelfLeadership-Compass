@@ -79,7 +79,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   }, [isOpen, canCancel, showInfo]);
 
   useEffect(() => {
-    if (isOpen && !showInfo && step > 1) stepHeadingRef.current?.focus();
+    if (isOpen && !showInfo) stepHeadingRef.current?.focus();
   }, [isOpen, showInfo, step]);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 
   if (!isOpen) return null;
   if (showInfo) {
-    return <ResetGuidelinesModal isOpen onClose={() => setShowInfo(false)} language={language} initialArea="minimum" />;
+    return <ResetGuidelinesModal isOpen onClose={() => setShowInfo(false)} language={language} initialArea="minimum" closeAsBack />;
   }
 
   const isDe = language === 'de';
@@ -174,13 +174,22 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   };
 
   return (
-    <RootedSheet ariaLabel={titles.modal} onClose={onClose}>
-      <div className="flex flex-col overflow-hidden bg-[var(--bg-app)]">
-        <header className="flex min-h-[60px] items-center justify-between px-[max(1rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)]">
-          <span className="text-sm text-[var(--text-muted)]">{step} / 4</span>
-          {canCancel && <button type="button" onClick={onClose} className="min-h-[44px] px-3 text-sm text-[var(--text-muted)]">{isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}</button>}
-        </header>
-        <main className="min-h-0 flex-1 space-y-4 overflow-y-auto px-[max(1rem,env(safe-area-inset-left))] py-3">
+    <RootedSheet
+      ariaLabel={titles.modal}
+      title={`${step} / 4`}
+      showClose={canCancel}
+      closeLabel={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
+      onClose={onClose}
+      footer={<>
+        {step > 1 && <button type="button" onClick={() => setStep((step - 1) as 1 | 2 | 3 | 4)} className="min-h-[48px] px-3 text-sm text-[var(--text-muted)]">{titles.back}</button>}
+        {step < 4 ? (
+          <button type="button" onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)} className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)]">{titles.next}</button>
+        ) : (
+          <button ref={finishRef} type="button" onClick={finish} disabled={!canStartReset(step, acknowledgedSafety, acceptedCommitments)} className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)] disabled:opacity-50">{titles.finish}</button>
+        )}
+      </>}
+    >
+      <main className="space-y-4 overflow-y-auto px-[max(1rem,env(safe-area-inset-right))] py-3 pl-[max(1rem,env(safe-area-inset-left))]">
           {step !== 1 && <h3 ref={stepHeadingRef} tabIndex={-1} className="font-serif text-[28px] font-normal leading-tight text-[var(--text-main)]">
             {titles.steps[step - 1]}
           </h3>}
@@ -188,7 +197,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
             <div className="flex justify-end">
               <button type="button" onClick={() => setShowInfo(true)} aria-label={isDe ? 'Informationen zum gemeinsamen Minimum' : isLv ? 'Informācija par kopīgo minimumu' : 'Shared minimum information'} className="grid h-11 w-11 place-items-center text-[var(--accent)]"><Info className="h-5 w-5" /></button>
             </div>
-            <ResetOverview language={language} />
+            <ResetOverview language={language} headingRef={stepHeadingRef} />
           </>}
           {step === 2 && (
             <div className="space-y-4">
@@ -239,39 +248,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               </button>
             </div>
           )}
-        </main>
-
-        <footer className="flex shrink-0 items-center gap-3 px-[max(1rem,env(safe-area-inset-left))] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep((step - 1) as 1 | 2 | 3 | 4)}
-              className="min-h-[48px] px-3 text-sm text-[var(--text-muted)]"
-            >
-              {titles.back}
-            </button>
-          ) : null}
-          {step < 4 ? (
-            <button
-              type="button"
-              onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)}
-              className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)]"
-            >
-              {titles.next}
-            </button>
-          ) : (
-            <button
-              ref={finishRef}
-              type="button"
-              onClick={finish}
-              disabled={!canStartReset(step, acknowledgedSafety, acceptedCommitments)}
-              className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)] disabled:opacity-50"
-            >
-              {titles.finish}
-            </button>
-          )}
-        </footer>
-      </div>
+      </main>
     </RootedSheet>
   );
 };

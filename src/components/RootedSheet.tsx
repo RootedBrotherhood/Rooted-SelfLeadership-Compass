@@ -8,6 +8,7 @@ interface RootedSheetProps {
   title?: string;
   showClose?: boolean;
   closeLabel?: string;
+  footer?: React.ReactNode;
   onClose: () => void;
   children: React.ReactElement<React.HTMLAttributes<HTMLDivElement>>;
 }
@@ -21,6 +22,7 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
   title,
   showClose = true,
   closeLabel = 'Schließen',
+  footer,
   onClose,
   children,
 }) => {
@@ -126,6 +128,7 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
           </header>
         )}
         {content}
+        {footer && <footer className="rooted-sheet-footer">{footer}</footer>}
       </div>
     </div>,
     portalRef.current

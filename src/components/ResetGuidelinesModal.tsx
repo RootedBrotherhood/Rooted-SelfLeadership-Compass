@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Info, X } from 'lucide-react';
+import { ArrowLeft, Info, X } from 'lucide-react';
 import { Language } from '../types';
 import { ResetOverview } from './ResetOverview';
 import { RootedSheet } from './RootedSheet';
@@ -10,6 +10,7 @@ interface ResetGuidelinesModalProps {
   language?: Language;
   onOpenKickoff?: () => void;
   initialArea?: 'overview' | 'minimum';
+  closeAsBack?: boolean;
 }
 
 type GuidelineArea = 'overview' | 'minimum' | 'personal' | 'safety';
@@ -121,6 +122,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
   language = 'de',
   onOpenKickoff,
   initialArea = 'overview',
+  closeAsBack = false,
 }) => {
   const [activeArea, setActiveArea] = useState<GuidelineArea>(initialArea);
   const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
@@ -191,10 +193,10 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
             ref={closeRef}
             type="button"
             onClick={close}
-            aria-label={detail ? (isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back') : (isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close')}
-            className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
+            aria-label={detail || closeAsBack ? (isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back') : (isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close')}
+            className="grid h-11 w-11 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
           >
-            <X className="h-4 w-4" />
+            {detail || closeAsBack ? <ArrowLeft className="h-4 w-4" /> : <X className="h-4 w-4" />}
           </button>
         </header>
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Language } from '../types';
 
-export const ResetOverview: React.FC<{ language: Language }> = ({ language }) => {
+export const ResetOverview: React.FC<{ language: Language; headingRef?: React.Ref<HTMLHeadingElement> }> = ({ language, headingRef }) => {
   const content = language === 'de'
     ? {
         title: 'Zwei Wochen, zehn aktive Tage',
@@ -43,7 +43,7 @@ export const ResetOverview: React.FC<{ language: Language }> = ({ language }) =>
 
   return (
     <section className="space-y-3">
-      <h3 className="font-serif text-[28px] font-normal leading-tight text-[var(--text-main)]">{content.title}</h3>
+      <h3 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="font-serif text-[28px] font-normal leading-tight text-[var(--text-main)]">{content.title}</h3>
       <p className="text-sm text-[var(--text-main)]">{content.time}</p>
       <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
         {content.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
