@@ -21,4 +21,11 @@ describe('morning check-in', () => {
     const old = { date: '2026-12-07', presentAndNeeded: 'A', keyStep: 'B', gratitude: 'C', feeling: 'D', aiAdvice: 'E', updatedAt: '2026-12-07' };
     expect(updateMorningCheckIn(old.date, old, { workoutDone: true })).toMatchObject({ ...old, workoutDone: true, updatedAt: expect.any(String) });
   });
+
+  it('updates the present-and-needed answer without losing other check-in fields', () => {
+    const old = { date: '2026-12-07', presentAndNeeded: 'A', keyStep: 'B', feeling: 'C', workoutDone: true, updatedAt: '' };
+    expect(updateMorningCheckIn(old.date, old, { presentAndNeeded: 'Neue Antwort' })).toMatchObject({
+      ...old, presentAndNeeded: 'Neue Antwort', updatedAt: expect.any(String),
+    });
+  });
 });

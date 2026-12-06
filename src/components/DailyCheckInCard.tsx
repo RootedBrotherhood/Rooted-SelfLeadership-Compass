@@ -29,7 +29,8 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   const [videoSlot, setVideoSlot] = useState<'morning-meditation' | 'morning-movement' | null>(null);
   const [energy, setEnergy] = useState<EnergyLevel | undefined>(checkIn?.energyLevel);
   const [feeling, setFeeling] = useState(checkIn?.feeling || '');
-  const [isDeepeningOpen, setIsDeepeningOpen] = useState(Boolean(checkIn?.feeling || checkIn?.gratitude));
+  const [presentAndNeeded, setPresentAndNeeded] = useState(checkIn?.presentAndNeeded || '');
+  const [isDeepeningOpen, setIsDeepeningOpen] = useState(Boolean(checkIn?.feeling || checkIn?.gratitude || checkIn?.presentAndNeeded));
   const [pages, setPages] = useState('');
   const [storageError, setStorageError] = useState(false);
   const latestCheckIn = useRef(checkIn);
@@ -42,7 +43,8 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
   useEffect(() => {
     setEnergy(checkIn?.energyLevel);
     setFeeling(checkIn?.feeling || '');
-    if (checkIn?.feeling || checkIn?.gratitude) setIsDeepeningOpen(true);
+    setPresentAndNeeded(checkIn?.presentAndNeeded || '');
+    if (checkIn?.feeling || checkIn?.gratitude || checkIn?.presentAndNeeded) setIsDeepeningOpen(true);
   }, [date, checkIn]);
 
   useEffect(() => {
@@ -169,6 +171,8 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
           <div className="mt-2.5 space-y-3.5 animate-fade-in">
             <label htmlFor="morning-feeling" className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">{t.feelingTitle}</label>
             <input id="morning-feeling" type="text" value={feeling} onChange={(event) => setFeeling(event.target.value)} onBlur={() => save({ feeling })} placeholder={t.feelingPlaceholder} className="rooted-input w-full text-sm px-3.5 py-2 transition-colors" />
+            <label htmlFor="morning-present" className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">{t.presentTitle}</label>
+            <textarea id="morning-present" rows={2} value={presentAndNeeded} onChange={(event) => setPresentAndNeeded(event.target.value)} onBlur={() => save({ presentAndNeeded })} placeholder={t.presentPlaceholder} className="rooted-input w-full text-sm px-3.5 py-2.5 transition-colors" />
           </div>
         )}
       </div>

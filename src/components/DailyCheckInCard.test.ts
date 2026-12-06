@@ -28,4 +28,17 @@ describe('morning check-in', () => {
     expect(markup).not.toMatch(/dankbar|Spracheingabe|KI-Impuls/i);
     expect(markup).not.toContain('<iframe');
   });
+
+  it('shows an existing present-and-needed answer in the reflection block', () => {
+    const markup = renderToStaticMarkup(createElement(DailyCheckInCard, {
+      date: '2026-12-07',
+      language: 'de',
+      checkIn: { date: '2026-12-07', presentAndNeeded: 'Mehr Ruhe', keyStep: '', updatedAt: '' },
+      onSaveCheckIn: vi.fn(),
+    }));
+    expect(markup).toContain('Was ist gerade präsent und was brauche ich heute?');
+    expect(markup).toContain('Wie fühle ich mich');
+    expect(markup).toMatch(/<textarea id="morning-present"[^>]*>Mehr Ruhe<\/textarea>/);
+    expect(markup).not.toMatch(/Spracheingabe|KI-Impuls/i);
+  });
 });
