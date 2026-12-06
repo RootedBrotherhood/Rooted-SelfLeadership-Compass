@@ -865,6 +865,124 @@ button.rc-hot {
   }
 }
 
+/* Full-bleed page hero. The image reaches the viewport edges; the title sits in the column. */
+.page-hero-slot {
+  position: relative;
+  height: 46vh;
+  max-height: 560px;
+  background: var(--color-bg);
+}
+.page-hero-bleed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.page-hero-bleed .page-hero {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.page-hero-bleed .page-hero--scene,
+.page-hero-bleed .page-hero--medallion {
+  height: 100%;
+  background: transparent;
+}
+.page-hero-bleed .page-hero::after {
+  content: none;
+}
+.page-hero-bleed .page-hero__image,
+.page-hero-bleed .page-hero--medallion .page-hero__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+.page-hero-slot[data-hero='kompass'] .page-hero__image {
+  object-position: center 46%;
+}
+.page-hero-bleed::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 82%, transparent), transparent);
+  pointer-events: none;
+}
+.page-hero-bleed::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-bg) 45%, transparent) 28%,
+    color-mix(in srgb, var(--color-bg) 92%, transparent) 62%,
+    var(--color-bg) 82%,
+    var(--color-bg) 100%
+  );
+  pointer-events: none;
+}
+.page-hero-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.page-hero-overlay .page-hero-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  padding: 12px 16px 24px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.page-hero-overlay .rc-avatar {
+  pointer-events: auto;
+}
+.page-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+.page-hero-top .rc-header__brand {
+  margin-bottom: 0;
+}
+.page-hero-copy h1 {
+  margin: 4px 0 0;
+  color: var(--color-text);
+}
+.page-hero-hint {
+  margin: 4px 0 0;
+  color: var(--color-text-2);
+}
+@media (min-width: 600px) and (max-width: 1239px) {
+  .page-hero-bleed {
+    left: -88px;
+    right: auto;
+    width: 100vw;
+  }
+}
+@media (min-width: 1024px) {
+  .page-hero-slot {
+    height: 52vh;
+  }
+}
+
 .app-frame {
   width: 100%;
   min-height: 100dvh;
