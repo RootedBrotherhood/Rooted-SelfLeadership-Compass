@@ -550,6 +550,7 @@ h2, h3, b, strong {
 .kompass-tree-slot {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 .kompass-tree-slot > * {
@@ -560,6 +561,8 @@ h2, h3, b, strong {
 .kompass-hotspot {
   position: absolute;
   z-index: 2;
+  top: var(--hot-top);
+  left: var(--hot-left);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -733,35 +736,18 @@ button.rc-hot {
 .kompass-tree-frame[data-compass-style='brass-compass'],
 .kompass-tree-frame[data-compass-style='tree-ring'] {
   aspect-ratio: 1 / 1;
-  width: min(100%, 480px);
+  width: 100%;
   background: transparent;
 }
 .kompass-tree-frame[data-compass-style='living-tree'] {
   aspect-ratio: 768 / 1376;
-  width: min(100%, 420px);
+  width: 100%;
 }
-@media (max-width: 599px) {
-  .kompass-tree-frame[data-compass-style='living-tree'] {
-    width: min(100%, calc(54dvh * 768 / 1376));
-  }
-}
-@media (min-width: 768px) {
-  .kompass-tree-frame[data-compass-style='living-tree'] {
-    width: min(100%, 520px);
-  }
-  .kompass-tree-frame[data-compass-style='brass-compass'],
-  .kompass-tree-frame[data-compass-style='tree-ring'] {
-    width: min(100%, 520px);
-  }
-}
-@media (min-width: 1280px) {
-  .kompass-tree-frame[data-compass-style='living-tree'] {
-    width: min(100%, 640px);
-  }
-  .kompass-tree-frame[data-compass-style='brass-compass'],
-  .kompass-tree-frame[data-compass-style='tree-ring'] {
-    width: min(100%, 560px);
-  }
+.kompass-tree-frame[data-compass-style='tree-ring'] picture img,
+.kompass-tree-frame[data-compass-style='brass-compass'] picture img {
+  object-fit: cover;
+  border-radius: 50%;
+  clip-path: circle(50%);
 }
 
 .kompass-area-list button {
@@ -978,13 +964,31 @@ button.rc-hot {
   .kompass-tree-frame[data-compass-style='tree-ring'] {
     width: 100%;
     max-width: none;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 16 / 9;
+    min-height: 440px;
     background: transparent;
   }
-  .compass-tree-fill picture,
-  .compass-tree-fill picture img {
+  .kompass-tree-frame[data-compass-style='brass-compass']::before,
+  .kompass-tree-frame[data-compass-style='tree-ring']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: url('./assets/heroes-wide/kompass-wide.webp') center / cover no-repeat;
+    pointer-events: none;
+  }
+  /* The painting is portrait. Size it to the stage height so the crown stays in frame, and keep Rive in that same box. */
+  .kompass-tree-frame[data-compass-style='living-tree'] .compass-tree-fill picture,
+  .kompass-tree-frame[data-compass-style='living-tree'] .compass-rive {
+    inset: 0 auto;
+    left: 50%;
+    width: calc(100% * 768 / 1376 * 9 / 16);
+    height: 100%;
+    transform: translateX(-50%);
+  }
+  .kompass-tree-frame[data-compass-style='living-tree'] .compass-tree-fill picture img {
     object-fit: cover;
-    object-position: center 30%;
+    object-position: center;
   }
   .kompass-tree-frame[data-compass-style='brass-compass'] picture,
   .kompass-tree-frame[data-compass-style='tree-ring'] picture {
@@ -998,13 +1002,22 @@ button.rc-hot {
     position: relative;
     inset: auto;
     width: auto;
-    height: 92%;
+    height: 85%;
     aspect-ratio: 1;
     object-fit: cover;
+    object-position: center;
     border-radius: 50%;
+    clip-path: circle(50%);
     background: transparent;
-    -webkit-mask-image: radial-gradient(circle closest-side, #000 97%, transparent 100%);
-    mask-image: radial-gradient(circle closest-side, #000 97%, transparent 100%);
+  }
+  /* The portrait and the circle sit centred in the wide stage. Keep each marker on the same point of the artwork. */
+  .kompass-tree-frame[data-compass-style='living-tree'] .kompass-hotspot {
+    left: calc(50% + (var(--hot-left) - 50%) * 768 / 1376 * 9 / 16);
+  }
+  .kompass-tree-frame[data-compass-style='brass-compass'] .kompass-hotspot,
+  .kompass-tree-frame[data-compass-style='tree-ring'] .kompass-hotspot {
+    top: calc((100% - 85%) / 2 + var(--hot-top) * 0.85);
+    left: calc(50% + (var(--hot-left) - 50%) * 0.85 * 9 / 16);
   }
 }
 @media (min-width: 1240px) {
