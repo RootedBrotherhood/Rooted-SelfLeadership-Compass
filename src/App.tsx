@@ -100,6 +100,7 @@ import { AiChatDrawer } from './components/AiChatDrawer';
 import { generateNotionDailyExport, copyToClipboard } from './utils/notionExport';
 import { RootedBottomBar } from './components/RootedBottomBar';
 import { RootedOnboardingModal } from './components/RootedOnboardingModal';
+import { ResetKickoffModal } from './components/ResetKickoffModal';
 import { RootedAuthModal } from './components/RootedAuthModal';
 import { RootedLandingPage } from './components/RootedLandingPage';
 import { persistLandingLanguage } from './components/landing/landingCopy';
@@ -121,6 +122,7 @@ import {
   getResetHabitTemplates,
   getResetCommitments,
   mergeResetGoal,
+  shouldOpenOnboardingKickoff,
 } from './utils/resetKickoff';
 import {
   CalendarDays,
@@ -256,6 +258,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     Boolean(appInitialization.entryAction)
   );
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
+  const [isOnboardingKickoffOpen, setIsOnboardingKickoffOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(Boolean(appInitialization.entryAction));
   const [isSportSheetOpen, setIsSportSheetOpen] = useState(false);
   const [authModalInitialTab, setAuthModalInitialTab] = useState<'signup' | 'login'>(
@@ -585,24 +588,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         };
       }
 
-      let updatedHabits = prev.habits || [];
-      let updatedCommitments = prev.commitments || [];
-      let updatedGoals = prev.goals || [];
-
-      if (startReset) {
-        const defaultResetHabits = getResetHabitsForLevel(1, selectedLanguage);
-        const defaultResetCommitments = getResetCommitments(selectedLanguage);
-        const merged = mergeResetHabitsAndCommitments(
-          updatedHabits,
-          updatedCommitments,
-          defaultResetHabits,
-          defaultResetCommitments
-        );
-        updatedHabits = merged.habits;
-        updatedCommitments = merged.commitments;
-        updatedGoals = mergeResetGoal(updatedGoals, selectedLanguage);
-      }
-
       return {
         ...prev,
         hasCompletedOnboarding: true,
@@ -615,21 +600,14 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         todayFocusStep: cleanStep || prev.todayFocusStep,
         items: updatedItems,
         checkIns: updatedCheckIns,
-        habits: updatedHabits,
-        commitments: updatedCommitments,
-        goals: updatedGoals,
         lastModifiedAt: new Date().toISOString(),
-        resetSettings: {
-          ...(prev.resetSettings || DEFAULT_RESET_SETTINGS),
-          enabled: Boolean(startReset),
-          startDate: Boolean(startReset)
-            ? prev.resetSettings?.startDate || todayStr
-            : prev.resetSettings?.startDate,
-        },
       };
     });
     setHasDismissedLanding(true);
     setIsOnboardingOpen(false);
+    if (shouldOpenOnboardingKickoff(startReset, state.resetSettings?.enabled)) {
+      setIsOnboardingKickoffOpen(true);
+    }
   };
 
   const handleKickoffReset = (
@@ -2363,6 +2341,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 identity={state.identity}
                 skills={skills}
                 language={state.language}
+                resetSettings={state.resetSettings}
                 onSaveHabit={handleSaveHabit}
                 onDeleteHabit={handleDeleteHabit}
                 onToggleHabitDate={handleToggleHabitForDate}
@@ -2674,6 +2653,16 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         initialMode={state.appMode || 'minimal'}
         onComplete={handleCompleteOnboarding}
         onClose={handleSkipOrCloseOnboarding}
+      />
+      <ResetKickoffModal
+        isOpen={isOnboardingKickoffOpen}
+        onClose={() => setIsOnboardingKickoffOpen(false)}
+        canCancel
+        language={state.language}
+        currentLevel={state.resetSettings?.level || 1}
+        initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
+        initialCustomChallenges={state.resetSettings?.customChallenges}
+        onConfirmKickoff={handleKickoffReset}
       />
 
       {/* Supabase Account & Login Modal */}
