@@ -37,9 +37,54 @@
   --shadow-nav: 0 -1px 0 rgba(0, 0, 0, 0.08);
 }
 
-h1, h2, h3, .font-serif {
+h1, .t-title-xl, .t-title {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
+}
+
+h2, h3, b, strong {
+  font-weight: 500;
+}
+
+.t-title-xl {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 400;
+}
+
+.t-title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+}
+
+.t-body-l {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+.t-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.t-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.t-meta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 :root[data-theme="dark"] {
@@ -326,12 +371,6 @@ h1, h2, h3, .font-serif {
   transform: scale(0.97);
 }
 
-.font-editorial {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  letter-spacing: -0.012em;
-}
-
 .font-tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
@@ -354,7 +393,7 @@ h1, h2, h3, .font-serif {
 .rooted-btn-primary {
   background-color: var(--accent);
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 500;
   border-radius: var(--radius-btn);
   transition: all 0.15s ease;
 }
@@ -370,7 +409,7 @@ h1, h2, h3, .font-serif {
 .rooted-btn-secondary {
   background-color: var(--bg-muted);
   color: var(--text-main);
-  font-weight: 600;
+  font-weight: 500;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-btn);
   transition: all 0.15s ease;
@@ -409,7 +448,7 @@ h1, h2, h3, .font-serif {
   margin: 0;
   color: var(--text-main);
   font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .lernwelt-intro-header p {
@@ -482,7 +521,7 @@ h1, h2, h3, .font-serif {
 
 .lernwelt-intro-tile strong {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .lernwelt-intro-tile small {

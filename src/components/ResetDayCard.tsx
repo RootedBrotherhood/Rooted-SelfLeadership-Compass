@@ -45,6 +45,7 @@ interface ResetDayCardProps {
   onOpenSettings?: () => void;
   onSwitchToFreeMode?: () => void;
   onOpenKickoff?: () => void;
+  onOpenExtend?: () => void;
   onOpenGuide?: () => void;
   onOpenGuidelines?: () => void;
   onOpenTour?: () => void;
@@ -60,6 +61,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   onOpenSettings,
   onSwitchToFreeMode,
   onOpenKickoff,
+  onOpenExtend,
   onOpenGuide,
   onOpenGuidelines,
   onOpenTour,
@@ -276,10 +278,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
               </p>
               <p className="text-[#556358] text-[11px] leading-relaxed">
                 {isDe
-                  ? `Der Reset geht genau da weiter, wo du bist — kein Zähler auf Null, keine Scham. Du bist bei Tag ${currentDayNum}. Möchtest du heute hier anknüpfen?`
+                  ? `Der Reset geht genau da weiter, wo du bist. Du bist bei Tag ${currentDayNum}. Möchtest du heute hier anknüpfen?`
                   : isLv
                   ? `Reset turpinās tieši no vietas, kur paliki — nekādas vainas apziņas. Tu esi ${currentDayNum}. dienā. Vai vēlies šodien turpināt?`
-                  : `The reset continues right where you are — no resetting to zero, no shame. You are on Day ${currentDayNum}. Would you like to continue here today?`}
+                  : `The reset continues right where you are. You are on Day ${currentDayNum}. Would you like to continue here today?`}
               </p>
             </div>
           </div>
@@ -307,12 +309,21 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
         {/* Top Meta & Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <h2 className="text-xl sm:text-2xl font-editorial text-[var(--text-main)]">
+            <h2 className="t-title text-[var(--text-main)]">
               {isDe ? `Tag ${currentDayNum} von 10` : isLv ? `${currentDayNum}. diena no 10` : `Day ${currentDayNum} of 10`}
             </h2>
             <p className="text-sm text-[var(--text-muted)]">{currentDayData.title}</p>
             {protectionUsed && (
               <p className="text-sm text-[var(--text-muted)]">{isDe ? 'Schutztag genutzt' : isLv ? 'Aizsardzības diena izmantota' : 'Protection day used'}</p>
+            )}
+            {onOpenExtend && (
+              <button
+                type="button"
+                onClick={onOpenExtend}
+                className="mt-2 block min-h-11 w-full text-left text-sm text-[var(--accent)]"
+              >
+                {isDe ? 'Optionale Routinen ergänzen' : isLv ? 'Pievienot izvēles rutīnas' : 'Add optional routines'}
+              </button>
             )}
           </div>
 
@@ -460,7 +471,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 </span>
                 <div className="space-y-0.5">
                   <h4 className="text-xs font-bold text-[#1C261F]">
-                    {isDe ? 'Gemeinsames Minimum & persönlichen Plan einrichten' : isLv ? 'Iestatīt kopīgo minimumu un personīgo plānu' : 'Set Up Shared Minimum & Personal Plan'}
+                    {isDe ? 'Gemeinsame Basis und persönlichen Plan einrichten' : isLv ? 'Iestatīt kopīgo bāzi un personīgo plānu' : 'Set up the shared basis and personal plan'}
                   </h4>
                   <p className="text-[11px] text-stone-600 leading-snug">
                     {isDe
@@ -524,7 +535,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
           </section>}
 
-          {/* TRACK A: GEMEINSAMES MINIMUM & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
+          {/* TRACK A: GEMEINSAME BASIS & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
           <div className="flex flex-wrap gap-2" role="group" aria-label={isDe ? 'Reset-Plan' : isLv ? 'Reset plāns' : 'Reset plan'}>
             {([1, 2] as const).map((level) => (
               <button
@@ -542,8 +553,8 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                 }`}
               >
                 {level === 1
-                  ? (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')
-                  : (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')}
+                  ? (isDe ? 'Gemeinsame Basis' : isLv ? 'Kopīgā bāze' : 'Shared basis')
+                  : (isDe ? 'Basis + persönlicher Plan' : isLv ? 'Bāze + personīgais plāns' : 'Basis + personal plan')}
               </button>
             ))}
           </div>
@@ -559,12 +570,12 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   <Shield className="w-4 h-4 text-[#2E4736] shrink-0 group-hover:scale-110 transition-transform" />
                   <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & Prakse' : 'Shared Minimum & Practice'}
+                      {isDe ? 'Gemeinsame Basis & Praxis' : isLv ? 'Kopīgā bāze & Prakse' : 'Shared basis & Practice'}
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">
                       {resetSettings.level === 2
-                        ? (isDe ? 'Minimum + Persönlicher Plan' : isLv ? 'Minimums + Personīgais plāns' : 'Minimum + Personal Plan')
-                        : (isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared Minimum')}
+                        ? (isDe ? 'Basis + persönlicher Plan' : isLv ? 'Bāze + personīgais plāns' : 'Basis + personal plan')
+                        : (isDe ? 'Gemeinsame Basis' : isLv ? 'Kopīgā bāze' : 'Shared basis')}
                     </span>
                     <span className="text-[10px] text-[#556358] font-medium">
                       ({currentDayData.originalStandards.level1.length + (resetSettings.level === 2 ? currentDayData.originalStandards.level2.length : 0)} {isDe ? 'Bausteine' : isLv ? 'punkti' : 'items'})
@@ -600,7 +611,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#2E4736]" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                      {isDe ? 'Gemeinsames Minimum & Praxis' : isLv ? 'Kopīgais minimums & prakse' : 'Shared Minimum & Practice'}
+                      {isDe ? 'Gemeinsame Basis & Praxis' : isLv ? 'Kopīgā bāze & prakse' : 'Shared basis & Practice'}
                     </h3>
                   </div>
 
@@ -619,10 +630,10 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
                 <p className="text-[11px] text-[#556358] leading-relaxed">
                   {isDe
-                    ? 'Das gemeinsame Minimum gilt für alle aktiven Reset-Tage. Darüber hinaus kannst du im persönlichen Plan freiwillig eigene Bausteine ergänzen, wenn sie dich tragen und sicher sind:'
+                    ? 'Die gemeinsame Basis gilt für alle aktiven Reset-Tage. Darüber hinaus kannst du im persönlichen Plan freiwillig eigene Bausteine ergänzen, wenn sie dich tragen und sicher sind:'
                     : isLv
-                    ? 'Kopīgais minimums ir spēkā visās aktīvajās Reset dienās. Personīgajā plānā vari brīvprātīgi pievienot papildu elementus, ja tie tevi atbalsta un ir droši:'
-                    : 'The shared minimum applies to all active Reset days. Beyond that, you may voluntarily add personal plan modules if they support you and are safe:'}
+                    ? 'Kopīgā bāze ir spēkā visās aktīvajās Reset dienās. Personīgajā plānā vari brīvprātīgi pievienot papildu elementus, ja tie tevi atbalsta un ir droši:'
+                    : 'The shared basis applies to all active Reset days. Beyond that, you may voluntarily add personal plan modules if they support you and are safe:'}
                 </p>
 
                 <ul className="space-y-1.5 text-xs text-[#1C261F]">
@@ -868,7 +879,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             </div>
 
             {/* Impulse */}
-            <blockquote className="p-3.5 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-sm font-editorial italic text-stone-800 leading-relaxed shadow-2xs">
+            <blockquote className="p-3.5 bg-[#FAF7F2] rounded-xl border-l-3 border-[#2E4736] text-sm italic text-stone-800 leading-relaxed shadow-2xs">
               {isDe ? `„${currentDayData.compassCompanion.impulse}“` : `"${currentDayData.compassCompanion.impulse}"`}
             </blockquote>
 
@@ -1111,7 +1122,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
             <div className="text-[11px] text-[#556358]">
               {isCompleted
                 ? (isDe ? `Du hast Tag ${currentDayNum} abgeschlossen.` : isLv ? `Tu esi pabeidzis ${currentDayNum}. dienu.` : `You have completed Day ${currentDayNum}.`)
-                : (isDe ? `Hake Tag ${currentDayNum} ab, wenn du dein gemeinsames Minimum abgeschlossen hast.` : isLv ? `Atzīmē ${currentDayNum}. dienu, kad kopīgais minimums ir izpildīts.` : `Check off Day ${currentDayNum} once you have completed your shared minimum.`)}
+                : (isDe ? `Hake Tag ${currentDayNum} ab, wenn du deine gemeinsame Basis abgeschlossen hast.` : isLv ? `Atzīmē ${currentDayNum}. dienu, kad kopīgā bāze ir izpildīta.` : `Check off Day ${currentDayNum} once you have completed your shared basis.`)}
             </div>
 
             <button

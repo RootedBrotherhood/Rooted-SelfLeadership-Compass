@@ -47,7 +47,7 @@ describe('reset game progression', () => {
     const before = getResetGameSummary(progress);
     const afterMissedDay = getResetGameSummary(getResetGameProgress(progress));
 
-    expect(getResetStreak([1, 2], 5, '2026-03-30')).toBe(0);
+    expect(getResetStreak([1, 2], 5, '2026-03-30')).toBe(2);
     expect(afterMissedDay.xp).toEqual(before.xp);
     expect(afterMissedDay.level).toEqual(before.level);
   });
@@ -64,9 +64,13 @@ describe('weekly reset protection', () => {
     expect(getResetStreak([1, 2], 3, monday)).toBe(2);
   });
 
-  it('resets on the second missed day of a week and allows a new streak afterward', () => {
-    expect(getResetStreak([1, 2], 5, monday)).toBe(0);
-    expect(getResetStreak([1, 2, 5, 6], 6, monday)).toBe(2);
+  it('keeps the streak across gaps of 1, 2 and 5 days', () => {
+    expect(getResetStreakStatus([1, 2, 4], 4, monday).streak).toBe(3);
+    expect(getResetStreakStatus([1, 2, 5], 5, monday).streak).toBe(3);
+    expect(getResetStreakStatus([1, 2, 8], 8, monday).streak).toBe(3);
+    expect(getResetStreak([1, 2], 5, monday)).toBe(2);
+    expect(getResetStreak([1, 2, 5, 6], 6, monday)).toBe(4);
+    expect(getResetStreakStatus([1, 2, 3, 4, 5, 6, 7], 10, monday, '2026-04-08').streak).toBe(7);
   });
 
   it('counts Sunday in the old week and Monday in the new week', () => {
@@ -78,9 +82,9 @@ describe('weekly reset protection', () => {
       .toEqual({ streak: 6, protectionUsed: false });
   });
 
-  it('does not carry an unused protection day into the next week', () => {
+  it('marks a protection day in a new week without resetting the streak', () => {
     expect(getResetStreakStatus([1, 2, 3, 4, 5, 6, 7], 10, monday, '2026-04-08'))
-      .toEqual({ streak: 0, protectionUsed: true });
+      .toEqual({ streak: 7, protectionUsed: true });
   });
 
   it('uses the local date near midnight and when startDate is missing', () => {
