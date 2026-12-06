@@ -65,24 +65,27 @@ describe('ResetDayCard', () => {
     await render({ currentDay: day });
     expect(container.textContent).toContain(`Tag ${day} von 10`);
     expect(container.textContent).toContain('Gemeinsame Basis');
-    expect(container.textContent).toContain('Basis + persönlicher Plan');
+    expect(container.textContent).not.toContain('Basis + persönlicher Plan');
+    expect(container.textContent).not.toContain('Material folgt');
     expect(container.textContent).toContain(`Video · Tag ${day}`);
     expect(container.textContent).not.toMatch(/\b(Spielwerte|XP|Körper|Geist|Disziplin|Verbindung|Herausforderung)\b/);
   });
 
-  it('updates the plan level and shows the personal plan only for level 2', async () => {
+  it('keeps a stored personal plan without offering a mode choice', async () => {
     const personalItem = getResetCurriculum('de').find((day) => day.dayNumber === 1)!.originalStandards.level2[0];
     await render();
     clickButton('Regeln anzeigen');
+    expect(container.textContent).not.toContain('Basis + persönlicher Plan');
     expect(container.textContent).not.toContain(personalItem);
-    clickButton('Basis + persönlicher Plan');
-    expect(onUpdateResetSettings).toHaveBeenCalledWith({ level: 2 });
     await render({ level: 2 });
     expect(container.textContent).toContain(personalItem);
-    clickButton('Gemeinsame Basis');
-    expect(onUpdateResetSettings).toHaveBeenCalledWith({ level: 1 });
-    await render({ level: 1 });
-    expect(container.textContent).not.toContain(personalItem);
+  });
+
+  it('does not show a kickoff banner', async () => {
+    await render({ hasDismissedPreKickoffBanner: false });
+    expect(container.textContent).not.toContain('Gemeinsamer Kickoff');
+    expect(container.textContent).not.toContain('Vorbereitungsphase');
+    expect(container.textContent).not.toContain('Der Reset läuft');
   });
 
   it.each([
