@@ -100,8 +100,6 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
     };
   }, []);
 
-  if (!portalRef.current) return null;
-
   const content = cloneElement(children, {
     className: `${children.props.className || ''} rooted-sheet-content`,
     role: 'presentation',
@@ -109,6 +107,16 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
     'aria-label': undefined,
     'aria-labelledby': undefined,
   });
+
+  if (!portalRef.current) {
+    return (
+      <div role="dialog" aria-modal="true" aria-label={ariaLabel} aria-labelledby={labelledBy}>
+        {title && <h2>{title}</h2>}
+        {content}
+        {footer}
+      </div>
+    );
+  }
 
   return createPortal(
     <div className="rooted-sheet-backdrop">

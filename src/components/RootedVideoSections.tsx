@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { SupabaseSettings } from '../types';
+import { START_HERE_LESSONS } from '../utils/resetCourse';
 import { useRootedVideos, videosForSlot, type RootedVideo } from '../utils/rootedVideos';
+import { RootedSheet } from './RootedSheet';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -45,31 +47,80 @@ export function isPlayable(video: RootedVideo): boolean {
   }
 }
 
-function StartHereVideos({ videos }: { videos: RootedVideo[] }) {
+function StartHereVideos({
+  videos,
+  fullSheet = false,
+  subtitle,
+  emptyHint,
+}: {
+  videos: RootedVideo[];
+  fullSheet?: boolean;
+  subtitle?: string;
+  emptyHint?: string;
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = videos.find((video) => video.id === selectedId);
   useEffect(() => {
     if (selectedId && !selected) setSelectedId(null);
   }, [selectedId, selected]);
-  if (!videos.length) return null;
+  if (!videos.length) {
+    if (!fullSheet) return null;
+    return (
+      <section className="space-y-2">
+        <h2 className="t-body-l text-[var(--text-main)]">Start hier</h2>
+        {subtitle && <p className="t-meta">{subtitle}</p>}
+        <ul className="space-y-2">
+          {START_HERE_LESSONS.map((title) => (
+            <li key={title} className="t-body flex min-h-11 items-center text-[var(--text-main)]">{title}</li>
+          ))}
+        </ul>
+        {emptyHint && <p className="t-meta">{emptyHint}</p>}
+      </section>
+    );
+  }
+  const player = selected ? <VideoContent video={selected} /> : null;
   return (
-    <section className="rooted-card p-4 space-y-3">
-      <h2 className="font-semibold text-[var(--text-main)]">Start hier</h2>
+    <section className={fullSheet ? 'space-y-2' : 'rooted-card p-4 space-y-3'}>
+      <h2 className={fullSheet ? 't-body-l text-[var(--text-main)]' : 'font-semibold text-[var(--text-main)]'}>Start hier</h2>
+      {fullSheet && subtitle && <p className="t-meta">{subtitle}</p>}
       <div className="space-y-1">
         {videos.map((video) => (
-          <button key={video.id} type="button" onClick={() => setSelectedId(video.id)} className="block w-full rounded-lg p-2 text-left text-sm text-[var(--text-main)] hover:bg-[var(--bg-muted)]">
+          <button
+            key={video.id}
+            type="button"
+            onClick={() => setSelectedId(video.id)}
+            className={`block w-full rounded-lg text-left text-[var(--text-main)] hover:bg-[var(--bg-muted)] ${fullSheet ? 't-body min-h-11 px-3 py-2' : 'p-2 text-sm'}`}
+          >
             {video.title}
           </button>
         ))}
       </div>
-      {selected && <Sheet title={selected.title} onClose={() => setSelectedId(null)}><VideoContent video={selected} /></Sheet>}
+      {selected && player && (
+        fullSheet ? (
+          <RootedSheet title={selected.title} ariaLabel={selected.title} onClose={() => setSelectedId(null)}>
+            <div className="h-full overflow-y-auto p-4">{player}</div>
+          </RootedSheet>
+        ) : (
+          <Sheet title={selected.title} onClose={() => setSelectedId(null)}>{player}</Sheet>
+        )
+      )}
     </section>
   );
 }
 
-export function StartHereList({ settings }: { settings?: SupabaseSettings }) {
+export function StartHereList({
+  settings,
+  fullSheet = false,
+  subtitle,
+  emptyHint,
+}: {
+  settings?: SupabaseSettings;
+  fullSheet?: boolean;
+  subtitle?: string;
+  emptyHint?: string;
+}) {
   const videos = videosForSlot(useRootedVideos(settings), 'start').filter(isPlayable);
-  return <StartHereVideos videos={videos} />;
+  return <StartHereVideos videos={videos} fullSheet={fullSheet} subtitle={subtitle} emptyHint={emptyHint} />;
 }
 
 export function PracticeEntry({ settings }: { settings?: SupabaseSettings }) {

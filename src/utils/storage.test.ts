@@ -599,6 +599,46 @@ describe('JSON backup', () => {
     }
   });
 
+  it('keeps an optional solo reset and still loads an older reset', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    });
+    try {
+      saveRootedState(baseState({
+        resetSettings: {
+          enabled: true,
+          currentDay: 2,
+          startDate: '2026-12-01',
+          level: 1,
+          completedDays: [],
+        },
+      }));
+      const older = loadRootedState();
+      expect(older.version).toBe(1);
+      expect(older.resetSettings?.currentDay).toBe(2);
+      expect(older.resetSettings?.mode).toBeUndefined();
+
+      saveRootedState(baseState({
+        resetSettings: {
+          enabled: true,
+          currentDay: 1,
+          startDate: '2026-12-06',
+          level: 1,
+          completedDays: [],
+          mode: 'solo',
+        },
+      }));
+      const solo = loadRootedState();
+      expect(solo.version).toBe(1);
+      expect(solo.resetSettings?.mode).toBe('solo');
+      expect(solo.resetSettings?.startDate).toBe('2026-12-06');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('persists optional onboarding and marketing consent fields without changing the state version', () => {
     const state = userState();
     state.hasSeenAccountPrompt = true;

@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   Bookmark,
   BookmarkCheck,
   BookOpen,
@@ -15,10 +14,8 @@ import {
   Info,
   Layers,
   Play,
-  PlayCircle,
   Search,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -29,7 +26,6 @@ import {
   Language,
   LernweltLesson,
   LernweltUserState,
-  ResetVideoLesson,
   TimelineItem,
 } from '../types';
 import {
@@ -44,13 +40,15 @@ import {
 } from '../data/lernweltCatalog';
 import { calculateWorldProgress } from '../utils/lernweltProgress';
 import type { SupabaseSettings } from '../types';
-import { StartHereList } from './RootedVideoSections';
+import { ResetCoursePage } from './ResetCoursePage';
+import { SelfLeadershipEntry } from './SelfLeadershipEntry';
 
 export interface LernweltViewProps {
   lernweltState: LernweltUserState;
   habits: Habit[];
   todayItems: TimelineItem[];
   resetCurrentDay?: number;
+  resetStartDate?: string;
   supabaseSettings?: SupabaseSettings;
   language: Language;
   initialSubView?: 'home' | 'path' | 'lexikon' | 'videos';
@@ -65,6 +63,7 @@ export interface LernweltViewProps {
     positionSeconds: number,
     isCompleted?: boolean
   ) => void;
+  onStartSoloReset?: (start: { startDate: string; currentDay: number }) => void;
 }
 
 type SubViewMode = 'home' | 'path' | 'lexikon' | 'videos';
@@ -92,13 +91,6 @@ const CHAPTER_LABELS: Record<string, string> = {
 function formatChapterLabel(chapterId?: string): string {
   if (!chapterId) return 'Buch öffnen';
   return CHAPTER_LABELS[chapterId] || `Buchkapitel (${chapterId})`;
-}
-
-function formatSecondsAsTime(seconds: number): string {
-  const safe = Math.max(0, Math.floor(seconds || 0));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
 /**
@@ -247,6 +239,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   habits,
   todayItems,
   resetCurrentDay,
+  resetStartDate,
   supabaseSettings,
   language,
   initialSubView = 'home',
@@ -255,7 +248,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   onOpenLesson,
   onOpenBookReader,
   onCollectTopic,
-  onUpdateVideoProgress,
+  onStartSoloReset,
 }) => {
   const [activeSubView, setActiveSubView] = useState<SubViewMode>(
     initialTopicId ? 'lexikon' : initialVideoDay ? 'videos' : initialSubView
@@ -265,17 +258,12 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(
     initialTopicId || KNOWLEDGE_TOPICS[0]?.id || null
   );
-  const [selectedVideoDay, setSelectedVideoDay] = useState<number>(() => {
+  const [selectedVideoDay, setSelectedVideoDay] = useState<number | null>(() => {
     if (initialVideoDay && initialVideoDay >= 1 && initialVideoDay <= 10) {
       return initialVideoDay;
     }
-    if (resetCurrentDay && resetCurrentDay >= 1 && resetCurrentDay <= 10) {
-      return resetCurrentDay;
-    }
-    return 1;
+    return null;
   });
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     if (initialSubView) {
@@ -397,24 +385,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     });
   }, [lexikonFilter, collectedSet, normalizedQuery]);
 
-  const activeVideo: ResetVideoLesson = useMemo(() => {
-    return (
-      RESET_VIDEO_LESSONS.find((v) => v.resetDay === selectedVideoDay) ||
-      RESET_VIDEO_LESSONS[0]
-    );
-  }, [selectedVideoDay]);
-
-  const activeVideoProgress =
-    lernweltState?.videoProgress?.[activeVideo.id] || undefined;
-
-  const [manualPositionSeconds, setManualPositionSeconds] = useState<number>(
-    activeVideoProgress?.lastPositionSeconds || 0
-  );
-
-  useEffect(() => {
-    setManualPositionSeconds(activeVideoProgress?.lastPositionSeconds || 0);
-  }, [activeVideo.id, activeVideoProgress?.lastPositionSeconds]);
-
   // Ermittelt den Status einer Lektion ('Erkundet' | 'Challenge aktiv' | 'Offen')
   const getLessonStatus = (
     lesson: LernweltLesson
@@ -488,6 +458,11 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
 
   const entryTiles = [
     {
+      label: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
+      icon: Film,
+      onClick: () => setActiveSubView('videos'),
+    },
+    {
       label: language === 'en' ? 'Lessons' : language === 'lv' ? 'Nodarbības' : 'Lektionen',
       icon: Layers,
       onClick: () => setActiveSubView('path'),
@@ -496,11 +471,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
       label: language === 'en' ? 'Wiki & Glossary' : language === 'lv' ? 'Wiki un glosārijs' : 'Wiki & Glossar',
       icon: FileText,
       onClick: () => setActiveSubView('lexikon'),
-    },
-    {
-      label: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
-      icon: Film,
-      onClick: () => setActiveSubView('videos'),
     },
     {
       label: language === 'en' ? 'Book' : language === 'lv' ? 'Grāmata' : 'Buch',
@@ -520,6 +490,16 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           <h1 className="text-2xl font-serif font-semibold text-[var(--text-main)]">
             {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
           </h1>
+          <div className="flex flex-col items-start">
+            <button
+              type="button"
+              onClick={() => setActiveSubView('videos')}
+              className="t-body min-h-11 text-left text-[var(--accent)]"
+            >
+              {language === 'en' ? 'Open the Reset course' : language === 'lv' ? 'Uz Reset kursu' : 'Zum Reset-Kurs'}
+            </button>
+            <SelfLeadershipEntry language={language} onOpenLesson={onOpenLesson} />
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {entryTiles.map(({ label, icon: Icon, onClick }) => (
               <button
@@ -1295,425 +1275,17 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
         </div>
       )}
 
-      {/* =====================================================================
-          SUB-VIEW 3: RESET-VIDEOS TAG 1–10 ('videos' — Issue #32)
-          ===================================================================== */}
       {activeSubView === 'videos' && (
-        <div className="space-y-6">
-          <StartHereList settings={supabaseSettings} />
-          {/* Ruhige Orientierung: Alle 10 Tage offen ohne Lock-Gate */}
-          <div className="bg-stone-100/90 border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <h2 className="text-sm font-semibold text-stone-900">
-                10-Tage-Reset Videolektionen · Alle 10 Tage frei zugänglich
-              </h2>
-              <p className="text-xs text-stone-600">
-                Du kannst jedes Tagesvideo frei ansehen oder wiederholen – auch
-                wenn du einen vorherigen Tag übersprungen hast. Kein Lock-Gate,
-                kein Werbe-Tracking.
-              </p>
-            </div>
-            {resetCurrentDay && resetCurrentDay >= 1 && resetCurrentDay <= 10 && (
-              <button
-                type="button"
-                onClick={() => setSelectedVideoDay(resetCurrentDay)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-medium shrink-0"
-              >
-                <PlayCircle className="w-3.5 h-3.5" />
-                <span>Zu deinem aktuellen Reset-Tag {resetCurrentDay}</span>
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Linke Spalte: Tag 1..10 Auswahl-Liste */}
-            <div className="lg:col-span-5 space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-stone-500 px-1">
-                Alle 10 Reset-Tage (Frei wählbar)
-              </div>
-              <div className="space-y-2">
-                {RESET_VIDEO_LESSONS.map((video) => {
-                  const vProgress = lernweltState?.videoProgress?.[video.id];
-                  const isCompleted = Boolean(vProgress?.isCompleted);
-                  const isSelected = video.resetDay === activeVideo.resetDay;
-                  const isCurrentResetDay =
-                    resetCurrentDay === video.resetDay;
-
-                  const prevVideo =
-                    video.resetDay > 1
-                      ? RESET_VIDEO_LESSONS.find(
-                          (v) => v.resetDay === video.resetDay - 1
-                        )
-                      : undefined;
-                  const prevCompleted = prevVideo
-                    ? Boolean(
-                        lernweltState?.videoProgress?.[prevVideo.id]
-                          ?.isCompleted
-                      )
-                    : true;
-
-                  return (
-                    <button
-                      key={video.id}
-                      type="button"
-                      onClick={() => setSelectedVideoDay(video.resetDay)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-3 ${
-                        isSelected
-                          ? 'bg-emerald-950 text-white border-emerald-800 shadow-sm'
-                          : 'bg-white text-stone-800 border-stone-200 hover:border-emerald-300 hover:bg-stone-50'
-                      }`}
-                    >
-                      <div className="space-y-1 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                              isSelected
-                                ? 'bg-emerald-800 text-emerald-100'
-                                : 'bg-stone-100 text-stone-700'
-                            }`}
-                          >
-                            Tag {video.resetDay}
-                          </span>
-                          {isCurrentResetDay && (
-                            <span
-                              className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
-                                isSelected
-                                  ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
-                                  : 'bg-amber-100 text-amber-900'
-                              }`}
-                            >
-                              Dein aktiver Reset-Tag
-                            </span>
-                          )}
-                          <span
-                            className={`text-[11px] ${
-                              isSelected ? 'text-stone-300' : 'text-stone-500'
-                            }`}
-                          >
-                            {video.durationMinutes} Min.
-                          </span>
-                        </div>
-
-                        <div
-                          className={`text-xs sm:text-sm font-semibold ${
-                            isSelected ? 'text-white' : 'text-stone-900'
-                          }`}
-                        >
-                          {video.title}
-                        </div>
-
-                        {video.resetDay > 1 && !prevCompleted && !isCompleted && (
-                          <div
-                            className={`text-[11px] ${
-                              isSelected
-                                ? 'text-emerald-200/90'
-                                : 'text-stone-500'
-                            }`}
-                          >
-                            Empfohlen nach Tag {video.resetDay - 1} – frei
-                            zugänglich
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="shrink-0 mt-1">
-                        {isCompleted ? (
-                          <CheckCircle2
-                            className={`w-4 h-4 ${
-                              isSelected
-                                ? 'text-emerald-400'
-                                : 'text-emerald-600'
-                            }`}
-                          />
-                        ) : (
-                          <PlayCircle
-                            className={`w-4 h-4 ${
-                              isSelected ? 'text-stone-300' : 'text-stone-400'
-                            }`}
-                          />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Rechte Spalte: Reset Video Player Card */}
-            <div className="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-              {/* Video Header */}
-              <div className="space-y-2 border-b border-stone-200 pb-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-semibold">
-                      Reset-Video · Tag {activeVideo.resetDay} von 10
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>{activeVideo.durationMinutes} Min.</span>
-                    </span>
-                    {activeVideo.resetDay > 1 && (
-                      <span className="text-xs text-stone-500">
-                        Empfohlen nach Tag {activeVideo.resetDay - 1} – frei
-                        zugänglich
-                      </span>
-                    )}
-                  </div>
-
-                  {activeVideoProgress?.isCompleted && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Gesehen</span>
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="text-xl font-serif font-semibold text-stone-900">
-                  {activeVideo.title}
-                </h3>
-                <p className="text-sm font-medium text-stone-700">
-                  {activeVideo.subtitle}
-                </p>
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed pt-1">
-                  {activeVideo.summary}
-                </p>
-              </div>
-
-              {/* Video Player oder ruhiger, absturzsicherer Stream-Platzhalter */}
-              {activeVideo.videoUrl ? (
-                <div className="space-y-3">
-                  <div className="rounded-xl overflow-hidden bg-stone-950 border border-stone-800 aspect-video flex items-center justify-center">
-                    <video
-                      ref={videoRef}
-                      key={activeVideo.id}
-                      controls
-                      preload="metadata"
-                      className="w-full h-full"
-                      src={activeVideo.videoUrl}
-                      onLoadedMetadata={(e) => {
-                        const target = e.currentTarget;
-                        const savedPos =
-                          activeVideoProgress?.lastPositionSeconds || 0;
-                        if (savedPos > 0 && savedPos < target.duration) {
-                          target.currentTime = savedPos;
-                        }
-                      }}
-                      onTimeUpdate={(e) => {
-                        const currentSec = Math.floor(
-                          e.currentTarget.currentTime
-                        );
-                        setManualPositionSeconds(currentSec);
-                      }}
-                      onPause={(e) => {
-                        onUpdateVideoProgress(
-                          activeVideo.id,
-                          activeVideo.resetDay,
-                          Math.floor(e.currentTarget.currentTime),
-                          activeVideoProgress?.isCompleted
-                        );
-                      }}
-                      onEnded={(e) => {
-                        onUpdateVideoProgress(
-                          activeVideo.id,
-                          activeVideo.resetDay,
-                          Math.floor(e.currentTarget.duration || 0),
-                          true
-                        );
-                      }}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-gradient-to-br from-stone-900 via-stone-800 to-stone-900 text-stone-100 p-5 sm:p-6 border border-stone-700 space-y-4">
-                  <div className="flex items-start gap-3.5">
-                    <div className="p-3 rounded-xl bg-emerald-900/60 border border-emerald-700/60 text-emerald-300 shrink-0">
-                      <Film className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                        Geschützter Kurs-Speicher · Tag {activeVideo.resetDay}
-                      </div>
-                      <p className="text-sm text-stone-200 leading-relaxed">
-                        Video-Aufnahme für Tag {activeVideo.resetDay} wird im
-                        geschützten Kurs-Speicher bereitgestellt. Du kannst den
-                        Tag bereits markieren oder zur zugehörigen Lektion
-                        wechseln.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Wiedergabeposition & Status-Steuerung */}
-                  <div className="bg-stone-950/70 border border-stone-700/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="text-xs text-stone-400">
-                        Gespeicherte Position:{' '}
-                        <span className="text-stone-200 font-medium">
-                          {formatSecondsAsTime(
-                            activeVideoProgress?.lastPositionSeconds ||
-                              manualPositionSeconds
-                          )}{' '}
-                          / {activeVideo.durationMinutes}:00 Min.
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <label
-                          htmlFor={`video-pos-${activeVideo.id}`}
-                          className="text-[11px] text-stone-400"
-                        >
-                          Zeitmarke merken (Sek.):
-                        </label>
-                        <input
-                          id={`video-pos-${activeVideo.id}`}
-                          type="number"
-                          min={0}
-                          max={activeVideo.durationMinutes * 60}
-                          step={15}
-                          value={manualPositionSeconds}
-                          onChange={(e) => {
-                            const nextVal = Math.max(
-                              0,
-                              Number(e.target.value) || 0
-                            );
-                            setManualPositionSeconds(nextVal);
-                            onUpdateVideoProgress(
-                              activeVideo.id,
-                              activeVideo.resetDay,
-                              nextVal,
-                              activeVideoProgress?.isCompleted
-                            );
-                          }}
-                          className="w-20 px-2 py-1 rounded bg-stone-800 border border-stone-600 text-xs text-white"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateVideoProgress(
-                          activeVideo.id,
-                          activeVideo.resetDay,
-                          manualPositionSeconds,
-                          !activeVideoProgress?.isCompleted
-                        )
-                      }
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
-                        activeVideoProgress?.isCompleted
-                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                          : 'bg-white text-stone-900 hover:bg-stone-100'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>
-                        {activeVideoProgress?.isCompleted
-                          ? 'Als gesehen markiert'
-                          : 'Als gesehen markieren'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Hosting & Privacy Transparency Box */}
-              <div className="bg-stone-50 border border-stone-200 rounded-xl p-4 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-stone-800">
-                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Hosting & Datenschutz: {activeVideo.hostingProviderLabel}</span>
-                </div>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  {activeVideo.privacyNote}
-                </p>
-              </div>
-
-              {/* Bidirektionale Verweise: Zugehörige Kapitel-Welt / Lektion & Glossar-Themen */}
-              <div className="pt-2 border-t border-stone-200 space-y-4">
-                {activeVideo.linkedWorldId && (
-                  <div className="space-y-2">
-                    <div className="text-xs font-semibold text-stone-700">
-                      Zugehörige Kapitel-Welt & Praxis-Lektionen:
-                    </div>
-                    {(() => {
-                      const linkedWorld = getChapterWorldById(
-                        activeVideo.linkedWorldId
-                      );
-                      if (!linkedWorld) return null;
-                      const firstLesson = linkedWorld.lessons[0];
-                      return (
-                        <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="space-y-0.5">
-                            <div className="text-xs font-semibold text-stone-900">
-                              {linkedWorld.title} (Kapitel{' '}
-                              {linkedWorld.chapterNumber})
-                            </div>
-                            <div className="text-xs text-stone-600">
-                              {linkedWorld.subtitle}
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            {firstLesson && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onOpenLesson(firstLesson, linkedWorld)
-                                }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium"
-                              >
-                                <Play className="w-3.5 h-3.5" />
-                                <span>Zugehörige Lektion starten</span>
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onOpenBookReader(linkedWorld.sourceChapterId)
-                              }
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs font-medium"
-                            >
-                              <BookOpen className="w-3.5 h-3.5 text-emerald-700" />
-                              <span>Buchkapitel</span>
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-
-                {activeVideo.linkedTopicIds &&
-                  activeVideo.linkedTopicIds.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="text-xs font-semibold text-stone-700">
-                        Vertiefende Begriffe im Wiki & Glossar:
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {activeVideo.linkedTopicIds.map((topicId) => {
-                          const topic = getKnowledgeTopicById(topicId);
-                          if (!topic) return null;
-                          const inShelf = collectedSet.has(topicId);
-                          return (
-                            <button
-                              key={topicId}
-                              type="button"
-                              onClick={() => handleJumpToTopic(topicId)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 text-xs font-medium text-stone-800 transition-colors"
-                            >
-                              {inShelf ? (
-                                <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
-                              ) : (
-                                <FileText className="w-3.5 h-3.5 text-stone-500" />
-                              )}
-                              <span>{topic.title}</span>
-                              <ArrowRight className="w-3 h-3 text-stone-400" />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <ResetCoursePage
+          language={language}
+          settings={supabaseSettings}
+          currentDay={resetCurrentDay}
+          resetStartDate={resetStartDate}
+          requestedDay={selectedVideoDay}
+          onOpenLesson={onOpenLesson}
+          onRequestHandled={() => setSelectedVideoDay(null)}
+          onStartSoloReset={onStartSoloReset}
+        />
       )}
     </div>
   );

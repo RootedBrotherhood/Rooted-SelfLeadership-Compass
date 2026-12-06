@@ -119,11 +119,11 @@
     "small-serif": 5
   },
   "src/components/LernweltView.tsx": {
-    "font-semibold": 33,
-    "uppercase": 8,
-    "tracking": 8,
-    "small-text": 13,
-    "small-pill": 10,
+    "font-semibold": 22,
+    "uppercase": 6,
+    "tracking": 6,
+    "small-text": 8,
+    "small-pill": 8,
     "small-serif": 3
   },
   "src/components/MinimalisticModeView.tsx": {

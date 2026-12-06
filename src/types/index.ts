@@ -249,6 +249,7 @@ export interface ResetSettings {
   closingLetterSnippet?: string; // Freiwilliger Satz für den Abschlusskreis (Tag 10)
   hasDismissedPauseBanner?: boolean; // Für diesen Besuch ausgeblendet
   hasDismissedPreKickoffBanner?: boolean; // Pre-Kickoff Banner ausgeblendet
+  mode?: 'solo'; // Allein starten. Gruppen folgen erst nach späterer Freigabe.
   day1Intention?: string; // Tag 1: Intention & erstes Leitbild
   day1LinkedGoalId?: string; // Tag 1: Verknüpftes Ziel oder Vision
   day5WorkingWell?: string; // Tag 5: Halbzeit-Spiegel (Was funktioniert)
