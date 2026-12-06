@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import type { CompassLevel } from '../utils/compassNavigation';
-import { wideHeroUrl } from '../assets/heroes-wide/wideHero';
 import { treeState } from '../design/treeState';
 import { useCompassStyle } from '../design/useCompassStyle';
 
@@ -100,11 +99,11 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
     if (img?.complete && img.naturalWidth > 0) setStillReady(true);
   }, [art.src]);
   const label = style === 'brass-compass' ? 'Messing-Kompass' : style === 'tree-ring' ? 'Baum im Kompassring' : 'Lebensbaum';
-  const wide = style === 'living-tree' ? wideHeroUrl('kompass') : undefined;
+  const showRive = style === 'living-tree' && rivePhase === 'live' && stillReady;
 
   return (
     <div
-      className={rivePhase === 'live' ? 'compass-tree-fill is-rive-live' : 'compass-tree-fill'}
+      className={showRive ? 'compass-tree-fill is-rive-live' : 'compass-tree-fill'}
       role="img"
       aria-label={label}
       data-compass-style={style}
@@ -114,7 +113,6 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
       data-wind={motion.wind ? 'true' : 'false'}
     >
       <picture>
-        {wide ? <source media="(min-width: 1024px)" srcSet={wide} /> : null}
         <img
           src={art.src}
           alt=""
@@ -127,7 +125,7 @@ export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; 
           onLoad={() => setStillReady(true)}
         />
       </picture>
-      {style === 'living-tree' && stillReady && rivePhase !== 'static' && (
+      {style === 'living-tree' && rivePhase !== 'static' && (
         <div className="compass-rive" aria-hidden="true">
           <HeroBoundary onError={fail}>
             <Suspense fallback={null}>
