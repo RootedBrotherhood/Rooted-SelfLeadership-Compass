@@ -15,6 +15,7 @@ import { getLocalDateString } from './date';
 import { migrateLegacyFocusToTodos } from './dayTodos';
 import { sanitizeCustomDays, sanitizeTimeSlot } from './habitSchedule';
 import { DEFAULT_LANGUAGE, resolveLanguage } from './i18n';
+import { normalizeValuePath } from './valuePath';
 
 const STORAGE_KEY = 'rooted_state_v1';
 const BACKUP_PREFIX = 'rooted_backup_';
@@ -558,6 +559,8 @@ export function loadRootedState(): RootedState {
           needs: Array.isArray(rawIdentity.needs) ? rawIdentity.needs : DEFAULT_IDENTITY.needs,
         };
 
+    const valuePath = normalizeValuePath(parsed.valuePath);
+
     const state: RootedState = {
       version: 1,
       theme: parsed.theme || 'natural',
@@ -582,6 +585,7 @@ export function loadRootedState(): RootedState {
       reviews: parsed.reviews || {},
       activeDays,
       customSkills: Array.isArray(parsed.customSkills) ? parsed.customSkills : [],
+      ...(valuePath ? { valuePath } : {}),
       hasCompletedOnboarding:
         parsed.hasCompletedOnboarding !== undefined
           ? Boolean(parsed.hasCompletedOnboarding)
@@ -754,6 +758,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
       typeof data.reviews === 'object'
     ) {
       const today = getLocalDateString();
+      const valuePath = normalizeValuePath(data.valuePath);
       return {
         version: 1,
         theme: data.theme || 'natural',
@@ -847,6 +852,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
           ? { aiConsent: data.aiConsent }
           : {}),
         ...(Array.isArray(data.aiFeedbackLog) ? { aiFeedbackLog: data.aiFeedbackLog } : {}),
+        ...(valuePath ? { valuePath } : {}),
       };
     }
     return null;

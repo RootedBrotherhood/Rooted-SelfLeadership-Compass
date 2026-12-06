@@ -81,8 +81,18 @@ import {
   toggleHabitStepToFull,
 } from './utils/habitGameXp';
 import { calculateSkillTree } from './utils/skillTree';
+import { VALUE_PATH_CATALOG } from './data/valuePathCatalog';
+import {
+  adoptValuePath,
+  canAdoptValue,
+  deferValuePath,
+  entryByLessonId,
+  offerForCompletedLesson,
+  type ValueOffer,
+} from './utils/valuePath';
 import { clearAiConsentFromState } from './utils/aiConsent';
 import { TreeIdentityView } from './components/TreeIdentityView';
+import { ValuePathOfferCard } from './components/ValuePathOfferCard';
 import { HabitsView } from './components/HabitsView';
 import { GoalsVisionView } from './components/GoalsVisionView';
 import { MinimalisticModeView } from './components/MinimalisticModeView';
@@ -261,6 +271,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     appInitialization.entryAction?.language || null
   );
   const [activeTourSection, setActiveTourSection] = useState<TourSectionKey | null>(null);
+  const [valueOffer, setValueOffer] = useState<ValueOffer | null>(null);
 
   const shouldShowLandingPage =
     !state.hasCompletedOnboarding &&
@@ -1207,11 +1218,38 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     });
   };
 
+  const presentValueOffer = (lessonId: string) => {
+    const offer = offerForCompletedLesson(VALUE_PATH_CATALOG, stateRef.current.valuePath, lessonId);
+    setValueOffer(offer.kind === 'none' ? null : offer);
+  };
+
   const handleCompleteLesson = (lesson: LernweltLesson, resonanceNote?: string) => {
     setState((prev) => ({
       ...prev,
       lernwelt: markLessonCompleted(prev.lernwelt, lesson, resonanceNote),
     }));
+    presentValueOffer(lesson.id);
+  };
+
+  const handleAdoptValueLesson = (lessonId: string) => {
+    const entry = entryByLessonId(VALUE_PATH_CATALOG, lessonId);
+    if (!entry) return;
+    setState((prev) => {
+      if (!canAdoptValue(prev.valuePath, prev.lernwelt, lessonId)) return prev;
+      return {
+        ...prev,
+        valuePath: adoptValuePath(prev.valuePath, entry, new Date().toISOString()),
+      };
+    });
+    setValueOffer(null);
+  };
+
+  const handleDeferValueLesson = (lessonId: string) => {
+    setState((prev) => ({
+      ...prev,
+      valuePath: deferValuePath(prev.valuePath, lessonId),
+    }));
+    setValueOffer(null);
   };
 
   const handleCollectTopic = (topicId: string) => {
@@ -1237,6 +1275,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         isCompleted
       ),
     }));
+    if (isCompleted) presentValueOffer(videoId);
   };
 
   const handleAdoptChallengeToToday = (
@@ -2269,6 +2308,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onSaveShadowObservation={handleSaveShadowObservation}
             onDeleteShadowObservation={handleDeleteShadowObservation}
             onTransferPatternStepToToday={handleTransferPatternStepToToday}
+            onAdoptValue={handleAdoptValueLesson}
           />
         )}
 
@@ -2392,6 +2432,16 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       </div>
 
       {/* Global Lernwelt 4-Card Lesson Player Modal (Issues #25–#29) */}
+      {valueOffer && valueOffer.kind !== 'none' && (
+        <ValuePathOfferCard
+          offer={valueOffer}
+          language={state.language}
+          onAdopt={handleAdoptValueLesson}
+          onLater={handleDeferValueLesson}
+          onClose={() => setValueOffer(null)}
+        />
+      )}
+
       {activeLessonModal && (
         <LernweltLessonPlayerModal
           lesson={activeLessonModal.lesson}

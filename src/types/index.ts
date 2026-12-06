@@ -326,6 +326,22 @@ export interface ShadowObservation {
   updatedAt: string;
 }
 
+/** Aufgenommener Wert und Light Skill. Beide starten auf Stufe 1. */
+export interface ValuePathAdoption {
+  lessonId: string;
+  valueId: string;
+  skillId: string;
+  adoptedAt: string;
+  valueLevel: number;
+  skillLevel: number;
+}
+
+export interface ValuePathState {
+  adopted: ValuePathAdoption[];
+  /** Karte auf „Später“ gelegt. Der Samen wartet, ohne Mahnung. */
+  deferredLessonIds?: string[];
+}
+
 export interface RootedState {
   version: number;
   theme: AppTheme;
@@ -350,6 +366,8 @@ export interface RootedState {
   todayFocusStep?: string;
   todos?: DayTodo[];
   customSkills?: SkillNode[];
+  /** Optional Werte-Pfad. Fehlt bei älteren Ständen. Version bleibt 1. */
+  valuePath?: ValuePathState;
   resetSettings?: ResetSettings; // 10-Tage-Reset Begleitung
   bookProgress?: Record<string, import('./book').ReadingProgress>; // Fortschritt im Buch & Quests
   lernwelt?: import('./lernwelt').LernweltUserState; // Lernwelt: Lektionen, Themen-Regal & Reset-Videos

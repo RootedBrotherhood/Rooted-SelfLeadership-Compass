@@ -8,6 +8,7 @@ import { isHabitDoneOnDate } from '../utils/habitSteps';
 import { sortHabitsByTime } from '../utils/habitSchedule';
 import { compassIconSvg, RootedIcon } from './RootedIcon';
 import { PageAnchor } from './PageAnchor';
+import { ValuePathSpiegelung } from './ValuePathSpiegelung';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
@@ -167,6 +168,7 @@ interface TreeIdentityViewProps {
   onSaveShadowObservation?: (observation: ShadowObservation) => void;
   onDeleteShadowObservation?: (observationId: string) => void;
   onTransferPatternStepToToday?: (stepText: string, observationId: string) => boolean;
+  onAdoptValue?: (lessonId: string) => void;
 }
 
 function TrunkRoutineBrief({
@@ -251,6 +253,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onSaveShadowObservation,
   onDeleteShadowObservation,
   onTransferPatternStepToToday,
+  onAdoptValue,
 }) => {
   const t = getT(language);
   const isDe = language === 'de';
@@ -674,6 +677,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {activeCompassLevel === 'roots' && (
               <>
+                <ValuePathSpiegelung
+                  language={language}
+                  path={state.valuePath}
+                  completion={state.lernwelt}
+                  onAdopt={onAdoptValue}
+                />
                 <PageAnchor page="identity" />
                 <section className="mb-6 space-y-4">
                   <h3 className="t-title">
