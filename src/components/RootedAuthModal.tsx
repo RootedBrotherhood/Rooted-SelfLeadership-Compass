@@ -100,10 +100,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
     syncActive: isDe ? 'Cloud-Sync aktiv' : isLv ? 'Mākoņa sinhronizācija aktīva' : 'Cloud Sync Active',
     syncDesc: isDe
-      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen (API-Schlüssel bleiben lokal auf diesem Gerät). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) senden Daten nur mit eigenem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
+      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen (API-Schlüssel bleiben lokal auf diesem Gerät). Optionale KI- und Vorlese-Funktionen (KI-Impuls, KI-Coach, Vorlesen) senden Daten nur mit eigenem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
       : isLv
-      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte) (API atslēgas paliek lokāli šajā ierīcē). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) datus sūta tikai ar savu atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
-      : 'Your state is synced to the Supabase server in the EU (Frankfurt) (personal API keys stay local on this device). Optional AI impulses/coach (OpenRouter, OpenAI) only send data with your own key and consent; without a key, impulses stay local.',
+      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte) (API atslēgas paliek lokāli šajā ierīcē). Izvēles AI un teksta nolasīšanas balsī funkcijas (AI impulss, AI koučs, nolasīšana balsī) sūta datus tikai ar savu atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
+      : 'Your state is synced to the Supabase server in the EU (Frankfurt) (personal API keys stay local on this device). Optional AI and read-aloud features (AI prompt, AI coach, read-aloud) only send data with your own key and consent; without a key, impulses stay local.',
     btnSyncNow: isDe ? 'Jetzt synchronisieren' : isLv ? 'Sinhronizēt tagad' : 'Sync Now',
     btnSwitchAccount: isDe ? 'Anderes Konto' : isLv ? 'Pārslēgt kontu' : 'Switch Account',
     btnSignOut: isDe ? 'Abmelden' : isLv ? 'Izrakstīties' : 'Log Out',
@@ -542,10 +542,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                         {isDe ? 'KI:' : isLv ? 'AI:' : 'AI:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Eigene API-Schlüssel bleiben ausschließlich auf diesem Gerät (werden vor dem Cloud-Sync entfernt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) senden Daten nur bei hinterlegtem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
+                        ? 'Eigene API-Schlüssel bleiben ausschließlich auf diesem Gerät (werden vor dem Cloud-Sync entfernt). Optionale KI- und Vorlese-Funktionen (KI-Impuls, KI-Coach, Vorlesen) senden Daten nur bei hinterlegtem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
                         : isLv
-                        ? 'Personīgās API atslēgas paliek tikai šajā ierīcē (pirms mākoņa sinhronizācijas tiek izfiltrētas). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) sūta datus tikai ar atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
-                        : 'Personal API keys stay strictly on this device (stripped before cloud sync). Optional AI impulses/coach (OpenRouter, OpenAI) only send data when a key is configured and consented to; without a key, impulses stay local.'}
+                        ? 'Personīgās API atslēgas paliek tikai šajā ierīcē (pirms mākoņa sinhronizācijas tiek izfiltrētas). Izvēles AI un teksta nolasīšanas balsī funkcijas (AI impulss, AI koučs, nolasīšana balsī) sūta datus tikai ar atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
+                        : 'Personal API keys stay strictly on this device (stripped before cloud sync). Optional AI and read-aloud features (AI prompt, AI coach, read-aloud) only send data when a key is configured and consented to; without a key, impulses stay local.'}
                     </p>
                   </div>
                 )}
