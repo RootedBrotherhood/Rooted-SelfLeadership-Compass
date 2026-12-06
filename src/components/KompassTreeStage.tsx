@@ -46,6 +46,10 @@ const COPY: Record<
   },
 };
 
+export function kompassTapHint(language: Language = 'de') {
+  return (COPY[language] ?? COPY.de).hint;
+}
+
 export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
   language = 'de',
   tree,
@@ -64,7 +68,6 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
 
   return (
     <div className="kompass-stage">
-      <p className="t-meta">{copy.hint}</p>
       <div className="kompass-tree-frame" data-compass-style={style}>
         <div className="kompass-tree-slot" data-testid="kompass-tree-slot">
           {tree}

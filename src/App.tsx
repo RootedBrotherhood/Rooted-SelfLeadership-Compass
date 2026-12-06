@@ -64,7 +64,8 @@ import {
   mergeDownloadedStatePreservingLocalSecrets,
 } from './utils/supabaseClient';
 import { getLocalDateString, parseLocalDate } from './utils/date';
-import { PageAnchor } from './components/PageAnchor';
+import { PageAnchor, type HeroPage } from './components/PageAnchor';
+import { kompassTapHint } from './components/KompassTreeStage';
 import { CompassStylePreview } from './components/CompassStylePicker';
 import { SyncGate } from './utils/syncGate';
 import { getT } from './utils/i18n';
@@ -2062,46 +2063,84 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     );
   }
 
+  const heroPage: HeroPage | null =
+    activeTab === 'today'
+      ? 'today'
+      : activeTab === 'habits'
+        ? 'routines'
+        : activeTab === 'book'
+          ? 'learn'
+          : activeTab === 'tree'
+            ? 'kompass'
+            : null;
+  const dateLine =
+    activeTab === 'settings'
+      ? null
+      : parseLocalDate(selectedDate)
+          .toLocaleDateString(isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })
+          .replace(',', ' ·');
+  const gearButton = (
+    <button
+      type="button"
+      className="rc-avatar"
+      onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
+      aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
+    >
+      {profileAvatar ? (
+        <img src={profileAvatar} alt="" />
+      ) : (
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" />
+        </svg>
+      )}
+    </button>
+  );
+
   return (
-    <div className={`rc-screen app-shell pb-24 min-[600px]:pb-6${isSidebarCollapsed ? ' is-nav-collapsed' : ''}`}>
+    <div className={`rc-screen app-shell pb-24 min-[600px]:pb-6${isSidebarCollapsed ? ' is-nav-collapsed' : ''}${heroPage ? ' has-page-hero' : ''}`}>
       {storageWarning}
-      <header className="rc-header app-column">
-        <div>
-          <div className="rc-header__brand">
-            <img className="rc-header__logo" src="/assets/logo-lebensbaum.svg" alt="Rooted" width={32} height={32} />
+      {heroPage ? (
+        <div className="page-hero-slot" data-hero={heroPage}>
+          <div className="page-hero-bleed">
+            <PageAnchor page={heroPage} bleed />
           </div>
-          {activeTab !== 'settings' && (
-            <div className="rc-overline">
-              {parseLocalDate(selectedDate).toLocaleDateString(
-                isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE',
-                { weekday: 'long', day: 'numeric', month: 'long' }
-              ).replace(',', ' ·')}
-            </div>
-          )}
-          <h1>{activePageTitle}</h1>
+          <div className="page-hero-overlay">
+            <header className="rc-header page-hero-bar app-column">
+              <div className="page-hero-top">
+                <div className="rc-header__brand">
+                  <img className="rc-header__logo" src="/assets/logo-lebensbaum.svg" alt="Rooted" width={32} height={32} />
+                </div>
+                {gearButton}
+              </div>
+              <div className="page-hero-copy">
+                {dateLine && <div className="rc-overline">{dateLine}</div>}
+                <h1>{activePageTitle}</h1>
+                {heroPage === 'kompass' && <p className="t-meta page-hero-hint">{kompassTapHint(state.language)}</p>}
+              </div>
+            </header>
+          </div>
         </div>
-        <button
-          type="button"
-          className="rc-avatar"
-          onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
-          aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
-        >
-          {profileAvatar ? (
-            <img src={profileAvatar} alt="" />
-          ) : (
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" />
-            </svg>
-          )}
-        </button>
-      </header>
-      {activeTab === 'today' && <PageAnchor page="today" />}
-      {activeTab === 'habits' && <PageAnchor page="routines" />}
+      ) : (
+        <header className="rc-header app-column">
+          <div>
+            <div className="rc-header__brand">
+              <img className="rc-header__logo" src="/assets/logo-lebensbaum.svg" alt="Rooted" width={32} height={32} />
+            </div>
+            {dateLine && <div className="rc-overline">{dateLine}</div>}
+            <h1>{activePageTitle}</h1>
+          </div>
+          {gearButton}
+        </header>
+      )}
       {activeTab === 'settings' && <CompassStylePreview />}
 
       {/* Tablet Navigation Rail (600px–1239px) + Desktop Collapsible Sidebar (>=1240px) + Main */}
-      <div className="w-full py-5">
+      <div className={heroPage ? 'w-full pb-5' : 'w-full py-5'}>
         <aside
           aria-label={isEn ? 'Navigation Rail' : 'Navigationsleiste'}
           className="app-rail"
