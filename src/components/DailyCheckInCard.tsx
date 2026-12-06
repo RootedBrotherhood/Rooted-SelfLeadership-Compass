@@ -16,7 +16,6 @@ import {
   X,
   Loader2,
 } from 'lucide-react';
-import { VoiceInputButton } from './VoiceInputButton';
 
 interface DailyCheckInCardProps {
   date: string;
@@ -264,21 +263,9 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
 
         {/* 2. Was ist präsent & was brauche ich heute? */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
-              {t.presentTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              whisperApiKey={aiSettings?.whisperApiKey}
-              whisperProvider={aiSettings?.whisperProvider || 'groq'}
-              onTranscript={(text) => {
-                const combined = presentAndNeeded ? `${presentAndNeeded} ${text}` : text;
-                setPresentAndNeeded(combined);
-                handleUpdate(energy, combined, keyStep, gratitude, feeling);
-              }}
-            />
-          </div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
+            {t.presentTitle}
+          </label>
           <textarea
             rows={2}
             value={presentAndNeeded}
@@ -291,21 +278,9 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
 
         {/* 3. Wichtigster machbarer Schritt */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
-              {t.keyStepTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              title="Kernschritt per Sprache einsprechen"
-              whisperApiKey={aiSettings?.whisperApiKey}
-              whisperProvider={aiSettings?.whisperProvider || 'groq'}
-              onTranscript={(text) => {
-                setKeyStep(text);
-                handleUpdate(energy, presentAndNeeded, text, gratitude, feeling);
-              }}
-            />
-          </div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
+            {t.keyStepTitle}
+          </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
@@ -507,21 +482,9 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
             <div className="mt-2.5 space-y-3.5 animate-fade-in">
               {/* Wie fühle ich mich gerade? */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
-                    {t.feelingTitle}
-                  </label>
-                  <VoiceInputButton
-                    language={language}
-                    whisperApiKey={aiSettings?.whisperApiKey}
-                    whisperProvider={aiSettings?.whisperProvider || 'groq'}
-                    onTranscript={(text) => {
-                      const combined = feeling ? `${feeling} ${text}` : text;
-                      setFeeling(combined);
-                      handleUpdate(energy, presentAndNeeded, keyStep, gratitude, combined);
-                    }}
-                  />
-                </div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
+                  {t.feelingTitle}
+                </label>
                 <input
                   type="text"
                   value={feeling}
@@ -534,21 +497,9 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
 
               {/* Wofür bin ich heute dankbar? */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358]">
-                    {t.gratitudeTitle}
-                  </label>
-                  <VoiceInputButton
-                    language={language}
-                    whisperApiKey={aiSettings?.whisperApiKey}
-                    whisperProvider={aiSettings?.whisperProvider || 'groq'}
-                    onTranscript={(text) => {
-                      const combined = gratitude ? `${gratitude} ${text}` : text;
-                      setGratitude(combined);
-                      handleUpdate(energy, presentAndNeeded, keyStep, combined, feeling);
-                    }}
-                  />
-                </div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1.5">
+                  {t.gratitudeTitle}
+                </label>
                 <textarea
                   rows={2}
                   value={gratitude}

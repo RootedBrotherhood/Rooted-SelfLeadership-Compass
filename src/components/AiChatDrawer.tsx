@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { RootedState, ChatMessage } from '../types';
-import { VoiceInputButton } from './VoiceInputButton';
 import { getLocalDateString } from '../utils/date';
 import { RootedSheet } from './RootedSheet';
 import {
@@ -564,14 +563,6 @@ Language to reply in: ${state.language === 'en' ? 'English' : state.language ===
             />
 
             <div className="flex items-center gap-1 self-end pb-1 pr-1">
-              <VoiceInputButton
-                onTranscript={(text) => setInputText((prev) => (prev ? `${prev} ${text}` : text))}
-                language={state.language}
-                whisperApiKey={state.aiSettings?.whisperApiKey || state.aiSettings?.apiKey}
-                whisperProvider={state.aiSettings?.whisperProvider || 'groq'}
-                className="text-stone-500 hover:text-emerald-700 p-2 rounded-xl"
-              />
-
               <button
                 onClick={() => handleSendMessage()}
                 disabled={!inputText.trim() || isLoading}

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { DailyReview, Language } from '../types';
 import { getT } from '../utils/i18n';
 import { Moon, Check, Copy, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
-import { VoiceInputButton } from './VoiceInputButton';
 
 interface DailyReviewCardProps {
   date: string;
@@ -129,22 +128,12 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
       <div className="space-y-4 pt-2">
         {/* 1. Wie fühle ich mich gerade? */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="observed-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-            >
-              1. {t.feelingTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              onTranscript={(text) => {
-                const combined = whatObserved ? `${whatObserved} ${text}` : text;
-                setWhatObserved(combined);
-                handleUpdate(whatHelped, combined, whatCouldBeEasier, learned, eveningGratitude);
-              }}
-            />
-          </div>
+          <label
+            htmlFor="observed-input"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
+          >
+            1. {t.feelingTitle}
+          </label>
           <textarea
             id="observed-input"
             rows={2}
@@ -158,22 +147,12 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
         {/* 2. Wofür bin ich dankbar? */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="evening-gratitude-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-            >
-              2. {t.eveningGratitudeTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              onTranscript={(text) => {
-                const combined = eveningGratitude ? `${eveningGratitude} ${text}` : text;
-                setEveningGratitude(combined);
-                handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, learned, combined);
-              }}
-            />
-          </div>
+          <label
+            htmlFor="evening-gratitude-input"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
+          >
+            2. {t.eveningGratitudeTitle}
+          </label>
           <textarea
             id="evening-gratitude-input"
             rows={2}
@@ -187,22 +166,12 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
         {/* 3. Was habe ich heute gelernt? */}
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="learned-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-            >
-              3. {t.learnedTitle}
-            </label>
-            <VoiceInputButton
-              language={language}
-              onTranscript={(text) => {
-                const combined = learned ? `${learned} ${text}` : text;
-                setLearned(combined);
-                handleUpdate(whatHelped, whatObserved, whatCouldBeEasier, combined, eveningGratitude);
-              }}
-            />
-          </div>
+          <label
+            htmlFor="learned-input"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
+          >
+            3. {t.learnedTitle}
+          </label>
           <textarea
             id="learned-input"
             rows={2}
@@ -239,22 +208,12 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             <div className="mt-2.5 space-y-3.5 animate-fade-in">
               {/* Was hat heute geholfen? */}
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="helped-input"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-                  >
-                    {t.helpedTitle}
-                  </label>
-                  <VoiceInputButton
-                    language={language}
-                    onTranscript={(text) => {
-                      const combined = whatHelped ? `${whatHelped} ${text}` : text;
-                      setWhatHelped(combined);
-                      handleUpdate(combined, whatObserved, whatCouldBeEasier, learned, eveningGratitude);
-                    }}
-                  />
-                </div>
+                <label
+                  htmlFor="helped-input"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
+                >
+                  {t.helpedTitle}
+                </label>
                 <textarea
                   id="helped-input"
                   rows={2}
@@ -268,22 +227,12 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
               {/* Was darf morgen einfacher sein? */}
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="easier-input"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#556358]"
-                  >
-                    {t.easierTitle}
-                  </label>
-                  <VoiceInputButton
-                    language={language}
-                    onTranscript={(text) => {
-                      const combined = whatCouldBeEasier ? `${whatCouldBeEasier} ${text}` : text;
-                      setWhatCouldBeEasier(combined);
-                      handleUpdate(whatHelped, whatObserved, combined, learned, eveningGratitude);
-                    }}
-                  />
-                </div>
+                <label
+                  htmlFor="easier-input"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#556358] mb-1"
+                >
+                  {t.easierTitle}
+                </label>
                 <textarea
                   id="easier-input"
                   rows={2}

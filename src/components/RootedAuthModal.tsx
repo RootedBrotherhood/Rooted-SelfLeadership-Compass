@@ -100,10 +100,10 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
     signedInAs: isDe ? 'Angemeldet als' : isLv ? 'Pieteicies kā' : 'Signed in as',
     syncActive: isDe ? 'Cloud-Sync aktiv' : isLv ? 'Mākoņa sinhronizācija aktīva' : 'Cloud Sync Active',
     syncDesc: isDe
-      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen (API-Schlüssel bleiben lokal auf diesem Gerät). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Diktat (Groq, OpenAI) senden Daten nur mit eigenem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API.'
+      ? 'Dein Stand wird auf den Supabase-Server in der EU (Frankfurt) übertragen (API-Schlüssel bleiben lokal auf diesem Gerät). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) senden Daten nur mit eigenem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
       : isLv
-      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte) (API atslēgas paliek lokāli šajā ierīcē). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper diktāts (Groq, OpenAI) datus sūta tikai ar savu atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto Web Speech API.'
-      : 'Your state is synced to the Supabase server in the EU (Frankfurt) (personal API keys stay local on this device). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper dictation (Groq, OpenAI) only send data with your own key and consent; without a key, impulses stay local and voice input uses the Web Speech API.',
+      ? 'Tavs stāvoklis tiek sūtīts uz Supabase serveri ES (Frankfurte) (API atslēgas paliek lokāli šajā ierīcē). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) datus sūta tikai ar savu atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
+      : 'Your state is synced to the Supabase server in the EU (Frankfurt) (personal API keys stay local on this device). Optional AI impulses/coach (OpenRouter, OpenAI) only send data with your own key and consent; without a key, impulses stay local.',
     btnSyncNow: isDe ? 'Jetzt synchronisieren' : isLv ? 'Sinhronizēt tagad' : 'Sync Now',
     btnSwitchAccount: isDe ? 'Anderes Konto' : isLv ? 'Pārslēgt kontu' : 'Switch Account',
     btnSignOut: isDe ? 'Abmelden' : isLv ? 'Izrakstīties' : 'Log Out',
@@ -539,13 +539,13 @@ export const RootedAuthModal: React.FC<RootedAuthModalProps> = ({
                     </p>
                     <p>
                       <strong className="text-[#1C261F]">
-                        {isDe ? 'KI & Spracheingabe:' : isLv ? 'AI un balss ievade:' : 'AI & Voice Input:'}
+                        {isDe ? 'KI:' : isLv ? 'AI:' : 'AI:'}
                       </strong>{' '}
                       {isDe
-                        ? 'Eigene API-Schlüssel bleiben ausschließlich auf diesem Gerät (werden vor dem Cloud-Sync entfernt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) und Whisper-Diktat (Groq, OpenAI) senden Daten nur bei hinterlegtem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal und Spracheingaben nutzen die Web Speech API deines Browsers.'
+                        ? 'Eigene API-Schlüssel bleiben ausschließlich auf diesem Gerät (werden vor dem Cloud-Sync entfernt). Optionale KI-Impulse/Coach (OpenRouter, OpenAI) senden Daten nur bei hinterlegtem Schlüssel und Einwilligung; ohne Schlüssel bleiben Impulse lokal.'
                         : isLv
-                        ? 'Personīgās API atslēgas paliek tikai šajā ierīcē (pirms mākoņa sinhronizācijas tiek izfiltrētas). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) un Whisper diktāts (Groq, OpenAI) sūta datus tikai ar atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli un balss ievade izmanto pārlūka Web Speech API.'
-                        : 'Personal API keys stay strictly on this device (stripped before cloud sync). Optional AI impulses/coach (OpenRouter, OpenAI) and Whisper dictation (Groq, OpenAI) only send data when a key is configured and consented to; without a key, impulses stay local and voice input uses your browser’s Web Speech API.'}
+                        ? 'Personīgās API atslēgas paliek tikai šajā ierīcē (pirms mākoņa sinhronizācijas tiek izfiltrētas). Izvēles AI impulsi/koučs (OpenRouter, OpenAI) sūta datus tikai ar atslēgu un piekrišanu; bez atslēgas impulsi paliek lokāli.'
+                        : 'Personal API keys stay strictly on this device (stripped before cloud sync). Optional AI impulses/coach (OpenRouter, OpenAI) only send data when a key is configured and consented to; without a key, impulses stay local.'}
                     </p>
                   </div>
                 )}
