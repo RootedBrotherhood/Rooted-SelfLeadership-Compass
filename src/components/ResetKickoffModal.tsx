@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Flame, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { Language, Habit, Commitment, ResetCustomChallenge } from '../types';
-import { canStartReset, getResetChallengeHabits, getResetCommitments } from '../utils/resetKickoff';
+import { canStartReset, getResetChallengeHabits, getResetCommitments, getResetHabitsForLevel } from '../utils/resetKickoff';
 import { getSelectedResetChallengeIds } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
 import { ResetOverview } from './ResetOverview';
@@ -42,7 +42,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   initialCustomChallenges,
   onConfirmKickoff,
 }) => {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [selectedLevel, setSelectedLevel] = useState<1 | 2>(currentLevel);
   const [selectedIds, setSelectedIds] = useState<string[]>(
     () => getSelectedResetChallengeIds(initialSelectedChallengeIds)
   );
@@ -57,12 +58,13 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setStep(1);
+    setSelectedLevel(currentLevel);
     setSelectedIds(getSelectedResetChallengeIds(initialSelectedChallengeIds));
     setCustomChallenges(initialCustomChallenges || []);
     setAcceptedCommitments([]);
     setAcknowledgedSafety(false);
     setShowInfo(false);
-  }, [isOpen, initialSelectedChallengeIds, initialCustomChallenges]);
+  }, [isOpen, currentLevel, initialSelectedChallengeIds, initialCustomChallenges]);
 
   useEffect(() => {
     if (!isOpen || canCancel || showInfo) return;
@@ -81,7 +83,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   }, [isOpen, showInfo, step]);
 
   useEffect(() => {
-    if (isOpen && !showInfo && step === 3 && acceptedCommitments.length > 0) {
+    if (isOpen && !showInfo && step === 4 && acceptedCommitments.length > 0) {
       if (acknowledgedSafety) finishRef.current?.focus();
       else stepHeadingRef.current?.focus();
     }
@@ -96,16 +98,58 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const isLv = language === 'lv';
   const titles = {
     modal: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
-    subtitle: isDe ? 'Zwei Wochen. Dein Rhythmus.' : isLv ? 'Divas nedēļas. Tavā ritmā.' : 'Two weeks. Your rhythm.',
     steps: [
-      isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared minimum',
+      '',
+      isDe ? 'Dein Plan' : isLv ? 'Tavs plāns' : 'Your plan',
       isDe ? 'Wähle deine Herausforderungen' : isLv ? 'Izvēlies savus izaicinājumus' : 'Choose your challenges',
       isDe ? 'Schutz und Start' : isLv ? 'Drošība un sākums' : 'Safety and start',
     ],
     next: isDe ? 'Weiter' : isLv ? 'Tālāk' : 'Next',
     back: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
-    cancel: isDe ? 'Abbrechen' : isLv ? 'Atcelt' : 'Cancel',
     finish: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
+  };
+  const plan = isDe ? {
+    base: 'Verbindliche Basis',
+    bullets: [
+      '2× 15 Min Meditation/Stille: 15 Min morgens & 15 Min abends (Form darf sanft sein).',
+      'Morning Pages jeden Morgen: Frei schreiben ohne Schönheitsdruck (3 Seiten als Empfehlung, 1 kurze Seite als sanfte Form).',
+      'Kurzer Abend-Rückblick (3 Fragen): 1. Wie fühle ich mich gerade? · 2. Wofür bin ich dankbar? · 3. Was habe ich heute gelernt?',
+      'Täglicher Check-in in der WhatsApp-Gruppe: Text, Sprache, Video oder im Call (Tiefe & Video freiwillig, keine Skool-Pflicht).',
+      'Schlanke Stimulationsgrenze (Clean Shield): Kein Pornokonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial ausgenommen, Musik erlaubt.',
+    ],
+    choices: ['Gemeinsames Minimum (empfohlen)', 'Minimum + persönlicher Plan'],
+    descriptions: [
+      '2×15 Min Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & gemeinsame Stimulationsgrenze — ohne Zusatzballast.',
+      'Ergänze optional: Alkohol-/Zuckerverzicht, Kälte, Digital Sunset, Lesen, Bewegung, Buddy-Kontakt, weniger Koffein/Nikotin — nur wenn es trägt und sicher ist.',
+    ],
+  } : isLv ? {
+    base: 'Pamats visiem',
+    bullets: [
+      '2× 15 min meditācija/klusums: 15 min no rīta un 15 min vakarā (forma drīkst būt saudzīga).',
+      'Morning Pages katru rītu: Brīvi rakstīt bez perfekcionisma (ieteicamas 3 lappuses vai 1 īsa lappuse saudzīgā formā).',
+      'Īss vakara atskats (3 jautājumi): 1. Kā es šobrīd jūtos? · 2. Par ko es esmu pateicīgs? · 3. Ko es šodien iemācījos?',
+      'Ikdienas čekins WhatsApp grupā: Teksts, balss, video vai zvana laikā (dziļums un video brīvprātīgi).',
+      'Kopīgā stimulu robeža (Clean Shield): Bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un Reels/Shorts/TikTok; bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums, mūzika atļauta.',
+    ],
+    choices: ['Kopīgais minimums (ieteicams)', 'Minimums + personīgais plāns'],
+    descriptions: [
+      '2×15 min klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un kopīgā stimulu robeža.',
+      'Pievieno pēc izvēles: atteikšanos no alkohola/cukura, aukstu ūdeni, vakaru bez ekrāna, lasīšanu, kustību vai Buddy kontaktu — ja tas ir droši.',
+    ],
+  } : {
+    base: 'Core Base',
+    bullets: [
+      '2× 15 min Meditation/Stillness: 15 min morning & 15 min evening (form may be gentle).',
+      'Morning Pages every morning: Write freely without needing to make it pretty (3 pages recommended, 1 short page as gentle form).',
+      'Brief Evening Review (3 questions): 1. How am I feeling right now? · 2. What am I grateful for? · 3. What did I learn today?',
+      'Daily WhatsApp Group Check-in: Text, voice, video, or in a live call (depth & video voluntary, no Skool obligation).',
+      'Lean Stimulus Boundary (Clean Shield): No porn; no private social media scrolling or short-form videos (Reels/Shorts/TikTok); no entertainment streaming or video games. Work & course material exempt, music allowed.',
+    ],
+    choices: ['Shared minimum (recommended)', 'Minimum + personal plan'],
+    descriptions: [
+      '2×15 min stillness, Morning Pages, 3 evening questions, WhatsApp check-in & shared stimulus boundary.',
+      'Optionally add: no alcohol/sugar, cold water, Digital Sunset, reading, movement, buddy check-in, less caffeine/nicotine — only if supportive and safe.',
+    ],
   };
   const safetyText = isDe
     ? 'Ich passe den Plan an; Medikamente nicht selbst ändern, Entzug nur mit medizinischer Begleitung.'
@@ -115,9 +159,13 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   const finish = () => {
     if (!canStartReset(step, acknowledgedSafety, acceptedCommitments)) return;
     const selected = getSelectedResetChallengeIds(selectedIds);
+    const challengeHabits = getResetChallengeHabits(selected, customChallenges, language);
     onConfirmKickoff(
-      currentLevel,
-      getResetChallengeHabits(selected, customChallenges, language),
+      selectedLevel,
+      [...challengeHabits,
+        ...getResetHabitsForLevel(selectedLevel, language).filter(
+          (habit) => !challengeHabits.some((item) => item.id === habit.id)
+        )],
       acceptedCommitments,
       selected,
       customChallenges
@@ -127,50 +175,36 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 
   return (
     <RootedSheet ariaLabel={titles.modal} onClose={onClose}>
-      <div>
-      <div className="flex w-full flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
-        <header className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Flame className="h-4 w-4 text-[var(--accent)]" />
-            <div>
-              <h2 className="font-serif text-base font-bold text-[var(--text-main)]">{titles.modal}</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">{titles.subtitle}</p>
-            </div>
-          </div>
-          {canCancel && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg px-3 py-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--bg-muted)]"
-            >
-              {titles.cancel}
-            </button>
-          )}
+      <div className="flex flex-col overflow-hidden bg-[var(--bg-app)]">
+        <header className="flex min-h-[60px] items-center justify-between px-[max(1rem,env(safe-area-inset-left))] pt-[env(safe-area-inset-top)]">
+          <span className="text-sm text-[var(--text-muted)]">{step} / 4</span>
+          {canCancel && <button type="button" onClick={onClose} className="min-h-[44px] px-3 text-sm text-[var(--text-muted)]">{isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}</button>}
         </header>
-
-        <div className="flex gap-2 px-4 pt-3" aria-label={`${step} / 3`}>
-          {[1, 2, 3].map((number) => (
-            <span
-              key={number}
-              aria-current={number === step ? 'step' : undefined}
-              className={`h-1.5 flex-1 rounded-full ${
-                number <= step ? 'bg-[var(--accent)]' : 'bg-[var(--bg-muted)]'
-              }`}
-            />
-          ))}
-        </div>
-
-        <main className="flex-1 space-y-3 overflow-y-auto p-4">
-          {step !== 1 && <h3 ref={stepHeadingRef} tabIndex={-1} className="font-serif text-lg font-semibold text-[var(--text-main)]">
+        <main className="min-h-0 flex-1 space-y-4 overflow-y-auto px-[max(1rem,env(safe-area-inset-left))] py-3">
+          {step !== 1 && <h3 ref={stepHeadingRef} tabIndex={-1} className="font-serif text-[28px] font-normal leading-tight text-[var(--text-main)]">
             {titles.steps[step - 1]}
           </h3>}
-          {step === 1 && <ResetOverview language={language} />}
+          {step === 1 && <>
+            <div className="flex justify-end">
+              <button type="button" onClick={() => setShowInfo(true)} aria-label={isDe ? 'Informationen zum gemeinsamen Minimum' : isLv ? 'Informācija par kopīgo minimumu' : 'Shared minimum information'} className="grid h-11 w-11 place-items-center text-[var(--accent)]"><Info className="h-5 w-5" /></button>
+            </div>
+            <ResetOverview language={language} />
+          </>}
           {step === 2 && (
-            <>
-            <button type="button" onClick={() => setShowInfo(true)} className="inline-flex items-center gap-2 text-sm text-[var(--accent)]">
-              <Info className="h-4 w-4" />
-              {isDe ? 'Informationen zum gemeinsamen Minimum' : isLv ? 'Informācija par kopīgo minimumu' : 'Shared minimum information'}
-            </button>
+            <div className="space-y-4">
+              <h4 className="text-base text-[var(--text-main)]">{plan.base}</h4>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
+                {plan.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+              </ul>
+              <div role="radiogroup" aria-label={isDe ? 'Start-Umfang' : isLv ? 'Sākuma apjoms' : 'Starting scope'} className="grid gap-2 sm:grid-cols-2">
+                {([1, 2] as const).map((level) => <label key={level} className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-lg border p-3 ${selectedLevel === level ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)]' : 'border-[var(--border-subtle)] bg-[var(--bg-card)]'}`}>
+                  <input type="radio" name="reset-level" checked={selectedLevel === level} onChange={() => setSelectedLevel(level)} className="mt-1 accent-[var(--accent)]" />
+                  <span><span className="block text-sm text-[var(--text-main)]">{plan.choices[level - 1]}</span><span className="block text-sm text-[var(--text-muted)]">{plan.descriptions[level - 1]}</span></span>
+                </label>)}
+              </div>
+            </div>
+          )}
+          {step === 3 && (
             <ResetChallengePicker
               language={language}
               selectedIds={selectedIds}
@@ -178,13 +212,12 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               onChangeSelected={setSelectedIds}
               onChangeCustom={setCustomChallenges}
             />
-            </>
           )}
-          {step === 3 && (
+          {step === 4 && (
             <div className="space-y-3 text-sm text-[var(--text-muted)]">
               <p>{isDe ? 'Keine Heilversprechen; Rooted ersetzt keine medizinische Begleitung.' : isLv ? 'Bez ārstēšanas solījumiem; Rooted neaizstāj medicīnisku aprūpi.' : 'No treatment promises; Rooted does not replace medical care.'}</p>
               <p>{isDe ? 'Bestehende Routinen bleiben erhalten.' : isLv ? 'Esošie ieradumi paliek neskarti.' : 'Existing routines remain intact.'}</p>
-              <label className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
+              <label className="flex min-h-[48px] items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <input
                   type="checkbox"
                   checked={acknowledgedSafety}
@@ -198,7 +231,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 type="button"
                 onClick={() => setAcceptedCommitments(getResetCommitments(language))}
                 disabled={acceptedCommitments.length > 0}
-                className="rounded-lg border border-[var(--accent)] px-3 py-2 font-semibold text-[var(--text-main)] disabled:opacity-50"
+                className="min-h-[48px] rounded-lg border border-[var(--accent)] px-3 py-2 text-[var(--text-main)] disabled:opacity-50"
               >
                 {acceptedCommitments.length > 0
                   ? (isDe ? 'Kernversprechen abgegeben' : isLv ? 'Pamata solījums dots' : 'Core promise accepted')
@@ -208,33 +241,23 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           )}
         </main>
 
-        <footer className="flex items-center justify-between border-t border-[var(--border-subtle)] p-3">
+        <footer className="flex shrink-0 items-center gap-3 px-[max(1rem,env(safe-area-inset-left))] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep((step - 1) as 1 | 2 | 3)}
-              className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs text-[var(--text-muted)]"
+              onClick={() => setStep((step - 1) as 1 | 2 | 3 | 4)}
+              className="min-h-[48px] px-3 text-sm text-[var(--text-muted)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
               {titles.back}
             </button>
-          ) : canCancel ? (
+          ) : null}
+          {step < 4 ? (
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-lg px-3 py-2 text-xs text-[var(--text-muted)]"
-            >
-              {titles.cancel}
-            </button>
-          ) : <span />}
-          {step < 3 ? (
-            <button
-              type="button"
-              onClick={() => setStep((step + 1) as 1 | 2 | 3)}
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)]"
+              onClick={() => setStep((step + 1) as 1 | 2 | 3 | 4)}
+              className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)]"
             >
               {titles.next}
-              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           ) : (
             <button
@@ -242,13 +265,12 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               type="button"
               onClick={finish}
               disabled={!canStartReset(step, acknowledgedSafety, acceptedCommitments)}
-              className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)] disabled:opacity-50"
+              className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)] disabled:opacity-50"
             >
               {titles.finish}
             </button>
           )}
         </footer>
-      </div>
       </div>
     </RootedSheet>
   );

@@ -26,7 +26,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
             '15 Minuten morgens und abends; die Form darf sanft sein.',
             'Frei schreiben; drei Seiten sind eine Empfehlung, eine kurze Seite ist möglich.',
             'Wie fühle ich mich? Wofür bin ich dankbar? Was habe ich gelernt?',
-            'An aktiven Tagen in der WhatsApp-Gruppe; Tiefe und Format sind freiwillig.',
+            'An aktiven Tagen in der WhatsApp-Gruppe; Tiefe und Format sind freiwillig. Videos sind freiwillig, außer dem Workout Mo–Fr.',
             'Keine Pornografie, privates Social-Media-Scrolling, Kurzvideos, Unterhaltungs-Streaming oder Videospiele. Arbeit und Kursmaterial sind ausgenommen; Musik ist erlaubt.',
           ],
         },
@@ -58,7 +58,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
             '15 minūtes no rīta un vakarā; forma drīkst būt saudzīga.',
             'Brīva rakstīšana; trīs lappuses ir ieteikums, der arī viena īsa lappuse.',
             'Kā es jūtos? Par ko esmu pateicīgs? Ko iemācījos?',
-            'Aktīvajās dienās WhatsApp grupā; dziļumu un formātu izvēlies pats.',
+            'Aktīvajās dienās WhatsApp grupā; dziļumu un formātu izvēlies pats. Video ir brīvprātīgi, izņemot treniņu pirmdien–piektdien.',
             'Bez pornogrāfijas, privātas sociālo tīklu ritināšanas, īsvideo, izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums; mūzika ir atļauta.',
           ],
         },
@@ -89,7 +89,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
             '15 minutes in the morning and evening; a gentle form is welcome.',
             'Write freely; three pages are a recommendation, one short page is welcome.',
             'How do I feel? What am I grateful for? What did I learn?',
-            'On active days in the WhatsApp group; choose your depth and format.',
+            'On active days in the WhatsApp group; choose your depth and format. Videos are optional, except for the Monday–Friday workout.',
             'No pornography, private social media scrolling, short videos, entertainment streaming or video games. Work and course material are exempt; music is allowed.',
           ],
         },
@@ -176,8 +176,8 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
 
   return (
     <RootedSheet ariaLabel={detail?.title || (isDe ? 'Reset verstehen' : isLv ? 'Izprast Reset' : 'Understand Reset')} onClose={close}>
-    <div>
-      <div className="flex w-full flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+    <div className="h-full">
+      <div className="flex h-full w-full flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
         <header className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
           <div>
             <h2 className="font-serif text-base font-bold text-[var(--text-main)]">

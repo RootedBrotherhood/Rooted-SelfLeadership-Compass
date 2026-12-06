@@ -2657,7 +2657,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       <ResetKickoffModal
         isOpen={isOnboardingKickoffOpen}
         onClose={() => setIsOnboardingKickoffOpen(false)}
-        canCancel
+        canCancel={Boolean(state.resetSettings?.enabled)}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
