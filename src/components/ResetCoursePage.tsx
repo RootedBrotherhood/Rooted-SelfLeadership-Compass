@@ -18,6 +18,7 @@ import { useResetVideos, type ResetVideoLoad } from '../utils/resetVideos';
 import { CalmColumn } from './CalmColumn';
 import { quietCardClass, QuietCardTitle } from './QuietCard';
 import { RootedSheet } from './RootedSheet';
+import { PageAnchor } from './PageAnchor';
 import { StartHereList } from './RootedVideoSections';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
@@ -248,6 +249,7 @@ export function ResetCoursePage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-8" aria-label={pick(language, 'Reset-Kurs', 'Reset course', 'Reset kurss')}>
+      <PageAnchor page="reset" />
       <header className="space-y-3">
         <h1 className="t-title text-[var(--text-main)]">Reset</h1>
         <p className="t-body text-[var(--text-main)]">

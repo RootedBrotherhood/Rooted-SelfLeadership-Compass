@@ -525,14 +525,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             aria-valuemax={todayHabits.length}
             aria-valuenow={doneTodayCount}
             aria-label={progressLabel}
-            className="h-1 overflow-hidden rounded-full"
-            style={{ backgroundColor: 'var(--bg-muted)' }}
+            className="rc-progress"
           >
-            <div
-              className="h-full"
+            <i
               style={{
                 width: `${(doneTodayCount / todayHabits.length) * 100}%`,
-                backgroundColor: 'var(--accent)',
               }}
             />
           </div>

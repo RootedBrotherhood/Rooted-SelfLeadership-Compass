@@ -4,8 +4,8 @@
   "description": "Dein persönlicher Raum für Klarheit, Ausrichtung und machbare Schritte.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F2EB",
-  "theme_color": "#2E4736",
+  "background_color": "#1E2C21",
+  "theme_color": "#1E2C21",
   "orientation": "portrait-primary",
   "icons": [
     {

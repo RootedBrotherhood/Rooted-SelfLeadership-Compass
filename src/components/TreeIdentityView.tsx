@@ -1,8 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { Habit, IdentityProfile, Language, RootedState, ShadowObservation, ShadowPattern, SkillNode, TreeZone } from '../types';
 import { RootedSheet } from './RootedSheet';
-import { TreeMetaphor } from './TreeMetaphor';
 import { KompassTreeStage } from './KompassTreeStage';
+import { CompassTreeFill } from './CompassHero';
+import { isHabitDueOnDate } from '../utils/habitConsistency';
+import { isHabitDoneOnDate } from '../utils/habitSteps';
+import { PageAnchor } from './PageAnchor';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
@@ -166,7 +169,7 @@ interface TreeIdentityViewProps {
 
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   state,
-  activeDaysCount,
+  activeDaysCount: _activeDaysCount,
   activeDays: _activeDays,
   identity,
   language = 'en',
@@ -190,6 +193,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const t = getT(language);
   const isDe = language === 'de';
   const isLv = language === 'lv';
+  const today = getLocalDateString();
+  const dueToday = (state.habits || []).filter((habit) => isHabitDueOnDate(habit, today));
+  const routineShare = dueToday.length === 0
+    ? 0
+    : dueToday.filter((habit) => isHabitDoneOnDate(habit, today)).length / dueToday.length;
+  const resetDay = state.resetSettings?.enabled ? state.resetSettings.currentDay ?? 0 : 0;
 
   const [markedArea, setMarkedArea] = useState<CompassLevel | null>(activeCompassLevel);
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
@@ -566,11 +575,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
         focusValue={todayFocus}
         onSaveFocus={onSaveTodayFocus}
         tree={
-          <TreeMetaphor
-            activeDaysCount={activeDaysCount}
-            language={language}
-            presentation="slot"
-          />
+          <CompassTreeFill resetDay={resetDay} routineShare={routineShare} />
         }
       />
 
@@ -613,6 +618,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {activeCompassLevel === 'roots' && (
               <>
+                <PageAnchor page="identity" />
                 <section className="mb-6 space-y-4">
                   <h3 className="t-title">
                     {isDe ? 'Werte und Skills' : isLv ? 'Vērtības un prasmes' : 'Values and skills'}
@@ -1296,7 +1302,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </>
             )}
 
-            {(activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && goalsVisionNode}
+            {(activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && (
+              <>
+                <PageAnchor page="goals" />
+                {goalsVisionNode}
+              </>
+            )}
           </div>
         </RootedSheet>
       )}

@@ -1,0 +1,174 @@
+/* Rooted Compass · Design Tokens · grün-goldener Stil (Stand 6.12.2026)
+   Quelle: tools/build_tokens.py (nicht von Hand ändern, sonst driften tokens.css und tokens.ts auseinander).
+   Standard ist DUNKEL (Waldgrün). Das helle Thema unten ist ein Vorschlag und noch nicht mit Lasse abgestimmt. */
+:root {
+  color-scheme: dark;
+  /* Marke (feste Werte, laut Brand-Leitfaden) */
+  --brand-forest: #1E2C21;
+  --brand-gold: #C3A86A;
+  --brand-gold-light: #E4CF9F;
+  --brand-cream: #F3EDE0;
+  /* Farben (semantisch, dunkel) */
+  --color-bg: #1E2C21;
+  --color-bg-deep: #18241B;
+  --color-bg-lift: #283F2F;
+  --color-surface: #243528;
+  --color-surface-inset: #2C3C2F;
+  --color-surface-input: #2F3B30;
+  --color-surface-selected: #3D4733;
+  --color-text: #F3EDE0;
+  --color-text-2: #CAC8BB;
+  --color-text-3: #ADAEA1;
+  --color-accent: #C3A86A;
+  --color-accent-light: #E4CF9F;
+  --color-on-accent: #1E2C21;
+  --color-border-hair: #39473A;
+  --color-border: #4E5742;
+  --color-border-strong: #75765A;
+  --color-border-control: #808579;
+  --color-success: #9CC79A;
+  --color-warning: #E3BA6E;
+  --color-error: #F2A18C;
+  --color-info: #8FB7C2;
+  --color-success-bg: #354938;
+  --color-warning-bg: #3F4832;
+  --color-error-bg: #414436;
+  --color-info-bg: #33473E;
+  /* Halbtransparent, nur über Bildankern (mit backdrop-filter: blur(14px)) */
+  --color-surface-overlay: rgba(30, 44, 33, 0.80);
+  --color-border-overlay: rgba(228, 207, 159, 0.20);
+  --color-scrim-top: rgba(30, 44, 33, 0.55);
+  --color-focus-ring: var(--brand-gold-light);
+  /* Schriften */
+  --font-serif: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Typo-Skala: size / line-height */
+  --text-display-size: 44px;
+  --text-display-lh: 44px;
+  --text-display-weight: 500;
+  --text-display-tracking: 0;
+  --text-title-lg-size: 32px;
+  --text-title-lg-lh: 36px;
+  --text-title-lg-weight: 500;
+  --text-title-lg-tracking: 0;
+  --text-title-size: 24px;
+  --text-title-lh: 28px;
+  --text-title-weight: 500;
+  --text-title-tracking: 0;
+  --text-title-sm-size: 20px;
+  --text-title-sm-lh: 24px;
+  --text-title-sm-weight: 500;
+  --text-title-sm-tracking: 0;
+  --text-body-lg-size: 18px;
+  --text-body-lg-lh: 26px;
+  --text-body-lg-weight: 400;
+  --text-body-lg-tracking: 0;
+  --text-body-size: 16px;
+  --text-body-lh: 24px;
+  --text-body-weight: 400;
+  --text-body-tracking: 0;
+  --text-label-size: 16px;
+  --text-label-lh: 22px;
+  --text-label-weight: 500;
+  --text-label-tracking: 0;
+  --text-meta-size: 14px;
+  --text-meta-lh: 20px;
+  --text-meta-weight: 400;
+  --text-meta-tracking: 0;
+  --text-caption-size: 13px;
+  --text-caption-lh: 18px;
+  --text-caption-weight: 500;
+  --text-caption-tracking: 0;
+  --text-overline-size: 13px;
+  --text-overline-lh: 18px;
+  --text-overline-weight: 500;
+  --text-overline-tracking: 0.14em;
+  /* Abstände (4-px-Raster) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  /* Radien (verschachtelt: innen = außen − Padding, min. 4) */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+  /* Schatten (nur wo nötig, kein Glow) */
+  --shadow-none: none;
+  --shadow-sheet: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-card-image: 0 1px 0 rgba(243, 237, 224, 0.04) inset;
+  --shadow-hotspot-ring: 0 0 0 5px rgba(228, 207, 159, 0.22), 0 0 0 11px rgba(228, 207, 159, 0.08);
+  /* Motion */
+  --dur-instant: 100ms;
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+  --dur-overlay: 220ms;
+  --dur-enter: 400ms;
+  --dur-slow: 500ms;
+  --dur-rive-growth: 1600ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-linear: linear;
+  /* Layout */
+  --tab-height: 52px;
+  --tabbar-pad-top: 10px;
+  --content-max: 480px;
+  --page-gutter: 16px;
+  --header-top: 56px;
+  --touch-min: 44px;
+  --tabbar-height: calc(var(--tab-height) + var(--tabbar-pad-top) + env(safe-area-inset-bottom, 0px));
+}
+
+/* HELL: Vorschlag, ungeprüft mit Lasse. Gold ist hier nie Textfarbe (Brand-Regel), Akzent-Text ist dunkles Antikgold. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #F3EDE0;
+  --color-bg-deep: #E9E1D0;
+  --color-bg-lift: #F8F4EA;
+  --color-surface: #FBF8F0;
+  --color-surface-inset: #F3EDE0;
+  --color-surface-input: #FFFFFF;
+  --color-surface-selected: #E9DDBF;
+  --color-text: #1E2C21;
+  --color-text-2: #3A4A3D;
+  --color-text-3: #4F5E52;
+  --color-accent: #7A6430;
+  --color-accent-light: #5E4C20;
+  --color-on-accent: #1E2C21;
+  --color-border-hair: #E2DAC8;
+  --color-border: #D3C9B1;
+  --color-border-strong: #B7A97F;
+  --color-border-control: #7C8A7E;
+  --color-success: #2F6B3A;
+  --color-warning: #7A5410;
+  --color-error: #9B3A22;
+  --color-info: #2B5C6B;
+  --color-surface-overlay: rgba(251, 248, 240, 0.85);
+  --color-border-overlay: rgba(30, 44, 33, 0.14);
+  --color-scrim-top: rgba(243, 237, 224, 0.55);
+  --color-focus-ring: #5E4C20;
+}
+
+/* Reduced Motion: Rive-Wind aus (View Model wind=false) und keine Übergänge */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-instant: 0ms; --dur-fast: 0ms; --dur-base: 0ms; --dur-overlay: 0ms; --dur-enter: 0ms; --dur-slow: 0ms; --dur-rive-growth: 0ms; }
+}
+
+/* Hilfsklassen (optional) */
+.rc-focus:focus-visible, :where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus-ring); outline-offset: 2px; border-radius: inherit;
+}
+.rc-overline { font-family: var(--font-display); font-size: var(--text-overline-size); line-height: var(--text-overline-lh); font-weight: var(--text-overline-weight); letter-spacing: var(--text-overline-tracking); text-transform: uppercase; color: var(--color-accent); }
+.rc-display { font-family: var(--font-serif); font-size: var(--text-display-size); line-height: var(--text-display-lh); font-weight: var(--text-display-weight); color: var(--color-text); }

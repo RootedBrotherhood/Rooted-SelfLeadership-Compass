@@ -1,0 +1,445 @@
+/* Legacy utility colours mapped onto the forest-gold tokens. */
+.accent-\[\#2E4736\]{accent-color:var(--color-accent) !important}
+.accent-\[\#56705A\]{accent-color:var(--color-accent) !important}
+.bg-\[\#181E19\]{background-color:var(--color-surface) !important}
+.bg-\[\#1C261F\]{background-color:var(--color-bg-deep) !important}
+.bg-\[\#1C261F\]{background-color:var(--color-bg-deep) !important}
+.bg-\[\#1C261F\]{background-color:var(--color-bg-deep) !important}
+.bg-\[\#1C261F\]{background-color:var(--color-bg-deep) !important}
+.bg-\[\#202721\]{background-color:var(--color-surface) !important}
+.bg-\[\#222B23\]{background-color:var(--color-surface) !important}
+.bg-\[\#2E4736\]{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.bg-\[\#4A6B82\]{background-color:var(--color-surface) !important}
+.bg-\[\#556358\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#5A7D65\]{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.bg-\[\#7C8B80\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#8E644D\]{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.bg-\[\#DDD6C8\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#E5D9BE\]{background-color:var(--color-surface) !important}
+.bg-\[\#EAE0C7\]{background-color:var(--color-surface) !important}
+.bg-\[\#EAF0EB\]{background-color:var(--color-surface-selected) !important}
+.bg-\[\#EAF0EB\]{background-color:var(--color-surface-selected) !important}
+.bg-\[\#EAF0EB\]{background-color:var(--color-surface-selected) !important}
+.bg-\[\#EAF0EB\]{background-color:var(--color-surface-selected) !important}
+.bg-\[\#EDE6D8\]{background-color:var(--color-surface) !important}
+.bg-\[\#EDE6D8\]{background-color:var(--color-surface) !important}
+.bg-\[\#EDE8DE\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#EDE8DE\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#EDE8DE\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#EDE8DE\]{background-color:var(--color-surface-inset) !important}
+.bg-\[\#F2F6F3\]{background-color:var(--color-surface-selected) !important}
+.bg-\[\#F3EDE2\]{background-color:var(--color-surface) !important}
+.bg-\[\#F3EDE2\]{background-color:var(--color-surface) !important}
+.bg-\[\#F4ECD8\]{background-color:var(--color-bg) !important}
+.bg-\[\#F5F2EB\]{background-color:var(--color-bg) !important}
+.bg-\[\#F9F7F3\]{background-color:var(--color-surface) !important}
+.bg-\[\#FAF7F2\]{background-color:var(--color-bg) !important}
+.bg-\[\#FAF7F2\]{background-color:var(--color-bg) !important}
+.bg-\[\#FAF7F2\]{background-color:var(--color-bg) !important}
+.bg-\[\#FAF7F2\]{background-color:var(--color-bg) !important}
+.bg-\[\#FAF8F5\]{background-color:var(--color-bg) !important}
+.bg-\[\#FFFFFF\]{background-color:var(--color-surface) !important}
+.bg-amber-100{background-color:var(--color-warning-bg) !important}
+.bg-amber-200{background-color:var(--color-warning-bg) !important}
+.bg-amber-200{background-color:var(--color-warning-bg) !important}
+.bg-amber-50{background-color:var(--color-warning-bg) !important}
+.bg-amber-50{background-color:var(--color-warning-bg) !important}
+.bg-amber-50{background-color:var(--color-warning-bg) !important}
+.bg-amber-50{background-color:var(--color-warning-bg) !important}
+.bg-amber-600{background-color:var(--color-warning-bg) !important}
+.bg-amber-800{background-color:var(--color-warning-bg) !important}
+.bg-black{background-color:var(--color-surface) !important}
+.bg-black{background-color:var(--color-surface) !important}
+.bg-black{background-color:var(--color-surface) !important}
+.bg-black{background-color:var(--color-surface) !important}
+.bg-black{background-color:var(--color-surface) !important}
+.bg-blue-600{background-color:var(--color-info-bg) !important}
+.bg-emerald-100{background-color:var(--color-surface-selected) !important}
+.bg-emerald-100{background-color:var(--color-surface-selected) !important}
+.bg-emerald-200{background-color:var(--color-surface-inset) !important}
+.bg-emerald-200{background-color:var(--color-surface-inset) !important}
+.bg-emerald-400{background-color:var(--color-surface-inset) !important}
+.bg-emerald-400{background-color:var(--color-surface-inset) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-50{background-color:var(--color-surface-selected) !important}
+.bg-emerald-500{background-color:var(--color-surface-selected) !important}
+.bg-emerald-600{background-color:var(--color-accent) !important}
+.bg-emerald-700{background-color:var(--color-accent) !important}
+.bg-emerald-800{background-color:var(--color-accent) !important}
+.bg-red-50{background-color:var(--color-error-bg) !important}
+.bg-red-600{background-color:var(--color-error-bg) !important}
+.bg-red-600{background-color:var(--color-error-bg) !important}
+.bg-red-700{background-color:var(--color-error-bg) !important}
+.bg-sage-900{background-color:var(--color-bg-deep) !important}
+.bg-sage-900{background-color:var(--color-bg-deep) !important}
+.bg-sand-200{background-color:var(--color-surface-inset) !important}
+.bg-sand-200{background-color:var(--color-surface-inset) !important}
+.bg-sand-50{background-color:var(--color-surface) !important}
+.bg-sky-50{background-color:var(--color-info-bg) !important}
+.bg-stone-100{background-color:var(--color-surface-inset) !important}
+.bg-stone-100{background-color:var(--color-surface-inset) !important}
+.bg-stone-100{background-color:var(--color-surface-inset) !important}
+.bg-stone-100{background-color:var(--color-surface-inset) !important}
+.bg-stone-200{background-color:var(--color-surface-inset) !important}
+.bg-stone-200{background-color:var(--color-surface-inset) !important}
+.bg-stone-200{background-color:var(--color-surface-inset) !important}
+.bg-stone-400{background-color:var(--color-surface-inset) !important}
+.bg-stone-50{background-color:var(--color-surface) !important}
+.bg-stone-50{background-color:var(--color-surface) !important}
+.bg-stone-50{background-color:var(--color-surface) !important}
+.bg-stone-50{background-color:var(--color-surface) !important}
+.bg-stone-50{background-color:var(--color-surface) !important}
+.bg-stone-800{background-color:var(--color-bg-deep) !important}
+.bg-stone-900{background-color:var(--color-bg-deep) !important}
+.bg-stone-900{background-color:var(--color-bg-deep) !important}
+.bg-stone-900{background-color:var(--color-bg-deep) !important}
+.bg-stone-900{background-color:var(--color-bg-deep) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.bg-white{background-color:var(--color-surface) !important}
+.border-\[\#2C382D\]{border-color:var(--color-border) !important}
+.border-\[\#2E4736\]{border-color:var(--color-accent) !important}
+.border-\[\#2E4736\]{border-color:var(--color-accent) !important}
+.border-\[\#40614b\]{border-color:var(--color-accent) !important}
+.border-\[\#4A6B53\]{border-color:var(--color-border) !important}
+.border-\[\#556358\]{border-color:var(--color-border) !important}
+.border-\[\#5A7D65\]{border-color:var(--color-accent) !important}
+.border-\[\#68533C\]{border-color:var(--color-border) !important}
+.border-\[\#8E644D\]{border-color:var(--color-border) !important}
+.border-\[\#A8C4B0\]{border-color:var(--color-border-strong) !important}
+.border-\[\#BDB3A1\]{border-color:var(--color-border) !important}
+.border-\[\#BFD4C3\]{border-color:var(--color-border-strong) !important}
+.border-\[\#BFD4C3\]{border-color:var(--color-border-strong) !important}
+.border-\[\#BFD4C3\]{border-color:var(--color-border-strong) !important}
+.border-\[\#C6DAC9\]{border-color:var(--color-border-strong) !important}
+.border-\[\#C7BEAE\]{border-color:var(--color-border) !important}
+.border-\[\#D1E0D4\]{border-color:var(--color-border) !important}
+.border-\[\#D5C7A8\]{border-color:var(--color-border) !important}
+.border-\[\#D5C9B3\]{border-color:var(--color-border) !important}
+.border-\[\#D7CCB8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+.border-\[\#ECD9B9\]{border-color:var(--color-border) !important}
+.border-\[\#EDE8DE\]{border-color:var(--color-border) !important}
+.border-amber-200{border-color:var(--color-warning) !important}
+.border-amber-200{border-color:var(--color-warning) !important}
+.border-amber-200{border-color:var(--color-warning) !important}
+.border-amber-300{border-color:var(--color-warning) !important}
+.border-amber-300{border-color:var(--color-warning) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-200{border-color:var(--color-border) !important}
+.border-emerald-300{border-color:var(--color-border) !important}
+.border-emerald-300{border-color:var(--color-border) !important}
+.border-emerald-400{border-color:var(--color-border) !important}
+.border-emerald-600{border-color:var(--color-accent) !important}
+.border-emerald-600{border-color:var(--color-accent) !important}
+.border-emerald-700{border-color:var(--color-accent) !important}
+.border-emerald-700{border-color:var(--color-accent) !important}
+.border-emerald-800{border-color:var(--color-accent) !important}
+.border-emerald-800{border-color:var(--color-accent) !important}
+.border-red-200{border-color:var(--color-error) !important}
+.border-sand-200{border-color:var(--color-border) !important}
+.border-sand-300{border-color:var(--color-border) !important}
+.border-sky-200{border-color:var(--color-border) !important}
+.border-stone-100{border-color:var(--color-border) !important}
+.border-stone-200{border-color:var(--color-border) !important}
+.border-stone-200{border-color:var(--color-border) !important}
+.border-stone-200{border-color:var(--color-border) !important}
+.border-stone-200{border-color:var(--color-border) !important}
+.border-stone-200{border-color:var(--color-border) !important}
+.border-stone-300{border-color:var(--color-border) !important}
+.border-stone-800{border-color:var(--color-border) !important}
+.border-white{border-color:var(--color-border) !important}
+.fill-white{fill:var(--color-text) !important}
+.from-\[\#2E4736\]{background-image:none !important;background-color:var(--color-surface) !important}
+.from-\[\#FAF7F2\]{background-image:none !important;background-color:var(--color-surface) !important}
+.from-amber-50{background-image:none !important;background-color:var(--color-surface) !important}
+.from-amber-50{background-image:none !important;background-color:var(--color-surface) !important}
+.from-black{background-image:none !important;background-color:var(--color-surface) !important}
+.from-black{background-image:none !important;background-color:var(--color-surface) !important}
+.from-emerald-50{background-image:none !important;background-color:var(--color-surface) !important}
+.from-emerald-50{background-image:none !important;background-color:var(--color-surface) !important}
+.from-emerald-500{background-image:none !important;background-color:var(--color-surface) !important}
+.from-emerald-900{background-image:none !important;background-color:var(--color-surface) !important}
+.from-emerald-900{background-image:none !important;background-color:var(--color-surface) !important}
+.ring-\[\#2E4736\]{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.ring-\[\#2E4736\]{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.ring-emerald-600{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.ring-emerald-700{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.text-\[\#1C261F\]{color:var(--color-text) !important}
+.text-\[\#203626\]{color:var(--color-accent) !important}
+.text-\[\#2D1F13\]{color:var(--color-text) !important}
+.text-\[\#2E4736\]{color:var(--color-accent) !important}
+.text-\[\#2E4736\]{color:var(--color-accent) !important}
+.text-\[\#2E4736\]{color:var(--color-accent) !important}
+.text-\[\#3E2E1E\]{color:var(--color-accent-light) !important}
+.text-\[\#556358\]{color:var(--color-text-2) !important}
+.text-\[\#68533C\]{color:var(--color-accent-light) !important}
+.text-\[\#718076\]{color:var(--color-text) !important}
+.text-\[\#7C8B80\]{color:var(--color-text-2) !important}
+.text-\[\#8E644D\]{color:var(--color-accent-light) !important}
+.text-\[\#8E644D\]{color:var(--color-accent-light) !important}
+.text-\[\#95A597\]{color:var(--color-text) !important}
+.text-\[\#DDE4DE\]{color:var(--color-text) !important}
+.text-\[\#EDE8DE\]{color:var(--color-text) !important}
+.text-\[\#F0F5F1\]{color:var(--color-text) !important}
+.text-amber-200{color:var(--color-warning) !important}
+.text-amber-300{color:var(--color-warning) !important}
+.text-amber-500{color:var(--color-warning) !important}
+.text-amber-600{color:var(--color-warning) !important}
+.text-amber-700{color:var(--color-warning) !important}
+.text-amber-800{color:var(--color-warning) !important}
+.text-amber-800{color:var(--color-warning) !important}
+.text-amber-900{color:var(--color-warning) !important}
+.text-amber-900{color:var(--color-warning) !important}
+.text-amber-950{color:var(--color-warning) !important}
+.text-black{color:var(--color-text) !important}
+.text-blue-700{color:var(--color-info) !important}
+.text-emerald-100{color:var(--color-text) !important}
+.text-emerald-200{color:var(--color-text-3) !important}
+.text-emerald-300{color:var(--color-text-3) !important}
+.text-emerald-400{color:var(--color-text-3) !important}
+.text-emerald-600{color:var(--color-accent) !important}
+.text-emerald-700{color:var(--color-accent) !important}
+.text-emerald-800{color:var(--color-accent) !important}
+.text-emerald-900{color:var(--color-accent) !important}
+.text-emerald-900{color:var(--color-accent) !important}
+.text-emerald-950{color:var(--color-text) !important}
+.text-indigo-500{color:var(--color-info) !important}
+.text-indigo-700{color:var(--color-info) !important}
+.text-red-600{color:var(--color-error) !important}
+.text-red-700{color:var(--color-error) !important}
+.text-red-800{color:var(--color-error) !important}
+.text-red-900{color:var(--color-error) !important}
+.text-rose-700{color:var(--color-error) !important}
+.text-sage-500{color:var(--color-text-2) !important}
+.text-sage-600{color:var(--color-text-2) !important}
+.text-sage-700{color:var(--color-text-2) !important}
+.text-sage-800{color:var(--color-text) !important}
+.text-sage-900{color:var(--color-text) !important}
+.text-sky-600{color:var(--color-info) !important}
+.text-sky-700{color:var(--color-info) !important}
+.text-sky-800{color:var(--color-info) !important}
+.text-sky-900{color:var(--color-info) !important}
+.text-stone-300{color:var(--color-text-3) !important}
+.text-stone-400{color:var(--color-text-3) !important}
+.text-stone-500{color:var(--color-text-2) !important}
+.text-stone-600{color:var(--color-text-2) !important}
+.text-stone-700{color:var(--color-text) !important}
+.text-stone-800{color:var(--color-text) !important}
+.text-stone-900{color:var(--color-text) !important}
+.text-white{color:var(--color-text) !important}
+.text-white{color:var(--color-text) !important}
+.text-white{color:var(--color-text) !important}
+.text-white{color:var(--color-text) !important}
+.to-\[\#121E15\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-\[\#EFE8DC\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-\[\#F2EDE4\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-\[\#F4ECD8\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-\[\#F4EFE6\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-\[\#FAF7F2\]{background-image:none !important;background-color:var(--color-surface) !important}
+.to-stone-50{background-image:none !important;background-color:var(--color-surface) !important}
+.to-white{background-image:none !important;background-color:var(--color-surface) !important}
+.via-\[\#203626\]{background-image:none !important;background-color:var(--color-surface) !important}
+.via-amber-50{background-image:none !important;background-color:var(--color-surface) !important}
+.via-amber-50{background-image:none !important;background-color:var(--color-surface) !important}
+.via-amber-900{background-image:none !important;background-color:var(--color-surface) !important}
+.via-amber-900{background-image:none !important;background-color:var(--color-surface) !important}
+.via-white{background-image:none !important;background-color:var(--color-surface) !important}
+.before\:bg-\[\#DDD6C8\]{background-color:var(--color-surface-inset) !important}
+.dark\:bg-amber-950{background-color:var(--color-warning-bg) !important}
+.dark\:bg-amber-950{background-color:var(--color-warning-bg) !important}
+.dark\:bg-amber-950{background-color:var(--color-warning-bg) !important}
+.dark\:bg-amber-950{background-color:var(--color-warning-bg) !important}
+.dark\:bg-emerald-500{background-color:var(--color-surface-selected) !important}
+.dark\:bg-emerald-700{background-color:var(--color-accent) !important}
+.dark\:bg-emerald-900{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-900{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-900{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-900{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-emerald-950{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:bg-red-950{background-color:var(--color-error-bg) !important}
+.dark\:bg-red-950{background-color:var(--color-error-bg) !important}
+.dark\:bg-stone-100{background-color:var(--color-surface-inset) !important}
+.dark\:bg-stone-700{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-800{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-800{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-800{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-800{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-900{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-900{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-900{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-900{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-900{background-color:var(--color-bg-deep) !important}
+.dark\:border-amber-800{border-color:var(--color-warning) !important}
+.dark\:border-amber-800{border-color:var(--color-warning) !important}
+.dark\:border-amber-900{border-color:var(--color-warning) !important}
+.dark\:border-amber-900{border-color:var(--color-warning) !important}
+.dark\:border-emerald-500{border-color:var(--color-border-strong) !important}
+.dark\:border-emerald-600{border-color:var(--color-accent) !important}
+.dark\:border-emerald-700{border-color:var(--color-accent) !important}
+.dark\:border-emerald-800{border-color:var(--color-accent) !important}
+.dark\:border-emerald-800{border-color:var(--color-accent) !important}
+.dark\:border-emerald-900{border-color:var(--color-accent) !important}
+.dark\:border-emerald-900{border-color:var(--color-accent) !important}
+.dark\:border-emerald-900{border-color:var(--color-accent) !important}
+.dark\:border-red-800{border-color:var(--color-error) !important}
+.dark\:border-stone-700{border-color:var(--color-border) !important}
+.dark\:border-stone-700{border-color:var(--color-border) !important}
+.dark\:border-stone-700{border-color:var(--color-border) !important}
+.dark\:border-stone-800{border-color:var(--color-border) !important}
+.dark\:text-amber-100{color:var(--color-warning) !important}
+.dark\:text-amber-200{color:var(--color-warning) !important}
+.dark\:text-amber-300{color:var(--color-warning) !important}
+.dark\:text-amber-300{color:var(--color-warning) !important}
+.dark\:text-amber-400{color:var(--color-warning) !important}
+.dark\:text-emerald-200{color:var(--color-text-3) !important}
+.dark\:text-emerald-300{color:var(--color-text-3) !important}
+.dark\:text-emerald-400{color:var(--color-text-3) !important}
+.dark\:text-red-300{color:var(--color-error) !important}
+.dark\:text-stone-100{color:var(--color-text) !important}
+.dark\:text-stone-200{color:var(--color-text) !important}
+.dark\:text-stone-300{color:var(--color-text-3) !important}
+.dark\:text-stone-400{color:var(--color-text-3) !important}
+.dark\:text-stone-500{color:var(--color-text-2) !important}
+.dark\:text-stone-900{color:var(--color-text) !important}
+.dark\:focus\:border-emerald-500:focus{border-color:var(--color-border-strong) !important}
+.dark\:hover\:bg-emerald-600:hover{background-color:var(--color-accent) !important}
+.dark\:hover\:bg-emerald-950:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:hover\:bg-emerald-950:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:hover\:bg-emerald-950:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.dark\:hover\:bg-stone-700:hover{background-color:var(--color-bg-deep) !important}
+.dark\:hover\:bg-stone-800:hover{background-color:var(--color-bg-deep) !important}
+.dark\:hover\:border-emerald-500:hover{border-color:var(--color-border-strong) !important}
+.dark\:hover\:border-emerald-500:hover{border-color:var(--color-border-strong) !important}
+.dark\:hover\:border-emerald-700:hover{border-color:var(--color-accent) !important}
+.dark\:hover\:text-emerald-400:hover{color:var(--color-text-3) !important}
+.dark\:hover\:text-stone-200:hover{color:var(--color-text) !important}
+.dark\:hover\:text-stone-300:hover{color:var(--color-text-3) !important}
+.focus-within\:border-emerald-500{border-color:var(--color-border-strong) !important}
+.focus-within\:ring-emerald-500{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.focus\:bg-white:focus{background-color:var(--color-surface) !important}
+.focus\:border-\[\#2E4736\]:focus{border-color:var(--color-accent) !important}
+.focus\:border-emerald-700:focus{border-color:var(--color-accent) !important}
+.focus\:ring-\[\#2E4736\]:focus{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.focus\:ring-\[\#2E4736\]:focus{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.focus\:ring-emerald-500:focus{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.focus\:ring-emerald-500:focus{--tw-ring-color:var(--color-focus-ring) !important;outline-color:var(--color-focus-ring) !important}
+.group-hover\:border-\[\#2E4736\]{border-color:var(--color-accent) !important}
+.group-hover\:text-\[\#1C261F\]{color:var(--color-text) !important}
+.group-hover\:text-emerald-600{color:var(--color-accent) !important}
+.group-hover\:text-emerald-800{color:var(--color-accent) !important}
+.hover\:bg-\[\#203626\]:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-\[\#223528\]:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-\[\#23382a\]:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-\[\#25392B\]:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-\[\#785440\]:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-\[\#D5E3D8\]:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-\[\#D7E4D9\]:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-\[\#DDD6C8\]:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-\[\#E2DBD0\]:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-\[\#EAF0EB\]:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-\[\#EDE8DE\]:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-\[\#FAF7F2\]:hover{background-color:var(--color-bg) !important}
+.hover\:bg-amber-100:hover{background-color:var(--color-warning-bg) !important}
+.hover\:bg-amber-300:hover{background-color:var(--color-warning-bg) !important}
+.hover\:bg-amber-50:hover{background-color:var(--color-warning-bg) !important}
+.hover\:bg-black:hover{background-color:var(--color-surface) !important}
+.hover\:bg-black:hover{background-color:var(--color-surface) !important}
+.hover\:bg-black:hover{background-color:var(--color-surface) !important}
+.hover\:bg-emerald-100:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-100:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-emerald-50:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-50:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-50:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-50:hover{background-color:var(--color-surface-selected) !important}
+.hover\:bg-emerald-700:hover{background-color:var(--color-accent) !important}
+.hover\:bg-emerald-800:hover{background-color:var(--color-accent) !important}
+.hover\:bg-emerald-900:hover{background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+.hover\:bg-red-100:hover{background-color:var(--color-error-bg) !important}
+.hover\:bg-red-50:hover{background-color:var(--color-error-bg) !important}
+.hover\:bg-red-700:hover{background-color:var(--color-error-bg) !important}
+.hover\:bg-red-800:hover{background-color:var(--color-error-bg) !important}
+.hover\:bg-sand-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-sand-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-100:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-200:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-300:hover{background-color:var(--color-surface-inset) !important}
+.hover\:bg-stone-50:hover{background-color:var(--color-surface) !important}
+.hover\:bg-stone-800:hover{background-color:var(--color-bg-deep) !important}
+.hover\:bg-white:hover{background-color:var(--color-surface) !important}
+.hover\:bg-white:hover{background-color:var(--color-surface) !important}
+.hover\:bg-white:hover{background-color:var(--color-surface) !important}
+.hover\:bg-white:hover{background-color:var(--color-surface) !important}
+.hover\:border-\[\#2E4736\]:hover{border-color:var(--color-accent) !important}
+.hover\:border-\[\#2E4736\]:hover{border-color:var(--color-accent) !important}
+.hover\:border-\[\#2E4736\]:hover{border-color:var(--color-accent) !important}
+.hover\:border-\[\#BDB3A1\]:hover{border-color:var(--color-border) !important}
+.hover\:border-\[\#BFD4C3\]:hover{border-color:var(--color-border-strong) !important}
+.hover\:border-\[\#DDD6C8\]:hover{border-color:var(--color-border) !important}
+.hover\:border-emerald-300:hover{border-color:var(--color-border) !important}
+.hover\:border-emerald-400:hover{border-color:var(--color-border) !important}
+.hover\:border-emerald-500:hover{border-color:var(--color-border-strong) !important}
+.hover\:border-emerald-500:hover{border-color:var(--color-border-strong) !important}
+.hover\:border-emerald-600:hover{border-color:var(--color-accent) !important}
+.hover\:border-emerald-600:hover{border-color:var(--color-accent) !important}
+.hover\:border-stone-300:hover{border-color:var(--color-border) !important}
+.hover\:text-\[\#18261C\]:hover{color:var(--color-accent) !important}
+.hover\:text-\[\#1C261F\]:hover{color:var(--color-text) !important}
+.hover\:text-\[\#203626\]:hover{color:var(--color-accent) !important}
+.hover\:text-\[\#2E4736\]:hover{color:var(--color-accent) !important}
+.hover\:text-amber-800:hover{color:var(--color-warning) !important}
+.hover\:text-amber-950:hover{color:var(--color-warning) !important}
+.hover\:text-emerald-700:hover{color:var(--color-accent) !important}
+.hover\:text-emerald-900:hover{color:var(--color-accent) !important}
+.hover\:text-emerald-950:hover{color:var(--color-text) !important}
+.hover\:text-red-600:hover{color:var(--color-error) !important}
+.hover\:text-red-700:hover{color:var(--color-error) !important}
+.hover\:text-sage-800:hover{color:var(--color-text) !important}
+.hover\:text-sage-900:hover{color:var(--color-text) !important}
+.hover\:text-stone-200:hover{color:var(--color-text) !important}
+.hover\:text-stone-600:hover{color:var(--color-text-2) !important}
+.hover\:text-stone-700:hover{color:var(--color-text) !important}
+.hover\:text-stone-800:hover{color:var(--color-text) !important}
+.hover\:text-stone-900:hover{color:var(--color-text) !important}
+.marker\:text-\[\#2E4736\]{color:var(--color-accent) !important}
+.placeholder\:text-stone-500::placeholder{color:var(--color-text-2) !important}
+.selection\:text-sage-900{color:var(--color-text) !important}
+@media (min-width: 640px) {
+.sm\:border-\[\#DDD6C8\]{border-color:var(--color-border) !important}
+}
+
+.text-white{color:var(--color-text) !important}
+:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#56705A\],.bg-\[\#8E644D\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900,.hover\:bg-\[\#203626\]:hover,.hover\:bg-emerald-600:hover,.hover\:bg-emerald-900:hover){background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#56705A\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900) :is(.text-white,.text-stone-100,.text-amber-200,.text-amber-300){color:var(--color-on-accent) !important}
+

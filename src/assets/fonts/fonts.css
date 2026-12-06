@@ -1,0 +1,6 @@
+/* Selbst gehostet (SIL Open Font License 1.1), nur Latein + Latin-1/Latin-Extended-A (Umlaute, ß, lettische Zeichen ā ē ī ū ķ ļ ņ ģ š ž č).
+   Nur Gewichte 400/500 verwenden. Kein Fett über 500 (kein Fake-Bold). */
+@font-face { font-family: 'Cormorant Garamond'; src: url('CormorantGaramond-var.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('CormorantGaramond-Italic-var.woff2') format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Cinzel'; src: url('Cinzel-var.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('Inter-var.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
