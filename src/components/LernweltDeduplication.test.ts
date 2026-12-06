@@ -5,7 +5,7 @@ import { ALL_LERNWELT_LESSONS, KNOWLEDGE_TOPICS } from '../data/lernweltCatalog'
 import { LernweltView, type LernweltViewProps } from './LernweltView';
 import { LernweltLessonPlayerModal } from './LernweltLessonPlayerModal';
 
-const state = vi.hoisted(() => ({ hook: 0, query: '', card: 0, mode: 'view' }));
+const state = vi.hoisted(() => ({ hook: 0, query: '', card: 0, preset: 'full', mode: 'view' }));
 
 vi.mock('react', async (importOriginal) => {
   const react = await importOriginal<typeof import('react')>();
@@ -15,6 +15,7 @@ vi.mock('react', async (importOriginal) => {
       const hook = state.hook++;
       if (state.mode === 'view' && hook === 1) return react.useState(state.query);
       if (state.mode === 'player' && hook === 0) return react.useState(state.card);
+      if (state.mode === 'player' && hook === 2) return react.useState(state.preset);
       return react.useState(initial);
     },
   };
@@ -43,14 +44,14 @@ function renderView(initialSubView: LernweltViewProps['initialSubView'], query =
   return renderToStaticMarkup(createElement(LernweltView, { ...props, initialSubView }));
 }
 
-function renderCard(card: number) {
-  Object.assign(state, { hook: 0, card, mode: 'player' });
+function renderCard(card: number, language: 'de' | 'en' = 'de', preset = 'full') {
+  Object.assign(state, { hook: 0, card, preset, mode: 'player' });
   return renderToStaticMarkup(createElement(LernweltLessonPlayerModal, {
     lesson: ALL_LERNWELT_LESSONS[0],
     collectedTopicIds: [],
     existingHabits: [],
     existingTodayItems: [],
-    language: 'de',
+    language,
     onClose: vi.fn(),
     onSaveAudioPosition: vi.fn(),
     onCompleteLesson: vi.fn(),
@@ -94,7 +95,7 @@ describe('Lernwelt without duplicated entries', () => {
 
   it('renders lesson details only on their intended cards', () => {
     const lesson = ALL_LERNWELT_LESSONS[0];
-    const cards = [0, 1, 2, 3].map(renderCard);
+    const cards = [0, 1, 2, 3].map((card) => renderCard(card));
     expect(occurrences(cards.join(''), escaped(lesson.pullQuote!))).toBe(1);
     expect(cards[0]).toContain(escaped(lesson.pullQuote!));
     expect(occurrences(cards.join(''), escaped(lesson.practice.miniVersion))).toBe(1);
@@ -105,5 +106,13 @@ describe('Lernwelt without duplicated entries', () => {
     expect(cards[2]).toContain(`${lesson.practice.durationMinutes} Min.`);
     expect(cards[3]).toContain('Vollversion');
     expect(cards[3]).toContain('Mini-Version');
+  });
+
+  it.each(['full', 'short60', 'mini30'])('labels the mini version for the %s timer in both languages', (preset) => {
+    for (const [language, label] of [['de', '30-Sek.-Mini-Version:'], ['en', '30s mini version:']] as const) {
+      const html = renderCard(2, language, preset);
+      expect(occurrences(html, label)).toBe(1);
+      expect(html).toContain(escaped(ALL_LERNWELT_LESSONS[0].practice.miniVersion));
+    }
   });
 });

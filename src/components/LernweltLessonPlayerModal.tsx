@@ -745,6 +745,9 @@ export const LernweltLessonPlayerModal: React.FC<
                   </div>
 
                   <div className="mt-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                    <span className="font-semibold">
+                      {isEn ? '30s mini version:' : '30-Sek.-Mini-Version:'}
+                    </span>{' '}
                     {lesson.practice.miniVersion}
                   </div>
 
