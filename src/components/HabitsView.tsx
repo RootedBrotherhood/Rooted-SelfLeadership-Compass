@@ -83,6 +83,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -934,16 +935,53 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         ? isEn ? 'Calendar:' : isLv ? 'Kalendārs:' : 'Kalender:'
                         : isEn ? 'Overview:' : isLv ? 'Pārskats:' : 'Übersicht:'}
                     </span>
+                    <div className="inline-flex rounded-lg bg-[#EDE8DE] p-0.5 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setHistoryMode('7days')}
+                        aria-pressed={historyMode === '7days'}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                          historyMode === '7days'
+                            ? 'bg-[#2E4736] text-white shadow-xs'
+                            : 'text-[#556358] hover:text-[#1C261F]'
+                        }`}
+                      >
+                        {isEn ? '7 Days' : isLv ? '7 dienas' : '7 Tage'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryMode('4weeks')}
+                        aria-pressed={historyMode === '4weeks'}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                          historyMode === '4weeks'
+                            ? 'bg-[#2E4736] text-white shadow-xs'
+                            : 'text-[#556358] hover:text-[#1C261F]'
+                        }`}
+                      >
+                        {isEn ? '4 Weeks' : isLv ? '4 nedēļas' : '4 Wochen'}
+                      </button>
+                    </div>
 
-                    {isClarityTracker ? (
+                    {isClarityTracker || historyMode === '4weeks' ? (
                       <div
-                        className="flex items-center gap-1"
+                        className={`${
+                          historyMode === '4weeks'
+                            ? 'grid grid-cols-7 gap-1'
+                            : 'flex items-center gap-1'
+                        }`}
                         role="group"
                         aria-label={
-                          isEn ? 'Seven-day calendar' : isLv ? 'Septiņu dienu kalendārs' : '7-Tage-Kalender'
+                          historyMode === '4weeks'
+                            ? isEn ? 'Four-week calendar' : isLv ? 'Četru nedēļu kalendārs' : '4-Wochen-Kalender'
+                            : isEn ? 'Seven-day calendar' : isLv ? 'Septiņu dienu kalendārs' : '7-Tage-Kalender'
                         }
                       >
-                        {getHabitCalendarDays(habit, today, 7, resetSettings).map((day) => {
+                        {getHabitCalendarDays(
+                          habit,
+                          today,
+                          historyMode === '4weeks' ? 28 : 7,
+                          resetSettings
+                        ).map((day) => {
                           const date = parseLocalDate(day.date);
                           const weekday = date.toLocaleDateString(
                             isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE',
@@ -973,7 +1011,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               : day.status === 'protected'
                               ? 'bg-[var(--bg-surface)] border-[var(--accent)] text-[var(--accent)]'
                               : day.status === 'weekend'
-                              ? 'bg-[var(--bg-muted)] border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]'
+                              ? 'bg-[var(--bg-surface)] border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]'
                               : 'bg-[var(--bg-surface)] border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]';
 
                           return (
@@ -984,14 +1022,24 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               onClick={() => handleToggleDateWithReward(habit, day.date)}
                               aria-label={`${day.date} · ${statusLabel}${weekendLabel}`}
                               title={`${day.date} · ${statusLabel}${weekendLabel}`}
-                              className={`relative flex h-9 w-8 flex-col items-center justify-center rounded-lg border text-[10px] font-semibold transition-colors ${
+                              className={`relative flex ${
+                                historyMode === '4weeks'
+                                  ? 'h-7 w-7 rounded-md text-[9px]'
+                                  : 'h-9 w-8 rounded-lg text-[10px]'
+                              } flex-col items-center justify-center border font-semibold transition-colors ${
                                 day.status === 'future'
                                   ? 'cursor-default'
                                   : 'cursor-pointer hover:brightness-95'
                               } ${statusClass} ${day.isToday ? 'ring-2 ring-[var(--accent)]' : ''}`}
                             >
-                              <span>{weekday}</span>
-                              <span>{date.getDate()}</span>
+                              {historyMode === '4weeks' ? (
+                                <span>{date.getDate()}</span>
+                              ) : (
+                                <>
+                                  <span>{weekday}</span>
+                                  <span>{date.getDate()}</span>
+                                </>
+                              )}
                               {day.status === 'protected' && (
                                 <ShieldCheck className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[var(--bg-surface)] text-[var(--accent)]" aria-hidden="true" />
                               )}

@@ -65,7 +65,7 @@ export function getHabitCalendarDays(
   const protectedDates = getProtectedResetDates(resetSettings, today);
 
   return Array.from({ length: count }, (_, index) => {
-    const date = shiftDateString(today, index);
+    const date = shiftDateString(today, index - (count - 1));
     const isToday = date === today;
     const isFuture = date > today;
     const isWeekend = [0, 6].includes(parseLocalDate(date).getDay());
