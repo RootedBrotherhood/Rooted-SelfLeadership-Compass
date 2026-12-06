@@ -290,6 +290,36 @@ Ob in der Meditation (wenn die Gedanken abschweifen) oder im Alltag (wenn ein st
     isResetPriority: true,
     category: 'habits',
   },
+  {
+    id: 'topic-self-leadership',
+    slug: 'self-leadership-drei-ebenen',
+    title: 'Self-Leadership',
+    shortDefinition:
+      'Self-Leadership heißt, den nächsten Schritt aus der eigenen Klarheit zu wählen: Physiologie als Zustand, Psychologie als Muster, Philosophie als Richtung.',
+    everydayContext:
+      'Im Kompass sind das die Wurzeln, der Stamm und die Krone. Der 10-Tage-Reset legt dafür eine Basis, danach bleibt die Übung im Alltag.',
+    wikiContentMarkdown: `## Self-Leadership und die drei Ebenen
+
+**Kurzantwort:** Self-Leadership heißt hier, aus dem eigenen Inneren zu handeln und bei dem zu bleiben, was dir entspricht.
+
+### Die drei Ebenen
+1. **Physiologie** ist der Zustand: Körper, Schlaf, Atem, die Wurzeln.
+2. **Psychologie** sind die Muster: Gewohnheiten und Reaktionen, der Stamm.
+3. **Philosophie** ist die Richtung: Werte und Wirken, die Krone.
+
+Der Reset übt diese drei Ebenen zehn Tage lang. Danach bleibt dieselbe Übung im Alltag, in deinem Tempo. Ein stiller Tag ist eine Pause.`,
+    safetyAndBoundaries:
+      'Diese Einordnung ist eine Alltagsorientierung, keine Diagnose und kein Heilversprechen.',
+    sourceChapterId: 'kapitel-23',
+    linkedLessonIds: [
+      'lesson-self-leadership-1',
+      'lesson-self-leadership-2',
+      'lesson-self-leadership-3',
+      'lesson-self-leadership-4',
+    ],
+    isResetPriority: false,
+    category: 'identity',
+  },
 ];
 
 /**
@@ -297,6 +327,7 @@ Ob in der Meditation (wenn die Gedanken abschweifen) oder im Alltag (wenn ein st
  * 1. Pilot-Kapitel-Welt: "Meditation & Atmung" (`world-meditation` -> `kapitel-14`, 4 Lektionen + 7-Tage-Experiment)
  * 2. Kapitel-Welt 1: "Das Rauschen & die Stille" (`world-reiz-stille` -> `kapitel-1`, mit Hörbuch-Audio-Impuls)
  * 3. Kapitel-Welt 2: "Der innere Kompass" (`world-werte-kompass` -> `kapitel-2`, mit Hörbuch-Audio-Impuls)
+ * 4. Self-Leadership und die drei Ebenen (`world-self-leadership` -> `kapitel-23`)
  */
 export const CHAPTER_WORLDS: ChapterWorld[] = [
   {
@@ -616,7 +647,7 @@ Hier helfen zwei Dinge zusammen: eine klare äußere Vereinbarung (wie der *Clea
     title: 'Der innere Kompass',
     subtitle: 'Warum wir uns oft übergehen – und wie ehrliche Grenzen und kleine Schritte zurückführen.',
     description:
-      'Begleitwelt zu Kapitel 2 (inkl. Hörbuch-Anbindung): Verstehe das schnelle „Ja“ aus Anpassung, kläre deine Gedanken auf Papier und verankere verlässliche Mini-Schritte ohne Perfektionismus.',
+      'Begleitwelt zu Kapitel 2 (inkl. Hörbuch-Anbindung): Verstehe das schnelle „Ja“ aus Anpassung, kläre deine Gedanken auf Papier und halte deine Selbstverpflichtung ohne Perfektionismus.',
     isRecommendedEntry: false,
     isPublished: true,
     linkedSkillId: 'skill-integrity',
@@ -680,22 +711,22 @@ Anstatt dich für dieses Muster zu verurteilen, hilft eine wohlwollende Frage: �
         sourceChapterId: 'kapitel-2',
         order: 2,
         title: '2. Verlässlichkeit im Kleinen',
-        subtitle: 'Wie du Vertrauen in dich selbst über Mini-Versionen und sanfte Rückkehr aufbaust.',
+        subtitle: 'Wie du Vertrauen in dich selbst über eine gehaltene Selbstverpflichtung und sanfte Rückkehr aufbaust.',
         durationMinutes: 4,
         everydayEntry:
           'Du nimmst dir am Sonntagabend fünf neue Routinen vor – doch als der Mittwoch stressig wird und eine Sache ausfällt, wirfst du enttäuscht den ganzen Plan über Bord.',
         coreTeaching: `Selbstvertrauen entsteht im Wortwitz ganz wörtlich: indem wir erfahren, dass wir unserem eigenen Wort vertrauen können. Wenn wir uns jedoch aus dem inneren Leistungsmodus heraus riesige Pläne auferlegen, programmieren wir den nächsten Abbruch gleich mit.
 
-Echte Verlässlichkeit gegenüber dir selbst ruht auf zwei Säulen: Erstens auf der **Mini-Version (2-Minuten-Regel)**. Wenn du dir erlaubst, deine Praxis an einem schweren Tag auf 30 Sekunden herunterzudimmen – eine kurze Pause am Fenster, ein tiefer Atemzug, drei ehrliche Zeilen –, bleibt das Band zu dir bestehen.
+Echte Verlässlichkeit gegenüber dir selbst ruht auf zwei Säulen: Erstens auf der **Selbstverpflichtung**. Du hältst die Übung, die du dir gegeben hast – eine kurze Pause am Fenster, ein tiefer Atemzug, drei ehrliche Zeilen – und sie zählt als ganze Handlung.
 
 Zweitens ruht sie auf **Rückkehr-Kompetenz**. Selbst wenn ein Tag komplett still bleibt, ist nichts kaputtgegangen. Du musst am nächsten Tag nichts doppelt nachholen und keine Buße tun. Du kehrst einfach ruhig zum nächsten kleinen Schritt zurück. Genau so verwandelt sich Selbstoptimierung in eine tragfähige Beziehung zu dir selbst.`,
         pullQuote:
           'Beziehung zu sich selbst ist kein Gefühl, das man einmal hat, sondern die konkrete Fähigkeit, im Alltag immer wieder zu sich zurückzukehren.',
         resonanceQuestion:
-          'Welche Gewohnheit, die dir eigentlich guttut, könntest du heute so klein machen (auf 30–60 Sekunden), dass sie selbst an deinem vollsten Arbeitstag machbar bleibt?',
+          'Welche Selbstverpflichtung hält auch an deinem vollsten Arbeitstag, weil sie klar und ganz ist?',
         practice: {
           id: 'practice-kompass-2',
-          title: '2 Minuten Mini-Anker definieren & bewusstes Innehalten',
+          title: 'Zwei Minuten innehalten',
           durationMinutes: 2,
           instructions:
             'Lege eine Hand ruhig auf den Brustkorb oder Bauch und lasse eine Aufgabe, die heute noch nicht fertig ist, innerlich für 2 Minuten ruhen. Die zwei Minuten sind die ganze Übung.',
@@ -719,13 +750,143 @@ Zweitens ruht sie auf **Rückkehr-Kompetenz**. Selbst wenn ein Tag komplett stil
       },
     ],
   },
+  {
+    id: 'world-self-leadership',
+    sourceChapterId: 'kapitel-23',
+    chapterNumber: 23,
+    title: 'Was ist Self-Leadership?',
+    subtitle: 'Drei Ebenen: Physiologie, Psychologie, Philosophie',
+    description:
+      'Eine kurze Orientierung, jederzeit offen, auch ohne Reset: Zustand, Muster und Richtung.',
+    isPublished: true,
+    topicIds: ['topic-self-leadership'],
+    lessons: [
+      {
+        id: 'lesson-self-leadership-1',
+        worldId: 'world-self-leadership',
+        sourceChapterId: 'kapitel-23',
+        order: 1,
+        title: 'Was Self-Leadership heißt',
+        subtitle: 'Aus dem eigenen Inneren handeln.',
+        durationMinutes: 2,
+        everydayEntry:
+          'Du handelst aus deinem eigenen Inneren und bleibst bei dem, was dir entspricht.',
+        coreTeaching:
+          'Self-Leadership heißt hier, den nächsten Schritt aus deiner eigenen Klarheit zu wählen. Der Kompass erinnert dich daran. Er bewertet dich nicht.',
+        resonanceQuestion: 'Welcher Schritt heute kommt aus dir?',
+        practice: {
+          id: 'practice-self-leadership-1',
+          title: 'Ein Atemzug',
+          durationMinutes: 1,
+          instructions: 'Ein ruhiger Atemzug. Dann ein Satz: Wofür stehe ich heute?',
+          safetyNotice: 'Augen dürfen offen bleiben.',
+          whenThenPrompt: 'Nach dem Aufwachen ein Atemzug und die Frage, wofür ich heute stehe.',
+          defaultAnchorMoment: 'Aufwachen',
+          defaultActionText: 'Ein Atemzug und die Frage, wofür ich heute stehe',
+          miniVersion: 'Ein Atemzug.',
+          routineCategory: 'grounding',
+          linkedSkillId: 'skill-grounding',
+        },
+        linkedTopicIds: ['topic-self-leadership'],
+        safetyChecklist: ['Augen dürfen offen bleiben.', 'Bei Unruhe zum Raum zurückkehren.'],
+      },
+      {
+        id: 'lesson-self-leadership-2',
+        worldId: 'world-self-leadership',
+        sourceChapterId: 'kapitel-23',
+        order: 2,
+        title: 'Die drei Ebenen',
+        subtitle: 'Physiologie, Psychologie, Philosophie.',
+        durationMinutes: 2,
+        everydayEntry:
+          'Physiologie ist der Zustand, die Wurzeln. Psychologie sind die Muster, der Stamm. Philosophie ist die Richtung, die Krone.',
+        coreTeaching:
+          'Die drei Ebenen tragen einander. Zuerst der Körper und der Zustand, dann die Muster, dann die Richtung. Im Kompass sind das Wurzeln, Stamm und Krone.',
+        resonanceQuestion: 'Welche Ebene bittet dich heute um Aufmerksamkeit?',
+        practice: {
+          id: 'practice-self-leadership-2',
+          title: 'Drei Ebenen benennen',
+          durationMinutes: 1,
+          instructions: 'Benenne in einem Satz deinen Zustand, ein Muster und deine Richtung für heute.',
+          safetyNotice: 'Eine Einordnung, keine Diagnose.',
+          whenThenPrompt: 'Nach dem ersten Kaffee benenne ich Zustand, Muster und Richtung in einem Satz.',
+          defaultAnchorMoment: 'Erster Kaffee',
+          defaultActionText: 'Zustand, Muster und Richtung in einem Satz',
+          miniVersion: 'Ein Wort für den Zustand.',
+          routineCategory: 'mind',
+          linkedSkillId: 'skill-grounding',
+        },
+        linkedTopicIds: ['topic-self-leadership'],
+        safetyChecklist: ['Keine Diagnose.', 'Augen dürfen offen bleiben.'],
+      },
+      {
+        id: 'lesson-self-leadership-3',
+        worldId: 'world-self-leadership',
+        sourceChapterId: 'kapitel-23',
+        order: 3,
+        title: 'Reset und danach',
+        subtitle: 'Zehn Tage Basis, dann der Alltag.',
+        durationMinutes: 2,
+        everydayEntry:
+          'Zehn Tage Reset legen die Basis. Danach übst du im Alltag, in deinem Tempo.',
+        coreTeaching:
+          'Der Reset ist ein Anfang, kein Abschluss des Weges. Danach bleibt dieselbe Übung: Zustand, Muster, Richtung. Ein stiller Tag ist eine Pause.',
+        resonanceQuestion: 'Was darf nach den zehn Tagen in deinem Alltag bleiben?',
+        practice: {
+          id: 'practice-self-leadership-3',
+          title: 'Ein Satz für danach',
+          durationMinutes: 1,
+          instructions: 'Schreibe einen Satz, der nach den zehn Tagen noch tragen darf.',
+          safetyNotice: 'Ein Satz reicht. Nichts muss vollständig sein.',
+          whenThenPrompt: 'Am Abend schreibe ich einen Satz, der bleiben darf.',
+          defaultAnchorMoment: 'Abend',
+          defaultActionText: 'Einen Satz schreiben, der bleiben darf',
+          miniVersion: 'Ein Wort, das bleiben darf.',
+          routineCategory: 'mind',
+          linkedSkillId: 'skill-grounding',
+        },
+        linkedTopicIds: ['topic-self-leadership'],
+        safetyChecklist: ['Ein stiller Tag ist eine Pause.'],
+      },
+      {
+        id: 'lesson-self-leadership-4',
+        worldId: 'world-self-leadership',
+        sourceChapterId: 'kapitel-23',
+        order: 4,
+        title: 'Eine Übung',
+        subtitle: 'Ein Atemzug und eine Frage.',
+        durationMinutes: 2,
+        everydayEntry: 'Ein Atemzug. Eine Hand auf der Brust. Wofür stehe ich heute?',
+        coreTeaching:
+          'Lege eine Hand auf die Brust oder lass sie auf dem Oberschenkel. Ein Atemzug. Dann die Frage: Wofür stehe ich heute? Die Übung darf eine Routine werden, nur wenn du sie behalten willst.',
+        resonanceQuestion: 'Wofür stehst du heute, in einem Satz?',
+        practice: {
+          id: 'practice-self-leadership-4',
+          title: 'Hand und Atemzug',
+          durationMinutes: 1,
+          instructions:
+            'Lege eine Hand auf die Brust. Ein Atemzug. Frage leise: Wofür stehe ich heute?',
+          safetyNotice:
+            'Wenn die Hand auf der Brust ungewohnt ist, lass die Hände auf den Oberschenkeln ruhen.',
+          whenThenPrompt: 'Nach dem Aufwachen ein Atemzug und die Frage, wofür ich heute stehe.',
+          defaultAnchorMoment: 'Aufwachen',
+          defaultActionText: 'Ein Atemzug und die Frage, wofür ich heute stehe',
+          miniVersion: 'Ein Atemzug.',
+          routineCategory: 'grounding',
+          linkedSkillId: 'skill-grounding',
+        },
+        linkedTopicIds: ['topic-self-leadership'],
+        safetyChecklist: ['Augen dürfen offen bleiben.', 'Bei Unruhe zum Raum zurückkehren.'],
+      },
+    ],
+  },
 ];
 
 /**
  * 10 Reset Video-Lektionen (Issue #32)
  * - Abgestimmt auf die 10 aktiven Tage des 10-Tage-Resets (`src/data/resetCurriculum.ts`)
- * - Ehrliche Hosting- und Datenschutz-Metadaten (EU-Speicher, kein Werbe-Tracking, lokaler/eigener Fortschritt)
- * - Sauberer Fallback, solange einzelne Video-Streams noch nicht hinterlegt sind
+ * - Titel und Verknüpfungen. Die Adresse kommt zur Laufzeit aus reset_videos.
+ * - Wiedergabe über YouTube, sobald ein Link hinterlegt ist.
  */
 export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
   {
@@ -736,9 +897,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 6,
     summary:
       'Einführung in den ersten aktiven Reset-Tag: Wie du deine drei Ebenen (Wurzeln, Stamm, Krone) nüchtern betrachtest, warum radikale Ehrlichkeit nichts mit Selbstanklage zu tun hat und wie dich die gemeinsame Basis durch die ersten Tage trägt.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-reiz-stille',
     linkedTopicIds: ['topic-spiegel-prinzip', 'topic-clean-shield'],
   },
@@ -750,9 +911,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 7,
     summary:
       'Warum Stille sich am zweiten Tag oft erst einmal laut oder unruhig anfühlt, was hinter der Metapher „Dopamin-Reset“ steckt und wie du Griff-Impulse zum Smartphone mit ruhiger Präsenz und Außen-Ankern beantwortest.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-meditation',
     linkedTopicIds: [
       'topic-dopamin-reset',
@@ -768,9 +929,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 6,
     summary:
       'Wie wir aufhören, den eigenen Körper nur als Leistungsträger zu behandeln: praktische Impulse zu Schwerkraft, Schlaf, nährendem Essen und dem Unterschied zwischen Disziplin-Härte und echter körperlicher Zuwendung.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-meditation',
     linkedTopicIds: ['topic-atmung-nervensystem', 'topic-zwei-minuten-regel'],
   },
@@ -782,9 +943,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 7,
     summary:
       'An Tag 4 melden sich oft Ungeduld oder Widerstand gegen den Clean Shield. Dieses Video zeigt, wie du Verlangen im Körper verortest, mit der 90-Sekunden-Welle und dem Ausatmen bleibst und wann ein Außen-Anker sinnvoll ist.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-meditation',
     linkedTopicIds: [
       'topic-atmung-nervensystem',
@@ -800,9 +961,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 8,
     summary:
       'Einordnung zur Halbzeit: Wie Projektionen und Trigger als Wegweiser dienen („Wovor schützt mich mein Muster?“), wie der geschützte Männerkreis ohne Offenbarungszwang funktioniert und wie du das Wochenende bewusst gestaltest.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-werte-kompass',
     linkedTopicIds: ['topic-schattenmuster', 'topic-spiegel-prinzip'],
   },
@@ -814,9 +975,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 7,
     summary:
       'Wie du die vier archetypischen Qualitäten (Ordnung & Würde, klare Grenze, waches Durchschauen, lebendige Verbundenheit) als alltagspraktische Orientierung nutzt – ohne Schubladendenken und ohne psychologische Diagnose.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-werte-kompass',
     linkedTopicIds: ['topic-schattenmuster', 'topic-morning-pages'],
   },
@@ -828,9 +989,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 6,
     summary:
       'Vertiefung zu Kapitel 3: Wie du mitten im Alltag zwischen einer Körperempfindung, einem Gefühl und der Geschichte im Kopf unterscheidest – und warum der ruhige Beobachter in dir mehr Raum schafft.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-meditation',
     linkedTopicIds: ['topic-meditation', 'topic-unruhe-anker'],
   },
@@ -842,9 +1003,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 8,
     summary:
       'Der Blick vom Ende her klärt Prioritäten sofort. Dazu: eine trauma-sensible Einführung in die Atempraxis (inkl. sanfter 4-4-Box-Atmung als jederzeit sichere Alternative und klarer Abgrenzung intensiver Breathwork-Formen).',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-meditation',
     linkedTopicIds: ['topic-atmung-nervensystem', 'topic-unruhe-anker'],
   },
@@ -852,13 +1013,13 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     id: 'reset-video-day-9',
     resetDay: 9,
     title: 'Tag 9: Der EINE 30-Tage-Schritt in den Alltag',
-    subtitle: 'Warum Kontinuität und Mini-Versionen jeden Überlastungsplan schlagen.',
+    subtitle: 'Warum eine gehaltene Selbstverpflichtung jeden Überlastungsplan schlägt.',
     durationMinutes: 6,
     summary:
-      'Damit der Reset am Tag 11 nicht verpufft, wählst du heute genau einen realistischen Anker für deine nächsten 30 Tage – komplett mit Wenn-Dann-Formel, 30-Sekunden-Mini-Version und der Erlaubnis zur sanften Rückkehr.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+      'Damit der Reset am Tag 11 nicht verpufft, wählst du heute genau eine Selbstverpflichtung für deine nächsten 30 Tage – mit einer Wenn-Dann-Formel und der Erlaubnis zur sanften Rückkehr.',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil.',
     linkedWorldId: 'world-werte-kompass',
     linkedTopicIds: [
       'topic-zwei-minuten-regel',
@@ -873,9 +1034,9 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     durationMinutes: 6,
     summary:
       'Begleitimpuls zum zehnten Tag: Wie du deinen privaten Brief an dein zukünftiges Ich verfasst (auf Papier, außerhalb der App), was du aus den 10 Tagen mitnimmst und wie du den Übergang in deinen Alltag bewusst gestaltest.',
-    hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
+    hostingProviderLabel: 'YouTube',
     privacyNote:
-      'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Dein privater Brief an dich selbst bleibt auf Papier bei dir und wird niemals in der App abgelegt.',
+      'Datenschutz-Hinweis: Die Wiedergabe läuft über YouTube. Dein Fortschritt in der App bleibt in deinem Profil. Dein privater Brief an dich selbst bleibt auf Papier bei dir und wird niemals in der App abgelegt.',
     linkedWorldId: 'world-werte-kompass',
     linkedTopicIds: [
       'topic-rueckkehr-kompetenz',

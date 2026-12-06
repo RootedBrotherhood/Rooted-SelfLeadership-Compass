@@ -2292,6 +2292,9 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 resetCurrentDay={
                   state.resetSettings?.enabled ? state.resetSettings.currentDay : undefined
                 }
+                resetStartDate={
+                  state.resetSettings?.enabled ? state.resetSettings.startDate : undefined
+                }
                 supabaseSettings={state.supabaseSettings}
                 language={state.language}
                 initialSubView={lernweltSubView}
@@ -2306,6 +2309,15 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                 }}
                 onCollectTopic={handleCollectTopic}
                 onUpdateVideoProgress={handleUpdateVideoProgress}
+                onStartSoloReset={(start) =>
+                  handleUpdateResetSettings({
+                    enabled: true,
+                    startDate: start.startDate,
+                    currentDay: start.currentDay,
+                    mode: 'solo',
+                    level: state.resetSettings?.level || 1,
+                  })
+                }
               />
             ) : (
               <div className="space-y-3">

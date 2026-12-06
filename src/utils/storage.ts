@@ -388,6 +388,10 @@ export const DEFAULT_SUPABASE_SETTINGS: SupabaseSettings = {
   connected: false,
 };
 
+function soloResetMode(mode: unknown): 'solo' | undefined {
+  return mode === 'solo' ? 'solo' : undefined;
+}
+
 export const DEFAULT_RESET_SETTINGS: ResetSettings = {
   enabled: false,
   currentDay: 0,
@@ -603,6 +607,7 @@ export function loadRootedState(): RootedState {
             ...DEFAULT_RESET_SETTINGS,
             ...parsed.resetSettings,
             skoolCommunityUrl: parsed.resetSettings.skoolCommunityUrl || undefined,
+            mode: soloResetMode(parsed.resetSettings.mode),
           }
         : DEFAULT_RESET_SETTINGS,
       bookProgress:
@@ -792,6 +797,7 @@ export function validateAndParseBackup(jsonString: string): RootedState | null {
                 ...DEFAULT_RESET_SETTINGS,
                 ...data.resetSettings,
                 skoolCommunityUrl: data.resetSettings.skoolCommunityUrl || undefined,
+                mode: soloResetMode(data.resetSettings.mode),
               },
             }
           : {}),

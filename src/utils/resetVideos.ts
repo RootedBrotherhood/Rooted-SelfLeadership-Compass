@@ -1,11 +1,16 @@
+import { useEffect, useState } from 'react';
 import { SupabaseSettings } from '../types';
 import { getSupabaseClient } from './supabaseClient';
+import { mapResetVideoRow, videosByDay, type LiveResetVideo } from './resetCourse';
 
-export interface ResetVideo {
-  day: number;
-  title: string;
-  url: string;
-}
+export type ResetVideo = LiveResetVideo;
+
+export type ResetVideoLoad =
+  | { status: 'loading' }
+  | { status: 'signed-out' }
+  | { status: 'unavailable' }
+  | { status: 'error' }
+  | { status: 'ready'; videos: ResetVideo[] };
 
 export async function fetchResetVideo(
   settings: SupabaseSettings | undefined,
@@ -23,15 +28,57 @@ export async function fetchResetVideo(
     .select('day,title,url')
     .eq('day', day)
     .maybeSingle();
-  if (error || !data || typeof data.title !== 'string' || typeof data.url !== 'string') {
-    return null;
-  }
+  if (error || !data) return null;
+  return mapResetVideoRow({ day, title: data.title, url: data.url });
+}
 
+export async function fetchResetVideos(settings?: SupabaseSettings): Promise<ResetVideoLoad> {
   try {
-    const url = new URL(data.url);
-    if (url.protocol !== 'https:') return null;
-    return { day, title: data.title, url: url.toString() };
+    const client = getSupabaseClient(settings);
+    if (!client) return { status: 'unavailable' };
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session?.user) return { status: 'signed-out' };
+    const { data, error } = await client.from('reset_videos').select('day,title,url').order('day');
+    if (error) return { status: 'error' };
+    return { status: 'ready', videos: [...videosByDay(Array.isArray(data) ? data : []).values()] };
   } catch {
-    return null;
+    return { status: 'error' };
   }
+}
+
+export function useResetVideos(settings?: SupabaseSettings): ResetVideoLoad {
+  const [load, setLoad] = useState<ResetVideoLoad>({ status: 'loading' });
+  useEffect(() => {
+    let active = true;
+    let request = 0;
+    let userId: string | null | undefined;
+    const loadVideos = () => {
+      if (!active) return;
+      const current = ++request;
+      void fetchResetVideos(settings).then((result) => {
+        if (active && current === request) setLoad(result);
+      });
+    };
+    const client = getSupabaseClient(settings);
+    setLoad(client ? { status: 'loading' } : { status: 'unavailable' });
+    const subscription = client?.auth.onAuthStateChange((event, session) => {
+      if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+      const nextUserId = session?.user?.id ?? null;
+      if (nextUserId === userId) return;
+      userId = nextUserId;
+      request += 1;
+      if (!nextUserId) {
+        setLoad({ status: 'signed-out' });
+        return;
+      }
+      setLoad({ status: 'loading' });
+      queueMicrotask(loadVideos);
+    }).data.subscription;
+    return () => {
+      active = false;
+      request += 1;
+      subscription?.unsubscribe();
+    };
+  }, [settings]);
+  return load;
 }
