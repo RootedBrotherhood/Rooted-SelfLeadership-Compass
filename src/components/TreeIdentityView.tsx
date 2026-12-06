@@ -7,6 +7,8 @@ import { isHabitDueOnDate } from '../utils/habitConsistency';
 import { isHabitDoneOnDate } from '../utils/habitSteps';
 import { sortHabitsByTime } from '../utils/habitSchedule';
 import { compassIconSvg, RootedIcon } from './RootedIcon';
+import { valueIconSvg } from '../assets/icons';
+import type { AnchorPage } from '../design/useCompassStyle';
 import { PageAnchor } from './PageAnchor';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
@@ -167,6 +169,14 @@ interface TreeIdentityViewProps {
   onSaveShadowObservation?: (observation: ShadowObservation) => void;
   onDeleteShadowObservation?: (observationId: string) => void;
   onTransferPatternStepToToday?: (stepText: string, observationId: string) => boolean;
+}
+
+function sheetAnchor(level: CompassLevel): AnchorPage {
+  if (level === 'trunk') return 'routines';
+  if (level === 'branches' || level === 'crown') return 'goals';
+  if (level === 'soil') return 'learn';
+  if (level === 'fruits') return 'today';
+  return 'identity';
 }
 
 function TrunkRoutineBrief({
@@ -352,6 +362,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
           const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
           localStorage.setItem(HIGHER_SELF_AVATAR_KEY, dataUrl);
+          window.dispatchEvent(new Event('rooted-avatar'));
           setAvatarUrl(dataUrl);
         } catch {
           setAvatarError(
@@ -371,6 +382,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const handleRemoveAvatar = () => {
     try {
       localStorage.removeItem(HIGHER_SELF_AVATAR_KEY);
+      window.dispatchEvent(new Event('rooted-avatar'));
     } catch {
       // ignore storage errors
     }
@@ -654,6 +666,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           onClose={onCloseCompassLevel}
         >
           <div className="min-h-full bg-[var(--bg-app)] px-4 pb-8 sm:bg-[var(--bg-surface)] sm:px-6">
+            <PageAnchor page={sheetAnchor(activeCompassLevel)} />
             {activeCompassLevel === 'soil' && shadowTrackerNode}
             {activeCompassLevel === 'fruits' && (
               <p className="t-body text-[var(--text-muted)]">
@@ -674,7 +687,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {activeCompassLevel === 'roots' && (
               <>
-                <PageAnchor page="identity" />
                 <section className="mb-6 space-y-4">
                   <h3 className="t-title">
                     {isDe ? 'Werte und Skills' : isLv ? 'Vērtības un prasmes' : 'Values and skills'}
@@ -688,7 +700,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                             key={value}
                             className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
                           >
-                            <p className="t-label">{value}</p>
+                            <p className="t-label flex items-center gap-2">
+                              {valueIconSvg(value) ? <RootedIcon svg={valueIconSvg(value) as string} /> : null}
+                              {value}
+                            </p>
                             <div className="mt-2 space-y-1">
                               {skillsForValue.length > 0 ? (
                                 skillsForValue.map(renderValueSkill)
@@ -1061,7 +1076,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                            <span></span>
+                            {valueIconSvg(valName) ? <RootedIcon svg={valueIconSvg(valName) as string} /> : null}
                             <span>{valName}</span>
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -1366,7 +1381,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {(activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && (
               <>
-                <PageAnchor page="goals" />
                 {goalsVisionNode}
               </>
             )}

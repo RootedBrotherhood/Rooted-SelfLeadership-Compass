@@ -47,7 +47,7 @@ export const CompassStylePicker: React.FC<{ language: Language; label: string }>
               onClick={() => setStyle(option)}
             >
               <img
-                className="thumb"
+                className={option === 'living-tree' ? 'thumb' : 'thumb thumb-round'}
                 src={compassPreviewSrc(option)}
                 alt=""
                 width={160}

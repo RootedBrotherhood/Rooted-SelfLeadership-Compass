@@ -218,6 +218,23 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   }, []);
   const closeCompassLevel = useCallback(() => setActiveCompassLevel(null), []);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
+  useEffect(() => {
+    const readAvatar = () => {
+      try {
+        setProfileAvatar(localStorage.getItem('rooted_higher_self_avatar'));
+      } catch {
+        setProfileAvatar(null);
+      }
+    };
+    readAvatar();
+    window.addEventListener('rooted-avatar', readAvatar);
+    window.addEventListener('storage', readAvatar);
+    return () => {
+      window.removeEventListener('rooted-avatar', readAvatar);
+      window.removeEventListener('storage', readAvatar);
+    };
+  }, []);
   const [selectedBookChapterId, setSelectedBookChapterId] = useState<string>(BOOK_CHAPTERS[0].id);
 
   // Lernwelt Navigation & Lesson Player Modal State (Issues #23–#32)
@@ -2069,7 +2086,14 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
           aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
         >
-          {(state.identity?.name || state.supabaseSettings?.userEmail || '').trim().charAt(0).toUpperCase()}
+          {profileAvatar ? (
+            <img src={profileAvatar} alt="" />
+          ) : (
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" />
+            </svg>
+          )}
         </button>
       </header>
       {activeTab === 'today' && <PageAnchor page="today" />}

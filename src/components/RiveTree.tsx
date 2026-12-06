@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
   Alignment,
-  EventType,
   Fit,
   Layout,
   RuntimeLoader,
@@ -13,7 +12,7 @@ import {
   useViewModelInstanceNumber,
 } from '@rive-app/react-canvas';
 
-const treeLayout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
+const treeLayout = new Layout({ fit: Fit.Cover, alignment: Alignment.Center });
 
 let wasmConfigured = false;
 function ensureWasm() {
@@ -49,20 +48,18 @@ export default function RiveTree({ growth, wind, rootsActive, crownActive, onRea
     {
       src: '/assets/lebensbaum-waldgruen.riv',
       artboard: 'Lebensbaum',
-      stateMachines: 'Tree',
+      stateMachine: 'Tree',
       autoplay: true,
       autoBind: true,
       layout: treeLayout,
       onLoadError: handleFail,
       onRiveReady: (instance) => {
-        instance.resizeDrawingSurfaceToCanvas();
-        const reveal = () => {
+        window.setTimeout(() => {
           if (revealed.current) return;
           revealed.current = true;
-          instance.off(EventType.Draw, reveal);
+          instance.resizeDrawingSurfaceToCanvas();
           readyRef.current();
-        };
-        instance.on(EventType.Draw, reveal);
+        }, 2000);
       },
     },
     { shouldResizeCanvasToContainer: true },

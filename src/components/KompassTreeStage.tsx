@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { CompassLevel } from '../utils/compassNavigation';
 import { COMPASS_AREAS, compassHotspots } from '../utils/compassAreas';
 import { useCompassStyle } from '../design/useCompassStyle';
@@ -131,6 +132,7 @@ export const KompassTreeStage: React.FC<KompassTreeStageProps> = ({
                   <span>{area.label[language] ?? area.label.de}</span>
                   <span className="t-meta">{area.hint[language] ?? area.hint.de}</span>
                 </span>
+                <ChevronRight className="kompass-area-chevron" aria-hidden="true" />
               </button>
             </li>
           ))}
