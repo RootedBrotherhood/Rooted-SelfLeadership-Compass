@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ResetKickoffModal } from './ResetKickoffModal';
+import { getResetHabitsForLevel } from '../utils/resetKickoff';
+
+vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+const button = (text: string) => {
+  const found = [...document.querySelectorAll('button')].find((item) => item.textContent?.trim() === text);
+  if (!found) throw new Error(`Missing button: ${text}`);
+  return found;
+};
+const click = (element: HTMLElement) => act(() => element.click());
+const next = () => click(button('Weiter'));
+
+describe('ResetKickoffModal', () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  const confirm = vi.fn();
+  const close = vi.fn();
+
+  afterEach(() => {
+    act(() => root.render(null));
+    document.body.innerHTML = '';
+    confirm.mockReset();
+    close.mockReset();
+  });
+
+  const render = () => {
+    document.body.append(container);
+    act(() => root.render(<ResetKickoffModal isOpen onClose={close} language="de" onConfirmKickoff={confirm} />));
+  };
+
+  it('closes without starting via the close button, back button, or Escape', () => {
+    render();
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Schließen"]')!);
+    click(button('Zurück'));
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(close).toHaveBeenCalledTimes(3);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('shows four steps, preserves selections across the information sheet, and submits level and challenges', () => {
+    render();
+    expect(document.body.textContent).toContain('1 / 4');
+    expect(document.body.textContent).toContain('mindestens 1½ Stunden');
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zum gemeinsamen Minimum"]')!);
+    expect(document.body.textContent).toContain('Gemeinsames Minimum');
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
+    next();
+    expect(document.body.textContent).toContain('2 / 4');
+    const levels = document.querySelectorAll<HTMLInputElement>('input[name="reset-level"]');
+    expect(levels[0].checked).toBe(true);
+    click(levels[1]);
+    click(button('Zurück'));
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zum gemeinsamen Minimum"]')!);
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
+    next();
+    expect(document.querySelectorAll<HTMLInputElement>('input[name="reset-level"]')[1].checked).toBe(true);
+    next();
+    expect(document.body.textContent).toContain('3 / 4');
+    for (const name of ['Morgenroutine', 'Abend-Check-in', 'Clean Shield']) {
+      const input = document.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!;
+      expect(input.checked).toBe(true);
+      expect(input.disabled).toBe(true);
+    }
+    click(document.querySelector<HTMLInputElement>('input[aria-label="kalt duschen"]')!);
+    const input = document.querySelector<HTMLInputElement>('#reset-custom-challenge')!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Mein eigener Punkt');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    click(button('Hinzufügen'));
+    expect(document.body.textContent).not.toMatch(/\b(XP|Level|Spielwerte|Körper|Geist|Disziplin|Verbindung)\b/);
+    next();
+    expect(document.body.textContent).toContain('4 / 4');
+    expect(document.body.textContent).toContain('Gemeinsames Minimum und ehrliche Selbstführung.');
+    const start = button('Reset starten');
+    expect(start.disabled).toBe(true);
+    const safety = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    click(safety);
+    expect(start.disabled).toBe(true);
+    click(safety);
+    click(button('Ich gebe das Kernversprechen ab'));
+    expect(start.disabled).toBe(true);
+    click(safety);
+    expect(start.disabled).toBe(false);
+    click(start);
+    expect(confirm).toHaveBeenCalledOnce();
+    const [level, habits, commitments, selected, custom] = confirm.mock.calls[0];
+    expect(level).toBe(2);
+    expect(habits.map((habit: { id: string }) => habit.id)).toEqual(expect.arrayContaining(getResetHabitsForLevel(2, 'de').map((habit) => habit.id)));
+    expect(habits.map((habit: { id: string }) => habit.id)).toContain('reset-challenge-cold-shower');
+    expect(commitments[0].id).toBe('reset-commitment-core');
+    expect(selected).toContain('cold-shower');
+    expect(custom).toEqual([expect.objectContaining({ title: 'Mein eigener Punkt', stat: 'discipline' })]);
+  });
+
+  it('submits the default level and permits closing an active reset', () => {
+    render();
+    next(); next(); next();
+    click(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
+    click(button('Ich gebe das Kernversprechen ab'));
+    click(button('Reset starten'));
+    expect(confirm.mock.calls[0][0]).toBe(1);
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+});

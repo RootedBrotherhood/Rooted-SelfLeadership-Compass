@@ -13,13 +13,6 @@ interface ResetChallengePickerProps {
   onToggleComplete?: (id: string) => void;
 }
 
-const STAT_LABELS = {
-  body: { de: 'Körper', en: 'Body', lv: 'Ķermenis' },
-  mind: { de: 'Geist', en: 'Mind', lv: 'Prāts' },
-  discipline: { de: 'Disziplin', en: 'Discipline', lv: 'Disciplīna' },
-  connection: { de: 'Verbindung', en: 'Connection', lv: 'Saikne' },
-} as const;
-
 export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
   language,
   selectedIds,
@@ -30,9 +23,6 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
   onToggleComplete,
 }) => {
   const [customTitle, setCustomTitle] = useState('');
-  const [customStat, setCustomStat] = useState<'body' | 'mind' | 'discipline' | 'connection'>(
-    'discipline'
-  );
   const isDe = language === 'de';
   const isLv = language === 'lv';
   const selected = getSelectedResetChallengeIds(selectedIds);
@@ -43,7 +33,6 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
       ? 'Izvēlies savus izaicinājumus'
       : 'Choose your challenges',
     required: isDe ? 'Pflicht' : isLv ? 'Obligāti' : 'Required',
-    optional: isDe ? 'Optional' : isLv ? 'Neobligāti' : 'Optional',
     add: isDe ? 'Hinzufügen' : isLv ? 'Pievienot' : 'Add',
     own: isDe ? 'Eigener Punkt' : isLv ? 'Paša punkts' : 'Custom item',
     done: isDe ? 'Erledigt' : isLv ? 'Paveikts' : 'Done',
@@ -66,13 +55,12 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? `reset-custom-${crypto.randomUUID()}`
         : `reset-custom-${Date.now()}`;
-    onChangeCustom([...customChallenges, { id, title, stat: customStat }]);
+    onChangeCustom([...customChallenges, { id, title, stat: 'discipline' }]);
     setCustomTitle('');
   };
 
   return (
     <section className="space-y-2" aria-label={text.title}>
-      <h3 className="text-sm font-semibold text-[var(--text-main)]">{text.title}</h3>
       <ul className="space-y-1.5">
         {RESET_CHALLENGES.map((challenge) => {
           const isSelected = selected.includes(challenge.id);
@@ -80,8 +68,9 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
           return (
             <li
               key={challenge.id}
-              className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-2 text-xs"
+              className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm"
             >
+              <label className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 px-3 py-2">
               <input
                 type="checkbox"
                 checked={isSelected}
@@ -93,16 +82,15 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
               <span className="min-w-0 flex-1 text-[var(--text-main)]">
                 {challenge.title[language]}
               </span>
-              <span className="text-[10px] text-[var(--text-muted)]">
-                {challenge.required ? text.required : text.optional}
-              </span>
+              {challenge.required && <span className="text-sm text-[var(--text-muted)]">{text.required}</span>}
+              </label>
               {onToggleComplete && isSelected && (
                 <button
                   type="button"
                   onClick={() => onToggleComplete(challenge.id)}
                   aria-label={`${text.done}: ${challenge.title[language]}`}
                   aria-pressed={isCompleted}
-                  className={`rounded-md border p-1 ${
+                  className={`mr-1 grid h-11 w-11 place-items-center rounded-md border ${
                     isCompleted
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]'
                       : 'border-[var(--border-strong)] text-[var(--text-muted)]'
@@ -117,20 +105,17 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
         {customChallenges.map((challenge) => (
           <li
             key={challenge.id}
-            className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-2 text-xs"
+            className="flex min-h-[48px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-sm"
           >
             <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span className="min-w-0 flex-1 text-[var(--text-main)]">{challenge.title}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">
-              {STAT_LABELS[challenge.stat][language]}
-            </span>
             {onToggleComplete && (
               <button
                 type="button"
                 onClick={() => onToggleComplete(challenge.id)}
                 aria-label={`${text.done}: ${challenge.title}`}
                 aria-pressed={completedIds?.includes(challenge.id) || false}
-                className={`rounded-md border p-1 ${
+                className={`grid h-11 w-11 place-items-center rounded-md border ${
                   completedIds?.includes(challenge.id)
                     ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)]'
                     : 'border-[var(--border-strong)] text-[var(--text-muted)]'
@@ -150,22 +135,12 @@ export const ResetChallengePicker: React.FC<ResetChallengePickerProps> = ({
           onChange={(event) => setCustomTitle(event.target.value)}
           maxLength={60}
           placeholder={text.own}
-          className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2.5 py-1.5 text-xs text-[var(--text-main)]"
+          className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2.5 text-sm text-[var(--text-main)]"
         />
-        <select
-          aria-label={isDe ? 'Wert' : isLv ? 'Vērtība' : 'Stat'}
-          value={customStat}
-          onChange={(event) => setCustomStat(event.target.value as typeof customStat)}
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--input-bg)] px-2 py-1.5 text-xs text-[var(--text-main)]"
-        >
-          {Object.entries(STAT_LABELS).map(([stat, labels]) => (
-            <option key={stat} value={stat}>{labels[language]}</option>
-          ))}
-        </select>
         <button
           type="submit"
           disabled={!customTitle.trim()}
-          className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent-text)] disabled:opacity-50"
+          className="inline-flex min-h-[48px] items-center gap-1 rounded-lg bg-[var(--accent)] px-3 text-sm text-[var(--accent-text)] disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" />
           {text.add}

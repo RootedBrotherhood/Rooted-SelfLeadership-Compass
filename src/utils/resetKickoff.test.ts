@@ -1,15 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { commitment, habit } from '../test/fixtures';
 import {
+  canStartReset,
   getResetChallengeHabits,
   getResetCommitments,
   getResetHabitsForLevel,
+  hasGivenCorePromise,
   mergeResetHabitsAndCommitments,
   resolveResetChallengeId,
+  shouldOpenOnboardingKickoff,
 } from './resetKickoff';
 import { getSelectedResetChallengeIds } from './resetGame';
 
 describe('reset kickoff', () => {
+  it('recognizes only the saved core promise', () => {
+    expect(hasGivenCorePromise(undefined)).toBe(false);
+    expect(hasGivenCorePromise([])).toBe(false);
+    expect(hasGivenCorePromise([commitment({ id: 'other' })])).toBe(false);
+    expect(hasGivenCorePromise([commitment({ id: 'other' }), ...getResetCommitments('de')])).toBe(true);
+  });
+
+  it('requires the core promise and safety acknowledgement before starting', () => {
+    const accepted = getResetCommitments('de');
+    expect(canStartReset(4, false, [])).toBe(false);
+    expect(canStartReset(4, true, [])).toBe(false);
+    expect(canStartReset(4, false, accepted)).toBe(false);
+    expect(canStartReset(3, true, accepted)).toBe(false);
+    expect(canStartReset(4, true, [commitment({ id: 'other' })])).toBe(false);
+    expect(canStartReset(4, true, accepted)).toBe(true);
+    expect(mergeResetHabitsAndCommitments([], [], [], accepted).commitments[0].id).toBe('reset-commitment-core');
+  });
+
+  it('opens the kickoff for a new onboarding reset without disturbing an active reset', () => {
+    expect(shouldOpenOnboardingKickoff(true, false)).toBe(true);
+    expect(shouldOpenOnboardingKickoff(true, undefined)).toBe(true);
+    expect(shouldOpenOnboardingKickoff(true, true)).toBe(false);
+    expect(shouldOpenOnboardingKickoff(false, false)).toBe(false);
+  });
+
   it('keeps the shared minimum required and personal modules optional in every language', () => {
     const sharedMinimumIds = [
       'reset-habit-stillness',

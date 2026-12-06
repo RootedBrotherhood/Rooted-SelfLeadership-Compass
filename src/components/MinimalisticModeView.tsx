@@ -55,7 +55,7 @@ import { ResetKickoffModal } from './ResetKickoffModal';
 import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
-import { PracticeEntry, StartHereEntry } from './RootedVideoSections';
+import { PracticeEntry } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -80,6 +80,7 @@ interface MinimalisticModeViewProps {
   onLogAiFeedback?: (entry: { id: string; date: string; reason: string }) => void;
   onSaveReview: (review: DailyReview) => void;
   onOpenCompass: () => void;
+  onOpenRoutines: () => void;
   onOpenTodayTimeline: () => void;
   onCopyNotion: () => void;
   onOpenOnboarding?: () => void;
@@ -117,7 +118,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onGiveAiConsent,
   onLogAiFeedback,
   onSaveReview,
-  onOpenCompass,
+  onOpenRoutines,
   onOpenTodayTimeline: _onOpenTodayTimeline,
   onCopyNotion,
   onUpdateResetSettings,
@@ -536,10 +537,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
-      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
-        <StartHereEntry settings={state.supabaseSettings} />
-      )}
-
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
         activeDaysCount={state.activeDays.length}
@@ -757,11 +754,11 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             </p>
             <button
               type="button"
-              onClick={onOpenCompass}
+              onClick={onOpenRoutines}
               className="font-semibold underline underline-offset-2 cursor-pointer"
               style={{ color: 'var(--accent)' }}
             >
-              {isEn ? 'Open compass →' : isLv ? 'Atvērt kompasu →' : 'Kompass öffnen →'}
+              {isEn ? 'Open routines →' : isLv ? 'Atvērt rutīnas →' : 'Routinen öffnen →'}
             </button>
           </div>
         )}
@@ -971,7 +968,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       <ResetKickoffModal
         isOpen={isKickoffModalOpen}
         onClose={() => setIsKickoffModalOpen(false)}
-        canCancel={!state.resetSettings?.enabled}
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}

@@ -7,8 +7,9 @@ import {
   RoutineType,
   IdentityProfile,
   SkillNode,
+  ResetSettings,
 } from '../types';
-import { getLocalDateString } from '../utils/date';
+import { getLocalDateString, parseLocalDate } from '../utils/date';
 import { getT } from '../utils/i18n';
 import { RootedSheet } from './RootedSheet';
 import {
@@ -20,6 +21,7 @@ import {
 } from '../utils/habitSteps';
 import { getHabitConsistency } from '../utils/habitConsistency';
 import { getHabitGameStat, getHabitGameStatLabel } from '../utils/habitGameXp';
+import { getHabitCalendarDays } from '../utils/habitCalendar';
 import {
   Plus,
   Trash2,
@@ -51,6 +53,7 @@ interface HabitsViewProps {
   identity?: IdentityProfile;
   skills?: SkillNode[];
   language?: Language;
+  resetSettings?: ResetSettings;
   onSaveHabit: (habit: Partial<Habit>) => void;
   onDeleteHabit: (habitId: string) => void;
   onToggleHabitDate: (habitId: string, date: string) => void;
@@ -66,6 +69,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   identity,
   skills,
   language = 'en',
+  resetSettings,
   onSaveHabit,
   onDeleteHabit,
   onToggleHabitDate,
@@ -79,8 +83,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
   const [activeTab, setActiveTab] = useState<HabitTab>('all');
-  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [recentReward, setRecentReward] = useState<{ habitId: string; date: string; text: string } | null>(null);
@@ -203,18 +207,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
       weekday: 'narrow',
     });
     return { dateStr, weekdayName, isToday: dateStr === today };
-  });
-
-  // Die letzten 28 Tage (4 Wochen) für die sanfte Monatsübersicht
-  const past28Days = Array.from({ length: 28 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (27 - i));
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const dateStr = `${year}-${month}-${day}`;
-    const dayNum = d.getDate();
-    return { dateStr, dayNum, isToday: dateStr === today };
   });
 
   const handleOpenAddModal = (initialType: RoutineType = 'wellbeing') => {
@@ -521,6 +513,8 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         <div className="space-y-3">
           {orderedHabits.map((habit) => {
             const isAbstinence = habit.routineType === 'abstinence';
+            const isClarityTracker =
+              isAbstinence || habit.routineType === 'clarity';
             const isCompletedToday = isHabitDoneOnDate(habit, today);
             const isMiniToday = isHabitMiniDoneOnDate(habit, today);
             const totalDaysCompleted = new Set([
@@ -933,40 +927,127 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom Bar: History (7 Days or 4 Weeks) */}
+                {/* Bottom Bar: 7-day history or clarity calendar */}
                 <div className="pt-3 border-t border-[#DDD6C8]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-1.5 mr-1">
-                      <span className="text-[11px] font-semibold text-[#556358]">
-                        {isEn ? 'Overview:' : isLv ? 'Pārskats:' : 'Übersicht:'}
-                      </span>
-                      <div className="inline-flex rounded-lg bg-[#EDE8DE] p-0.5 text-[10px]">
-                        <button
-                          type="button"
-                          onClick={() => setHistoryMode('7days')}
-                          className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
-                            historyMode === '7days'
-                              ? 'bg-[#2E4736] text-white shadow-xs'
-                              : 'text-[#556358] hover:text-[#1C261F]'
-                          }`}
-                        >
-                          {isEn ? '7 Days' : isLv ? '7 dienas' : '7 Tage'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setHistoryMode('4weeks')}
-                          className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
-                            historyMode === '4weeks'
-                              ? 'bg-[#2E4736] text-white shadow-xs'
-                              : 'text-[#556358] hover:text-[#1C261F]'
-                          }`}
-                        >
-                          {isEn ? '4 Weeks' : isLv ? '4 nedēļas' : '4 Wochen'}
-                        </button>
-                      </div>
+                    <span className="text-[11px] font-semibold text-[#556358]">
+                      {isClarityTracker
+                        ? isEn ? 'Calendar:' : isLv ? 'Kalendārs:' : 'Kalender:'
+                        : isEn ? 'Overview:' : isLv ? 'Pārskats:' : 'Übersicht:'}
+                    </span>
+                    <div className="inline-flex rounded-lg bg-[#EDE8DE] p-0.5 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setHistoryMode('7days')}
+                        aria-pressed={historyMode === '7days'}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                          historyMode === '7days'
+                            ? 'bg-[#2E4736] text-white shadow-xs'
+                            : 'text-[#556358] hover:text-[#1C261F]'
+                        }`}
+                      >
+                        {isEn ? '7 Days' : isLv ? '7 dienas' : '7 Tage'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryMode('4weeks')}
+                        aria-pressed={historyMode === '4weeks'}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all cursor-pointer ${
+                          historyMode === '4weeks'
+                            ? 'bg-[#2E4736] text-white shadow-xs'
+                            : 'text-[#556358] hover:text-[#1C261F]'
+                        }`}
+                      >
+                        {isEn ? '4 Weeks' : isLv ? '4 nedēļas' : '4 Wochen'}
+                      </button>
                     </div>
 
-                    {historyMode === '7days' ? (
+                    {isClarityTracker || historyMode === '4weeks' ? (
+                      <div
+                        className={`${
+                          historyMode === '4weeks'
+                            ? 'grid grid-cols-7 gap-1'
+                            : 'flex items-center gap-1'
+                        }`}
+                        role="group"
+                        aria-label={
+                          historyMode === '4weeks'
+                            ? isEn ? 'Four-week calendar' : isLv ? 'Četru nedēļu kalendārs' : '4-Wochen-Kalender'
+                            : isEn ? 'Seven-day calendar' : isLv ? 'Septiņu dienu kalendārs' : '7-Tage-Kalender'
+                        }
+                      >
+                        {getHabitCalendarDays(
+                          habit,
+                          today,
+                          historyMode === '4weeks' ? 28 : 7,
+                          resetSettings
+                        ).map((day) => {
+                          const date = parseLocalDate(day.date);
+                          const weekday = date.toLocaleDateString(
+                            isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE',
+                            { weekday: 'narrow' }
+                          );
+                          const statusLabel =
+                            day.status === 'completed'
+                              ? isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt'
+                              : day.status === 'missed'
+                              ? isEn ? 'Not marked' : isLv ? 'Nav atzīmēts' : 'Nicht abgehakt'
+                              : day.status === 'protected'
+                              ? isEn ? 'Protection day used' : isLv ? 'Aizsardzības diena izmantota' : 'Schutztag genutzt'
+                              : day.status === 'weekend'
+                              ? isEn ? 'Weekend' : isLv ? 'Brīvdienas' : 'Wochenende'
+                              : day.status === 'future'
+                              ? isEn ? 'Upcoming day' : isLv ? 'Nākamā diena' : 'Kommender Tag'
+                              : isEn ? 'Not scheduled' : isLv ? 'Nav plānots' : 'Nicht geplant';
+                          const weekendLabel =
+                            day.isWeekend && day.status !== 'weekend'
+                              ? isEn ? ' · Weekend' : isLv ? ' · Brīvdienas' : ' · Wochenende'
+                              : '';
+                          const statusClass =
+                            day.status === 'completed'
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-text)]'
+                              : day.status === 'missed'
+                              ? 'bg-[var(--bg-muted)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                              : day.status === 'protected'
+                              ? 'bg-[var(--bg-surface)] border-[var(--accent)] text-[var(--accent)]'
+                              : day.status === 'weekend'
+                              ? 'bg-[var(--bg-surface)] border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]'
+                              : 'bg-[var(--bg-surface)] border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]';
+
+                          return (
+                            <button
+                              key={day.date}
+                              type="button"
+                              disabled={day.status === 'future'}
+                              onClick={() => handleToggleDateWithReward(habit, day.date)}
+                              aria-label={`${day.date} · ${statusLabel}${weekendLabel}`}
+                              title={`${day.date} · ${statusLabel}${weekendLabel}`}
+                              className={`relative flex ${
+                                historyMode === '4weeks'
+                                  ? 'h-7 w-7 rounded-md text-[9px]'
+                                  : 'h-9 w-8 rounded-lg text-[10px]'
+                              } flex-col items-center justify-center border font-semibold transition-colors ${
+                                day.status === 'future'
+                                  ? 'cursor-default'
+                                  : 'cursor-pointer hover:brightness-95'
+                              } ${statusClass} ${day.isToday ? 'ring-2 ring-[var(--accent)]' : ''}`}
+                            >
+                              {historyMode === '4weeks' ? (
+                                <span>{date.getDate()}</span>
+                              ) : (
+                                <>
+                                  <span>{weekday}</span>
+                                  <span>{date.getDate()}</span>
+                                </>
+                              )}
+                              {day.status === 'protected' && (
+                                <ShieldCheck className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[var(--bg-surface)] text-[var(--accent)]" aria-hidden="true" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
                       <div className="flex items-center gap-1.5">
                         {past7Days.map(({ dateStr, weekdayName, isToday }) => {
                           const done = isHabitDoneOnDate(habit, dateStr);
@@ -986,62 +1067,12 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                               title={`${dateStr} - ${
                                 done
                                   ? miniDone
-                                    ? isEn
-                                      ? 'Completed (Mini)'
-                                      : 'Erledigt (Mini)'
-                                    : isEn
-                                    ? 'Completed'
-                                    : isLv
-                                    ? 'Izpildīts'
-                                    : 'Erledigt'
-                                  : isEn
-                                  ? 'Quiet day'
-                                  : isLv
-                                  ? 'Mierīga diena'
-                                  : 'Ruhiger Tag'
+                                    ? isEn ? 'Completed (Mini)' : 'Erledigt (Mini)'
+                                    : isEn ? 'Completed' : isLv ? 'Izpildīts' : 'Erledigt'
+                                  : isEn ? 'Quiet day' : isLv ? 'Mierīga diena' : 'Ruhiger Tag'
                               }`}
                             >
                               <span>{weekdayName}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 flex-wrap max-w-sm">
-                        {past28Days.map(({ dateStr, dayNum, isToday }) => {
-                          const done = isHabitDoneOnDate(habit, dateStr);
-                          const miniDone = isHabitMiniDoneOnDate(habit, dateStr);
-                          return (
-                            <button
-                              key={dateStr}
-                              type="button"
-                              onClick={() => handleToggleDateWithReward(habit, dateStr)}
-                              className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] transition-all cursor-pointer ${
-                                done
-                                  ? miniDone
-                                    ? 'bg-[#5A7D65] text-white font-bold shadow-2xs'
-                                    : 'bg-[#2E4736] text-white font-bold shadow-2xs'
-                                  : 'bg-stone-100 border border-stone-200/50 text-stone-400 hover:border-stone-300'
-                              } ${isToday ? 'ring-2 ring-[#2E4736]/40' : ''}`}
-                              title={`${dateStr} - ${
-                                done
-                                  ? miniDone
-                                    ? isEn
-                                      ? 'Practice done (Mini)'
-                                      : 'Praxis getan (Mini)'
-                                    : isEn
-                                    ? 'Practice done'
-                                    : isLv
-                                    ? 'Prakse izpildīta'
-                                    : 'Praxis getan'
-                                  : isEn
-                                  ? 'Quiet day (guilt-free)'
-                                  : isLv
-                                  ? 'Mierīga diena (bez vainas)'
-                                  : 'Ruhiger Tag (schamfrei)'
-                              }`}
-                            >
-                              {done ? '' : dayNum}
                             </button>
                           );
                         })}

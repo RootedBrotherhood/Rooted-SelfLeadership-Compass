@@ -1,6 +1,6 @@
-export type PrimaryTab = 'today' | 'tree' | 'book';
+export type PrimaryTab = 'today' | 'habits' | 'tree' | 'book';
 export type CompassLevel = 'soil' | 'roots' | 'trunk' | 'branches' | 'fruits' | 'crown';
-export type AppTab = PrimaryTab | 'settings' | 'habits' | 'commitments' | 'goals' | 'vision';
+export type AppTab = PrimaryTab | 'settings' | 'commitments' | 'goals' | 'vision';
 
 export interface NavigationTarget {
   tab: PrimaryTab | 'settings';
@@ -9,14 +9,13 @@ export interface NavigationTarget {
 
 export function resolveAppTab(tab: string): NavigationTarget {
   switch (tab) {
-    case 'habits':
-      return { tab: 'tree', level: 'trunk' };
     case 'commitments':
     case 'goals':
       return { tab: 'tree', level: 'branches' };
     case 'vision':
       return { tab: 'tree', level: 'crown' };
     case 'today':
+    case 'habits':
     case 'tree':
     case 'book':
     case 'settings':

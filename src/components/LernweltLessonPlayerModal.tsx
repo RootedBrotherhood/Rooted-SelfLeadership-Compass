@@ -421,10 +421,6 @@ export const LernweltLessonPlayerModal: React.FC<
                     {resolvedWorld.title}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  <Clock className="h-3.5 w-3.5" />
-                  {lesson.durationMinutes} Min.
-                </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
                   {lesson.audioUrl
                     ? isEn
@@ -685,7 +681,6 @@ export const LernweltLessonPlayerModal: React.FC<
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <Clock className="h-3.5 w-3.5" />
-                    {lesson.practice.durationMinutes} Min.{' '}
                     {isEn ? 'Practice' : 'Praxis-Übung'}
                   </span>
                   <span className="text-xs text-stone-500 dark:text-stone-400">
@@ -749,14 +744,12 @@ export const LernweltLessonPlayerModal: React.FC<
                     </div>
                   </div>
 
-                  {timerPreset === 'mini30' && (
-                    <div className="mt-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
-                      <span className="font-semibold">
-                        {isEn ? '30s Mini-Version:' : '30-Sek.-Mini-Version:'}
-                      </span>{' '}
-                      {lesson.practice.miniVersion}
-                    </div>
-                  )}
+                  <div className="mt-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                    <span className="font-semibold">
+                      {isEn ? '30s mini version:' : '30-Sek.-Mini-Version:'}
+                    </span>{' '}
+                    {lesson.practice.miniVersion}
+                  </div>
 
                   <div className="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
                     <div className="flex items-baseline gap-3">
@@ -851,12 +844,6 @@ export const LernweltLessonPlayerModal: React.FC<
                         {lesson.practice.safetyNotice}
                       </p>
                     )}
-                    <p className="text-stone-700 dark:text-stone-300">
-                      Einladung statt Zwang: Augen offen oder geschlossen halten.
-                      Alternativ-Anker: Fußsohlen auf dem Boden oder
-                      Raumgeräusche wahrnehmen. Bei Unwohlsein oder Schwindel
-                      jederzeit zum natürlichen Atem zurückkehren.
-                    </p>
                     <ul className="mt-1.5 space-y-1 text-stone-600 dark:text-stone-400">
                       {safetyItems.map((item, idx) => (
                         <li key={idx} className="flex items-start gap-1.5">
@@ -933,24 +920,6 @@ export const LernweltLessonPlayerModal: React.FC<
                   </p>
                 </div>
 
-                {/* Prominent <= 30s Mini-Version */}
-                <div className="mt-3 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3.5 dark:border-amber-900/50 dark:bg-amber-950/20">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-xs font-semibold text-amber-950 dark:text-amber-200">
-                      {isEn
-                        ? '≤ 30s Mini-Version for Full or Heavy Days:'
-                        : '≤ 30 Sek. Mini-Version für volle oder schwere Tage:'}
-                    </span>
-                    <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
-                      {isEn
-                        ? 'On heavy days, the Mini-Version counts 100% as presence'
-                        : 'An schweren Tagen zählt die Mini-Version voll als präsent'}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-stone-800 dark:text-stone-200">
-                    {lesson.practice.miniVersion}
-                  </p>
-                </div>
               </div>
 
               {/* Voluntary Adoption Paths (Today Flow & Recurring Routine) */}
@@ -979,8 +948,7 @@ export const LernweltLessonPlayerModal: React.FC<
                             : 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-400'
                         }`}
                       >
-                        {isEn ? 'Full Version' : 'Vollversion'} (
-                        {lesson.practice.durationMinutes} Min.)
+                        {isEn ? 'Full Version' : 'Vollversion'}
                       </button>
                       <button
                         type="button"
@@ -1067,8 +1035,8 @@ export const LernweltLessonPlayerModal: React.FC<
                       </span>
                       <p className="mt-1 text-xs text-stone-700 dark:text-stone-300">
                         {isEn
-                          ? 'No streak pressure: choose any 3 days this week. Both the full practice and the 30s Mini-Version count.'
-                          : 'Ohne Streak-Zwang: Wähle 3 beliebige Tage in einer Woche. Sowohl die Vollversion als auch die 30-Sekunden-Mini-Version zählen voll.'}
+                          ? 'Choose any 3 days this week. Both versions count.'
+                          : 'Wähle 3 beliebige Tage in einer Woche. Beide Versionen zählen.'}
                       </p>
                     </div>
                     <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-900 shadow-sm dark:bg-stone-900 dark:text-emerald-300">
