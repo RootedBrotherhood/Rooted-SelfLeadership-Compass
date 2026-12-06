@@ -64,8 +64,8 @@ describe('ResetDayCard', () => {
   it.each([1, 5])('shows day %i and videos without game values or the challenge picker', async (day) => {
     await render({ currentDay: day });
     expect(container.textContent).toContain(`Tag ${day} von 10`);
-    expect(container.textContent).toContain('Gemeinsames Minimum');
-    expect(container.textContent).toContain('Minimum + Persönlicher Plan');
+    expect(container.textContent).toContain('Gemeinsame Basis');
+    expect(container.textContent).toContain('Basis + persönlicher Plan');
     expect(container.textContent).toContain(`Video · Tag ${day}`);
     expect(container.textContent).not.toMatch(/\b(Spielwerte|XP|Körper|Geist|Disziplin|Verbindung|Herausforderung)\b/);
   });
@@ -75,11 +75,11 @@ describe('ResetDayCard', () => {
     await render();
     clickButton('Regeln anzeigen');
     expect(container.textContent).not.toContain(personalItem);
-    clickButton('Minimum + Persönlicher Plan');
+    clickButton('Basis + persönlicher Plan');
     expect(onUpdateResetSettings).toHaveBeenCalledWith({ level: 2 });
     await render({ level: 2 });
     expect(container.textContent).toContain(personalItem);
-    clickButton('Gemeinsames Minimum');
+    clickButton('Gemeinsame Basis');
     expect(onUpdateResetSettings).toHaveBeenCalledWith({ level: 1 });
     await render({ level: 1 });
     expect(container.textContent).not.toContain(personalItem);
@@ -95,6 +95,17 @@ describe('ResetDayCard', () => {
     await render({ currentDay: day });
     expect([...container.querySelectorAll('p')].filter((p) => p.textContent?.includes('Schutztag'))).toHaveLength(used ? 1 : 0);
     expect(container.textContent).not.toContain('Serie:');
+    expect(container.textContent).not.toMatch(/Serie verloren|auf 0|auf Null/i);
+  });
+
+  it('offers a calm way to add optional routines after the reset has started', async () => {
+    const onOpenExtend = vi.fn();
+    document.body.append(container);
+    await act(async () => root.render(
+      <ResetDayCard resetSettings={settings} language="de" onUpdateResetSettings={onUpdateResetSettings} onOpenExtend={onOpenExtend} />
+    ));
+    clickButton('Optionale Routinen ergänzen');
+    expect(onOpenExtend).toHaveBeenCalledOnce();
   });
 
   it('restores game values, but not the daily challenge picker, when the display flag is enabled', async () => {

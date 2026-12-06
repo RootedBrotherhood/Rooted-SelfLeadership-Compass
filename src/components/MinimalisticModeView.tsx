@@ -142,6 +142,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   const [isEveningModalOpen, setIsEveningModalOpen] = useState(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isKickoffModalOpen, setIsKickoffModalOpen] = useState(false);
+  const [kickoffPurpose, setKickoffPurpose] = useState<'start' | 'extend'>('start');
   const [isWorkflowGuideOpen, setIsWorkflowGuideOpen] = useState(false);
   const [isGuidelinesModalOpen, setIsGuidelinesModalOpen] = useState(false);
   const [optimisticHabits, setOptimisticHabits] = useState<Record<string, boolean>>({});
@@ -903,6 +904,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 }}
                 onOpenKickoff={() => {
                   setIsResetModalOpen(false);
+                  setKickoffPurpose('start');
+                  setIsKickoffModalOpen(true);
+                }}
+                onOpenExtend={() => {
+                  setIsResetModalOpen(false);
+                  setKickoffPurpose('extend');
                   setIsKickoffModalOpen(true);
                 }}
                 onOpenGuide={() => {
@@ -948,6 +955,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                     type="button"
                     onClick={() => {
                       setIsResetModalOpen(false);
+                      setKickoffPurpose('start');
                       setIsKickoffModalOpen(true);
                     }}
                     className="rooted-btn-primary px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
@@ -968,6 +976,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         isOpen={isKickoffModalOpen}
         onClose={() => setIsKickoffModalOpen(false)}
         language={state.language}
+        purpose={kickoffPurpose}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}
         initialCustomChallenges={state.resetSettings?.customChallenges}
@@ -993,6 +1002,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         language={state.language}
         onOpenKickoff={() => {
           setIsGuidelinesModalOpen(false);
+          setKickoffPurpose('start');
           setIsKickoffModalOpen(true);
         }}
       />

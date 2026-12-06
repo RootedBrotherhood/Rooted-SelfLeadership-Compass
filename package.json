@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc && vite build",
     "test": "vitest run",
+    "design:baseline": "node src/design/designRules.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

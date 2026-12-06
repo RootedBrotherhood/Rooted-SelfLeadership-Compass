@@ -139,15 +139,14 @@ export function getResetStreakStatus(
   const endDay = currentDay ?? latest;
   let streak = 0;
   const missedByWeek = new Map<string, number>();
+  // Missed days never reset the streak. protectionUsed only feeds one quiet line.
   const currentWeek = getWeekStart(today);
   for (let day = 1; day <= endDay; day += 1) {
     if (completed.has(day)) {
       streak += 1;
     } else if (day < endDay) {
       const week = getWeekStart(shiftDateString(startDate || today, day - 1));
-      const missed = (missedByWeek.get(week) || 0) + 1;
-      missedByWeek.set(week, missed);
-      if (missed > 1) streak = 0;
+      missedByWeek.set(week, (missedByWeek.get(week) || 0) + 1);
     }
   }
   return { streak, protectionUsed: (missedByWeek.get(currentWeek) || 0) > 0 };

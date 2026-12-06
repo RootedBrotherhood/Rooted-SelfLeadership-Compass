@@ -33,12 +33,12 @@ export const RESET_CURRICULUM_EN: ResetDayCurriculum[] = [
     dayNumber: 0,
     stage: 'roots',
     stageTitle: 'Phase 1: Roots & State (Days 0–3)',
-    title: 'Day 0: Arrival, Alignment & Shared Minimum',
+    title: 'Day 0: Arrival, Alignment & Shared Basis',
     subtitle: 'Preparing for the 10-Day Reset',
-    coreFocus: 'Clarify your intention, anchor the shared minimum, and step into the protected space.',
+    coreFocus: 'Clarify your intention, anchor the shared basis, and step into the protected space.',
     originalStandards: {
       level1: [
-        'Commit to the Shared Minimum for the 10 active Reset days (Mon–Fri across 2 weeks)',
+        'Commit to the shared basis for the 10 active Reset days (Mon–Fri across 2 weeks)',
         'Reserve morning & evening stillness slots: 2× 15 min meditation/stillness (form may be gentle)',
         'Prepare for Morning Pages: write freely every morning without needing to make it pretty (3 pages recommended, 1 short page as gentle form)',
         'Prepare for the brief evening review (3 questions: How am I feeling right now? What am I grateful for? What did I learn today?) & daily check-in in the WhatsApp group',
@@ -48,7 +48,7 @@ export const RESET_CURRICULUM_EN: ResetDayCurriculum[] = [
         'Personal Plan (optional, never mandatory): choose additional abstinence points (e.g. alcohol, sugar/junk food, recreational cannabis, less caffeine/nicotine) only if supportive and safe',
         'Optional modules: cold water, Digital Sunset (screen-free evening), daily reading, movement, or buddy contact',
       ],
-      note: 'Shared Minimum applies to all active days. Saturday allows consciously loosening one personal or shared abstinence rule and sharing it in the group; Sunday rules apply again, rituals are voluntary, and the Men’s Circle meets in the evening.',
+      note: 'The shared basis applies to all active days. Saturday allows consciously loosening one personal or shared abstinence rule and sharing it in the group; Sunday rules apply again, rituals are voluntary, and the Men’s Circle meets in the evening.',
     },
     compassCompanion: {
       impulse: 'A reset doesn’t start with rushing; it begins with a quiet, decisive commitment.',
@@ -252,7 +252,7 @@ export const RESET_CURRICULUM_EN: ResetDayCurriculum[] = [
       level2: [
         'Personal Plan (optional): cold water, Digital Sunset, reading, buddy contact, or personal nutrition boundaries',
       ],
-      note: 'Your shared minimum continues without added pressure. Use the four layers simply as a map of pausing.',
+      note: 'Your shared basis continues without added pressure. Use the four layers simply as a map of pausing.',
     },
     compassCompanion: {
       impulse: 'You are not your fleeting thoughts, not your momentary emotions, and not your body sensations. You are the conscious awareness that witnesses them all.',
@@ -358,12 +358,12 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
     dayNumber: 0,
     stage: 'roots',
     stageTitle: 'Phase 1: Wurzeln & Zustand (Tag 0–3)',
-    title: 'Tag 0: Ankommen, Ausrichten & Gemeinsames Minimum',
+    title: 'Tag 0: Ankommen, Ausrichten & Gemeinsame Basis',
     subtitle: 'Vorbereitung auf den 10-Tage-Reset',
-    coreFocus: 'Absicht klären, gemeinsames Minimum verankern und den geschützten Raum betreten.',
+    coreFocus: 'Absicht klären, gemeinsame Basis verankern und den geschützten Raum betreten.',
     originalStandards: {
       level1: [
-        'Ausrichtung auf das Gemeinsame Minimum für die 10 aktiven Reset-Tage (Mo–Fr über 2 Wochen)',
+        'Ausrichtung auf die gemeinsame Basis für die 10 aktiven Reset-Tage (Mo–Fr über 2 Wochen)',
         'Zeiten für 2× 15 Min Meditation/Stille einplanen (15 Min morgens & 15 Min abends; Form darf sanft sein)',
         'Morning Pages vorbereiten: jeden Morgen frei schreiben, ohne es schön machen zu müssen (3 Seiten als Empfehlung, 1 kurze Seite als sanfte Form)',
         'Abend-Rückblick mit den 3 Fragen (1. Wie fühle ich mich gerade? · 2. Wofür bin ich dankbar? · 3. Was habe ich heute gelernt?) & täglicher Check-in in der WhatsApp-Gruppe',
@@ -577,7 +577,7 @@ export const RESET_CURRICULUM_DE: ResetDayCurriculum[] = [
       level2: [
         'Persönlicher Plan (optional): Kälte, Digital Sunset, Lesen, Bewegung, Buddy-Kontakt oder eigene Ernährungsgrenzen',
       ],
-      note: 'Auch heute gilt entspannt das gemeinsame Minimum ohne Zusatzdruck. Nutze die vier Ebenen als Landkarte des Innehaltens.',
+      note: 'Auch heute gilt entspannt die gemeinsame Basis ohne Zusatzdruck. Nutze die vier Ebenen als Landkarte des Innehaltens.',
     },
     compassCompanion: {
       impulse: 'Du bist nicht deine flüchtigen Gedanken, nicht deine momentanen Emotionen und nicht deine Körpersensationen. Du bist das bewusste Gewahrsein, das all dies wahrnehmen kann.',
@@ -683,12 +683,12 @@ export const RESET_CURRICULUM_LV: ResetDayCurriculum[] = [
     dayNumber: 0,
     stage: 'roots',
     stageTitle: '1. fāze: Saknes un stāvoklis (0.–3. diena)',
-    title: '0. diena: Ierašanās, virziens un kopīgais minimums',
+    title: '0. diena: Ierašanās, virziens un kopīgā bāze',
     subtitle: 'Sagatavošanās 10 dienu Resetam',
-    coreFocus: 'Noskaidro savu nodomu, noenkuro kopīgo minimumu un ieej aizsargātajā telpā.',
+    coreFocus: 'Noskaidro savu nodomu, noenkuro kopīgo bāzi un ieej aizsargātajā telpā.',
     originalStandards: {
       level1: [
-        'Apņemšanās ievērot kopīgo minimumu 10 aktīvajās Reset dienās (Pr–Pk 2 nedēļu laikā)',
+        'Apņemšanās ievērot kopīgo bāzi 10 aktīvajās Reset dienās (Pr–Pk 2 nedēļu laikā)',
         'Ieplānot laiku 2× 15 min meditācijai/klusumam (15 min no rīta un 15 min vakarā; forma drīkst būt saudzīga)',
         'Sagatavoties Morning Pages: katru rītu brīvi rakstīt bez perfekcionisma (3 lappuses kā ieteikums, 1 īsa lappuse kā saudzīga forma)',
         'Īss vakara atskats ar 3 jautājumiem (1. Kā es šobrīd jūtos? · 2. Par ko es esmu pateicīgs? · 3. Ko es šodien iemācījos?) un ikdienas čekins WhatsApp grupā',
@@ -902,7 +902,7 @@ export const RESET_CURRICULUM_LV: ResetDayCurriculum[] = [
       level2: [
         'Personīgais plāns (pēc izvēles): auksts ūdens, Digital Sunset, lasīšana, kustība vai Buddy kontakts',
       ],
-      note: 'Arī šodien bez lieka spiediena darbojas kopīgais minimums. Izmanto četrus slāņus kā apstāšanās karti.',
+      note: 'Arī šodien bez lieka spiediena darbojas kopīgā bāze. Izmanto četrus slāņus kā apstāšanās karti.',
     },
     compassCompanion: {
       impulse: 'Tu neesi savas mainīgās domas, mirkļa emocijas vai ķermeņa sajūtas. Tu esi apzinātā klātbūtne, kas to visu spēj novērot.',

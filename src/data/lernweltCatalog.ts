@@ -752,7 +752,7 @@ export const RESET_VIDEO_LESSONS: ResetVideoLesson[] = [
     subtitle: 'Das Spiegel-Prinzip: Sehen, wo du stehst, ohne dich zu verurteilen.',
     durationMinutes: 6,
     summary:
-      'Einführung in den ersten aktiven Reset-Tag: Wie du deine drei Ebenen (Wurzeln, Stamm, Krone) nüchtern betrachtest, warum radikale Ehrlichkeit nichts mit Selbstanklage zu tun hat und wie dich das gemeinsame Minimum durch die ersten Tage trägt.',
+      'Einführung in den ersten aktiven Reset-Tag: Wie du deine drei Ebenen (Wurzeln, Stamm, Krone) nüchtern betrachtest, warum radikale Ehrlichkeit nichts mit Selbstanklage zu tun hat und wie dich die gemeinsame Basis durch die ersten Tage trägt.',
     hostingProviderLabel: 'Supabase Storage (EU, Frankfurt) / Kurs-Stream',
     privacyNote:
       'Datenschutz-Hinweis: Dein Wiedergabefortschritt wird ausschließlich in deinem persönlichen App-Profil gespeichert. Es werden keine Daten an externe Werbe- oder Video-Tracking-Netzwerke übertragen.',

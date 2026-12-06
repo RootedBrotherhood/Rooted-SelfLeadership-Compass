@@ -55,8 +55,9 @@ describe('ResetKickoffModal', () => {
     render();
     expect(document.body.textContent).toContain('1 / 4');
     expect(document.body.textContent).toContain('mindestens 1½ Stunden');
-    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zum gemeinsamen Minimum"]')!);
-    expect(document.body.textContent).toContain('Gemeinsames Minimum');
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zur gemeinsamen Basis"]')!);
+    expect(document.body.textContent).toContain('Gemeinsame Basis');
+    expect(document.body.textContent).toContain('Das gemeinsame Programm gilt für alle in der Gruppe');
     click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
     next();
     expect(document.body.textContent).toContain('2 / 4');
@@ -64,7 +65,7 @@ describe('ResetKickoffModal', () => {
     expect(levels[0].checked).toBe(true);
     click(levels[1]);
     click(button('Zurück'));
-    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zum gemeinsamen Minimum"]')!);
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Informationen zur gemeinsamen Basis"]')!);
     click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
     next();
     expect(document.querySelectorAll<HTMLInputElement>('input[name="reset-level"]')[1].checked).toBe(true);
@@ -85,7 +86,7 @@ describe('ResetKickoffModal', () => {
     expect(document.body.textContent).not.toMatch(/\b(XP|Level|Spielwerte|Körper|Geist|Disziplin|Verbindung)\b/);
     next();
     expect(document.body.textContent).toContain('4 / 4');
-    expect(document.body.textContent).toContain('Gemeinsames Minimum und ehrliche Selbstführung.');
+    expect(document.body.textContent).toContain('Gemeinsame Basis und ehrliche Selbstführung.');
     const start = button('Reset starten');
     expect(start.disabled).toBe(true);
     const safety = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
@@ -116,5 +117,53 @@ describe('ResetKickoffModal', () => {
     expect(confirm.mock.calls[0][0]).toBe(1);
     act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
     expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the safety sheet from step 4 and keeps the start gate', () => {
+    render();
+    next(); next(); next();
+    const safety = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    click(safety);
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Info: Schutz / Gesundheit"]')!);
+    expect(document.body.textContent).toContain('Schutz / Gesundheit');
+    expect(document.body.textContent).toContain('Medikamente und Entzug');
+    click(document.querySelector<HTMLButtonElement>('[aria-label="Zurück"]')!);
+    expect(document.body.textContent).toContain('4 / 4');
+    expect(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true);
+    expect(button('Reset starten').disabled).toBe(true);
+  });
+
+  it('shows the programme sentence on the personal plan and opens safety directly', () => {
+    document.body.append(container);
+    act(() => root.render(<ResetGuidelinesModal isOpen onClose={close} language="de" initialArea="personal" />));
+    expect(document.body.textContent).toContain('Das gemeinsame Programm gilt für alle in der Gruppe');
+    act(() => root.render(<ResetGuidelinesModal isOpen onClose={close} language="de" initialArea="safety" />));
+    expect(document.body.textContent).toContain('Medikamente und Entzug');
+  });
+
+  it('lets an active reset add optional routines without a new promise', () => {
+    document.body.append(container);
+    act(() => root.render(
+      <ResetKickoffModal
+        isOpen
+        purpose="extend"
+        onClose={close}
+        language="de"
+        currentLevel={2}
+        initialSelectedChallengeIds={['cold-shower']}
+        onConfirmKickoff={confirm}
+      />
+    ));
+    expect(document.body.textContent).toContain('Optionale Routinen');
+    expect(document.body.textContent).toContain('Du kannst sie jederzeit ergänzen.');
+    expect(document.body.textContent).not.toContain('Ich gebe das Kernversprechen ab');
+    click(button('Übernehmen'));
+    expect(confirm).toHaveBeenCalledOnce();
+    const [level, habits, commitments, selected] = confirm.mock.calls[0];
+    expect(level).toBe(2);
+    expect(commitments).toEqual([]);
+    expect(selected).toContain('cold-shower');
+    expect(habits.map((habit: { id: string }) => habit.id)).toContain('reset-challenge-cold-shower');
+    expect(close).toHaveBeenCalled();
   });
 });

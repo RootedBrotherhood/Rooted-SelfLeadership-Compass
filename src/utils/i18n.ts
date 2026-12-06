@@ -142,8 +142,8 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10-Day Reset · Brotherhood',
-    level1Label: 'Shared Minimum',
-    level2Label: 'Minimum + Personal Plan',
+    level1Label: 'Shared basis',
+    level2Label: 'Basis + personal plan',
     companionTitle: 'Compass Companion: Impulse & Micro-Action',
     microActionTitle: 'Concrete micro-action for today',
     takeAsKeyStep: 'Set as today’s core focus',
@@ -154,7 +154,7 @@ export const translations = {
     markDayComplete: 'Mark day as completed',
     dayCompleted: 'Day completed (click to undo)',
     pauseWelcomeBack: 'Good to see you back.',
-    pauseBannerSub: 'The reset continues right where you are — no resetting to zero, no shame. You are on Day',
+    pauseBannerSub: 'The reset continues right where you are. You are on Day',
     pauseResumeHere: 'Continue here',
     pauseDismiss: 'Dismiss',
     communityConfidentiality: 'Community Confidentiality',
@@ -338,8 +338,8 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10-Tage-Reset · Brotherhood',
-    level1Label: 'Gemeinsames Minimum',
-    level2Label: 'Minimum + Persönlicher Plan',
+    level1Label: 'Gemeinsame Basis',
+    level2Label: 'Basis + persönlicher Plan',
     companionTitle: 'Kompass-Begleiter: Dein Impuls & Mikro-Schritt',
     microActionTitle: 'Konkreter Mikro-Schritt für heute',
     takeAsKeyStep: 'Als heutigen Kernfokus übernehmen',
@@ -350,7 +350,7 @@ export const translations = {
     markDayComplete: 'Tag als abgeschlossen markieren',
     dayCompleted: 'Tag vollendet (klicken zum Zurücknehmen)',
     pauseWelcomeBack: 'Schön, dass du wieder da bist.',
-    pauseBannerSub: 'Der Reset geht genau da weiter, wo du bist — kein Zähler auf Null, keine Scham. Du bist bei Tag',
+    pauseBannerSub: 'Der Reset geht genau da weiter, wo du bist. Du bist bei Tag',
     pauseResumeHere: 'Hier weitermachen',
     pauseDismiss: 'Ausblenden',
     communityConfidentiality: 'Community-Vertraulichkeit',
@@ -534,8 +534,8 @@ export const translations = {
     
     // Reset Companion
     resetTitle: '10 Dienu Reset · Brotherhood',
-    level1Label: 'Kopīgais minimums',
-    level2Label: 'Minimums + Personīgais plāns',
+    level1Label: 'Kopīgā bāze',
+    level2Label: 'Bāze + personīgais plāns',
     companionTitle: 'Kompasa pavadonis: Impulss & Mikrosolis',
     microActionTitle: 'Konkrēts mikrosolis šodienai',
     takeAsKeyStep: 'Pieņemt kā galveno fokusu',

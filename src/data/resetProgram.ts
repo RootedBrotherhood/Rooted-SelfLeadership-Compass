@@ -38,7 +38,7 @@ export const RESET_MILESTONES_DE: Record<number, ResetMilestone> = {
     badge: 'Meilenstein 1 · Tag 1',
     leitbildPrompt: 'Was ist dein Leitbild und deine tiefste Intention für diese 10 Tage? Welches Ziel ruft dich?',
     explanation:
-      'An Tag 1 legen wir das Fundament mit dem gemeinsamen Minimum (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & schlanke Stimulationsgrenze). Du musst nichts beweisen oder reparieren.',
+      'An Tag 1 legen wir das Fundament mit der gemeinsamen Basis (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & schlanke Stimulationsgrenze). Du musst nichts beweisen oder reparieren.',
     goalVisionDescription:
       'Verbinde deine 10-Tage-Reise mit einem konkreten Ziel aus deinem Kompass oder formuliere ein neues Leitbild für deine Identität.',
     defaultMicroStep: 'Schreibe einen einzigen ehrlichen Satz als Leitbild für deine 10 Tage auf und atme dreimal tief durch.',
@@ -104,7 +104,7 @@ export const RESET_MILESTONES_EN: Record<number, ResetMilestone> = {
     badge: 'Milestone 1 · Day 1',
     leitbildPrompt: 'What is your core intention and vision for these 10 days? What goal calls you?',
     explanation:
-      'On Day 1 we lay the foundation with the shared minimum (2× 15 min meditation/stillness, Morning Pages, 3 evening questions, WhatsApp check-in & lean stimulus boundary). You do not need to fix or prove anything.',
+      'On Day 1 we lay the foundation with the shared basis (2× 15 min meditation/stillness, Morning Pages, 3 evening questions, WhatsApp check-in & lean stimulus boundary). You do not need to fix or prove anything.',
     goalVisionDescription:
       'Connect your 10-day reset with a concrete goal from your compass or define a new identity guiding star.',
     defaultMicroStep: 'Write down a single honest sentence as your reset vision and take three deep breaths.',
@@ -170,7 +170,7 @@ export const RESET_MILESTONES_LV: Record<number, ResetMilestone> = {
     badge: '1. atskaites punkts · 1. diena',
     leitbildPrompt: 'Kāds ir tavs galvenais nodoms un vīzija šīm 10 dienām? Kurš mērķis tevi uzrunā?',
     explanation:
-      '1. dienā mēs ieliekam pamatu ar kopīgo minimumu (2× 15 min meditācija/klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un stimulu robeža). Tev nekas nav jāpierāda.',
+      '1. dienā mēs ieliekam pamatu ar kopīgo bāzi (2× 15 min meditācija/klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un stimulu robeža). Tev nekas nav jāpierāda.',
     goalVisionDescription:
       'Savieno savu 10 dienu ceļu ar konkrētu mērķi no sava kompasa vai definē jaunu identitātes virzienu.',
     defaultMicroStep: 'Uzraksti vienu godīgu teikumu kā savu 10 dienu vīziju un trīs reizes dziļi ieelpo.',

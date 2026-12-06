@@ -9,7 +9,7 @@ interface ResetGuidelinesModalProps {
   onClose: () => void;
   language?: Language;
   onOpenKickoff?: () => void;
-  initialArea?: 'overview' | 'minimum';
+  initialArea?: 'overview' | 'minimum' | 'personal' | 'safety';
   closeAsBack?: boolean;
 }
 
@@ -22,7 +22,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
   return isDe
     ? {
         minimum: {
-          title: 'Gemeinsames Minimum',
+          title: 'Gemeinsame Basis',
           bullets: [
             '15 Minuten morgens und abends; die Form darf sanft sein.',
             'Frei schreiben; drei Seiten sind eine Empfehlung, eine kurze Seite ist möglich.',
@@ -54,7 +54,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
     : isLv
     ? {
         minimum: {
-          title: 'Kopīgais minimums',
+          title: 'Kopīgā bāze',
           bullets: [
             '15 minūtes no rīta un vakarā; forma drīkst būt saudzīga.',
             'Brīva rakstīšana; trīs lappuses ir ieteikums, der arī viena īsa lappuse.',
@@ -85,7 +85,7 @@ export const getResetGuidelineContent = (language: Language): Record<DetailArea,
       }
     : {
         minimum: {
-          title: 'Shared minimum',
+          title: 'Shared basis',
           bullets: [
             '15 minutes in the morning and evening; a gentle form is welcome.',
             'Write freely; three pages are a recommendation, one short page is welcome.',
@@ -125,6 +125,9 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
   closeAsBack = false,
 }) => {
   const [activeArea, setActiveArea] = useState<GuidelineArea>(initialArea);
+  useEffect(() => {
+    if (isOpen) setActiveArea(initialArea);
+  }, [isOpen, initialArea]);
   const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const infoRef = useRef<HTMLButtonElement | null>(null);
@@ -145,7 +148,7 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
 
   const labels: Record<GuidelineArea, string> = {
     overview: isDe ? 'Ablauf' : isLv ? 'Norise' : 'Overview',
-    minimum: isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared minimum',
+    minimum: isDe ? 'Gemeinsame Basis' : isLv ? 'Kopīgā bāze' : 'Shared basis',
     personal: isDe ? 'Persönlicher Plan' : isLv ? 'Personīgais plāns' : 'Personal plan',
     safety: isDe ? 'Schutz / Gesundheit' : isLv ? 'Drošība / veselība' : 'Safety / health',
   };
@@ -222,6 +225,15 @@ export const ResetGuidelinesModal: React.FC<ResetGuidelinesModalProps> = ({
           {detail ? <p className="text-sm text-[var(--text-muted)]">{detail.text}</p> : activeArea === 'overview' ? <ResetOverview language={language} /> : (
             <>
               <h3 className="font-serif text-base font-semibold text-[var(--text-main)]">{content[activeArea].title}</h3>
+              {(activeArea === 'minimum' || activeArea === 'personal') && (
+                <p className="text-sm text-[var(--text-muted)]">
+                  {isDe
+                    ? 'Das gemeinsame Programm gilt für alle in der Gruppe; dein persönlicher Plan kommt für deine eigenen Themen dazu.'
+                    : isLv
+                    ? 'Kopīgā programma attiecas uz visiem grupā; tavs personīgais plāns papildina to ar tavām tēmām.'
+                    : 'The shared programme applies to everyone in the group; your personal plan adds your own topics.'}
+                </p>
+              )}
               <ul className="space-y-2 text-sm text-[var(--text-main)]">
                 {content[activeArea].bullets.map((bullet, index) => {
                   const title = bulletTitles[activeArea][index];

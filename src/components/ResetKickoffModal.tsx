@@ -10,9 +10,9 @@ import { RootedSheet } from './RootedSheet';
 
 // OFFEN: Lasse entscheidet
 const CORE_PROMISE_TEXT = {
-  de: 'Gemeinsames Minimum und ehrliche Selbstführung.',
-  en: 'Shared minimum and honest self-leadership.',
-  lv: 'Kopīgais minimums un godīga pašvadība.',
+  de: 'Gemeinsame Basis und ehrliche Selbstführung.',
+  en: 'Shared basis and honest self-leadership.',
+  lv: 'Kopīgā bāze un godīga pašvadība.',
 };
 
 interface ResetKickoffModalProps {
@@ -22,6 +22,7 @@ interface ResetKickoffModalProps {
   currentLevel?: 1 | 2;
   initialSelectedChallengeIds?: string[];
   initialCustomChallenges?: ResetCustomChallenge[];
+  purpose?: 'start' | 'extend';
   onConfirmKickoff: (
     level: 1 | 2,
     habitsToApply: Habit[],
@@ -38,6 +39,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   currentLevel = 1,
   initialSelectedChallengeIds,
   initialCustomChallenges,
+  purpose = 'start',
   onConfirmKickoff,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -49,7 +51,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     useState<ResetCustomChallenge[]>(initialCustomChallenges || []);
   const [acceptedCommitments, setAcceptedCommitments] = useState<Commitment[]>([]);
   const [acknowledgedSafety, setAcknowledgedSafety] = useState(false);
-  const [showInfo, setShowInfo] = useState(false);
+  const [infoArea, setInfoArea] = useState<'minimum' | 'safety' | null>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const finishRef = useRef<HTMLButtonElement>(null);
 
@@ -61,23 +63,23 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     setCustomChallenges(initialCustomChallenges || []);
     setAcceptedCommitments([]);
     setAcknowledgedSafety(false);
-    setShowInfo(false);
+    setInfoArea(null);
   }, [isOpen, currentLevel, initialSelectedChallengeIds, initialCustomChallenges]);
 
   useEffect(() => {
-    if (isOpen && !showInfo) stepHeadingRef.current?.focus();
-  }, [isOpen, showInfo, step]);
+    if (isOpen && !infoArea && purpose === 'start') stepHeadingRef.current?.focus();
+  }, [isOpen, infoArea, purpose, step]);
 
   useEffect(() => {
-    if (isOpen && !showInfo && step === 4 && acceptedCommitments.length > 0) {
+    if (isOpen && !infoArea && purpose === 'start' && step === 4 && acceptedCommitments.length > 0) {
       if (acknowledgedSafety) finishRef.current?.focus();
       else stepHeadingRef.current?.focus();
     }
-  }, [isOpen, showInfo, step, acceptedCommitments, acknowledgedSafety]);
+  }, [isOpen, infoArea, purpose, step, acceptedCommitments, acknowledgedSafety]);
 
   if (!isOpen) return null;
-  if (showInfo) {
-    return <ResetGuidelinesModal isOpen onClose={() => setShowInfo(false)} language={language} initialArea="minimum" closeAsBack />;
+  if (infoArea) {
+    return <ResetGuidelinesModal isOpen onClose={() => setInfoArea(null)} language={language} initialArea={infoArea} closeAsBack />;
   }
 
   const isDe = language === 'de';
@@ -103,7 +105,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       'Täglicher Check-in in der WhatsApp-Gruppe: Text, Sprache, Video oder im Call (Tiefe & Video freiwillig, keine Skool-Pflicht).',
       'Schlanke Stimulationsgrenze (Clean Shield): Kein Pornokonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial ausgenommen, Musik erlaubt.',
     ],
-    choices: ['Gemeinsames Minimum (empfohlen)', 'Minimum + persönlicher Plan'],
+    choices: ['Gemeinsame Basis (empfohlen)', 'Basis + persönlicher Plan'],
     descriptions: [
       '2×15 Min Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & gemeinsame Stimulationsgrenze — ohne Zusatzballast.',
       'Ergänze optional: Alkohol-/Zuckerverzicht, Kälte, Digital Sunset, Lesen, Bewegung, Buddy-Kontakt, weniger Koffein/Nikotin — nur wenn es trägt und sicher ist.',
@@ -117,7 +119,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       'Ikdienas čekins WhatsApp grupā: Teksts, balss, video vai zvana laikā (dziļums un video brīvprātīgi).',
       'Kopīgā stimulu robeža (Clean Shield): Bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un Reels/Shorts/TikTok; bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums, mūzika atļauta.',
     ],
-    choices: ['Kopīgais minimums (ieteicams)', 'Minimums + personīgais plāns'],
+    choices: ['Kopīgā bāze (ieteicams)', 'Bāze + personīgais plāns'],
     descriptions: [
       '2×15 min klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un kopīgā stimulu robeža.',
       'Pievieno pēc izvēles: atteikšanos no alkohola/cukura, aukstu ūdeni, vakaru bez ekrāna, lasīšanu, kustību vai Buddy kontaktu — ja tas ir droši.',
@@ -131,7 +133,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       'Daily WhatsApp Group Check-in: Text, voice, video, or in a live call (depth & video voluntary, no Skool obligation).',
       'Lean Stimulus Boundary (Clean Shield): No porn; no private social media scrolling or short-form videos (Reels/Shorts/TikTok); no entertainment streaming or video games. Work & course material exempt, music allowed.',
     ],
-    choices: ['Shared minimum (recommended)', 'Minimum + personal plan'],
+    choices: ['Shared basis (recommended)', 'Basis + personal plan'],
     descriptions: [
       '2×15 min stillness, Morning Pages, 3 evening questions, WhatsApp check-in & shared stimulus boundary.',
       'Optionally add: no alcohol/sugar, cold water, Digital Sunset, reading, movement, buddy check-in, less caffeine/nicotine — only if supportive and safe.',
@@ -159,6 +161,51 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     onClose();
   };
 
+  if (purpose === 'extend') {
+    const extendTitle = isDe ? 'Optionale Routinen' : isLv ? 'Izvēles rutīnas' : 'Optional routines';
+    const save = () => {
+      const selected = getSelectedResetChallengeIds(selectedIds);
+      const challengeHabits = getResetChallengeHabits(selected, customChallenges, language);
+      onConfirmKickoff(
+        selectedLevel,
+        [...challengeHabits,
+          ...getResetHabitsForLevel(selectedLevel, language).filter(
+            (habit) => !challengeHabits.some((item) => item.id === habit.id)
+          )],
+        [],
+        selected,
+        customChallenges
+      );
+      onClose();
+    };
+    return (
+      <RootedSheet
+        ariaLabel={extendTitle}
+        title={extendTitle}
+        closeLabel={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
+        onClose={onClose}
+        footer={
+          <button type="button" onClick={save} className="min-h-[48px] flex-1 rounded-lg bg-[var(--accent)] px-4 text-sm text-[var(--accent-text)]">
+            {isDe ? 'Übernehmen' : isLv ? 'Pārņemt' : 'Save'}
+          </button>
+        }
+      >
+        <main className="space-y-4 overflow-y-auto px-[max(1rem,env(safe-area-inset-right))] py-3 pl-[max(1rem,env(safe-area-inset-left))]">
+          <p className="text-sm text-[var(--text-muted)]">
+            {isDe ? 'Du kannst sie jederzeit ergänzen.' : isLv ? 'Tu vari tās pievienot jebkurā laikā.' : 'You can add them at any time.'}
+          </p>
+          <ResetChallengePicker
+            language={language}
+            selectedIds={selectedIds}
+            customChallenges={customChallenges}
+            onChangeSelected={setSelectedIds}
+            onChangeCustom={setCustomChallenges}
+          />
+        </main>
+      </RootedSheet>
+    );
+  }
+
   return (
     <RootedSheet
       ariaLabel={titles.modal}
@@ -180,7 +227,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           </h3>}
           {step === 1 && <>
             <div className="flex justify-end">
-              <button type="button" onClick={() => setShowInfo(true)} aria-label={isDe ? 'Informationen zum gemeinsamen Minimum' : isLv ? 'Informācija par kopīgo minimumu' : 'Shared minimum information'} className="grid h-11 w-11 place-items-center text-[var(--accent)]"><Info className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setInfoArea('minimum')} aria-label={isDe ? 'Informationen zur gemeinsamen Basis' : isLv ? 'Informācija par kopīgo bāzi' : 'Shared basis information'} className="grid h-11 w-11 place-items-center text-[var(--accent)]"><Info className="h-5 w-5" /></button>
             </div>
             <ResetOverview language={language} headingRef={stepHeadingRef} />
           </>}
@@ -209,7 +256,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
           )}
           {step === 4 && (
             <div className="space-y-3 text-sm text-[var(--text-muted)]">
-              <p>{isDe ? 'Keine Heilversprechen; Rooted ersetzt keine medizinische Begleitung.' : isLv ? 'Bez ārstēšanas solījumiem; Rooted neaizstāj medicīnisku aprūpi.' : 'No treatment promises; Rooted does not replace medical care.'}</p>
+              <div className="flex items-start gap-2">
+                <p className="flex-1">{isDe ? 'Keine Heilversprechen; Rooted ersetzt keine medizinische Begleitung.' : isLv ? 'Bez ārstēšanas solījumiem; Rooted neaizstāj medicīnisku aprūpi.' : 'No treatment promises; Rooted does not replace medical care.'}</p>
+                <button
+                  type="button"
+                  onClick={() => setInfoArea('safety')}
+                  aria-label={isDe ? 'Info: Schutz / Gesundheit' : isLv ? 'Informācija: Drošība / veselība' : 'Info: Safety / health'}
+                  className="grid h-11 w-11 shrink-0 place-items-center text-[var(--accent)]"
+                >
+                  <Info className="h-5 w-5" />
+                </button>
+              </div>
               <p>{isDe ? 'Bestehende Routinen bleiben erhalten.' : isLv ? 'Esošie ieradumi paliek neskarti.' : 'Existing routines remain intact.'}</p>
               <label className="flex min-h-[48px] items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <input

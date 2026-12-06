@@ -135,7 +135,7 @@ export const HabitChecklistCard: React.FC<HabitChecklistCardProps> = ({
             
           </div>
           <div>
-            <h3 className="font-editorial text-base sm:text-lg font-bold text-[#1C261F] tracking-tight">
+            <h3 className="text-base sm:text-lg font-bold text-[#1C261F] tracking-tight">
               {isEn ? 'Root Rituals & Routines' : isLv ? 'Sakņu rituāli un rutīnas' : 'Wurzel-Rituale & Routinen'}
             </h3>
             <p className="text-xs text-[#556358]">

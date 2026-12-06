@@ -28,10 +28,10 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Rīta klusums & meditācija (15 min)'
         : 'Morning Stillness & Meditation (15 min)',
       description: isDe
-        ? 'Gemeinsames Minimum: 15 Minuten Meditation oder Stille am Morgen (Form darf sanft sein), um den Tag in zentrierter Klarheit zu beginnen.'
+        ? 'Gemeinsame Basis: 15 Minuten Meditation oder Stille am Morgen (Form darf sanft sein), um den Tag in zentrierter Klarheit zu beginnen.'
         : isLv
-        ? 'Kopīgais minimums: 15 minūtes meditācijas vai klusuma no rīta (forma drīkst būt saudzīga), lai sāktu dienu skaidrībā.'
-        : 'Shared minimum: 15 minutes of meditation or stillness in the morning (form may be gentle) to start your day in centered clarity.',
+        ? 'Kopīgā bāze: 15 minūtes meditācijas vai klusuma no rīta (forma drīkst būt saudzīga), lai sāktu dienu skaidrībā.'
+        : 'Shared basis: 15 minutes of meditation or stillness in the morning (form may be gentle) to start your day in centered clarity.',
       routineType: 'grounding',
       category: 'grounding',
       frequency: 'daily',
@@ -47,10 +47,10 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Vakara pārskats & meditācija (15 min)'
         : 'Evening Check-In & Meditation (15 min)',
       description: isDe
-        ? 'Gemeinsames Minimum: 15 Minuten Meditation/Stille am Abend, kurzer Abend-Rückblick mit den 3 Fragen (Wie fühle ich mich gerade? Wofür bin ich dankbar? Was habe ich heute gelernt?) & täglicher Check-in in der WhatsApp-Gruppe.'
+        ? 'Gemeinsame Basis: 15 Minuten Meditation/Stille am Abend, kurzer Abend-Rückblick mit den 3 Fragen (Wie fühle ich mich gerade? Wofür bin ich dankbar? Was habe ich heute gelernt?) & täglicher Check-in in der WhatsApp-Gruppe.'
         : isLv
-        ? 'Kopīgais minimums: 15 minūtes meditācijas/klusuma vakarā, īss vakara atskats ar 3 jautājumiem (Kā es šobrīd jūtos? Par ko es esmu pateicīgs? Ko es šodien iemācījos?) un ikdienas čekins WhatsApp grupā.'
-        : 'Shared minimum: 15 minutes of evening meditation/stillness, brief review with the 3 questions (How am I feeling right now? What am I grateful for? What did I learn today?) & daily check-in in the WhatsApp group.',
+        ? 'Kopīgā bāze: 15 minūtes meditācijas/klusuma vakarā, īss vakara atskats ar 3 jautājumiem (Kā es šobrīd jūtos? Par ko es esmu pateicīgs? Ko es šodien iemācījos?) un ikdienas čekins WhatsApp grupā.'
+        : 'Shared basis: 15 minutes of evening meditation/stillness, brief review with the 3 questions (How am I feeling right now? What am I grateful for? What did I learn today?) & daily check-in in the WhatsApp group.',
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
@@ -66,10 +66,10 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Tīrs vairogs (Kopīgā stimulu robeža)'
         : 'Clean Shield (Shared Stimulus Boundary)',
       description: isDe
-        ? 'Gemeinsames Minimum für die 10 aktiven Tage: kein Pornografiekonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial sind ausgenommen. Musik ist erlaubt.'
+        ? 'Gemeinsame Basis für die 10 aktiven Tage: kein Pornografiekonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial sind ausgenommen. Musik ist erlaubt.'
         : isLv
-        ? 'Kopīgais minimums 10 aktīvajām dienām: bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un īsvideo (Reels/Shorts/TikTok); bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums. Mūzika ir atļauta.'
-        : 'Shared minimum for the 10 active days: no pornography; no private social media scrolling & no short-form video (Reels/Shorts/TikTok); no entertainment streaming & no video games. Work & course material are exempt. Music is allowed.',
+        ? 'Kopīgā bāze 10 aktīvajām dienām: bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un īsvideo (Reels/Shorts/TikTok); bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums. Mūzika ir atļauta.'
+        : 'Shared basis for the 10 active days: no pornography; no private social media scrolling & no short-form video (Reels/Shorts/TikTok); no entertainment streaming & no video games. Work & course material are exempt. Music is allowed.',
       routineType: 'abstinence',
       category: 'focus',
       frequency: 'daily',
@@ -86,10 +86,10 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
         ? 'Rīta lappuses (Morning Pages)'
         : 'Morning Pages (Free Morning Writing)',
       description: isDe
-        ? 'Gemeinsames Minimum jeden Morgen: frei schreiben, ohne es schön machen zu müssen (3 Seiten sind eine Empfehlung, freies Schreiben oder 1 kurze Seite als sanfte Form — kein Zwang zu genau 3 handschriftlichen Seiten).'
+        ? 'Gemeinsame Basis jeden Morgen: frei schreiben, ohne es schön machen zu müssen (3 Seiten sind eine Empfehlung, freies Schreiben oder 1 kurze Seite als sanfte Form — kein Zwang zu genau 3 handschriftlichen Seiten).'
         : isLv
-        ? 'Kopīgais minimums katru rītu: brīvi rakstīt bez vajadzības rakstīt skaisti (3 lappuses kā ieteikums, brīva rakstīšana vai 1 īsa lappuse kā saudzīga forma).'
-        : 'Shared minimum every morning: write freely without needing to make it pretty (3 pages recommended, or free writing / 1 short page as a gentle form — no rigid 3-handwritten-page requirement).',
+        ? 'Kopīgā bāze katru rītu: brīvi rakstīt bez vajadzības rakstīt skaisti (3 lappuses kā ieteikums, brīva rakstīšana vai 1 īsa lappuse kā saudzīga forma).'
+        : 'Shared basis every morning: write freely without needing to make it pretty (3 pages recommended, or free writing / 1 short page as a gentle form — no rigid 3-handwritten-page requirement).',
       routineType: 'clarity',
       category: 'mind',
       frequency: 'daily',
@@ -270,10 +270,10 @@ export const getResetDefaultGoal = (language: Language): import('../types').Goal
       ? 'Divu nedēļu Reset: Stimulu mazināšana, klusums un skaidrība'
       : 'Two-Week Reset: Stimulus Reduction, Stillness & Inner Clarity',
     whyItMatters: isDe
-      ? 'Gemeinsames Minimum über 10 aktive Tage (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, täglicher WhatsApp-Check-in & schlanke Stimulationsgrenze), um meinen inneren Kompass klar wahrzunehmen.'
+      ? 'Gemeinsame Basis über 10 aktive Tage (2× 15 Min Meditation/Stille, Morning Pages, 3 Abendfragen, täglicher WhatsApp-Check-in & schlanke Stimulationsgrenze), um meinen inneren Kompass klar wahrzunehmen.'
       : isLv
-      ? 'Kopīgais minimums 10 aktīvajās dienās (2× 15 min meditācija/klusums, Morning Pages, 3 vakara jautājumi, ikdienas WhatsApp čekins un stimulu robeža), lai skaidri sajustu savu iekšējo kompasu.'
-      : 'Shared minimum across 10 active days (2× 15 min meditation/stillness, Morning Pages, 3 evening questions, daily WhatsApp check-in & lean stimulus boundary) to reconnect with my inner compass.',
+      ? 'Kopīgā bāze 10 aktīvajās dienās (2× 15 min meditācija/klusums, Morning Pages, 3 vakara jautājumi, ikdienas WhatsApp čekins un stimulu robeža), lai skaidri sajustu savu iekšējo kompasu.'
+      : 'Shared basis across 10 active days (2× 15 min meditation/stillness, Morning Pages, 3 evening questions, daily WhatsApp check-in & lean stimulus boundary) to reconnect with my inner compass.',
     color: '#56705A',
     linkedSkillId: 'skill-grounding',
     createdAt: new Date().toISOString(),
@@ -299,10 +299,10 @@ export const getResetCommitments = (language: Language): Commitment[] => {
     {
       id: 'reset-commitment-core',
       title: isDe
-        ? 'Zwei-Wochen-Reset: Gemeinsames Minimum & Selbstführung'
+        ? 'Zwei-Wochen-Reset: Gemeinsame Basis & Selbstführung'
         : isLv
-        ? 'Divu nedēļu Reset: Kopīgais minimums & pašvadība'
-        : 'Two-Week Reset: Shared Minimum & Self-Leadership',
+        ? 'Divu nedēļu Reset: Kopīgā bāze & pašvadība'
+        : 'Two-Week Reset: Shared Basis & Self-Leadership',
       description: isDe
         ? 'Verpflichtung für die 10 aktiven Reset-Tage: 2× 15 Min Meditation/Stille, Morning Pages, kurzer Abend-Rückblick (3 Fragen), täglicher Check-in in der WhatsApp-Gruppe und die gemeinsame Stimulationsgrenze.'
         : isLv
