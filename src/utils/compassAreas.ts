@@ -6,7 +6,7 @@ import { Language } from '../types';
  *
  * The tree graphic is only a slot. Hotspots sit on top of it, so a Rive tree
  * or the static SVG can render underneath without moving the tap targets.
- * Labels on the tree follow the approved reference: Krone, Stamm, Spiegelung.
+ * Labels on the tree follow the approved reference: Krone, Stamm, Wurzeln.
  * Every existing compass level stays in the list, even when it has no hotspot.
  */
 export type CompassAreaTarget =
@@ -38,9 +38,9 @@ export const COMPASS_AREAS: readonly CompassArea[] = [
     id: 'roots',
     target: 'identity',
     hotspot: { top: '74%', left: '38%' },
-    label: { de: 'Spiegelung', en: 'Reflection', lv: 'Atspulgs' },
+    label: { de: 'Wurzeln', en: 'Roots', lv: 'Atspulgs' },
     hint: {
-      de: 'Deine Werte und wer du sein willst – die Wurzeln.',
+      de: 'Deine Werte und wer du sein willst – deine Spiegelung, aus der alles wächst.',
       en: 'Your values and who you are becoming — the roots.',
       lv: 'Tavas vērtības un tas, kas tu esi — saknes.',
     },

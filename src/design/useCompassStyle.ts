@@ -53,3 +53,10 @@ export const compassPreviewSrc = (style: CompassStyle) =>
   style === 'living-tree'
     ? '/assets/tree/tree-a-lake.webp'
     : `/assets/compass/compass-style-${style}.webp`;
+
+if (typeof window !== 'undefined') {
+  for (const style of STYLES) {
+    const preload = new Image();
+    preload.src = compassPreviewSrc(style);
+  }
+}
