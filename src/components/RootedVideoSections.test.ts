@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DayPracticeVideos, PracticeEntry, PracticeSteps, StartHereEntry, StartHereList } from './RootedVideoSections';
+import { DayPracticeVideos, PracticeEntry, PracticeSteps, StartHereList } from './RootedVideoSections';
 import { useRootedVideos } from '../utils/rootedVideos';
 import type { RootedVideo } from '../utils/rootedVideos';
 
@@ -25,7 +25,6 @@ describe('practice video sections', () => {
 
   it('hides empty catalogue entries', () => {
     expect(renderToStaticMarkup(createElement(StartHereList, {}))).toBe('');
-    expect(renderToStaticMarkup(createElement(StartHereEntry, {}))).toBe('');
     expect(renderToStaticMarkup(createElement(PracticeEntry, {}))).toBe('');
   });
 
@@ -35,7 +34,6 @@ describe('practice video sections', () => {
       { ...row, id: 'evening', slot: 'evening-bodyscan', day: null },
     ]);
     expect(renderToStaticMarkup(createElement(StartHereList, {}))).toContain('Zusatz');
-    expect(renderToStaticMarkup(createElement(StartHereEntry, {}))).toContain('Start hier');
     const practice = renderToStaticMarkup(createElement(PracticeEntry, {}));
     expect(practice).toContain('Body-Scan');
     expect(practice).not.toContain('Morgen-Stack');

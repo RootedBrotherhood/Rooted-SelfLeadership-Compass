@@ -471,11 +471,13 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     setActiveSubView('lexikon');
     setLexikonFilter('all');
     setExpandedTopicId(topicId);
+    setSearchQuery('');
   };
 
   const handleJumpToVideo = (day: number) => {
     setActiveSubView('videos');
     setSelectedVideoDay(day);
+    setSearchQuery('');
   };
 
   const totalExploredLessons = useMemo(() => {
@@ -483,12 +485,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
       (l) => lernweltState?.lessonProgress?.[l.id]?.isCompleted
     ).length;
   }, [lernweltState?.lessonProgress]);
-
-  const completedVideosCount = useMemo(() => {
-    return RESET_VIDEO_LESSONS.filter(
-      (v) => lernweltState?.videoProgress?.[v.id]?.isCompleted
-    ).length;
-  }, [lernweltState?.videoProgress]);
 
   const entryTiles = [
     {
@@ -542,122 +538,24 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
         </section>
       )}
 
-      {/* Header & Ruhige Einordnung */}
-      <div className={`${activeSubView === 'home' ? 'hidden' : ''} bg-gradient-to-br from-stone-900 via-stone-800 to-emerald-950 text-stone-100 rounded-2xl p-6 sm:p-7 shadow-sm border border-stone-800`}>
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveSubView('home');
-                setSearchQuery('');
-              }}
-              className="text-xs text-stone-300 hover:text-white"
-            >
-              {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
-            </button>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-700/50 text-emerald-200 text-xs font-medium">
-              <Compass className="w-3.5 h-3.5" />
-              <span>Lernwelt · Vom Lesen ins Erleben</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-white tracking-tight">
-              Kapitel-Welten, Lexikon & 10-Tage-Begleitung
-            </h1>
-            <p className="text-sm text-stone-300 leading-relaxed">
-              Erkunde kompakte 4–5-Minuten-Impulse aus dem Buch, schlage alle
-              Grundbegriffe jederzeit frei im Wiki & Glossar nach oder begleite
-              deinen 10-Tage-Reset per Video. Ohne Lock-Gates, ohne
-              Streak-Strafen und im eigenen Tempo.
-            </p>
-          </div>
-
-          {/* Ruhige Gesamt-Übersicht ohne Punkteverfall */}
-          <div className="bg-stone-900/80 border border-stone-700/80 rounded-xl p-4 flex flex-col gap-2 min-w-[240px]">
-            <div className="flex items-center justify-between text-xs text-stone-400">
-              <span>Dein verlustfreier Weg</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="text-sm font-medium text-stone-100">
-              {totalExploredLessons} von {ALL_LERNWELT_LESSONS.length} Ideen
-              erkundet · {collectedSet.size} im Regal gesammelt
-            </div>
-            <p className="text-[11px] text-stone-400 leading-snug">
-              Fortschritt wächst durch Erkunden und Üben im eigenen Tempo und
-              sinkt nie durch Pausen.
-            </p>
-          </div>
-        </div>
-
-        {/* Segment Switcher & Buch-Direktzugang (Issues #28, #30) */}
-        <div className="mt-6 pt-5 border-t border-stone-700/70 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="tablist"
-            aria-label="Lernwelt Bereiche"
+      {activeSubView !== 'home' && (
+        <div className="space-y-4">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSubView('home');
+              setSearchQuery('');
+            }}
+            className="text-sm text-[var(--text-muted)]"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView === 'path'}
-              onClick={() => setActiveSubView('path')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                activeSubView === 'path'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-stone-800/90 text-stone-300 hover:bg-stone-700/80 hover:text-white'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Lernpfad (Kapitel-Level)</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView === 'lexikon'}
-              onClick={() => setActiveSubView('lexikon')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                activeSubView === 'lexikon'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-stone-800/90 text-stone-300 hover:bg-stone-700/80 hover:text-white'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>Wiki & Glossar (Lexikon)</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-black/25 text-[11px]">
-                {KNOWLEDGE_TOPICS.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView === 'videos'}
-              onClick={() => setActiveSubView('videos')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                activeSubView === 'videos'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-stone-800/90 text-stone-300 hover:bg-stone-700/80 hover:text-white'
-              }`}
-            >
-              <Film className="w-4 h-4" />
-              <span>Reset-Videos (Tag 1–10)</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-black/25 text-[11px]">
-                {completedVideosCount}/10
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenBookReader()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-900/50 hover:bg-amber-800/70 text-amber-100 border border-amber-700/50 transition-all"
-            >
-              <BookOpen className="w-4 h-4 text-amber-300" />
-              <span>Buch</span>
-            </button>
-          </div>
-
-          {/* Globale Suche (durchsucht alle Lektionen, Wiki & Glossar unabhängig vom Regal-Status) */}
-          <div className="relative w-full xl:w-80">
+            ← {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
+          </button>
+          {activeSubView === 'path' && (
+            <h1 className="text-2xl font-serif font-semibold text-[var(--text-main)]">
+              {language === 'en' ? 'Lessons' : language === 'lv' ? 'Nodarbības' : 'Lektionen'}
+            </h1>
+          )}
+          {activeSubView === 'path' && <div className="relative w-full">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -665,7 +563,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Suche in Lektionen, Wiki & Glossar..."
               aria-label="Suche in Lektionen, Wiki & Glossar"
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-stone-900/90 border border-stone-700 text-sm text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-stone-300 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/60"
             />
             {searchQuery && (
               <button
@@ -677,9 +575,9 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
-          </div>
+          </div>}
         </div>
-      </div>
+      )}
 
       {/* Globale Suchergebnisse (über alle Segmente hinweg sofort klickbar) */}
       {normalizedQuery.length > 0 && (
@@ -841,36 +739,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           ===================================================================== */}
       {activeSubView === 'path' && (
         <div className="space-y-6">
-          <StartHereList settings={supabaseSettings} />
-          {/* Transparentes Fortschritts-Prinzip (kein XP-Abzug, keine Lock-Gates) */}
-          <div className="bg-stone-100/90 border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-xl bg-emerald-100 text-emerald-800 shrink-0 mt-0.5">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-stone-900">
-                  Alle Kapitel-Welten sind sofort offen – ohne Lock-Gates
-                </h2>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Fortschritt wächst durch Erkunden und Üben im eigenen Tempo
-                  und sinkt nie durch Pausen. Es gibt keine Ranglisten, keinen
-                  Punkteverfall und keinen Streak-Zwang.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveSubView('lexikon')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-50"
-              >
-                <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Mein Regal ({collectedSet.size})</span>
-              </button>
-            </div>
-          </div>
-
           {/* Kapitel-Welten Karten */}
           <div className="space-y-6">
             {orderedWorlds.map((world) => {
@@ -942,12 +810,6 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                     {/* Transparente, verlustfreie Fortschritts-Box */}
                     <div className="bg-stone-50/90 border border-stone-200/90 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
                       <div className="space-y-0.5">
-                        <div className="text-xs sm:text-sm font-semibold text-stone-800">
-                          {worldProgress.completedLessonsCount} von{' '}
-                          {worldProgress.totalLessonsCount} Ideen erkundet ·{' '}
-                          {worldProgress.collectedTopicsCount} im Regal
-                          gesammelt
-                        </div>
                         <div className="text-xs text-stone-600">
                           {worldProgress.summaryLabelDe}
                         </div>
@@ -1119,6 +981,21 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                 </section>
               );
             })}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-stone-700">
+            <span>{totalExploredLessons} von {ALL_LERNWELT_LESSONS.length} Ideen erkundet · {collectedSet.size} im Regal gesammelt</span>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSubView('lexikon');
+                setLexikonFilter('shelf');
+                setSearchQuery('');
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 hover:bg-stone-100"
+            >
+              <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Mein Regal ({collectedSet.size})</span>
+            </button>
           </div>
         </div>
       )}

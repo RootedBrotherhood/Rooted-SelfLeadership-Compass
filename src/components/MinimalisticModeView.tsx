@@ -55,7 +55,7 @@ import { ResetKickoffModal } from './ResetKickoffModal';
 import { RootedSheet } from './RootedSheet';
 import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedWorkflowGuide } from './RootedWorkflowGuide';
-import { PracticeEntry, StartHereEntry } from './RootedVideoSections';
+import { PracticeEntry } from './RootedVideoSections';
 
 interface MinimalisticModeViewProps {
   state: RootedState;
@@ -535,10 +535,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           </span>
         </button>
       </div>
-
-      {(!state.resetSettings?.enabled || state.resetSettings.currentDay < 1 || (state.resetSettings.startDate && state.resetSettings.startDate > todayStr)) && (
-        <StartHereEntry settings={state.supabaseSettings} />
-      )}
 
       {/* 2. YOUNG SAPLING / LEBENSBAUM VISUAL GANZ OBEN */}
       <TreeMetaphor
