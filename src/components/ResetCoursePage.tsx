@@ -155,6 +155,7 @@ export function ResetCoursePage({
   videoLoad,
   onRequestHandled,
   onStartSoloReset,
+  onCompleteLesson,
 }: {
   language: Language;
   settings?: SupabaseSettings;
@@ -164,6 +165,7 @@ export function ResetCoursePage({
   videoLoad?: ResetVideoLoad;
   onRequestHandled?: () => void;
   onStartSoloReset?: (start: { startDate: string; currentDay: number }) => void;
+  onCompleteLesson?: (lessonId: string, day: number) => void;
 }) {
   const fetched = useResetVideos(settings);
   const load = videoLoad ?? fetched;
@@ -201,6 +203,13 @@ export function ResetCoursePage({
     setOpen(null);
     setReading(false);
     onRequestHandled?.();
+  };
+
+  const finishLesson = () => {
+    if (typeof open !== 'number') return;
+    const lessonId = getResetVideoByDay(open)?.id;
+    if (lessonId) onCompleteLesson?.(lessonId, open);
+    close();
   };
 
   const toggleModule = (id: string) => {
@@ -364,9 +373,14 @@ export function ResetCoursePage({
           onClose={close}
           footer={
             reading ? (
-              <button type="button" className={`${primaryButton} w-full`} onClick={() => setReading(false)}>
-                {pick(language, 'Zurück', 'Back', 'Atpakaļ')}
-              </button>
+              <div className="flex flex-col gap-2">
+                <button type="button" className={`${primaryButton} w-full`} onClick={finishLesson}>
+                  {pick(language, 'Lektion abschließen', 'Complete the lesson', 'Pabeigt nodarbību')}
+                </button>
+                <button type="button" className="rooted-btn-secondary min-h-11 w-full" onClick={() => setReading(false)}>
+                  {pick(language, 'Zurück', 'Back', 'Atpakaļ')}
+                </button>
+              </div>
             ) : undefined
           }
         >

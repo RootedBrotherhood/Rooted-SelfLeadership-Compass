@@ -247,6 +247,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
   onOpenLesson,
   onOpenBookReader,
   onCollectTopic,
+  onUpdateVideoProgress,
   onStartSoloReset,
 }) => {
   const [activeSubView, setActiveSubView] = useState<SubViewMode>(
@@ -1281,6 +1282,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
           requestedDay={selectedVideoDay}
           onRequestHandled={() => setSelectedVideoDay(null)}
           onStartSoloReset={onStartSoloReset}
+          onCompleteLesson={(lessonId, day) => onUpdateVideoProgress(lessonId, day, 0, true)}
         />
       )}
     </div>
