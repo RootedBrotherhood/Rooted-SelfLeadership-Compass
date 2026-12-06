@@ -2360,6 +2360,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               identity={state.identity}
               skills={skills}
               language={state.language}
+              resetSettings={state.resetSettings}
               onSaveHabit={handleSaveHabit}
               onDeleteHabit={handleDeleteHabit}
               onToggleHabitDate={handleToggleHabitForDate}
