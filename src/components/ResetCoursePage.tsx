@@ -16,6 +16,7 @@ import {
 } from '../utils/resetCourse';
 import { useResetVideos, type ResetVideoLoad } from '../utils/resetVideos';
 import { CalmColumn } from './CalmColumn';
+import { quietCardClass, QuietCardTitle } from './QuietCard';
 import { RootedSheet } from './RootedSheet';
 import { StartHereList } from './RootedVideoSections';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
@@ -134,13 +135,10 @@ function CourseModule({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-11 w-full items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 text-left"
+        className={quietCardClass}
       >
-        <span className="min-w-0">
-          <span className="t-body-l block text-[var(--text-main)]">{title}</span>
-          <span className="t-meta mt-1 block">{line}</span>
-        </span>
-        <ChevronDown className={`h-5 w-5 shrink-0 text-[var(--text-muted)] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <QuietCardTitle title={title} line={line} />
+        <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-[var(--text-muted)] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open ? children : null}
     </section>

@@ -8,11 +8,8 @@ import {
   ChevronUp,
   Clock,
   Compass,
-  FileText,
-  Film,
   Headphones,
   Info,
-  Layers,
   Play,
   Search,
   ShieldAlert,
@@ -40,6 +37,7 @@ import {
 } from '../data/lernweltCatalog';
 import { calculateWorldProgress } from '../utils/lernweltProgress';
 import type { SupabaseSettings } from '../types';
+import { QuietCard, QuietCardTitle } from './QuietCard';
 import { ResetCoursePage } from './ResetCoursePage';
 import { SelfLeadershipEntry } from './SelfLeadershipEntry';
 
@@ -457,28 +455,30 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     ).length;
   }, [lernweltState?.lessonProgress]);
 
-  const entryCardClass =
-    'rooted-card flex min-h-36 items-center gap-4 p-6 text-left transition-colors hover:border-[var(--accent)] sm:min-h-44 sm:p-8';
-
   const entryTiles = [
     {
-      label: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
-      icon: Film,
+      title: language === 'en' ? 'Open the Reset course' : language === 'lv' ? 'Uz Reset kursu' : 'Zum Reset-Kurs',
+      line: language === 'en' ? 'Ten days, open any time.' : language === 'lv' ? 'Desmit dienas, vienmēr atvērtas.' : 'Zehn Tage, jederzeit offen.',
       onClick: () => setActiveSubView('videos'),
     },
     {
-      label: language === 'en' ? 'Lessons' : language === 'lv' ? 'Nodarbības' : 'Lektionen',
-      icon: Layers,
+      title: language === 'en' ? 'Reset Videos' : language === 'lv' ? 'Reset video' : 'Reset-Videos',
+      line: language === 'en' ? 'A video for each day.' : language === 'lv' ? 'Video katrai dienai.' : 'Ein Video zum Tag.',
+      onClick: () => setActiveSubView('videos'),
+    },
+    {
+      title: language === 'en' ? 'Lessons' : language === 'lv' ? 'Nodarbības' : 'Lektionen',
+      line: language === 'en' ? 'At your own pace.' : language === 'lv' ? 'Savā tempā.' : 'Im eigenen Tempo.',
       onClick: () => setActiveSubView('path'),
     },
     {
-      label: language === 'en' ? 'Wiki & Glossary' : language === 'lv' ? 'Wiki un glosārijs' : 'Wiki & Glossar',
-      icon: FileText,
+      title: language === 'en' ? 'Wiki & Glossary' : language === 'lv' ? 'Wiki un glosārijs' : 'Wiki & Glossar',
+      line: language === 'en' ? 'Free to read.' : language === 'lv' ? 'Brīvi lasāms.' : 'Frei lesbar.',
       onClick: () => setActiveSubView('lexikon'),
     },
     {
-      label: language === 'en' ? 'Book' : language === 'lv' ? 'Grāmata' : 'Buch',
-      icon: BookOpen,
+      title: language === 'en' ? 'Book' : language === 'lv' ? 'Grāmata' : 'Buch',
+      line: language === 'en' ? 'The text in one place.' : language === 'lv' ? 'Teksts vienuviet.' : 'Der Text an einem Ort.',
       onClick: () => onOpenBookReader(),
     },
   ];
@@ -495,27 +495,10 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
             {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
           </h1>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => setActiveSubView('videos')} className={entryCardClass}>
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
-                <Film className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <span className="text-lg font-medium text-[var(--text-main)]">
-                {language === 'en' ? 'Open the Reset course' : language === 'lv' ? 'Uz Reset kursu' : 'Zum Reset-Kurs'}
-              </span>
-            </button>
-            <SelfLeadershipEntry language={language} className={entryCardClass} />
-            {entryTiles.map(({ label, icon: Icon, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={onClick}
-                className={entryCardClass}
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <span className="text-lg font-medium text-[var(--text-main)]">{label}</span>
-              </button>
+            <QuietCard title={entryTiles[0].title} line={entryTiles[0].line} onClick={entryTiles[0].onClick} />
+            <SelfLeadershipEntry language={language} />
+            {entryTiles.slice(1).map(({ title, line, onClick }) => (
+              <QuietCard key={title} title={title} line={line} onClick={onClick} />
             ))}
           </div>
         </section>
@@ -832,20 +815,17 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                           <div
                             key={lesson.id}
                             data-lesson={lesson.id}
-                            className="rounded-xl bg-white border border-stone-200 hover:border-emerald-300 transition-all"
+                            className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]"
                           >
                             <button
                               type="button"
                               aria-expanded={isExpanded}
                               onClick={() => setExpandedLessonId(isExpanded ? null : lesson.id)}
-                              className="flex min-h-11 w-full items-start gap-3 p-4 text-left sm:p-5"
+                              className="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left"
                             >
-                              <span className="min-w-0 flex-1">
-                                <span className="t-body block text-[var(--text-main)]">{lesson.title}</span>
-                                <span className="t-meta mt-1 block truncate">{lesson.subtitle}</span>
-                              </span>
+                              <QuietCardTitle title={lesson.title} line={lesson.subtitle} />
                               <ChevronDown
-                                className={`mt-0.5 h-5 w-5 shrink-0 text-[var(--text-muted)] ${isExpanded ? 'rotate-180' : ''}`}
+                                className={`mt-1 h-5 w-5 shrink-0 text-[var(--text-muted)] ${isExpanded ? 'rotate-180' : ''}`}
                                 aria-hidden="true"
                               />
                             </button>
