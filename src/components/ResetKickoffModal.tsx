@@ -1,10 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Flame } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Flame, Info } from 'lucide-react';
 import { Language, Habit, Commitment, ResetCustomChallenge } from '../types';
-import { getResetChallengeHabits, getResetCommitments } from '../utils/resetKickoff';
+import { canStartReset, getResetChallengeHabits, getResetCommitments } from '../utils/resetKickoff';
 import { getSelectedResetChallengeIds } from '../utils/resetGame';
 import { ResetChallengePicker } from './ResetChallengePicker';
+import { ResetOverview } from './ResetOverview';
+import { ResetGuidelinesModal } from './ResetGuidelinesModal';
 import { RootedSheet } from './RootedSheet';
+
+// OFFEN: Lasse entscheidet
+const CORE_PROMISE_TEXT = {
+  de: 'Gemeinsames Minimum und ehrliche Selbstführung.',
+  en: 'Shared minimum and honest self-leadership.',
+  lv: 'Kopīgais minimums un godīga pašvadība.',
+};
 
 interface ResetKickoffModalProps {
   isOpen: boolean;
@@ -39,20 +48,24 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
   );
   const [customChallenges, setCustomChallenges] =
     useState<ResetCustomChallenge[]>(initialCustomChallenges || []);
-  const [includeCommitment, setIncludeCommitment] = useState(true);
+  const [acceptedCommitments, setAcceptedCommitments] = useState<Commitment[]>([]);
   const [acknowledgedSafety, setAcknowledgedSafety] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const finishRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setStep(1);
     setSelectedIds(getSelectedResetChallengeIds(initialSelectedChallengeIds));
     setCustomChallenges(initialCustomChallenges || []);
-    setIncludeCommitment(true);
+    setAcceptedCommitments([]);
     setAcknowledgedSafety(false);
+    setShowInfo(false);
   }, [isOpen, initialSelectedChallengeIds, initialCustomChallenges]);
 
   useEffect(() => {
-    if (!isOpen || canCancel) return;
+    if (!isOpen || canCancel || showInfo) return;
     const preventEscapeClose = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -61,16 +74,29 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     };
     document.addEventListener('keydown', preventEscapeClose, true);
     return () => document.removeEventListener('keydown', preventEscapeClose, true);
-  }, [isOpen, canCancel]);
+  }, [isOpen, canCancel, showInfo]);
+
+  useEffect(() => {
+    if (isOpen && !showInfo && step > 1) stepHeadingRef.current?.focus();
+  }, [isOpen, showInfo, step]);
+
+  useEffect(() => {
+    if (isOpen && !showInfo && step === 3 && acceptedCommitments.length > 0) {
+      if (acknowledgedSafety) finishRef.current?.focus();
+      else stepHeadingRef.current?.focus();
+    }
+  }, [isOpen, showInfo, step, acceptedCommitments, acknowledgedSafety]);
 
   if (!isOpen) return null;
+  if (showInfo) {
+    return <ResetGuidelinesModal isOpen onClose={() => setShowInfo(false)} language={language} initialArea="minimum" />;
+  }
 
   const isDe = language === 'de';
   const isLv = language === 'lv';
-  const commitments = getResetCommitments(language);
   const titles = {
     modal: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
-    subtitle: isDe ? 'Zehn Tage. Dein Rhythmus.' : isLv ? 'Desmit dienas. Tavā ritmā.' : 'Ten days. Your rhythm.',
+    subtitle: isDe ? 'Zwei Wochen. Dein Rhythmus.' : isLv ? 'Divas nedēļas. Tavā ritmā.' : 'Two weeks. Your rhythm.',
     steps: [
       isDe ? 'Gemeinsames Minimum' : isLv ? 'Kopīgais minimums' : 'Shared minimum',
       isDe ? 'Wähle deine Herausforderungen' : isLv ? 'Izvēlies savus izaicinājumus' : 'Choose your challenges',
@@ -86,20 +112,13 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     : isLv
     ? 'Pielāgoju plānu; zāles nemainu patstāvīgi, abstinencei vajadzīga medicīniska uzraudzība.'
     : 'I will adapt the plan; no self-directed medication changes or unsupervised withdrawal.';
-  const bullets = [
-    isDe ? 'Zehn aktive Tage in zwei Wochen.' : isLv ? 'Desmit aktīvas dienas divās nedēļās.' : 'Ten active days over two weeks.',
-    isDe ? 'Morgenroutine, Abend-Check-in und Clean Shield sind Pflicht.' : isLv ? 'Rīta rutīna, vakara pārskats un Tīrs vairogs ir obligāti.' : 'Morning routine, evening check-in, and Clean Shield are required.',
-    isDe ? 'Verpasste Tage kosten keinen Fortschritt.' : isLv ? 'Izlaistas dienas nemazina progresu.' : 'Missed days do not reduce progress.',
-    isDe ? 'Bestehende Routinen und Historie bleiben erhalten.' : isLv ? 'Esošie ieradumi un vēsture paliek neskarti.' : 'Existing routines and history remain intact.',
-  ];
-
   const finish = () => {
-    if (step !== 3 || !acknowledgedSafety) return;
+    if (!canStartReset(step, acknowledgedSafety, acceptedCommitments)) return;
     const selected = getSelectedResetChallengeIds(selectedIds);
     onConfirmKickoff(
       currentLevel,
       getResetChallengeHabits(selected, customChallenges, language),
-      includeCommitment ? commitments : [],
+      acceptedCommitments,
       selected,
       customChallenges
     );
@@ -108,7 +127,8 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
 
   return (
     <RootedSheet ariaLabel={titles.modal} onClose={onClose}>
-      <div className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-app)] shadow-2xl sm:rounded-3xl">
+      <div>
+      <div className="flex w-full flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
         <header className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
             <Flame className="h-4 w-4 text-[var(--accent)]" />
@@ -141,15 +161,16 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
         </div>
 
         <main className="flex-1 space-y-3 overflow-y-auto p-4">
-          <h3 className="font-serif text-lg font-semibold text-[var(--text-main)]">
+          {step !== 1 && <h3 ref={stepHeadingRef} tabIndex={-1} className="font-serif text-lg font-semibold text-[var(--text-main)]">
             {titles.steps[step - 1]}
-          </h3>
-          {step === 1 && (
-            <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
-              {bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-            </ul>
-          )}
+          </h3>}
+          {step === 1 && <ResetOverview language={language} />}
           {step === 2 && (
+            <>
+            <button type="button" onClick={() => setShowInfo(true)} className="inline-flex items-center gap-2 text-sm text-[var(--accent)]">
+              <Info className="h-4 w-4" />
+              {isDe ? 'Informationen zum gemeinsamen Minimum' : isLv ? 'Informācija par kopīgo minimumu' : 'Shared minimum information'}
+            </button>
             <ResetChallengePicker
               language={language}
               selectedIds={selectedIds}
@@ -157,20 +178,12 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
               onChangeSelected={setSelectedIds}
               onChangeCustom={setCustomChallenges}
             />
+            </>
           )}
           {step === 3 && (
             <div className="space-y-3 text-sm text-[var(--text-muted)]">
               <p>{isDe ? 'Keine Heilversprechen; Rooted ersetzt keine medizinische Begleitung.' : isLv ? 'Bez ārstēšanas solījumiem; Rooted neaizstāj medicīnisku aprūpi.' : 'No treatment promises; Rooted does not replace medical care.'}</p>
               <p>{isDe ? 'Bestehende Routinen bleiben erhalten.' : isLv ? 'Esošie ieradumi paliek neskarti.' : 'Existing routines remain intact.'}</p>
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={includeCommitment}
-                  onChange={(event) => setIncludeCommitment(event.target.checked)}
-                  className="mt-0.5 accent-[var(--accent)]"
-                />
-                <span>{isDe ? 'Gemeinsames Reset-Commitment hinzufügen' : isLv ? 'Pievienot kopīgo Reset apņemšanos' : 'Add the shared Reset commitment'}</span>
-              </label>
               <label className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
                 <input
                   type="checkbox"
@@ -180,6 +193,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 />
                 <span>{safetyText}</span>
               </label>
+              <p>{CORE_PROMISE_TEXT[language]}</p>
+              <button
+                type="button"
+                onClick={() => setAcceptedCommitments(getResetCommitments(language))}
+                disabled={acceptedCommitments.length > 0}
+                className="rounded-lg border border-[var(--accent)] px-3 py-2 font-semibold text-[var(--text-main)] disabled:opacity-50"
+              >
+                {acceptedCommitments.length > 0
+                  ? (isDe ? 'Kernversprechen abgegeben' : isLv ? 'Pamata solījums dots' : 'Core promise accepted')
+                  : (isDe ? 'Ich gebe das Kernversprechen ab' : isLv ? 'Es dodu pamata solījumu' : 'I make the core promise')}
+              </button>
             </div>
           )}
         </main>
@@ -214,15 +238,17 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
             </button>
           ) : (
             <button
+              ref={finishRef}
               type="button"
               onClick={finish}
-              disabled={!acknowledgedSafety}
+              disabled={!canStartReset(step, acknowledgedSafety, acceptedCommitments)}
               className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-text)] disabled:opacity-50"
             >
               {titles.finish}
             </button>
           )}
         </footer>
+      </div>
       </div>
     </RootedSheet>
   );
