@@ -18,8 +18,15 @@ import {
   getCompletedStepsOnDate,
   wouldCreateAnchorCycle,
 } from '../utils/habitSteps';
-import { getHabitConsistency } from '../utils/habitConsistency';
-import { formatHabitSchedule, sortHabitsByTime, WEEKDAY_NUMBERS } from '../utils/habitSchedule';
+import { getHabitConsistency, isHabitDueOnDate } from '../utils/habitConsistency';
+import {
+  DayPart,
+  defaultOpenSectionId,
+  formatHabitSchedule,
+  groupHabitsByDayPart,
+  sortHabitsByTime,
+  WEEKDAY_NUMBERS,
+} from '../utils/habitSchedule';
 import { getHabitGameStat, getHabitGameStatLabel, SHOW_GAME_STATS } from '../utils/habitGameXp';
 import { getHabitCalendarDays } from '../utils/habitCalendar';
 import {
@@ -45,6 +52,59 @@ import {
   ListChecks,
   MoreHorizontal,
 } from 'lucide-react';
+
+function RoutineCheckRow({
+  title,
+  line,
+  done,
+  checkLabel,
+  onCheck,
+  onOpen,
+}: {
+  title: string;
+  line: string;
+  done: boolean;
+  checkLabel: string;
+  onCheck: () => void;
+  onOpen: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        aria-pressed={done}
+        aria-label={checkLabel}
+        onClick={onCheck}
+        className="flex h-11 w-11 shrink-0 items-center justify-center"
+      >
+        <span
+          className="flex h-5 w-5 items-center justify-center rounded-md border"
+          style={
+            done
+              ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: 'var(--accent-text)' }
+              : { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card)' }
+          }
+        >
+          {done && <Check className="h-3.5 w-3.5" />}
+        </span>
+      </button>
+      <button
+        type="button"
+        data-routine-open="true"
+        onClick={onOpen}
+        className="min-h-11 min-w-0 flex-1 py-1 text-left"
+      >
+        <span
+          className="block truncate t-body"
+          style={{ color: 'var(--text-main)' }}
+        >
+          {title}
+        </span>
+        <span className="block truncate t-meta">{line}</span>
+      </button>
+    </div>
+  );
+}
 
 interface HabitsViewProps {
   habits: Habit[];
@@ -77,8 +137,11 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const isEn = language === 'en';
   const isLv = language === 'lv';
   type HabitTab = 'all' | 'selfcare' | 'work' | 'connection';
-  const [activeTab, setActiveTab] = useState<HabitTab>('all');
+  type RoutinePillar = Exclude<HabitTab, 'all'>;
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
+  const [detailHabitId, setDetailHabitId] = useState<string | null>(null);
+  const [categorySheet, setCategorySheet] = useState<RoutinePillar | null>(null);
+  const [sectionOpen, setSectionOpen] = useState<Record<string, boolean>>({});
   const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -382,144 +445,237 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
     return 'selfcare';
   };
 
-  const filteredHabits = habits.filter((h) => {
-    if (activeTab === 'all') return true;
-    return getNormalizedPillar(h) === activeTab;
-  });
-
-  const orderedHabits = sortHabitsByTime(filteredHabits);
+  const orderedHabits = sortHabitsByTime(habits);
+  const todayHabits = orderedHabits.filter((habit) => isHabitDueOnDate(habit, today));
+  const todaySections = groupHabitsByDayPart(todayHabits);
+  const openTodaySectionId = defaultOpenSectionId(todaySections, new Date());
+  const doneTodayCount = todayHabits.filter((habit) => isHabitDoneOnDate(habit, today)).length;
+  const detailHabit = detailHabitId ? habits.find((habit) => habit.id === detailHabitId) : undefined;
+  const categoryHabits = categorySheet
+    ? sortHabitsByTime(habits.filter((habit) => getNormalizedPillar(habit) === categorySheet))
+    : [];
   const habitsById = new Map<string, Habit>(habits.map((h) => [h.id, h]));
+  const pillars: RoutinePillar[] = ['selfcare', 'work', 'connection'];
+
+  const checkLabelFor = (habit: Habit, done: boolean) =>
+    done
+      ? isEn
+        ? `Mark ${habit.title} open`
+        : isLv
+          ? `Atvērt: ${habit.title}`
+          : `${habit.title} wieder öffnen`
+      : isEn
+        ? `Check off ${habit.title}`
+        : isLv
+          ? `Atzīmēt: ${habit.title}`
+          : `${habit.title} abhaken`;
+
+  const dayPartLabel = (id: DayPart) => {
+    if (id === 'morning') return isEn ? 'Morning' : isLv ? 'Rīts' : 'Morgen';
+    if (id === 'day') return isEn ? 'Day' : isLv ? 'Diena' : 'Tag';
+    return isEn ? 'Evening' : isLv ? 'Vakars' : 'Abend';
+  };
+
+  const entryCountLabel = (count: number) => {
+    if (count === 0) {
+      return isEn ? 'No entries yet' : isLv ? 'Vēl nav ierakstu' : 'Noch keine Einträge';
+    }
+    if (count === 1) return isEn ? '1 entry' : isLv ? '1 ieraksts' : '1 Eintrag';
+    return isEn ? `${count} entries` : isLv ? `${count} ieraksti` : `${count} Einträge`;
+  };
+
+  const isSectionOpen = (id: string) =>
+    Object.prototype.hasOwnProperty.call(sectionOpen, id) ? sectionOpen[id] : id === openTodaySectionId;
+
+  const toggleSection = (id: string) => {
+    setSectionOpen((prev) => {
+      const currently = Object.prototype.hasOwnProperty.call(prev, id) ? prev[id] : id === openTodaySectionId;
+      return { ...prev, [id]: !currently };
+    });
+  };
+
+  const progressLabel = isEn
+    ? `${doneTodayCount} of ${todayHabits.length} done`
+    : isLv
+      ? `${doneTodayCount} no ${todayHabits.length} pabeigts`
+      : `${doneTodayCount} von ${todayHabits.length} erledigt`;
+
+  const closeLabel = isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen';
+  const addLabel = isEn ? 'Add' : isLv ? 'Pievienot' : 'Hinzufügen';
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* Header Card */}
-      <div className="rooted-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="rooted-card space-y-2 p-4" aria-labelledby="routines-today-heading">
         <div>
-          <h2 className="text-lg font-serif font-bold text-[var(--text-main)]">
-            {t.habitsTitle}
+          <h2 id="routines-today-heading" className="t-label" style={{ color: 'var(--text-main)' }}>
+            {isEn ? 'Today' : isLv ? 'Šodien' : 'Heute'}
           </h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            {isEn ? 'Build your practice. Check-ins stay in Today.' : isLv ? 'Veido savu praksi. Atzīmes ir sadaļā Šodien.' : 'Gestalte deine Praxis. Tageshaken bleiben bei Heute.'}
-          </p>
+          {todayHabits.length > 0 ? (
+            <p className="t-body" style={{ color: 'var(--text-main)' }}>{progressLabel}</p>
+          ) : (
+            <p className="t-meta">
+              {isEn ? 'Nothing scheduled for today.' : isLv ? 'Šodien nekas nav plānots.' : 'Für heute ist nichts geplant.'}
+            </p>
+          )}
         </div>
+        {todayHabits.length > 0 && (
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={todayHabits.length}
+            aria-valuenow={doneTodayCount}
+            aria-label={progressLabel}
+            className="h-1 overflow-hidden rounded-full"
+            style={{ backgroundColor: 'var(--bg-muted)' }}
+          >
+            <div
+              className="h-full"
+              style={{
+                width: `${(doneTodayCount / todayHabits.length) * 100}%`,
+                backgroundColor: 'var(--accent)',
+              }}
+            />
+          </div>
+        )}
+        {todaySections.map((section) => {
+          if (section.habits.length === 0) return null;
+          const open = section.id === 'list' || isSectionOpen(section.id);
+          return (
+            <div key={section.id}>
+              {section.id !== 'list' && (
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => toggleSection(section.id)}
+                  className="flex min-h-11 w-full items-center justify-between text-left"
+                >
+                  <span className="t-label" style={{ color: 'var(--text-main)' }}>
+                    {dayPartLabel(section.id)}
+                  </span>
+                  {open ? (
+                    <ChevronUp className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
+                  )}
+                </button>
+              )}
+              {open &&
+                section.habits.map((habit) => {
+                  const done = isHabitDoneOnDate(habit, today);
+                  return (
+                    <RoutineCheckRow
+                      key={habit.id}
+                      title={habit.title}
+                      line={formatHabitSchedule(habit, language)}
+                      done={done}
+                      checkLabel={checkLabelFor(habit, done)}
+                      onCheck={() => handleToggleDateWithReward(habit, today)}
+                      onOpen={() => setDetailHabitId(habit.id)}
+                    />
+                  );
+                })}
+            </div>
+          );
+        })}
+      </section>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
-          {onImportResetRoutines && (
-            <div className="relative">
+      <p className="t-body" style={{ color: 'var(--text-main)' }}>
+        {isEn
+          ? 'Build your practice. Check-ins stay in Today.'
+          : isLv
+            ? 'Veido savu praksi. Atzīmes ir sadaļā Šodien.'
+            : 'Baue deine Praxis auf. Check-ins bleiben in Heute.'}
+      </p>
+
+      {pillars.map((pillar) => {
+        const items = habits.filter((habit) => getNormalizedPillar(habit) === pillar);
+        return (
+          <section key={pillar} className="rooted-card flex items-center justify-between gap-3 p-4">
+            {items.length > 0 ? (
               <button
                 type="button"
-                aria-label={isEn ? 'More routine actions' : isLv ? 'Citas rutīnu darbības' : 'Weitere Routinen-Aktionen'}
-                aria-expanded={isHeaderMenuOpen}
-                onClick={() => setIsHeaderMenuOpen((open) => !open)}
-                className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+                onClick={() => setCategorySheet(pillar)}
+                className="min-h-11 min-w-0 flex-1 text-left"
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <span className="block t-label" style={{ color: 'var(--text-main)' }}>{pillarLabels[pillar]}</span>
+                <span className="block t-meta">{entryCountLabel(items.length)}</span>
               </button>
-              {isHeaderMenuOpen && (
-                <div className="absolute right-0 top-full z-20 mt-2 min-w-56 rooted-card p-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsHeaderMenuOpen(false);
-                      onImportResetRoutines();
-                    }}
-                    className="w-full rounded-lg px-3 py-2 text-left text-xs text-[var(--text-main)] hover:bg-[var(--bg-muted)] cursor-pointer inline-flex items-center gap-2"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    {isEn ? 'Import Reset routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
-                  </button>
-                </div>
-              )}
+            ) : (
+              <div className="min-h-11 min-w-0 flex-1">
+                <p className="t-label" style={{ color: 'var(--text-main)' }}>{pillarLabels[pillar]}</p>
+                <p className="t-meta">{entryCountLabel(0)}</p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => handleOpenAddModal(tabToRoutineType(pillar))}
+              className="rooted-btn-secondary inline-flex min-h-11 shrink-0 items-center px-4"
+            >
+              {addLabel}
+            </button>
+          </section>
+        );
+      })}
+
+      {onImportResetRoutines && (
+        <div className="relative flex justify-end">
+          <button
+            type="button"
+            aria-label={isEn ? 'More routine actions' : isLv ? 'Citas rutīnu darbības' : 'Weitere Routinen-Aktionen'}
+            aria-expanded={isHeaderMenuOpen}
+            onClick={() => setIsHeaderMenuOpen((open) => !open)}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)] cursor-pointer"
+          >
+            <MoreHorizontal className="w-4 h-4" />
+          </button>
+          {isHeaderMenuOpen && (
+            <div className="absolute right-0 bottom-full z-20 mb-2 min-w-56 rooted-card p-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsHeaderMenuOpen(false);
+                  onImportResetRoutines();
+                }}
+                className="inline-flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left t-meta hover:bg-[var(--bg-muted)]"
+                style={{ color: 'var(--text-main)' }}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {isEn ? 'Import Reset routines' : isLv ? 'Importēt Reset rutīnas' : 'Reset-Routinen importieren'}
+              </button>
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={() => handleOpenAddModal(tabToRoutineType(activeTab))}
-            className="rooted-btn-primary px-4 py-2.5 text-xs font-semibold rounded-xl inline-flex items-center gap-2 cursor-pointer shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{t.addHabitBtn}</span>
-          </button>
         </div>
-      </div>
+      )}
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveTab('all')}
-          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap ${
-            activeTab === 'all'
-              ? 'bg-[#2E4736] text-white shadow-sm'
-              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-          }`}
+      {categorySheet && (
+        <RootedSheet
+          ariaLabel={pillarLabels[categorySheet]}
+          title={pillarLabels[categorySheet]}
+          closeLabel={closeLabel}
+          onClose={() => setCategorySheet(null)}
         >
-          {t.all} ({habits.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('selfcare')}
-          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'selfcare'
-              ? 'bg-[#2E4736] text-white shadow-sm'
-              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-          }`}
-        >
-          <Heart className="w-3.5 h-3.5" />
-          <span>{pillarLabels.selfcare}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('work')}
-          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'work'
-              ? 'bg-[#2E4736] text-white shadow-sm'
-              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-          }`}
-        >
-          <Briefcase className="w-3.5 h-3.5" />
-          <span>{pillarLabels.work}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('connection')}
-          className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-            activeTab === 'connection'
-              ? 'bg-[#2E4736] text-white shadow-sm'
-              : 'bg-[#EDE8DE] text-[#556358] hover:bg-[#DDD6C8]'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>{pillarLabels.connection}</span>
-        </button>
-      </div>
+          <div className="space-y-1 p-4">
+            {categoryHabits.map((habit) => {
+              const done = isHabitDoneOnDate(habit, today);
+              return (
+                <RoutineCheckRow
+                  key={habit.id}
+                  title={habit.title}
+                  line={formatHabitSchedule(habit, language)}
+                  done={done}
+                  checkLabel={checkLabelFor(habit, done)}
+                  onCheck={() => handleToggleDateWithReward(habit, today)}
+                  onOpen={() => setDetailHabitId(habit.id)}
+                />
+              );
+            })}
+          </div>
+        </RootedSheet>
+      )}
 
-      {/* Habits List */}
-      {filteredHabits.length === 0 ? (
-        <div className="rooted-card p-10 text-center space-y-3">
-          <p className="text-sm font-medium text-[#1C261F]">
-            {isEn ? 'No entries in this area yet.' : isLv ? 'Šajā jomā vēl nav ierakstu.' : 'Keine Einträge in diesem Bereich.'}
-          </p>
-          <p className="text-xs text-[#556358] max-w-md mx-auto">
-            {activeTab === 'work'
-              ? isEn ? 'Add recurring outreach steps, content creation, or focus routines.' : isLv ? 'Pievienojiet atkārtotus darba soļus vai fokusa rutīnas.' : 'Füge wiederkehrende Outreach-Schritte, Content-Erstellung oder Fokus-Routinen hinzu.'
-              : activeTab === 'connection'
-              ? isEn ? 'Nurture meaningful relationships, family time, and community.' : isLv ? 'Kopjiet jēgpilnas attiecības, ģimenes laiku un kopienu.' : 'Pflege wertvolle Beziehungen, Familienzeit und dein Umfeld.'
-              : isEn ? 'Choose simple rituals that ground and nourish you.' : isLv ? 'Izvēlieties vienkāršus rituālus, kas jūs sazemē un baro.' : 'Wähle einfache Rituale, die dich erden und nähren.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => handleOpenAddModal(tabToRoutineType(activeTab))}
-            className="rooted-btn-primary px-4 py-2 text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer mt-2"
-          >
-            <Plus className="w-4 h-4" />
-            {isEn ? 'Add new entry' : isLv ? 'Pievienot jaunu ierakstu' : 'Neuen Eintrag anlegen'}
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {orderedHabits.map((habit) => {
+      {detailHabit && (() => {
+        if (!detailHabit) return null;
+        const habit = detailHabit;
             const isAbstinence = habit.routineType === 'abstinence';
             const isClarityTracker =
               isAbstinence || habit.routineType === 'clarity';
@@ -558,10 +714,13 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             );
 
             return (
-              <div
-                key={habit.id}
-                className="rooted-card p-3 sm:p-4 transition-all hover:border-[#2E4736]/40 space-y-3"
+              <RootedSheet
+                ariaLabel={habit.title}
+                title={habit.title}
+                closeLabel={closeLabel}
+                onClose={() => setDetailHabitId(null)}
               >
+              <div className="rooted-card min-h-full w-full overflow-y-auto p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   {/* Linke Seite: Titel, Beschreibung, Tags */}
                   <div className="space-y-2 flex-1 min-w-0">
@@ -1044,10 +1203,9 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                   </div>
                 </div>
               </div>
+              </RootedSheet>
             );
-          })}
-        </div>
-      )}
+          })()}
 
       {/* Modal zum Anlegen / Bearbeiten */}
       {isModalOpen && (

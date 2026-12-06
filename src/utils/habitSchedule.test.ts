@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { habit } from '../test/fixtures';
 import { isHabitDueOnDate } from './habitConsistency';
-import { habitSortMinutes, sortHabitsByTime } from './habitSchedule';
+import {
+  currentDayPart,
+  defaultOpenSectionId,
+  groupHabitsByDayPart,
+  habitSortMinutes,
+  sortHabitsByTime,
+} from './habitSchedule';
 
 describe('habit schedule', () => {
   it('keeps daily, weekday and weekend routines due on the same days as before', () => {
@@ -52,5 +58,51 @@ describe('habit schedule', () => {
     expect(habitSortMinutes(habit({ id: 'slot', timeSlot: 'evening' }))).toBe(21 * 60);
     expect(habitSortMinutes(habit({ id: 'clock-wins', plannedTime: '06:15', timeSlot: 'evening' }))).toBe(6 * 60 + 15);
     expect(sortHabitsByTime([noonB, noonA]).map((item) => item.id)).toEqual(['b', 'a']);
+  });
+
+  it('groups routines with a time into Morgen, Tag and Abend, in chronological order', () => {
+    const walk = habit({ id: 'walk', title: 'Spaziergang', plannedTime: '12:30' });
+    const evening = habit({ id: 'evening', title: 'Abendrückblick', timeSlot: 'evening' });
+    const morning = habit({ id: 'morning', title: 'Morgenroutine', plannedTime: '07:15' });
+    const pages = habit({ id: 'reset-habit-morningpages', title: 'Pages' });
+    const noon = habit({ id: 'noon', title: 'Ohne Uhrzeit' });
+
+    const sections = groupHabitsByDayPart([walk, evening, noon, morning, pages]);
+
+    expect(sections.map((section) => section.id)).toEqual(['morning', 'day', 'evening']);
+    expect(sections[0].habits.map((item) => item.id)).toEqual(['morning', 'reset-habit-morningpages']);
+    expect(sections[1].habits.map((item) => item.id)).toEqual(['noon', 'walk']);
+    expect(sections[2].habits.map((item) => item.id)).toEqual(['evening']);
+  });
+
+  it('keeps routines without any time in one section and in the existing sort order', () => {
+    const first = habit({ id: 'first', title: 'Erste' });
+    const second = habit({ id: 'second', title: 'Zweite' });
+    const third = habit({ id: 'third', title: 'Dritte' });
+
+    const sections = groupHabitsByDayPart([second, first, third]);
+
+    expect(sections).toEqual([
+      { id: 'list', habits: [second, first, third] },
+    ]);
+  });
+
+  it('opens the current part of the day and falls back when that part is empty', () => {
+    const morning = { id: 'morning' as const, habits: [habit({ id: 'm', plannedTime: '07:00' })] };
+    const day = { id: 'day' as const, habits: [habit({ id: 'd', plannedTime: '13:00' })] };
+    const evening = { id: 'evening' as const, habits: [habit({ id: 'e', plannedTime: '21:00' })] };
+    const list = { id: 'list' as const, habits: [habit({ id: 'plain' })] };
+
+    expect(currentDayPart(new Date(2026, 11, 6, 8, 30))).toBe('morning');
+    expect(currentDayPart(new Date(2026, 11, 6, 12, 0))).toBe('day');
+    expect(currentDayPart(new Date(2026, 11, 6, 16, 59))).toBe('day');
+    expect(currentDayPart(new Date(2026, 11, 6, 17, 0))).toBe('evening');
+
+    expect(defaultOpenSectionId([morning, day, evening], new Date(2026, 11, 6, 8, 30))).toBe('morning');
+    expect(defaultOpenSectionId([morning, day, evening], new Date(2026, 11, 6, 13, 0))).toBe('day');
+    expect(defaultOpenSectionId([morning, day, evening], new Date(2026, 11, 6, 19, 0))).toBe('evening');
+    expect(defaultOpenSectionId([morning, day], new Date(2026, 11, 6, 21, 0))).toBe('day');
+    expect(defaultOpenSectionId([evening], new Date(2026, 11, 6, 9, 0))).toBe('evening');
+    expect(defaultOpenSectionId([list], new Date(2026, 11, 6, 9, 0))).toBe('list');
   });
 });

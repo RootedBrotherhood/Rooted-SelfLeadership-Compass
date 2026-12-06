@@ -69,6 +69,66 @@ export function sortHabitsByTime(habits: Habit[]): Habit[] {
     .map((entry) => entry.habit);
 }
 
+export type DayPart = 'morning' | 'day' | 'evening';
+export type HabitSectionId = DayPart | 'list';
+
+export interface HabitDaySection {
+  id: HabitSectionId;
+  habits: Habit[];
+}
+
+const DAY_PARTS: DayPart[] = ['morning', 'day', 'evening'];
+
+/** Uhrzeit, Slot oder bekannte Reset-Sortierzeit. Die Mittags-Vorgabe allein zählt nicht. */
+export function habitHasTimeData(habit: Habit): boolean {
+  if (parsePlannedMinutes(habit.plannedTime) != null) return true;
+  if (sanitizeTimeSlot(habit.timeSlot)) return true;
+  return RESET_SORT_MINUTES[habit.id] != null;
+}
+
+/** Morgen bis 12:00, Tag bis 17:00, danach Abend. */
+export function dayPartFromMinutes(minutes: number): DayPart {
+  if (minutes < 12 * 60) return 'morning';
+  if (minutes < 17 * 60) return 'day';
+  return 'evening';
+}
+
+export function currentDayPart(date: Date): DayPart {
+  return dayPartFromMinutes(date.getHours() * 60 + date.getMinutes());
+}
+
+/**
+ * Routinen mit Zeitangabe nach Tageszeit, chronologisch innerhalb der Gruppe.
+ * Ohne jede Zeitangabe bleibt eine einzige Liste in der bisherigen Sortierung.
+ */
+export function groupHabitsByDayPart(habits: Habit[]): HabitDaySection[] {
+  const sorted = sortHabitsByTime(habits);
+  if (!sorted.some(habitHasTimeData)) {
+    return [{ id: 'list', habits: sorted }];
+  }
+  const buckets: Record<DayPart, Habit[]> = { morning: [], day: [], evening: [] };
+  for (const habit of sorted) {
+    buckets[dayPartFromMinutes(habitSortMinutes(habit))].push(habit);
+  }
+  return DAY_PARTS
+    .filter((id) => buckets[id].length > 0)
+    .map((id) => ({ id, habits: buckets[id] }));
+}
+
+/** Der aktuelle Tagesabschnitt ist offen. Fehlt er, der nächstfrühere, sonst der erste. */
+export function defaultOpenSectionId(sections: HabitDaySection[], now: Date): HabitSectionId {
+  if (sections.length === 0) return 'list';
+  if (sections.length === 1 && sections[0].id === 'list') return 'list';
+  const current = currentDayPart(now);
+  if (sections.some((section) => section.id === current)) return current;
+  const present = sections
+    .map((section) => section.id)
+    .filter((id): id is DayPart => id !== 'list');
+  const currentIndex = DAY_PARTS.indexOf(current);
+  const earlier = [...present].reverse().find((id) => DAY_PARTS.indexOf(id) <= currentIndex);
+  return earlier ?? present[0] ?? 'list';
+}
+
 const WEEKDAY_LABELS: Record<'de' | 'en' | 'lv', string[]> = {
   de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
