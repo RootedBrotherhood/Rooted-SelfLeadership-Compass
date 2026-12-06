@@ -3,7 +3,6 @@ import { getInitialNavigation, resolveAppTab } from './compassNavigation';
 
 describe('resolveAppTab', () => {
   it.each([
-    ['habits', { tab: 'tree', level: 'trunk' }],
     ['commitments', { tab: 'tree', level: 'branches' }],
     ['goals', { tab: 'tree', level: 'branches' }],
     ['vision', { tab: 'tree', level: 'crown' }],
@@ -11,7 +10,7 @@ describe('resolveAppTab', () => {
     expect(resolveAppTab(tab)).toEqual(target);
   });
 
-  it.each(['today', 'tree', 'book', 'settings'] as const)(
+  it.each(['today', 'habits', 'tree', 'book', 'settings'] as const)(
     'keeps %s as a primary destination',
     (tab) => {
       expect(resolveAppTab(tab)).toEqual({ tab, level: null });
@@ -19,7 +18,9 @@ describe('resolveAppTab', () => {
   );
 
   it.each([
-    ['?activeTab=habits', '', { tab: 'tree', level: 'trunk' }],
+    ['?activeTab=habits', '', { tab: 'habits', level: null }],
+    ['', '#habits', { tab: 'habits', level: null }],
+    ['', '#activeTab=habits', { tab: 'habits', level: null }],
     ['?activeTab=goals', '', { tab: 'tree', level: 'branches' }],
     ['', '#vision', { tab: 'tree', level: 'crown' }],
     ['', '#activeTab=commitments', { tab: 'tree', level: 'branches' }],

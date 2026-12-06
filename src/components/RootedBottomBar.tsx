@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, Compass, BookOpen } from 'lucide-react';
+import { CalendarDays, Compass, BookOpen, Repeat } from 'lucide-react';
 import { Language } from '../types';
 import { PrimaryTab } from '../utils/compassNavigation';
 
@@ -30,8 +30,14 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
       isActive: activeTab === 'today',
     },
     {
+      id: 'habits',
+      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
+      icon: Repeat,
+      isActive: activeTab === 'habits',
+    },
+    {
       id: 'tree',
-      label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
+      label: 'Kompass',
       icon: Compass,
       isActive: activeTab === 'tree',
     },
@@ -53,7 +59,7 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
         boxShadow: 'var(--shadow-nav)',
       }}
     >
-      <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
+      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -76,7 +82,7 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
               }
             >
               <Icon className="w-4 h-4 shrink-0" strokeWidth={item.isActive ? 2.25 : 1.75} />
-              <span className="text-[11px] font-medium leading-none tracking-tight">
+              <span className="text-[11px] font-medium leading-none tracking-tight whitespace-nowrap">
                 {item.label}
               </span>
             </button>
