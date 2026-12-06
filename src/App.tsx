@@ -121,11 +121,13 @@ import {
   getResetHabitsForLevel,
   getResetHabitTemplates,
   getResetCommitments,
+  hasGivenCorePromise,
   mergeResetGoal,
   shouldOpenOnboardingKickoff,
 } from './utils/resetKickoff';
 import {
   CalendarDays,
+  Repeat,
   Compass,
   Bot,
   UserCheck,
@@ -646,6 +648,10 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   };
 
   const handleImportResetRoutines = () => {
+    if (!hasGivenCorePromise(state.commitments)) {
+      setIsOnboardingKickoffOpen(true);
+      return;
+    }
     const todayStr = getLocalDateString();
     setState((prev) => {
       const lang = prev.language || 'de';
@@ -2071,8 +2077,14 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       isActive: activeTab === 'today',
     },
     {
+      id: 'habits' as const,
+      label: isEn ? 'Routines' : isLv ? 'Rutīnas' : 'Routinen',
+      icon: Repeat,
+      isActive: activeTab === 'habits',
+    },
+    {
       id: 'tree' as const,
-      label: isEn ? 'Compass' : isLv ? 'Kompass' : 'Kompass',
+      label: 'Kompass',
       icon: Compass,
       isActive: activeTab === 'tree',
     },
@@ -2308,6 +2320,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             onLogAiFeedback={handleLogAiFeedback}
             onSaveReview={handleSaveReview}
             onOpenCompass={() => setActiveTab('tree')}
+            onOpenRoutines={() => setActiveTab('habits')}
             onOpenTodayTimeline={() => setActiveTab('today')}
             onCopyNotion={handleCopyNotion}
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
@@ -2322,6 +2335,26 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           />
         )}
 
+        {activeTab === 'habits' && (
+          <div className="space-y-6 animate-fade-in max-w-4xl mx-auto pb-12">
+            <HabitsView
+              habits={state.habits}
+              goals={state.goals}
+              identity={state.identity}
+              skills={skills}
+              language={state.language}
+              resetSettings={state.resetSettings}
+              onSaveHabit={handleSaveHabit}
+              onDeleteHabit={handleDeleteHabit}
+              onToggleHabitDate={handleToggleHabitForDate}
+              onToggleHabitStep={handleToggleHabitStep}
+              onToggleHabitMini={handleToggleHabitMini}
+              onImportResetRoutines={handleImportResetRoutines}
+              onOpenSport={() => setIsSportSheetOpen(true)}
+            />
+          </div>
+        )}
+
         {/* Kompass: Baum mit Ebenen */}
         {activeTab === 'tree' && (
           <TreeIdentityView
@@ -2334,23 +2367,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             activeCompassLevel={activeCompassLevel}
             onOpenCompassLevel={openCompassLevel}
             onCloseCompassLevel={closeCompassLevel}
-            habitsNode={
-              <HabitsView
-                habits={state.habits}
-                goals={state.goals}
-                identity={state.identity}
-                skills={skills}
-                language={state.language}
-                resetSettings={state.resetSettings}
-                onSaveHabit={handleSaveHabit}
-                onDeleteHabit={handleDeleteHabit}
-                onToggleHabitDate={handleToggleHabitForDate}
-                onToggleHabitStep={handleToggleHabitStep}
-                onToggleHabitMini={handleToggleHabitMini}
-                onImportResetRoutines={handleImportResetRoutines}
-                onOpenSport={() => setIsSportSheetOpen(true)}
-              />
-            }
+            onOpenRoutines={() => setActiveTab('habits')}
             goalsVisionNode={
               <GoalsVisionView
                 goals={state.goals}
@@ -2487,6 +2504,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               onOpenTour={() => handleOpenTour('today')}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
               onSignOut={handleSignOut}
+              onOpenResetKickoff={() => setIsOnboardingKickoffOpen(true)}
               onUpdateResetSettings={handleUpdateResetSettings}
             />
           </div>
@@ -2657,7 +2675,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       <ResetKickoffModal
         isOpen={isOnboardingKickoffOpen}
         onClose={() => setIsOnboardingKickoffOpen(false)}
-        canCancel
         language={state.language}
         currentLevel={state.resetSettings?.level || 1}
         initialSelectedChallengeIds={state.resetSettings?.selectedChallengeIds}

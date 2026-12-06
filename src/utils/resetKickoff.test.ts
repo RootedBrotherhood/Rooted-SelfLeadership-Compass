@@ -5,6 +5,7 @@ import {
   getResetChallengeHabits,
   getResetCommitments,
   getResetHabitsForLevel,
+  hasGivenCorePromise,
   mergeResetHabitsAndCommitments,
   resolveResetChallengeId,
   shouldOpenOnboardingKickoff,
@@ -12,13 +13,21 @@ import {
 import { getSelectedResetChallengeIds } from './resetGame';
 
 describe('reset kickoff', () => {
+  it('recognizes only the saved core promise', () => {
+    expect(hasGivenCorePromise(undefined)).toBe(false);
+    expect(hasGivenCorePromise([])).toBe(false);
+    expect(hasGivenCorePromise([commitment({ id: 'other' })])).toBe(false);
+    expect(hasGivenCorePromise([commitment({ id: 'other' }), ...getResetCommitments('de')])).toBe(true);
+  });
+
   it('requires the core promise and safety acknowledgement before starting', () => {
     const accepted = getResetCommitments('de');
-    expect(canStartReset(3, true, [])).toBe(false);
-    expect(canStartReset(3, false, accepted)).toBe(false);
-    expect(canStartReset(2, true, accepted)).toBe(false);
-    expect(canStartReset(3, true, [commitment({ id: 'other' })])).toBe(false);
-    expect(canStartReset(3, true, accepted)).toBe(true);
+    expect(canStartReset(4, false, [])).toBe(false);
+    expect(canStartReset(4, true, [])).toBe(false);
+    expect(canStartReset(4, false, accepted)).toBe(false);
+    expect(canStartReset(3, true, accepted)).toBe(false);
+    expect(canStartReset(4, true, [commitment({ id: 'other' })])).toBe(false);
+    expect(canStartReset(4, true, accepted)).toBe(true);
     expect(mergeResetHabitsAndCommitments([], [], [], accepted).commitments[0].id).toBe('reset-commitment-core');
   });
 

@@ -72,23 +72,6 @@ export function StartHereList({ settings }: { settings?: SupabaseSettings }) {
   return <StartHereVideos videos={videos} />;
 }
 
-export function StartHereEntry({ settings }: { settings?: SupabaseSettings }) {
-  const videos = videosForSlot(useRootedVideos(settings), 'start').filter(isPlayable);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!videos.length) setOpen(false);
-  }, [videos.length]);
-  if (!videos.length) return null;
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} className="rooted-card w-full p-3 text-left text-sm font-semibold text-[var(--accent)]">
-        Start hier →
-      </button>
-      {open && <Sheet title="Start hier" onClose={() => setOpen(false)}><StartHereVideos videos={videos} /></Sheet>}
-    </>
-  );
-}
-
 export function PracticeEntry({ settings }: { settings?: SupabaseSettings }) {
   const videos = useRootedVideos(settings).filter(isPlayable);
   const [sheet, setSheet] = useState<'morning' | 'evening' | null>(null);

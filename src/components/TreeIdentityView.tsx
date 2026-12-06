@@ -146,7 +146,7 @@ interface TreeIdentityViewProps {
   language?: Language;
   initialSubTab?: 'identity' | 'goals' | 'tree';
   goalsVisionNode?: React.ReactNode;
-  habitsNode?: React.ReactNode;
+  onOpenRoutines: () => void;
   activeCompassLevel: CompassLevel | null;
   onOpenCompassLevel: (level: CompassLevel) => void;
   onCloseCompassLevel: () => void;
@@ -169,7 +169,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   language = 'en',
   initialSubTab = 'identity',
   goalsVisionNode,
-  habitsNode,
+  onOpenRoutines,
   activeCompassLevel,
   onOpenCompassLevel,
   onCloseCompassLevel,
@@ -188,7 +188,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const isLv = language === 'lv';
 
   const [activeTab, setActiveTab] = useState<
-    'identity' | 'habits' | 'goals' | 'patterns' | 'tree'
+    'identity' | 'goals' | 'patterns' | 'tree'
   >(initialSubTab);
   const [selectedSkill, setSelectedSkill] = useState<EnrichedSkillNode | null>(null);
   const closeLevelButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -199,8 +199,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
     if (!activeCompassLevel) return;
     if (activeCompassLevel === 'roots') {
       setActiveTab('identity');
-    } else if (activeCompassLevel === 'trunk') {
-      setActiveTab('habits');
     } else if (activeCompassLevel === 'branches' || activeCompassLevel === 'crown') {
       setActiveTab('goals');
     } else if (activeCompassLevel === 'soil') {
@@ -255,7 +253,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   };
 
   const handleTreeZoneSelect = (zone: CompassLevel | 'all') => {
-    if (zone !== 'all') openCompassLevel(zone);
+    if (zone === 'trunk') onOpenRoutines();
+    else if (zone !== 'all') openCompassLevel(zone);
   };
 
   // Identity Form State
@@ -660,7 +659,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             </header>
 
             {activeCompassLevel === 'soil' && shadowTrackerNode}
-            {activeCompassLevel === 'trunk' && habitsNode}
             {activeCompassLevel === 'fruits' && (
               <div className="rooted-card mx-auto max-w-xl p-6 text-center">
                 <p className="text-sm text-[var(--text-muted)]">
@@ -688,19 +686,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           >
             <Compass className="w-4 h-4 text-[#2E4736]" />
             <span>{isDe ? 'Identität' : isLv ? 'Identitāte' : 'Identity'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('habits')}
-            className={`shrink-0 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'habits'
-                ? 'bg-white text-[#1C261F] shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <Repeat className="w-4 h-4 text-[#2E4736]" />
-            <span>{isDe ? 'Routinen' : isLv ? 'Rutīnas' : 'Routines'}</span>
           </button>
 
           {goalsVisionNode && (
@@ -796,8 +781,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
           )}
         </section>
       )}
-
-      {activeTab === 'habits' && !activeCompassLevel && habitsNode}
 
       {activeTab === 'goals' &&
         goalsVisionNode &&

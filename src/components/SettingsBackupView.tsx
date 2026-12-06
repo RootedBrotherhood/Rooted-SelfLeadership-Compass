@@ -37,6 +37,7 @@ import {
 } from '../utils/supabaseClient';
 import { setAiProviderConsent } from '../utils/aiConsent';
 import { getLocalDateString } from '../utils/date';
+import { hasGivenCorePromise } from '../utils/resetKickoff';
 import rootedSyncSchemaSql from '../../supabase/schema.sql?raw';
 import {
   Download,
@@ -86,6 +87,7 @@ interface SettingsBackupViewProps {
   onOpenTour?: () => void;
   onOpenAuthModal?: () => void;
   onSignOut?: () => void;
+  onOpenResetKickoff: () => void;
   onUpdateResetSettings?: (updated: Partial<ResetSettings>) => void;
 }
 
@@ -104,6 +106,7 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
   onOpenTour,
   onOpenAuthModal,
   onSignOut,
+  onOpenResetKickoff,
   onUpdateResetSettings,
 }) => {
   const t = getT(state.language);
@@ -915,6 +918,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
           <button
             type="button"
             onClick={() => {
+              if (!resetConfig.enabled && !hasGivenCorePromise(state.commitments)) {
+                onOpenResetKickoff();
+                return;
+              }
               if (onUpdateResetSettings) {
                 onUpdateResetSettings({
                   enabled: !resetConfig.enabled,
