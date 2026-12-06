@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Compass, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { getChapterWorldById } from '../data/lernweltCatalog';
 import type { Language } from '../types';
 import { CalmColumn } from './CalmColumn';
+import { QuietCard } from './QuietCard';
 import { RootedSheet } from './RootedSheet';
 
 const WORLD_ID = 'world-self-leadership';
@@ -67,7 +68,7 @@ export function SelfLeadershipStep({ title, body, note }: { title: string; body:
   );
 }
 
-export function SelfLeadershipEntry({ language, className }: { language: Language; className: string }) {
+export function SelfLeadershipEntry({ language }: { language: Language }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const sequence = selfLeadershipSteps(language);
@@ -90,14 +91,11 @@ export function SelfLeadershipEntry({ language, className }: { language: Languag
 
   return (
     <>
-      <button type="button" onClick={openEntry} className={className}>
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--bg-accent-soft)] text-[var(--accent)]">
-          <Compass className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <span className="text-lg font-medium text-[var(--text-main)]">
-          {pick(language, 'Was ist Self-Leadership?', 'What is self-leadership?', 'Kas ir self-leadership?')}
-        </span>
-      </button>
+      <QuietCard
+        title={pick(language, 'Was ist Self-Leadership?', 'What is self-leadership?', 'Kas ir self-leadership?')}
+        line={pick(language, 'Zustand, Muster, Richtung.', 'State, patterns, direction.', 'Stāvoklis, paraugi, virziens.')}
+        onClick={openEntry}
+      />
       {open && (
         <RootedSheetFrame
           title={current.title}

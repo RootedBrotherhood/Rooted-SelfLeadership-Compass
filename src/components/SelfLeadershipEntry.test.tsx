@@ -4,8 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { getChapterWorldById } from '../data/lernweltCatalog';
 import { SelfLeadershipEntry, SelfLeadershipStep, selfLeadershipSteps } from './SelfLeadershipEntry';
 
-const cardClass = 'rooted-card flex min-h-36 items-center gap-4 p-6 text-left';
-
 describe('Self-Leadership entry', () => {
   it('uses one column for the explanation and the labeled exercise', () => {
     const steps = selfLeadershipSteps('de');
@@ -28,9 +26,12 @@ describe('Self-Leadership entry', () => {
   });
 
   it('offers the entry as a card, closed until it is opened', () => {
-    const html = renderToStaticMarkup(createElement(SelfLeadershipEntry, { language: 'de', className: cardClass }));
+    const html = renderToStaticMarkup(createElement(SelfLeadershipEntry, { language: 'de' }));
     const buttonStart = html.lastIndexOf('<button', html.indexOf('Was ist Self-Leadership?'));
-    expect(html.slice(buttonStart, html.indexOf('Was ist Self-Leadership?'))).toContain('rooted-card');
+    const card = html.slice(buttonStart, html.indexOf('</button>'));
+    expect(card).toContain('rounded-2xl');
+    expect(card).toContain('t-title');
+    expect(card).toContain('Zustand, Muster, Richtung.');
     expect(html).not.toContain('>Übung<');
     expect(html).not.toContain('Drei Ebenen');
   });
