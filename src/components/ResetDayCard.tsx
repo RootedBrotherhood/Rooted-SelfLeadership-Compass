@@ -991,6 +991,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
 
           {currentDayNum >= 1 && currentDayNum <= 10 && (
             <section className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
+              <p className="text-xs text-[var(--text-muted)]">{isDe ? 'Optional – wenn du tiefer einsteigen willst' : isLv ? 'Neobligāti – ja vēlies padziļināt' : 'Optional – if you want to explore further'}</p>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[var(--text-main)]">
                   {video?.title || (isDe ? `Video · Tag ${currentDayNum}` : isLv ? `Video · ${currentDayNum}. diena` : `Video · Day ${currentDayNum}`)}

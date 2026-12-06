@@ -115,8 +115,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   onRestoreSampleItems: _onRestoreSampleItems,
   onSaveCheckInKeyStep,
   onSaveCheckIn,
-  onGiveAiConsent,
-  onLogAiFeedback,
   onSaveReview,
   onOpenRoutines,
   onOpenTodayTimeline: _onOpenTodayTimeline,
@@ -426,6 +424,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
     (it) => it.date === selectedDate && it.isKeyFocus
   );
   const checkIn = state.checkIns[selectedDate];
+  const morningRoutine = allHabitsById.get('reset-habit-stillness');
   const displayStepText =
     keyStepItem?.title ||
     checkIn?.keyStep ||
@@ -450,7 +449,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
   const hasMorningCheckIn = Boolean(
     checkIn &&
-      (checkIn.presentAndNeeded || checkIn.feeling || checkIn.keyStep || checkIn.energyLevel)
+      (checkIn.presentAndNeeded || checkIn.feeling || checkIn.keyStep || checkIn.energyLevel ||
+        checkIn.morningPagesDone || checkIn.morningRoutineDone || checkIn.workoutDone)
   );
   const hasEveningReview = Boolean(
     currentReview.whatObserved ||
@@ -770,8 +770,8 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           ariaLabel={isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
           onClose={() => setIsMorningModalOpen(false)}
         >
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
+        <div>
+          <div className="bg-[var(--bg-card)] p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2">
                 <Sun className="w-4 h-4" style={{ color: 'var(--accent)' }} />
@@ -794,14 +794,13 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 date={selectedDate}
                 checkIn={checkIn}
                 language={lang}
-                aiSettings={state.aiSettings}
-                aiConsent={state.aiConsent}
+                resetSettings={state.resetSettings}
+                supabaseSettings={state.supabaseSettings}
+                routineCompleted={morningRoutine ? isHabitCompleted(morningRoutine) : undefined}
+                onToggleRoutine={morningRoutine ? () => handleToggleHabitClick(morningRoutine) : undefined}
                 onSaveCheckIn={(updated) => {
                   onSaveCheckIn(updated);
                 }}
-                onTransferKeyStep={onSaveCheckInKeyStep}
-                onGiveAiConsent={onGiveAiConsent}
-                onLogAiFeedback={onLogAiFeedback}
               />
             )}
 
@@ -847,6 +846,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
             <DailyReviewCard
               date={selectedDate}
               review={currentReview}
+              previousGratitude={checkIn?.gratitude}
               language={lang}
               onSaveReview={onSaveReview}
               onCopyForNotion={onCopyNotion}

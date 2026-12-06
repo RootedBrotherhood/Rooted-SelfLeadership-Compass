@@ -7,6 +7,7 @@ import { VoiceInputButton } from './VoiceInputButton';
 interface DailyReviewCardProps {
   date: string;
   review?: DailyReview;
+  previousGratitude?: string;
   language?: Language;
   onSaveReview: (review: DailyReview) => void;
   onCopyForNotion?: () => void;
@@ -15,6 +16,7 @@ interface DailyReviewCardProps {
 export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
   date,
   review,
+  previousGratitude,
   language = 'en',
   onSaveReview,
   onCopyForNotion,
@@ -158,6 +160,11 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
 
         {/* 2. Wofür bin ich dankbar? */}
         <div>
+          {previousGratitude && (
+            <p className="mb-2 text-xs text-[var(--text-muted)]">
+              {isEn ? 'Earlier morning entry:' : isLv ? 'Iepriekšējais rīta ieraksts:' : 'Früherer Morgeneintrag:'} {previousGratitude}
+            </p>
+          )}
           <div className="flex items-center justify-between mb-1">
             <label
               htmlFor="evening-gratitude-input"
