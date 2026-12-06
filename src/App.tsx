@@ -63,7 +63,9 @@ import {
   onSupabaseAuthStateChange,
   mergeDownloadedStatePreservingLocalSecrets,
 } from './utils/supabaseClient';
-import { getLocalDateString } from './utils/date';
+import { getLocalDateString, parseLocalDate } from './utils/date';
+import { PageAnchor } from './components/PageAnchor';
+import { CompassStylePreview } from './components/CompassStylePicker';
 import { SyncGate } from './utils/syncGate';
 import { getT } from './utils/i18n';
 import {
@@ -122,8 +124,6 @@ import {
   Repeat,
   Compass,
   Bot,
-  UserCheck,
-  User,
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
@@ -285,11 +285,11 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   // Theme-Token-Attribut auf <html> setzen ('natural' bleibt immer hell, nur explizites 'dark' wird dunkel)
   useEffect(() => {
     const themeAttr =
-      state.theme === 'dark'
-        ? 'dark'
-        : state.theme === 'high-contrast'
+      state.theme === 'high-contrast'
         ? 'high-contrast'
-        : 'light';
+        : state.theme === 'dark'
+        ? 'dark'
+        : 'forest';
     document.documentElement.dataset.theme = themeAttr;
   }, [state.theme]);
 
@@ -2046,54 +2046,35 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   }
 
   return (
-    <div
-      className="min-h-screen flex flex-col pb-24 min-[600px]:pb-16"
-      style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-main)' }}
-    >
+    <div className="rc-screen pb-24 min-[600px]:pb-6">
       {storageWarning}
-      {/* Calm Header: Page Title + Subtle Profile Icon */}
-      <header
-        className="sticky top-0 z-20 backdrop-blur-md border-b"
-        style={{
-          backgroundColor: 'var(--bg-app)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="font-serif font-semibold text-lg tracking-tight truncate">
-              {activePageTitle}
-            </span>
+      <header className="rc-header">
+        <div>
+          <div className="rc-header__brand">
+            <img className="rc-header__logo" src="/assets/logo-lebensbaum.svg" alt="Rooted" width={32} height={32} />
           </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
-              aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
-              title={
-                state.supabaseSettings?.userEmail
-                  ? `${state.supabaseSettings.userEmail} · ${isEn ? 'Settings' : 'Einstellungen'}`
-                  : isEn
-                  ? 'Profile & Settings'
-                  : 'Profil & Einstellungen'
-              }
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer"
-              style={
-                activeTab === 'settings'
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                  : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
-              }
-            >
-              {state.supabaseSettings?.userEmail ? (
-                <UserCheck className="w-4 h-4" />
-              ) : (
-                <User className="w-4 h-4" />
-              )}
-            </button>
-          </div>
+          {activeTab !== 'settings' && (
+            <div className="rc-overline">
+              {parseLocalDate(selectedDate).toLocaleDateString(
+                isEn ? 'en-US' : isLv ? 'lv-LV' : 'de-DE',
+                { weekday: 'long', day: 'numeric', month: 'long' }
+              ).replace(',', ' ·')}
+            </div>
+          )}
+          <h1>{activePageTitle}</h1>
         </div>
+        <button
+          type="button"
+          className="rc-avatar"
+          onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
+          aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
+        >
+          {(state.identity?.name || state.supabaseSettings?.userEmail || '').trim().charAt(0).toUpperCase()}
+        </button>
       </header>
+      {activeTab === 'today' && <PageAnchor page="today" />}
+      {activeTab === 'habits' && <PageAnchor page="routines" />}
+      {activeTab === 'settings' && <CompassStylePreview />}
 
       {/* Tablet Navigation Rail (600px–1239px) + Desktop Collapsible Sidebar (>=1240px) + Main */}
       <div className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
@@ -2111,11 +2092,11 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={item.isActive ? 'page' : undefined}
-                  className="w-full min-h-[48px] py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[13px] font-medium transition-colors cursor-pointer"
                   style={
                     item.isActive
-                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                      : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+                      ? { backgroundColor: 'var(--color-surface-selected)', color: 'var(--color-accent-light)' }
+                      : { backgroundColor: 'transparent', color: 'var(--color-text-3)' }
                   }
                 >
                   <Icon className="w-4 h-4" />
@@ -2162,11 +2143,11 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
                   title={isSidebarCollapsed ? item.label : undefined}
                   className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center ${
                     isSidebarCollapsed ? 'justify-center' : 'gap-2.5'
-                  } text-xs font-semibold transition-colors cursor-pointer`}
+                  } text-[13px] font-medium transition-colors cursor-pointer`}
                   style={
                     item.isActive
-                      ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                      : { backgroundColor: 'transparent', color: 'var(--text-muted)' }
+                      ? { backgroundColor: 'var(--color-surface-selected)', color: 'var(--color-accent-light)' }
+                      : { backgroundColor: 'transparent', color: 'var(--color-text-3)' }
                   }
                 >
                   <Icon className="w-4 h-4 shrink-0" />

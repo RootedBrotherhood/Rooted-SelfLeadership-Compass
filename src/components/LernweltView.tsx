@@ -39,6 +39,7 @@ import { calculateWorldProgress } from '../utils/lernweltProgress';
 import type { SupabaseSettings } from '../types';
 import { QuietCard, QuietCardTitle } from './QuietCard';
 import { ResetCoursePage } from './ResetCoursePage';
+import { PageAnchor } from './PageAnchor';
 import { SelfLeadershipEntry } from './SelfLeadershipEntry';
 
 export interface LernweltViewProps {
@@ -491,6 +492,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
     >
       {activeSubView === 'home' && (
         <section className="mx-auto max-w-4xl space-y-5">
+          <PageAnchor page="learn" />
           <h1 className="t-title text-[var(--text-main)]">
             {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
           </h1>

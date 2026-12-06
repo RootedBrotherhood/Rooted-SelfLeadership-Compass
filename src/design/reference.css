@@ -1,0 +1,92 @@
+/* Referenz-Implementierung der Bausteine aus DESIGN-SPEC.md. Nutzt nur Variablen aus ../tokens.css. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--color-bg);color:var(--color-text);font-family:var(--font-ui);font-size:var(--text-body-size);line-height:var(--text-body-lh);-webkit-font-smoothing:antialiased}
+.rc-screen{position:relative;width:390px;min-height:844px;background:var(--color-bg);overflow:hidden;display:flex;flex-direction:column}
+/* Header */
+.rc-header{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:var(--header-top) var(--space-6) 0}
+.rc-header__brand{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)}
+.rc-header__logo{width:32px;height:32px;display:block}
+.rc-header h1{font-family:var(--font-serif);font-weight:500;font-size:var(--text-display-size);line-height:var(--text-display-lh);margin-top:var(--space-2)}
+.rc-avatar{width:var(--touch-min);height:var(--touch-min);border-radius:50%;border:1px solid var(--color-border-strong);display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;color:var(--color-accent-light);background:var(--color-surface-overlay)}
+.rc-overline{font-family:var(--font-display);font-size:var(--text-overline-size);line-height:var(--text-overline-lh);font-weight:500;letter-spacing:var(--text-overline-tracking);text-transform:uppercase;color:var(--color-accent)}
+/* Visuelle Anker */
+.rc-anchor{position:relative;z-index:1;flex:none}
+.rc-anchor--scene{height:320px;margin:-76px -20px 0;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24%,#000 66%,transparent 100%)}
+.rc-anchor--medallion{height:312px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,var(--color-bg-lift) 0,var(--color-bg) 62%)}
+.rc-anchor--medallion i{display:block;width:280px;height:280px;background-size:cover;background-position:center;-webkit-mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 80%,transparent 100%)}
+/* Inhalt */
+.rc-content{position:relative;z-index:6;display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4) var(--space-6);flex:1}
+.rc-card{border-radius:var(--radius-xl);padding:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border)}
+.rc-card--overlay{background:var(--color-surface-overlay);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.rc-card--inset{background:var(--color-surface-inset);border-color:var(--color-border-hair);border-radius:var(--radius-md);padding:var(--space-3)}
+.rc-card__label{font-size:var(--text-meta-size);line-height:var(--text-meta-lh);color:var(--color-accent);font-weight:500}
+.rc-card__question{font-family:var(--font-serif);font-weight:500;font-size:var(--text-title-size);line-height:var(--text-title-lh);margin:var(--space-1) 0 var(--space-3)}
+.rc-title{font-size:var(--text-label-size);line-height:var(--text-label-lh);font-weight:500}
+.rc-meta{font-size:var(--text-meta-size);line-height:var(--text-meta-lh);color:var(--color-text-3);margin-top:var(--space-1)}
+.rc-body{color:var(--color-text-2)}
+.rc-icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.rc-row{display:flex;align-items:center;gap:var(--space-3)}
+/* Buttons */
+.rc-btn{min-height:var(--touch-min);padding:0 var(--space-5);border-radius:var(--radius-lg);font:500 var(--text-label-size)/1 var(--font-ui);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);white-space:nowrap;cursor:pointer;border:1px solid transparent;transition:background-color var(--dur-fast) var(--ease-standard),border-color var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard)}
+.rc-btn--primary{background:var(--color-accent);color:var(--color-on-accent);min-height:48px}
+.rc-btn--primary:hover{background:var(--color-accent-light)}
+.rc-btn--secondary{background:transparent;color:var(--color-accent-light);border-color:var(--color-border-strong)}
+.rc-btn--secondary:hover{background:var(--color-surface-selected)}
+.rc-btn:disabled,.rc-btn[aria-disabled=true]{background:var(--color-surface-inset);color:var(--color-text-3);border-color:var(--color-border-hair);cursor:not-allowed}
+.rc-btn.is-focus{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.rc-btn--block{width:100%}
+/* Input */
+.rc-input{flex:1;min-height:48px;border-radius:var(--radius-lg);border:1px solid var(--color-border-control);background:var(--color-surface-input);color:var(--color-text);padding:0 var(--space-4);font:400 var(--text-body-size)/1 var(--font-ui);display:flex;align-items:center}
+.rc-input--placeholder{color:var(--color-text-3)}
+.rc-input.is-focus{border-color:var(--color-accent-light);outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.rc-input.is-error{border-color:var(--color-error)}
+.rc-field-error{font-size:var(--text-meta-size);color:var(--color-error);margin-top:var(--space-2)}
+/* Liste + Checkbox (Routinen) */
+.rc-list{list-style:none}
+.rc-list__item{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2) 0;border-top:1px solid var(--color-border-hair)}
+.rc-list__item:first-child{border-top:0}
+.rc-list__main{flex:1;min-width:0}
+.rc-check{width:var(--touch-min);height:var(--touch-min);flex:none;display:flex;align-items:center;justify-content:center;margin-left:-10px}
+.rc-check i{width:24px;height:24px;border-radius:var(--radius-sm);border:1.5px solid var(--color-border-control);background:var(--color-surface-input);display:flex;align-items:center;justify-content:center;transition:background-color var(--dur-fast) var(--ease-standard)}
+.rc-check i svg{width:16px;height:16px;stroke:var(--color-on-accent);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity var(--dur-fast) var(--ease-standard)}
+.rc-check.is-on i{background:var(--color-accent);border-color:var(--color-accent)}
+.rc-check.is-on i svg{opacity:1}
+.rc-check.is-focus i{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.rc-list__item.is-done .rc-title{color:var(--color-text-3);text-decoration:line-through;text-decoration-color:var(--color-border-strong)}
+/* Fortschritt */
+.rc-progress{height:6px;border-radius:3px;background:var(--color-surface-inset);overflow:hidden;border:1px solid var(--color-border-hair)}
+.rc-progress>i{display:block;height:100%;background:var(--color-accent);border-radius:3px}
+/* Tabbar */
+.rc-tabbar{position:sticky;bottom:0;z-index:20;margin-top:auto;height:var(--tabbar-height);padding:var(--tabbar-pad-top) var(--space-3) 0;background:var(--color-bg-deep);border-top:1px solid var(--color-border);display:flex;justify-content:space-around}
+.rc-tab{min-width:72px;height:var(--tab-height);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);font-size:var(--text-caption-size);line-height:var(--text-caption-lh);font-weight:500;color:var(--color-text-3);border-radius:var(--radius-lg)}
+.rc-tab[aria-current=page]{color:var(--color-accent-light);background:var(--color-surface-selected)}
+/* Kompass-Stil-Auswahl */
+.rc-stylepick{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin-top:var(--space-3)}
+.rc-stylepick label{display:block;border-radius:var(--radius-lg);padding:var(--space-2);background:var(--color-surface-inset);border:1px solid var(--color-border-hair);text-align:center;cursor:pointer}
+.rc-stylepick label[data-selected=true]{border:1.5px solid var(--color-accent);background:var(--color-surface-selected)}
+.rc-stylepick .thumb{height:104px;border-radius:var(--radius-md);background-size:cover;background-position:center}
+.rc-stylepick .name{font-size:var(--text-meta-size);line-height:var(--text-meta-lh);font-weight:500;margin-top:var(--space-2);min-height:40px}
+.rc-stylepick .state{font-size:var(--text-meta-size);color:var(--color-accent-light);min-height:20px}
+.rc-stylepreview{height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--space-2);background:radial-gradient(circle at 50% 45%,var(--color-bg-lift) 0,var(--color-bg) 65%)}
+.rc-stylepreview i{display:block;width:168px;height:168px;border-radius:50%;background-size:cover;background-position:center;-webkit-mask-image:radial-gradient(circle closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 82%,transparent 100%)}
+/* Hotspots (Kompass) */
+.rc-hot{position:absolute;z-index:4;display:flex;align-items:center;gap:var(--space-2);transform:translate(-7px,-50%)}
+.rc-hot__dot{width:14px;height:14px;border-radius:50%;background:var(--color-accent-light);border:2px solid var(--color-bg);box-shadow:var(--shadow-hotspot-ring)}
+.rc-hot__pill{min-height:32px;padding:0 var(--space-3);display:flex;align-items:center;border-radius:var(--radius-pill);background:var(--color-surface-overlay);border:1px solid var(--color-border-strong);font-size:var(--text-meta-size);color:var(--color-text);white-space:nowrap}
+/* Kontext-Zeile in Einstellungen */
+.rc-setrow{display:flex;align-items:center;justify-content:space-between;min-height:56px;gap:var(--space-3);border-top:1px solid var(--color-border-hair)}
+.rc-setrow:first-child{border-top:0}
+.rc-setrow .val{color:var(--color-text-3);font-size:var(--text-meta-size)}
+
+/* App: full width, same spacing. The preview frame is 390px; the product is not. */
+.rc-screen{width:100%;min-height:100dvh;overflow:visible}
+.rc-anchor--scene{margin-left:0;margin-right:0}
+.rc-anchor--medallion{height:320px}
+nav.rc-tabbar{position:fixed;left:0;right:0;bottom:0;margin-top:0;z-index:30}
+@media (min-width:600px){nav.rc-tabbar{display:none}}
+.rc-header h1{font-size:clamp(40px,8vw,var(--text-display-size));line-height:1}
+.compass-hero{position:relative;height:min(68vh,560px);margin:0 -12px 12px;background:var(--color-bg) center/cover no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 78%,transparent 100%)}
+.compass-hero .rc-hot{position:absolute}
+.compass-rive{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+.compass-rive canvas{width:100%;height:100%}

@@ -52,43 +52,23 @@ export const RootedBottomBar: React.FC<RootedBottomBarProps> = ({
   return (
     <nav
       aria-label={isEn ? 'Primary Navigation' : isLv ? 'Galvenā navigācija' : 'Hauptnavigation'}
-      className="min-[600px]:hidden fixed bottom-0 left-0 right-0 z-30 border-t px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-        boxShadow: 'var(--shadow-nav)',
-      }}
+      className="rc-tabbar"
     >
-      <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
-        {items.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectTab(item.id)}
-              aria-current={item.isActive ? 'page' : undefined}
-              className="min-h-[48px] min-w-[48px] flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 transition-colors cursor-pointer select-none active:scale-95"
-              style={
-                item.isActive
-                  ? {
-                      backgroundColor: 'var(--accent)',
-                      color: 'var(--accent-text)',
-                    }
-                  : {
-                      backgroundColor: 'transparent',
-                      color: 'var(--text-muted)',
-                    }
-              }
-            >
-              <Icon className="w-4 h-4 shrink-0" strokeWidth={item.isActive ? 2.25 : 1.75} />
-              <span className="text-[11px] font-medium leading-none tracking-tight whitespace-nowrap">
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelectTab(item.id)}
+            aria-current={item.isActive ? 'page' : undefined}
+            className="rc-tab"
+          >
+            <Icon className="rc-icon" strokeWidth={1.5} />
+            <span>{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 };

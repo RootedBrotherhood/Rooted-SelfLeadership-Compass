@@ -20,6 +20,7 @@ import {
   readLocalBackup,
 } from '../utils/storage';
 import { getT } from '../utils/i18n';
+import { CompassStylePicker } from './CompassStylePicker';
 import { getResetCurriculum } from '../data/resetCurriculum';
 import { isFeatureEnabled } from '../config/features';
 import {
@@ -559,6 +560,10 @@ export const SettingsBackupView: React.FC<SettingsBackupViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto animate-fade-in">
+      <CompassStylePicker
+        language={state.language}
+        label={isEn ? 'Appearance' : isLv ? 'Izskats' : 'Darstellung'}
+      />
       {/* Header */}
       <div className="border-b border-[#DDD6C8] pb-4">
         <h2 className="text-xl font-serif font-bold text-[#1C261F] tracking-tight">

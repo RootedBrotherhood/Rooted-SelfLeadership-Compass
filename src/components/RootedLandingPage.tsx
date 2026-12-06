@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { PageAnchor } from './PageAnchor';
 import {
   detectInitialLandingLanguage,
   LANDING_COPY,
@@ -141,6 +142,7 @@ export const RootedLandingPage: React.FC<RootedLandingPageProps> = ({
       </header>
 
       <main className="mx-auto w-full max-w-[42rem] px-6 sm:px-8">
+        <PageAnchor page="today" />
         {/* Section 1 — Hero */}
         <section className="relative py-16 sm:py-24 animate-fade-in motion-reduce:animate-none">
           {/* Single subtle compass emblem */}

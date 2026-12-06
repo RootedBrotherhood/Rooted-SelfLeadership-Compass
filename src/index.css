@@ -1,40 +1,43 @@
+@import './assets/fonts/fonts.css';
+@import './design/tokens.css';
+@import './design/reference.css';
+@import './design/palette-bridge.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Stitch Base Design System (design_2e8830.md) */
-  --bg-app: #F7F7F5;
-  --bg-surface: #FBFAF7;
-  --bg-card: #FFFFFF;
-  --bg-muted: #EFECE6;
-  --bg-accent-soft: #E7EEE5;
-  --rest: #B9B2A6;
+  --bg-app: var(--color-bg);
+  --bg-surface: var(--color-surface);
+  --bg-card: var(--color-surface);
+  --bg-muted: var(--color-surface-inset);
+  --bg-accent-soft: var(--color-surface-selected);
+  --rest: var(--color-text-3);
 
-  --border-subtle: rgba(0, 0, 0, 0.09);
-  --border-strong: rgba(0, 0, 0, 0.18);
+  --border-subtle: var(--color-border);
+  --border-strong: var(--color-border-strong);
 
-  --text-main: #1A1A19;
-  --text-primary: #1A1A19;
-  --text-muted: #6F6B64;
-  --text-secondary: #6F6B64;
-  --text-soft: #969188;
+  --text-main: var(--color-text);
+  --text-primary: var(--color-text);
+  --text-muted: var(--color-text-2);
+  --text-secondary: var(--color-text-2);
+  --text-soft: var(--color-text-3);
 
-  --accent: #56705A;
-  --accent-hover: #465C49;
-  --accent-text: #FFFFFF;
+  --accent: var(--color-accent);
+  --accent-hover: var(--color-accent-light);
+  --accent-text: var(--color-on-accent);
 
-  --input-bg: #FFFFFF;
-  --focus-ring: #56705A;
+  --input-bg: var(--color-surface-input);
+  --focus-ring: var(--color-focus-ring);
 
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Source Serif 4", Georgia, Cambria, serif;
+  --font-sans: var(--font-ui);
 
-  --radius-card: 12px;
-  --radius-btn: 8px;
+  --radius-card: var(--radius-xl);
+  --radius-btn: var(--radius-lg);
 
   --shadow-card: none;
-  --shadow-nav: 0 -1px 0 rgba(0, 0, 0, 0.08);
+  --shadow-nav: 0 -1px 0 var(--color-border);
 }
 
 h1, .t-title-xl, .t-title {
@@ -88,49 +91,47 @@ h2, h3, b, strong {
 }
 
 :root[data-theme="dark"] {
-  --bg-app: #1C1B19;
-  --bg-surface: #252320;
-  --bg-card: #252320;
-  --bg-muted: #302D29;
-  --bg-accent-soft: rgba(212, 175, 106, 0.16);
-  --rest: #767067;
-
-  --border-subtle: #38342E;
-  --border-strong: #4D473F;
-
-  --text-main: #F2EFE9;
-  --text-primary: #F2EFE9;
-  --text-muted: #B5AFA5;
-  --text-secondary: #B5AFA5;
-  --text-soft: #8D877E;
-
-  --accent: #D4AF6A;
-  --accent-hover: #E2C180;
-  --accent-text: #181510;
-
-  --input-bg: #1C1B19;
-  --focus-ring: #D4AF6A;
-
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.2);
-  --shadow-nav: 0 -1px 0 #38342E;
+  --bg-app: var(--color-bg-deep);
+  --bg-surface: var(--color-bg);
+  --bg-card: var(--color-surface);
+  --bg-muted: var(--color-surface-inset);
+  --bg-accent-soft: var(--color-surface-selected);
+  --border-subtle: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --text-main: var(--color-text);
+  --text-primary: var(--color-text);
+  --text-muted: var(--color-text-2);
+  --text-secondary: var(--color-text-2);
+  --text-soft: var(--color-text-3);
+  --accent: var(--color-accent);
+  --accent-hover: var(--color-accent-light);
+  --accent-text: var(--color-on-accent);
+  --input-bg: var(--color-surface-input);
+  --focus-ring: var(--color-focus-ring);
+  --shadow-card: none;
+  --shadow-nav: 0 -1px 0 var(--color-border);
 }
 
 :root[data-theme="high-contrast"] {
-  --bg-app: #FAF9F6;
-  --bg-surface: #FFFFFF;
-  --bg-card: #FFFFFF;
-  --bg-muted: #EAE7DF;
-  --bg-accent-soft: #DCE6DE;
-  --border-subtle: #8C8678;
-  --border-strong: #4A463E;
-  --text-main: #111412;
-  --text-primary: #111412;
-  --text-muted: #2E3430;
-  --text-secondary: #2E3430;
-  --text-soft: #4A524C;
-  --accent: #1E3625;
-  --accent-hover: #142619;
-  --accent-text: #FFFFFF;
+  --bg-app: var(--color-bg);
+  --bg-surface: var(--color-surface);
+  --bg-card: var(--color-surface);
+  --bg-muted: var(--color-surface-inset);
+  --bg-accent-soft: var(--color-surface-selected);
+  --border-subtle: var(--color-border-strong);
+  --border-strong: var(--color-accent-light);
+  --text-main: var(--color-text);
+  --text-primary: var(--color-text);
+  --text-muted: var(--color-accent-light);
+  --text-secondary: var(--color-text);
+  --text-soft: var(--color-text-2);
+  --accent: var(--color-accent-light);
+  --accent-hover: var(--color-text);
+  --accent-text: var(--color-on-accent);
+  --input-bg: var(--color-surface-input);
+  --focus-ring: var(--color-text);
+  --shadow-card: none;
+  --shadow-nav: 0 -1px 0 var(--color-accent-light);
 }
 
 @layer base {
@@ -165,90 +166,6 @@ h2, h3, b, strong {
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-soft);
   }
-}
-
-/* Theme-aware utility bridge for existing hardcoded warm-sand & forest-green classes in dark mode */
-:root[data-theme="dark"] .bg-\[\#FAF7F2\],
-:root[data-theme="dark"] .bg-\[\#FAF7F2\]\/90,
-:root[data-theme="dark"] .bg-\[\#FAF7F2\]\/95,
-:root[data-theme="dark"] .bg-\[\#FAF7F2\]\/80,
-:root[data-theme="dark"] .bg-\[\#FAF7F2\]\/70,
-:root[data-theme="dark"] .bg-\[\#FAF7F2\]\/60,
-:root[data-theme="dark"] .bg-\[\#F5F2EB\],
-:root[data-theme="dark"] .bg-\[\#F4EFE4\] {
-  background-color: var(--bg-app) !important;
-}
-
-:root[data-theme="dark"] .bg-white,
-:root[data-theme="dark"] .bg-white\/90,
-:root[data-theme="dark"] .bg-white\/80,
-:root[data-theme="dark"] .bg-white\/70,
-:root[data-theme="dark"] .bg-white\/60,
-:root[data-theme="dark"] .bg-stone-50 {
-  background-color: var(--bg-card) !important;
-}
-
-:root[data-theme="dark"] .bg-\[\#EDE8DE\],
-:root[data-theme="dark"] .bg-\[\#EDE8DE\]\/80,
-:root[data-theme="dark"] .bg-stone-100 {
-  background-color: var(--bg-muted) !important;
-}
-
-:root[data-theme="dark"] .bg-\[\#EAF0EB\],
-:root[data-theme="dark"] .bg-\[\#EAF0EB\]\/90 {
-  background-color: var(--bg-accent-soft) !important;
-}
-
-:root[data-theme="dark"] .bg-\[\#2E4736\],
-:root[data-theme="dark"] .bg-\[\#203626\],
-:root[data-theme="dark"] .bg-\[\#56705A\] {
-  background-color: var(--accent) !important;
-  color: var(--accent-text) !important;
-}
-
-:root[data-theme="dark"] .border-\[\#DDD6C8\],
-:root[data-theme="dark"] .border-\[\#DDD6C8\]\/70,
-:root[data-theme="dark"] .border-\[\#DDD6C8\]\/80,
-:root[data-theme="dark"] .border-\[\#DDD6C8\]\/60,
-:root[data-theme="dark"] .border-\[\#EDE8DE\],
-:root[data-theme="dark"] .border-\[\#C6D6C8\],
-:root[data-theme="dark"] .border-stone-200 {
-  border-color: var(--border-subtle) !important;
-}
-
-:root[data-theme="dark"] .border-\[\#2E4736\],
-:root[data-theme="dark"] .border-\[\#56705A\] {
-  border-color: var(--accent) !important;
-}
-
-:root[data-theme="dark"] .text-\[\#1C261F\],
-:root[data-theme="dark"] .text-stone-900,
-:root[data-theme="dark"] .text-stone-800,
-:root[data-theme="dark"] .text-stone-700 {
-  color: var(--text-main) !important;
-}
-
-:root[data-theme="dark"] .text-\[\#556358\],
-:root[data-theme="dark"] .text-\[\#435347\],
-:root[data-theme="dark"] .text-stone-600,
-:root[data-theme="dark"] .text-stone-500 {
-  color: var(--text-muted) !important;
-}
-
-:root[data-theme="dark"] .text-\[\#2E4736\],
-:root[data-theme="dark"] .text-\[\#203626\],
-:root[data-theme="dark"] .text-\[\#56705A\],
-:root[data-theme="dark"] .text-emerald-700,
-:root[data-theme="dark"] .text-emerald-800 {
-  color: var(--accent) !important;
-}
-
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] textarea,
-:root[data-theme="dark"] select {
-  background-color: var(--input-bg);
-  color: var(--text-main);
-  border-color: var(--border-subtle);
 }
 
 .rooted-card {
@@ -600,6 +517,7 @@ h2, h3, b, strong {
   }
 }
 
+
 /* Kompass tree stage: hotspot pills sit on whatever graphic fills the slot. */
 .kompass-stage {
   display: flex;
@@ -645,8 +563,8 @@ h2, h3, b, strong {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  border: 1.5px solid var(--text-main);
-  background: transparent;
+  border: 1.5px solid var(--color-accent-light);
+  background: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg-app) 55%, transparent);
 }
 
@@ -688,4 +606,79 @@ h2, h3, b, strong {
   color: var(--text-main);
   text-align: left;
   cursor: pointer;
+}
+
+.font-serif.text-xs,
+.font-serif.text-sm,
+.font-serif.text-base,
+.font-serif.text-lg,
+.text-xs.font-serif,
+.text-sm.font-serif,
+.text-base.font-serif,
+.text-lg.font-serif {
+  font-family: var(--font-ui);
+}
+
+::selection {
+  background: var(--color-surface-selected);
+  color: var(--color-text);
+}
+
+input, textarea, select {
+  font-size: 16px;
+}
+
+::placeholder {
+  color: var(--color-text-3);
+  opacity: 1;
+}
+
+.rooted-input:focus {
+  border-color: var(--color-accent-light);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus-ring);
+}
+
+.rc-stylepick button {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  background: var(--color-surface-inset);
+  border: 1px solid var(--color-border-hair);
+  text-align: center;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.rc-stylepick button[data-selected="true"] {
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-surface-selected);
+}
+.rc-stylepick .thumb { display: block; }
+button.rc-hot {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.compass-tree-fill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.compass-tree-fill > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.compass-rive.is-live {
+  opacity: 1;
 }

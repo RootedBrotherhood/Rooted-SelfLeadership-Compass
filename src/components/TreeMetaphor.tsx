@@ -12,6 +12,8 @@ interface TreeMetaphorProps {
   presentation?: 'card' | 'slot';
   selectedZone?: TreeZone | 'all';
   onSelectZone?: (zone: CompassLevel | 'all') => void;
+  /** Hide the drawing when the page already shows its anchor. */
+  artwork?: 'metaphor' | 'none';
 }
 
 export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
@@ -22,6 +24,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
   presentation = 'card',
   selectedZone = 'all',
   onSelectZone: zoneSelect,
+  artwork = 'metaphor',
 }) => {
   const onSelectZone = presentation === 'slot' ? undefined : zoneSelect;
   // Stufen-Texte für DE, EN, LV
@@ -96,7 +99,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
 
   return (
     <div className={slot ? `h-full w-full ${className}` : `bg-gradient-to-b from-[#FAF7F2] to-[#F2EDE4] border border-[#DDD6C8] rounded-3xl p-6 text-center shadow-xs transition-all ${className}`}>
-      {/* SVG Baum-Illustration */}
+      {artwork !== 'none' && (
       <div className={slot ? 'h-full w-full' : 'relative w-48 h-48 mx-auto mb-3 flex items-center justify-center'}>
         <svg
           viewBox="0 0 200 200"
@@ -373,6 +376,7 @@ export const TreeMetaphor: React.FC<TreeMetaphorProps> = ({
           </g>
         </svg>
       </div>
+      )}
 
       {/* Text Info */}
       {!slot && <div className="max-w-md mx-auto space-y-1.5">
