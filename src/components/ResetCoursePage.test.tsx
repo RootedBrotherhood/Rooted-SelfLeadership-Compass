@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
-import { ResetCoursePage, ResetDayPanel, resetVideoKind } from './ResetCoursePage';
+import { describe, expect, it } from 'vitest';
+import { ResetCoursePage, ResetDayLessonBody, ResetDayPanel, resetVideoKind } from './ResetCoursePage';
+import { resetDayReading } from '../utils/resetCourse';
 import type { ResetVideoLoad } from '../utils/resetVideos';
 
 const FAKE_ID = 'AAAAAAAAAAA';
@@ -15,10 +16,15 @@ function page(props: Partial<Parameters<typeof ResetCoursePage>[0]> = {}) {
   return renderToStaticMarkup(
     createElement(ResetCoursePage, {
       language: 'de',
-      onOpenLesson: vi.fn(),
       ...props,
     })
   );
+}
+
+function moduleSlice(html: string, id: string, nextId?: string) {
+  const start = html.indexOf(`data-reset-module="${id}"`);
+  const end = nextId ? html.indexOf(`data-reset-module="${nextId}"`) : html.length;
+  return html.slice(start, end === -1 ? html.length : end);
 }
 
 describe('Reset course page', () => {
@@ -31,12 +37,17 @@ describe('Reset course page', () => {
     expect(html).toContain('Physiology — State');
     expect(html).toContain('Psychology — Pattern');
     expect(html).toContain('Philosophy — Direction');
-    expect(html).toContain('Welcome to the Reset');
-    expect(html).toContain('Day 0 Preparation');
     expect(html).toContain('Tag 4 öffnen');
     expect(html).toContain('data-reset-day="4"');
     expect(html).toContain('Dein Tag');
-    expect(html).toContain('Abschlusskreis öffnen');
+    expect(moduleSlice(html, 'psychology', 'philosophy')).toContain('aria-expanded="true"');
+    expect(moduleSlice(html, 'physiology', 'psychology')).toContain('aria-expanded="false"');
+    expect(moduleSlice(html, 'physiology', 'psychology')).not.toContain('data-reset-day=');
+    expect(moduleSlice(html, 'philosophy', 'brotherhood')).not.toContain('data-reset-day=');
+    expect(moduleSlice(html, 'start', 'physiology')).toContain('aria-expanded="false"');
+    expect(moduleSlice(html, 'start', 'physiology')).not.toContain('Welcome to the Reset');
+    expect(moduleSlice(html, 'brotherhood')).toContain('aria-expanded="false"');
+    expect(moduleSlice(html, 'brotherhood')).not.toContain('Abschlusskreis öffnen');
     expect(html).not.toContain('Allein starten');
     expect(html).not.toContain('geschützten Kurs-Speicher');
     expect(html).not.toContain('Zeitmarke');
@@ -59,6 +70,19 @@ describe('Reset course page', () => {
     expect(html).not.toContain('<video');
     expect(html).not.toContain('geschützten Kurs-Speicher');
     expect(html).not.toContain('Zeitmarke');
+  });
+
+  it('opens each day’s own lesson text from Lektion öffnen', () => {
+    for (let day = 1; day <= 10; day += 1) {
+      const html = page({ requestedDay: day, videoLoad: ready });
+      const reading = resetDayReading(day);
+      expect(html, `day ${day} button`).toContain('Lektion öffnen');
+      const lesson = renderToStaticMarkup(createElement(ResetDayLessonBody, { day }));
+      const escaped = (text: string) => renderToStaticMarkup(createElement('span', null, text)).slice(6, -7);
+      expect(lesson).toContain('t-title-xl');
+      expect(lesson).toContain(escaped(reading!.title));
+      expect(lesson).toContain(escaped(reading!.body));
+    }
   });
 
   it('stays calm without a session, a link, or a playable file', () => {
@@ -87,5 +111,31 @@ describe('Reset course page', () => {
     expect(file).toContain('Playback via the provided link.');
     expect(file).not.toContain('iframe');
     expect(resetVideoKind({ day: 1, title: 'x', url: 'https://www.youtube.com/watch?v=short' })).toBe('missing');
+  });
+
+  it('keeps every module collapsed when no reset day is current', () => {
+    const html = page();
+    expect(html).not.toContain('aria-expanded="true"');
+    expect(html).not.toContain('data-reset-day=');
+    expect(html).not.toContain('Welcome to the Reset');
+    expect(html).not.toContain('Abschlusskreis öffnen');
+    expect(html).toContain('Start hier');
+    expect(html).toContain('Sieben Schritte vor Tag 1.');
+  });
+
+  it('expands only the module that holds the current day', () => {
+    const first = page({ currentDay: 1 });
+    expect(moduleSlice(first, 'physiology', 'psychology')).toContain('aria-expanded="true"');
+    expect(moduleSlice(first, 'physiology', 'psychology')).toContain('data-reset-day="1"');
+    expect(moduleSlice(first, 'physiology', 'psychology')).toContain('data-reset-day="3"');
+    expect(moduleSlice(first, 'psychology', 'philosophy')).not.toContain('data-reset-day=');
+
+    const last = page({ currentDay: 10 });
+    expect(moduleSlice(last, 'philosophy', 'brotherhood')).toContain('aria-expanded="true"');
+    expect(moduleSlice(last, 'philosophy', 'brotherhood')).toContain('data-reset-day="8"');
+    expect(moduleSlice(last, 'philosophy', 'brotherhood')).toContain('data-reset-day="10"');
+    expect(moduleSlice(last, 'psychology', 'philosophy')).toContain('aria-expanded="false"');
+    expect(moduleSlice(last, 'psychology', 'philosophy')).not.toContain('data-reset-day=');
+    expect(last).toContain('Tag 10 öffnen');
   });
 });

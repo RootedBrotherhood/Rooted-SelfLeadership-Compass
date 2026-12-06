@@ -7,6 +7,7 @@ import {
   dayListTitle,
   mapResetVideoRow,
   moduleIdForDay,
+  resetDayReading,
   soloResetDay,
   videosByDay,
 } from './resetCourse';
@@ -99,5 +100,20 @@ describe('reset day navigation', () => {
     expect(dayListTitle('Tag 4: Verlangen, Widerstand & Körperscan', 4)).toBe(
       'Verlangen, Widerstand & Körperscan'
     );
+  });
+
+  it('gives every reset day its own existing lesson text', () => {
+    const bodies = new Set<string>();
+    for (let day = 1; day <= 10; day += 1) {
+      const reading = resetDayReading(day);
+      const source = RESET_VIDEO_LESSONS.find((video) => video.resetDay === day);
+      expect(reading, `day ${day}`).not.toBeNull();
+      expect(reading?.body).toBe(source?.summary);
+      expect(reading!.body.length).toBeGreaterThan(40);
+      bodies.add(reading!.body);
+    }
+    expect(bodies.size).toBe(10);
+    expect(resetDayReading(0)).toBeNull();
+    expect(resetDayReading(11)).toBeNull();
   });
 });

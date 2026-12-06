@@ -52,11 +52,13 @@ function StartHereVideos({
   fullSheet = false,
   subtitle,
   emptyHint,
+  showHeading = true,
 }: {
   videos: RootedVideo[];
   fullSheet?: boolean;
   subtitle?: string;
   emptyHint?: string;
+  showHeading?: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = videos.find((video) => video.id === selectedId);
@@ -67,7 +69,7 @@ function StartHereVideos({
     if (!fullSheet) return null;
     return (
       <section className="space-y-2">
-        <h2 className="t-body-l text-[var(--text-main)]">Start hier</h2>
+        {showHeading && <h2 className="t-body-l text-[var(--text-main)]">Start hier</h2>}
         {subtitle && <p className="t-meta">{subtitle}</p>}
         <ul className="space-y-2">
           {START_HERE_LESSONS.map((title) => (
@@ -81,7 +83,9 @@ function StartHereVideos({
   const player = selected ? <VideoContent video={selected} /> : null;
   return (
     <section className={fullSheet ? 'space-y-2' : 'rooted-card p-4 space-y-3'}>
-      <h2 className={fullSheet ? 't-body-l text-[var(--text-main)]' : 'font-semibold text-[var(--text-main)]'}>Start hier</h2>
+      {showHeading && (
+        <h2 className={fullSheet ? 't-body-l text-[var(--text-main)]' : 'font-semibold text-[var(--text-main)]'}>Start hier</h2>
+      )}
       {fullSheet && subtitle && <p className="t-meta">{subtitle}</p>}
       <div className="space-y-1">
         {videos.map((video) => (
@@ -113,14 +117,24 @@ export function StartHereList({
   fullSheet = false,
   subtitle,
   emptyHint,
+  showHeading = true,
 }: {
   settings?: SupabaseSettings;
   fullSheet?: boolean;
   subtitle?: string;
   emptyHint?: string;
+  showHeading?: boolean;
 }) {
   const videos = videosForSlot(useRootedVideos(settings), 'start').filter(isPlayable);
-  return <StartHereVideos videos={videos} fullSheet={fullSheet} subtitle={subtitle} emptyHint={emptyHint} />;
+  return (
+    <StartHereVideos
+      videos={videos}
+      fullSheet={fullSheet}
+      subtitle={subtitle}
+      emptyHint={emptyHint}
+      showHeading={showHeading}
+    />
+  );
 }
 
 export function PracticeEntry({ settings }: { settings?: SupabaseSettings }) {
