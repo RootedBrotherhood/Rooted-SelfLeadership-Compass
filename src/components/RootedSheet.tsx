@@ -1,9 +1,14 @@
 import React, { cloneElement, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 interface RootedSheetProps {
   ariaLabel?: string;
   labelledBy?: string;
+  title?: string;
+  showClose?: boolean;
+  closeLabel?: string;
+  footer?: React.ReactNode;
   onClose: () => void;
   children: React.ReactElement<React.HTMLAttributes<HTMLDivElement>>;
 }
@@ -14,6 +19,10 @@ const FOCUSABLE_SELECTOR =
 export const RootedSheet: React.FC<RootedSheetProps> = ({
   ariaLabel,
   labelledBy,
+  title,
+  showClose = true,
+  closeLabel = 'Schließen',
+  footer,
   onClose,
   children,
 }) => {
@@ -52,6 +61,7 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
         event.preventDefault();
         onCloseRef.current();
         return;
@@ -111,7 +121,14 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
         aria-labelledby={labelledBy}
         tabIndex={-1}
       >
+        {title && (
+          <header className="rooted-sheet-header">
+            <h2>{title}</h2>
+            {showClose && <button type="button" onClick={onClose} aria-label={closeLabel}><X size={20} /></button>}
+          </header>
+        )}
         {content}
+        {footer && <footer className="rooted-sheet-footer">{footer}</footer>}
       </div>
     </div>,
     portalRef.current

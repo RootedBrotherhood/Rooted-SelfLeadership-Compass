@@ -140,8 +140,11 @@ export const getResetHabitTemplates = (language: Language): ResetRoutineTemplate
 
 export const RESET_GOAL_ID = 'reset-goal-10day';
 
+export const hasGivenCorePromise = (commitments: readonly Commitment[] | undefined): boolean =>
+  commitments?.some((commitment) => commitment.id === 'reset-commitment-core') ?? false;
+
 export const canStartReset = (step: number, acknowledgedSafety: boolean, acceptedCommitments: Commitment[]): boolean =>
-  step === 3 && acknowledgedSafety && acceptedCommitments.some((commitment) => commitment.id === 'reset-commitment-core');
+  step === 4 && acknowledgedSafety && hasGivenCorePromise(acceptedCommitments);
 
 export const shouldOpenOnboardingKickoff = (startReset: boolean | undefined, resetEnabled: boolean | undefined): boolean =>
   Boolean(startReset && !resetEnabled);
