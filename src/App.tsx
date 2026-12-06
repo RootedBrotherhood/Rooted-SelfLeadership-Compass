@@ -2070,9 +2070,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         ? 'routines'
         : activeTab === 'book'
           ? 'learn'
-          : activeTab === 'tree'
-            ? 'kompass'
-            : null;
+          : null;
   const dateLine =
     activeTab === 'settings'
       ? null
@@ -2120,7 +2118,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               <div className="page-hero-copy">
                 {dateLine && <div className="rc-overline">{dateLine}</div>}
                 <h1>{activePageTitle}</h1>
-                {heroPage === 'kompass' && <p className="t-meta page-hero-hint">{kompassTapHint(state.language)}</p>}
               </div>
             </header>
           </div>
@@ -2133,6 +2130,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             </div>
             {dateLine && <div className="rc-overline">{dateLine}</div>}
             <h1>{activePageTitle}</h1>
+            {activeTab === 'tree' && <p className="t-meta page-hero-hint">{kompassTapHint(state.language)}</p>}
           </div>
           {gearButton}
         </header>
