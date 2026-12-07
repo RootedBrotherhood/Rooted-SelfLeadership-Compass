@@ -777,7 +777,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
           onClose={() => setIsResetModalOpen(false)}
         >
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-app)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
+          <div className="reset-modal w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-app)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
             <PageAnchor page="reset" />
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2">

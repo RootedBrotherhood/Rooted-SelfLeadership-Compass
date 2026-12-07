@@ -1188,3 +1188,51 @@ button.rc-hot {
     width: 64px;
   }
 }
+
+/* Reset modal: one contrast standard on the dark green ground.
+   Primary #F3EDE0, muted #CAC8BB, labels #E4CF9F — all above 4.5:1 on #1E2C21 and #243528. */
+.reset-modal {
+  color: var(--color-text);
+}
+.reset-text { color: var(--color-text); }
+.reset-muted { color: var(--color-text-2); }
+.reset-label { color: var(--color-accent-light); }
+.reset-card,
+.reset-modal .rooted-card-premium,
+.reset-modal .rounded-2xl,
+.reset-modal .rounded-xl.border,
+.reset-modal .from-\[\#FAF7F2\],
+.reset-modal .bg-\[\#FAF7F2\],
+.reset-modal .bg-white,
+.reset-modal .bg-white\/80,
+.reset-modal .bg-\[\#EDE8DE\]\/40 {
+  background-color: var(--bg-card);
+  background-image: none;
+  border-color: var(--border-subtle);
+  color: var(--color-text);
+}
+.reset-modal .text-\[\#1C261F\],
+.reset-modal .text-\[\#2E4736\],
+.reset-modal .text-stone-800,
+.reset-modal .text-stone-900,
+.reset-modal .text-emerald-950,
+.reset-modal .text-emerald-900 {
+  color: var(--color-text);
+}
+.reset-modal .text-\[\#556358\],
+.reset-modal .text-stone-700,
+.reset-modal .text-stone-600,
+.reset-modal .text-stone-500,
+.reset-modal .text-emerald-800,
+.reset-modal .text-emerald-700 {
+  color: var(--color-text-2);
+}
+.reset-modal .uppercase {
+  color: var(--color-accent-light);
+}
+.reset-modal input,
+.reset-modal textarea {
+  background: var(--color-surface-input);
+  color: var(--color-text);
+  border-color: var(--border-subtle);
+}

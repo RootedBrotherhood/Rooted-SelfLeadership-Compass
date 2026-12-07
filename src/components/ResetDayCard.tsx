@@ -220,51 +220,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
   };
 
   return (
-    <div className="rooted-card-premium overflow-hidden bg-white border border-[#DDD6C8] shadow-sm transition-all">
-      {/* 0. GEMEINSAMER KICKOFF & VORBEREITUNGSPHASE BANNER */}
-      {!resetSettings.hasDismissedPreKickoffBanner && (
-        <div className="bg-gradient-to-r from-[#FAF7F2] via-amber-50/60 to-white border-b border-amber-200/80 p-3.5 sm:p-4 text-xs text-[#1C261F] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
-          <div className="flex items-start gap-2.5">
-            <span className="p-1.5 rounded-xl bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-              <Sparkles className="w-4 h-4 text-amber-700" />
-            </span>
-            <div className="space-y-0.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-bold text-[#1C261F] font-serif">
-                  {isDe
-                    ? 'Gemeinsamer Kickoff: Nächste Woche Sonntag'
-                    : isLv
-                    ? 'Kopīgais starts: Nākamās nedēļas svētdienā'
-                    : 'Group Kickoff: Next Week Sunday'}
-                </p>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">
-                  {isDe ? '2-Wochen-Container · Vorbereitungsphase' : isLv ? '2 nedēļu konteiners · Sagatavošanās' : '2-Week Container · Prep Phase'}
-                </span>
-              </div>
-              <p className="text-[#556358] text-[11px] leading-relaxed max-w-2xl">
-                {isDe
-                  ? 'Die App ist ab sofort für euch geöffnet. Nutze diese Tage vor dem Start, um dich in Ruhe umzusehen, deine Anker-Routinen vorzubereiten und deine Intention zu setzen. Am Sonntag starten wir gemeinsam als Gruppe!'
-                  : isLv
-                  ? 'Lietotne ir atvērta iepriekšējai sagatavošanai. Iepazīsties ar plūsmu, uzstādi savus enkurus un nodomu. Svētdien startējam kopā!'
-                  : 'The app is now unlocked for you. Use these days before kickoff to explore at your own pace, set your anchor habits, and clarify your intention. We start together on Sunday!'}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                hapticTap();
-                onUpdateResetSettings({ hasDismissedPreKickoffBanner: true });
-              }}
-              className="px-2.5 py-1.5 text-stone-500 hover:text-stone-700 text-[11px] cursor-pointer"
-            >
-              {isDe ? 'Ausblenden' : isLv ? 'Paslēpt' : 'Dismiss'}
-            </button>
-          </div>
-        </div>
-      )}
-
+    <div className="reset-modal rooted-card-premium overflow-hidden transition-all">
       {/* 1. SANFTER WIEDEREINSTIEGS-BANNER NACH PAUSE */}
       {isAfterPause && (
         <div className="bg-[#FAF7F2] border-b border-[#BFD4C3] p-4 text-xs text-[#2E4736] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-300">
@@ -536,29 +492,7 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
           </section>}
 
           {/* TRACK A: GEMEINSAME BASIS & PERSÖNLICHER PLAN (Einklappbar, standardmäßig geschlossen) */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label={isDe ? 'Reset-Plan' : isLv ? 'Reset plāns' : 'Reset plan'}>
-            {([1, 2] as const).map((level) => (
-              <button
-                key={level}
-                type="button"
-                aria-pressed={resetSettings.level === level}
-                onClick={() => {
-                  hapticTap();
-                  onUpdateResetSettings({ level });
-                }}
-                className={`px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
-                  resetSettings.level === level
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-main)] border border-[var(--border-subtle)]'
-                }`}
-              >
-                {level === 1
-                  ? (isDe ? 'Gemeinsame Basis' : isLv ? 'Kopīgā bāze' : 'Shared basis')
-                  : (isDe ? 'Basis + persönlicher Plan' : isLv ? 'Bāze + personīgais plāns' : 'Basis + personal plan')}
-              </button>
-            ))}
-          </div>
-          <div className="rounded-2xl bg-[#FAF7F2] border border-[#DDD6C8]/80 overflow-hidden transition-all">
+          <div className="reset-card overflow-hidden">
             {!isRulesExpanded ? (
               <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <button
@@ -1059,27 +993,8 @@ export const ResetDayCard: React.FC<ResetDayCardProps> = ({
                     {isDe ? 'Kursarchiv direkt öffnen' : isLv ? 'Atvērt arhīvu tieši' : 'Open archive directly'}
                   </span>
                 </button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-xl bg-white/80 border border-[#DDD6C8] text-stone-500 text-[11px] font-medium inline-flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-stone-400" />
-                    <span>{isDe ? 'Material folgt' : isLv ? 'Materiāls drīzumā' : 'Material pending'}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsSettingSkoolUrl(true)}
-                    className="text-[11px] text-[#2E4736] font-semibold underline hover:text-[#203626] cursor-pointer"
-                  >
-                    {isDe ? 'Link eintragen' : isLv ? 'Pievienot saiti' : 'Set link'}
-                  </button>
-                </div>
-              )}
+              ) : null}
             </div>
-            {currentDayData.materialStatusText && (
-              <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-                {currentDayData.materialStatusText}
-              </p>
-            )}
           </div>
 
           {/* Inline Formular für Link */}
