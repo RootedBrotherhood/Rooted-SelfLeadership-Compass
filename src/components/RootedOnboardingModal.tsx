@@ -158,7 +158,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
           <button
             type="button"
             onClick={advance}
-            className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 font-medium text-white hover:bg-[var(--accent-hover)]"
+            className="flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)]"
           >
             {step === 'today' ? copy.finish : copy.continue}
             <ArrowRight size={18} />

@@ -135,6 +135,10 @@ h2, h3, b, strong {
 }
 
 @layer base {
+  html, body {
+    touch-action: manipulation;
+  }
+
   body {
     background-color: var(--bg-app);
     color: var(--text-main);
@@ -642,7 +646,15 @@ h2, h3, b, strong {
 }
 
 input, textarea, select {
-  font-size: 16px;
+  font-size: max(16px, 1rem);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: max(16px, 1rem) !important;
+  }
 }
 
 ::placeholder {

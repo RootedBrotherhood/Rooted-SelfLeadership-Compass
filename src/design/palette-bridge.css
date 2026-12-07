@@ -440,6 +440,31 @@
 }
 
 .text-white{color:var(--color-text) !important}
-:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#56705A\],.bg-\[\#8E644D\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900,.hover\:bg-\[\#203626\]:hover,.hover\:bg-emerald-600:hover,.hover\:bg-emerald-900:hover){background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
-:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#56705A\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900) :is(.text-white,.text-stone-100,.text-amber-200,.text-amber-300){color:var(--color-on-accent) !important}
+.bg-\[var\(--accent\)\].text-white{color:var(--color-on-accent) !important}
+:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#223528\],.bg-\[\#23382a\],.bg-\[\#25392B\],.bg-\[\#56705A\],.bg-\[\#785440\],.bg-\[\#8E644D\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900,.hover\:bg-\[\#203626\]:hover,.hover\:bg-\[\#223528\]:hover,.hover\:bg-\[\#23382a\]:hover,.hover\:bg-\[\#25392B\]:hover,.hover\:bg-\[\#785440\]:hover,.hover\:bg-emerald-600:hover,.hover\:bg-emerald-900:hover){background-color:var(--color-accent) !important;color:var(--color-on-accent) !important}
+:is(.bg-\[\#2E4736\],.bg-\[\#203626\],.bg-\[\#223528\],.bg-\[\#23382a\],.bg-\[\#25392B\],.bg-\[\#56705A\],.bg-\[\#785440\],.bg-\[\#8E644D\],.bg-emerald-600,.bg-emerald-700,.bg-emerald-800,.bg-emerald-900,.bg-\[var\(--accent\)\]) :is(.text-white,.text-white\/75,.text-white\/80,.text-stone-100,.text-amber-100,.text-amber-200,.text-amber-300,.text-emerald-200,.text-emerald-300){color:var(--color-on-accent) !important}
+
+/* Opacity-modified and previously unbridged light surfaces / texts */
+.bg-white\/40,.bg-white\/60,.bg-white\/70,.bg-white\/80,.bg-white\/90,.bg-white\/95,.hover\:bg-white\/60:hover,.hover\:bg-white\/80:hover{background-color:var(--color-surface) !important}
+.bg-\[\#FAF7F2\]\/40,.bg-\[\#FAF7F2\]\/60,.bg-\[\#FAF7F2\]\/70{background-color:var(--color-bg) !important}
+.bg-\[\#F3EDE2\]\/70,.bg-\[\#EDE6D8\]\/80,.bg-stone-50\/40,.bg-stone-50\/50,.bg-stone-50\/70,.bg-stone-50\/90{background-color:var(--color-surface) !important}
+.bg-\[\#EDE8DE\]\/40,.bg-\[\#EDE8DE\]\/60,.bg-\[\#EDE8DE\]\/70,.bg-\[\#E2DBD0\],.hover\:bg-\[\#E2DBD0\]:hover,.bg-sand-200\/50,.bg-sand-200\/70,.hover\:bg-sand-200\/50:hover,.bg-stone-100\/60,.bg-stone-100\/70,.bg-stone-100\/80,.bg-stone-200\/60,.bg-stone-200\/70,.bg-stone-200\/80,.bg-stone-300,.hover\:bg-stone-200\/60:hover,.hover\:bg-stone-200\/70:hover,.hover\:bg-stone-200\/80:hover,.hover\:bg-stone-300:hover{background-color:var(--color-surface-inset) !important}
+.bg-\[\#EAF0EB\]\/60,.bg-\[\#EAF0EB\]\/80,.bg-\[\#EAF0EB\]\/90,.bg-\[\#D7E4D9\],.bg-\[\#D5E3D8\],.bg-emerald-50\/40,.bg-emerald-50\/50,.bg-emerald-50\/60,.bg-emerald-50\/70,.bg-emerald-50\/80,.bg-emerald-50\/90,.bg-emerald-100\/80,.hover\:bg-emerald-50\/40:hover,.hover\:bg-emerald-50\/50:hover,.hover\:bg-emerald-50\/60:hover,.hover\:bg-emerald-100\/80:hover{background-color:var(--color-surface-selected) !important}
+.bg-emerald-200\/70{background-color:var(--color-surface-inset) !important}
+.bg-amber-50\/60,.bg-amber-50\/70,.bg-amber-50\/90,.bg-amber-200\/70,.bg-amber-300{background-color:var(--color-warning-bg) !important}
+.bg-red-100,.hover\:bg-red-100:hover{background-color:var(--color-error-bg) !important}
+.from-amber-50\/90,.from-emerald-50\/70,.via-amber-50\/60{background-image:none !important;background-color:var(--color-surface) !important}
+
+.dark\:bg-stone-900\/50,.dark\:bg-stone-900\/60,.dark\:bg-stone-900\/70,.dark\:bg-stone-900\/90{background-color:var(--color-bg-deep) !important}
+.dark\:bg-stone-800\/40,.dark\:bg-stone-800\/50,.dark\:bg-stone-800\/60{background-color:var(--color-surface) !important}
+.dark\:bg-emerald-950\/20,.dark\:bg-emerald-950\/25,.dark\:bg-emerald-950\/30,.dark\:bg-emerald-950\/40,.dark\:bg-emerald-950\/50,.dark\:bg-emerald-950\/60,.dark\:bg-emerald-950\/80,.dark\:bg-emerald-900\/40,.dark\:bg-emerald-900\/50,.dark\:bg-emerald-900\/60,.dark\:hover\:bg-emerald-950\/40:hover{background-color:var(--color-surface-selected) !important}
+.dark\:bg-amber-950\/20,.dark\:bg-amber-950\/25,.dark\:bg-amber-950\/40{background-color:var(--color-warning-bg) !important}
+.dark\:bg-red-950\/40{background-color:var(--color-error-bg) !important}
+
+.text-\[\#18261C\],.text-emerald-900\/90{color:var(--color-accent) !important}
+.text-\[\#2E4736\]\/50,.text-\[\#2E4736\]\/80,.text-\[\#8E644D\]\/50{color:var(--color-text-3) !important}
+.text-amber-100,.text-amber-400,.text-amber-800\/90,.text-amber-900\/80,.dark\:text-amber-300\/90{color:var(--color-warning) !important}
+.text-stone-100,.text-stone-200,.hover\:text-stone-200:hover{color:var(--color-text) !important}
+.text-red-300{color:var(--color-error) !important}
+
 
