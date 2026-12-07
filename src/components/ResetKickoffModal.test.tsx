@@ -129,6 +129,30 @@ describe('ResetKickoffModal', () => {
     expect(button('Reset starten').disabled).toBe(true);
   });
 
+  it('does not inject legacy bundled level-2 habits even when currentLevel is 2', () => {
+    act(() =>
+      root.render(
+        <ResetKickoffModal
+          isOpen
+          onClose={close}
+          language="de"
+          currentLevel={2}
+          initialSelectedChallengeIds={['cold-shower']}
+          onConfirmKickoff={confirm}
+        />
+      )
+    );
+    next(); next(); next();
+    click(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
+    click(button('Ich gebe das Kernversprechen ab'));
+    click(button('Reset starten'));
+    const [, habits] = confirm.mock.calls[0];
+    const ids = habits.map((item: { id: string }) => item.id);
+    expect(ids).toContain('reset-challenge-cold-shower');
+    expect(ids).not.toContain('reset-habit-coldwater');
+    expect(ids).not.toContain('reset-habit-digitalsunset');
+  });
+
   it('shows the programme sentence on the personal plan and opens safety directly', () => {
     document.body.append(container);
     act(() => root.render(<ResetGuidelinesModal isOpen onClose={close} language="de" initialArea="personal" />));

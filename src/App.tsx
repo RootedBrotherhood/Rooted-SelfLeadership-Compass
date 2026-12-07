@@ -644,8 +644,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     const todayStr = getLocalDateString();
     setState((prev) => {
       const lang = prev.language || 'de';
-      const level = prev.resetSettings?.level || 1;
-      const defaultResetHabits = getResetHabitsForLevel(level, lang);
+      const defaultResetHabits = getResetHabitsForLevel(1, lang);
       const defaultResetCommitments = getResetCommitments(lang);
       const { habits, commitments } = mergeResetHabitsAndCommitments(
         prev.habits || [],
@@ -673,7 +672,6 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   const handleUpdateResetSettings = (updated: Partial<ResetSettings>) => {
     setState((prev) => {
       const lang = prev.language || 'de';
-      const nextLevel = updated.level || prev.resetSettings?.level || 1;
       let habits = prev.habits || [];
       let commitments = prev.commitments || [];
       let goals = prev.goals || [];
@@ -682,7 +680,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         const merged = mergeResetHabitsAndCommitments(
           habits,
           commitments,
-          getResetHabitsForLevel(nextLevel, lang),
+          getResetHabitsForLevel(1, lang),
           getResetCommitments(lang)
         );
         habits = merged.habits;
