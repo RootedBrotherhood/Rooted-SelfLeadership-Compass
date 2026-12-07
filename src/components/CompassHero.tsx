@@ -1,10 +1,15 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
 import type { CompassLevel } from '../utils/compassNavigation';
+import { wideHeroUrl } from '../assets/heroes-wide/wideHero';
 import { treeState } from '../design/treeState';
 import { useCompassStyle } from '../design/useCompassStyle';
 
 const RiveTree = lazy(() => import('./RiveTree'));
+const KOMPASS_WIDE = wideHeroUrl('kompass');
+
+/** The current artboard is a small tree on an empty ground. Keep the painting until a better .riv exists. */
+export const ENABLE_RIVE_TREE = false;
 
 type Zone = CompassLevel;
 
@@ -13,6 +18,23 @@ interface CompassHeroProps {
   resetDay: number;
   routineShare: number;
   onSelectZone?: (zone: Zone) => void;
+}
+
+function useWideStage() {
+  const query = '(min-width: 1024px)';
+  const [wide, setWide] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia(query).matches;
+  });
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia(query);
+    const update = () => setWide(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return wide;
 }
 
 function usePrefersReducedMotion() {
@@ -46,58 +68,107 @@ class HeroBoundary extends React.Component<
   }
 }
 
-function RiveOverlay({
-  motion,
-}: {
-  motion: ReturnType<typeof treeState>;
-}) {
-  const [phase, setPhase] = useState<'pending' | 'live' | 'static'>('pending');
-  const fail = useCallback(() => setPhase((current) => (current === 'live' ? current : 'static')), []);
-  const ready = useCallback(() => setPhase('live'), []);
+const TREE_ART = {
+  src: '/assets/tree/tree-a-lake.webp',
+  width: 768,
+  height: 1376,
+} as const;
 
-  useEffect(() => {
-    if (phase !== 'pending') return;
-    const timer = window.setTimeout(() => setPhase((current) => (current === 'pending' ? 'static' : current)), 4000);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
+const STYLE_ART = {
+  'living-tree': TREE_ART,
+  'brass-compass': {
+    src: '/assets/compass/compass-style-brass-compass.webp',
+    width: 1024,
+    height: 1024,
+  },
+  'tree-ring': {
+    src: '/assets/compass/compass-style-tree-ring.webp',
+    width: 1024,
+    height: 1024,
+  },
+} as const;
 
-  if (phase === 'static') return null;
-
-  return (
-    <div className={phase === 'live' ? 'compass-rive is-live' : 'compass-rive'} aria-hidden="true">
-      <HeroBoundary onError={fail}>
-        <Suspense fallback={null}>
-          <RiveTree
-            growth={motion.growth}
-            wind={motion.wind}
-            rootsActive={motion.rootsActive}
-            crownActive={motion.crownActive}
-            onReady={ready}
-            onFail={fail}
-          />
-        </Suspense>
-      </HeroBoundary>
-    </div>
-  );
-}
-
-/** Fills #136's tree slot. Hotspots stay on the frame around this graphic. */
+/** Fills the tree slot. Hotspots stay on the frame around this graphic. */
 export function CompassTreeFill({ resetDay, routineShare }: { resetDay: number; routineShare: number }) {
+  const [style] = useCompassStyle();
+  const wideStage = useWideStage();
   const reduced = usePrefersReducedMotion();
   const motion = treeState({ resetDay, routineShare, prefersReducedMotion: reduced });
+  const art = STYLE_ART[style];
+  const animate = ENABLE_RIVE_TREE && style === 'living-tree' && !wideStage;
+  const animateRef = useRef(animate);
+  animateRef.current = animate;
+  const [rivePhase, setRivePhase] = useState<'pending' | 'live' | 'static'>(
+    animate ? 'pending' : 'static',
+  );
+  const fail = useCallback(() => setRivePhase((phase) => (phase === 'live' ? phase : 'static')), []);
+  const ready = useCallback(() => {
+    if (!animateRef.current) return;
+    setRivePhase('live');
+  }, []);
+
+  useEffect(() => {
+    setRivePhase(animate ? 'pending' : 'static');
+  }, [animate]);
+
+  useEffect(() => {
+    if (rivePhase !== 'pending') return;
+    const timer = window.setTimeout(() => setRivePhase((phase) => (phase === 'pending' ? 'static' : phase)), 12000);
+    return () => window.clearTimeout(timer);
+  }, [rivePhase]);
+
+  const [stillReady, setStillReady] = useState(false);
+  const stillRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = stillRef.current;
+    if (img?.complete && img.naturalWidth > 0) setStillReady(true);
+  }, [art.src]);
+  const label = style === 'brass-compass' ? 'Messing-Kompass' : style === 'tree-ring' ? 'Baum im Kompassring' : 'Lebensbaum';
+  const showRive = animate && rivePhase === 'live' && stillReady;
 
   return (
     <div
-      className="compass-tree-fill"
+      className={showRive ? 'compass-tree-fill is-rive-live' : 'compass-tree-fill'}
       role="img"
-      aria-label="Lebensbaum"
+      aria-label={label}
+      data-compass-style={style}
       data-growth={motion.growth}
       data-crown={motion.crownActive ? 'true' : 'false'}
       data-roots={motion.rootsActive ? 'true' : 'false'}
       data-wind={motion.wind ? 'true' : 'false'}
     >
-      <img src="/assets/tree/tree-a-lake.webp" alt="" width={768} height={1376} />
-      <RiveOverlay motion={motion} />
+      <picture>
+        {style === 'living-tree' && KOMPASS_WIDE ? (
+          <source media="(min-width: 1024px)" srcSet={KOMPASS_WIDE} />
+        ) : null}
+        <img
+          src={art.src}
+          alt=""
+          width={art.width}
+          height={art.height}
+          ref={stillRef}
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
+          onLoad={() => setStillReady(true)}
+        />
+      </picture>
+      {animate && rivePhase !== 'static' && (
+        <div className="compass-rive" aria-hidden="true">
+          <HeroBoundary onError={fail}>
+            <Suspense fallback={null}>
+              <RiveTree
+                growth={motion.growth}
+                wind={motion.wind}
+                rootsActive={motion.rootsActive}
+                crownActive={motion.crownActive}
+                onReady={ready}
+                onFail={fail}
+              />
+            </Suspense>
+          </HeroBoundary>
+        </div>
+      )}
     </div>
   );
 }
@@ -182,7 +253,7 @@ export const CompassHero: React.FC<CompassHeroProps> = ({
           }}
         />
       )}
-      {style === 'living-tree' && rivePhase !== 'static' && (
+      {ENABLE_RIVE_TREE && style === 'living-tree' && rivePhase !== 'static' && (
         <div className="compass-rive" aria-hidden="true">
           <HeroBoundary onError={fail}>
             <Suspense fallback={null}>

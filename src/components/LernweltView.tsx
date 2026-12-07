@@ -39,7 +39,8 @@ import { calculateWorldProgress } from '../utils/lernweltProgress';
 import type { SupabaseSettings } from '../types';
 import { QuietCard, QuietCardTitle } from './QuietCard';
 import { ResetCoursePage } from './ResetCoursePage';
-import { PageAnchor } from './PageAnchor';
+import { RootedIcon } from './RootedIcon';
+import { learningIcons } from '../assets/icons';
 import { SelfLeadershipEntry } from './SelfLeadershipEntry';
 
 export interface LernweltViewProps {
@@ -492,11 +493,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
       aria-label="Rooted Lernwelt"
     >
       {activeSubView === 'home' && (
-        <section className="mx-auto max-w-4xl space-y-5">
-          <PageAnchor page="learn" />
-          <h1 className="t-title text-[var(--text-main)]">
-            {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
-          </h1>
+        <section className="w-full space-y-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <QuietCard title={entryTiles[0].title} line={entryTiles[0].line} onClick={entryTiles[0].onClick} />
             <SelfLeadershipEntry language={language} />
@@ -515,7 +512,7 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
               setActiveSubView('home');
               setSearchQuery('');
             }}
-            className="text-sm text-[var(--text-muted)]"
+            className="lernwelt-back"
           >
             ← {language === 'en' ? 'Learning World' : language === 'lv' ? 'Mācību pasaule' : 'Lernwelt'}
           </button>
@@ -619,8 +616,10 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                         onClick={() => onOpenLesson(lesson, world)}
                         className="w-full text-left p-3 rounded-xl border border-stone-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all space-y-1"
                       >
-                        <div className="text-xs font-semibold text-stone-900">
-                          {lesson.title}
+                        <div className="flex items-center gap-2 text-xs font-semibold text-stone-900">
+                          <RootedIcon svg={learningIcons.lesson} />
+                          {lesson.practice ? <RootedIcon svg={learningIcons.exercise} /> : null}
+                          <span>{lesson.title}</span>
                         </div>
                         <div className="text-[11px] text-stone-600 line-clamp-2">
                           {lesson.subtitle}
@@ -688,8 +687,9 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                       onClick={() => handleJumpToVideo(video.resetDay)}
                       className="w-full text-left p-3 rounded-xl border border-stone-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition-all space-y-1"
                     >
-                      <div className="text-xs font-semibold text-stone-900">
-                        {video.title}
+                      <div className="flex items-center gap-2 text-xs font-semibold text-stone-900">
+                        <RootedIcon svg={learningIcons.video} />
+                        <span>{video.title}</span>
                       </div>
                       <div className="text-[11px] text-stone-600 line-clamp-2">
                         {video.subtitle}
@@ -826,6 +826,8 @@ export const LernweltView: React.FC<LernweltViewProps> = ({
                               onClick={() => setExpandedLessonId(isExpanded ? null : lesson.id)}
                               className="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left"
                             >
+                              <RootedIcon svg={learningIcons.lesson} />
+                              {lesson.practice ? <RootedIcon svg={learningIcons.exercise} /> : null}
                               <QuietCardTitle title={lesson.title} line={lesson.subtitle} />
                               <ChevronDown
                                 className={`mt-1 h-5 w-5 shrink-0 text-[var(--text-muted)] ${isExpanded ? 'rotate-180' : ''}`}

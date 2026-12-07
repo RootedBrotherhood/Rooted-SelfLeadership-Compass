@@ -20,10 +20,7 @@ import {
 } from '../utils/habitSteps';
 import { getHabitConsistency, isHabitDueOnDate } from '../utils/habitConsistency';
 import {
-  DayPart,
-  defaultOpenSectionId,
   formatHabitSchedule,
-  groupHabitsByDayPart,
   sortHabitsByTime,
   WEEKDAY_NUMBERS,
 } from '../utils/habitSchedule';
@@ -95,7 +92,7 @@ function RoutineCheckRow({
         className="min-h-11 min-w-0 flex-1 py-1 text-left"
       >
         <span
-          className="block truncate t-body"
+          className="block whitespace-normal break-words t-body"
           style={{ color: 'var(--text-main)' }}
         >
           {title}
@@ -118,6 +115,7 @@ interface HabitsViewProps {
   onToggleHabitDate: (habitId: string, date: string) => void;
   onToggleHabitStep?: (habitId: string, date: string, stepId: string) => void;
   onImportResetRoutines?: () => void;
+  onOpenToday?: () => void;
 }
 
 export const HabitsView: React.FC<HabitsViewProps> = ({
@@ -132,6 +130,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   onToggleHabitDate,
   onToggleHabitStep,
   onImportResetRoutines,
+  onOpenToday,
 }) => {
   const t = getT(language);
   const isEn = language === 'en';
@@ -141,7 +140,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [historyMode, setHistoryMode] = useState<'7days' | '4weeks'>('7days');
   const [detailHabitId, setDetailHabitId] = useState<string | null>(null);
   const [categorySheet, setCategorySheet] = useState<RoutinePillar | null>(null);
-  const [sectionOpen, setSectionOpen] = useState<Record<string, boolean>>({});
   const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
@@ -447,8 +445,6 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
   const orderedHabits = sortHabitsByTime(habits);
   const todayHabits = orderedHabits.filter((habit) => isHabitDueOnDate(habit, today));
-  const todaySections = groupHabitsByDayPart(todayHabits);
-  const openTodaySectionId = defaultOpenSectionId(todaySections, new Date());
   const doneTodayCount = todayHabits.filter((habit) => isHabitDoneOnDate(habit, today)).length;
   const detailHabit = detailHabitId ? habits.find((habit) => habit.id === detailHabitId) : undefined;
   const categoryHabits = categorySheet
@@ -470,28 +466,12 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
           ? `Atzīmēt: ${habit.title}`
           : `${habit.title} abhaken`;
 
-  const dayPartLabel = (id: DayPart) => {
-    if (id === 'morning') return isEn ? 'Morning' : isLv ? 'Rīts' : 'Morgen';
-    if (id === 'day') return isEn ? 'Day' : isLv ? 'Diena' : 'Tag';
-    return isEn ? 'Evening' : isLv ? 'Vakars' : 'Abend';
-  };
-
   const entryCountLabel = (count: number) => {
     if (count === 0) {
       return isEn ? 'No entries yet' : isLv ? 'Vēl nav ierakstu' : 'Noch keine Einträge';
     }
     if (count === 1) return isEn ? '1 entry' : isLv ? '1 ieraksts' : '1 Eintrag';
     return isEn ? `${count} entries` : isLv ? `${count} ieraksti` : `${count} Einträge`;
-  };
-
-  const isSectionOpen = (id: string) =>
-    Object.prototype.hasOwnProperty.call(sectionOpen, id) ? sectionOpen[id] : id === openTodaySectionId;
-
-  const toggleSection = (id: string) => {
-    setSectionOpen((prev) => {
-      const currently = Object.prototype.hasOwnProperty.call(prev, id) ? prev[id] : id === openTodaySectionId;
-      return { ...prev, [id]: !currently };
-    });
   };
 
   const progressLabel = isEn
@@ -534,46 +514,16 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             />
           </div>
         )}
-        {todaySections.map((section) => {
-          if (section.habits.length === 0) return null;
-          const open = section.id === 'list' || isSectionOpen(section.id);
-          return (
-            <div key={section.id}>
-              {section.id !== 'list' && (
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => toggleSection(section.id)}
-                  className="flex min-h-11 w-full items-center justify-between text-left"
-                >
-                  <span className="t-label" style={{ color: 'var(--text-main)' }}>
-                    {dayPartLabel(section.id)}
-                  </span>
-                  {open ? (
-                    <ChevronUp className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
-                  )}
-                </button>
-              )}
-              {open &&
-                section.habits.map((habit) => {
-                  const done = isHabitDoneOnDate(habit, today);
-                  return (
-                    <RoutineCheckRow
-                      key={habit.id}
-                      title={habit.title}
-                      line={formatHabitSchedule(habit, language)}
-                      done={done}
-                      checkLabel={checkLabelFor(habit, done)}
-                      onCheck={() => handleToggleDateWithReward(habit, today)}
-                      onOpen={() => setDetailHabitId(habit.id)}
-                    />
-                  );
-                })}
-            </div>
-          );
-        })}
+        {onOpenToday && (
+          <button
+            type="button"
+            className="t-label inline-flex min-h-11 items-center"
+            style={{ color: 'var(--color-accent-light)' }}
+            onClick={onOpenToday}
+          >
+            {isEn ? 'Check off on Today' : isLv ? 'Atzīmēt sadaļā Šodien' : 'Abhaken auf Heute'}
+          </button>
+        )}
       </section>
 
       <p className="t-body" style={{ color: 'var(--text-main)' }}>

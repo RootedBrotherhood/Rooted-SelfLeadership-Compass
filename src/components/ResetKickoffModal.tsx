@@ -96,49 +96,16 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     back: isDe ? 'Zurück' : isLv ? 'Atpakaļ' : 'Back',
     finish: isDe ? 'Reset starten' : isLv ? 'Sākt Reset' : 'Start Reset',
   };
-  const plan = isDe ? {
-    base: 'Verbindliche Basis',
-    bullets: [
-      '2× 15 Min Meditation/Stille: 15 Min morgens & 15 Min abends (Form darf sanft sein).',
-      'Morning Pages jeden Morgen: Frei schreiben ohne Schönheitsdruck (3 Seiten als Empfehlung, 1 kurze Seite als sanfte Form).',
-      'Kurzer Abend-Rückblick (3 Fragen): 1. Wie fühle ich mich gerade? · 2. Wofür bin ich dankbar? · 3. Was habe ich heute gelernt?',
-      'Täglicher Check-in in der WhatsApp-Gruppe: Text, Sprache, Video oder im Call (Tiefe & Video freiwillig, keine Skool-Pflicht).',
-      'Schlanke Stimulationsgrenze (Clean Shield): Kein Pornokonsum; kein privates Social-Media-Scrolling & keine Kurzvideos (Reels/Shorts/TikTok); kein Unterhaltungs-Streaming & keine Videospiele. Arbeit & Kursmaterial ausgenommen, Musik erlaubt.',
-    ],
-    choices: ['Gemeinsame Basis (empfohlen)', 'Basis + persönlicher Plan'],
-    descriptions: [
-      '2×15 Min Stille, Morning Pages, 3 Abendfragen, WhatsApp-Check-in & gemeinsame Stimulationsgrenze — ohne Zusatzballast.',
-      'Ergänze optional: Alkohol-/Zuckerverzicht, Kälte, Digital Sunset, Lesen, Bewegung, Buddy-Kontakt, weniger Koffein/Nikotin — nur wenn es trägt und sicher ist.',
-    ],
-  } : isLv ? {
-    base: 'Pamats visiem',
-    bullets: [
-      '2× 15 min meditācija/klusums: 15 min no rīta un 15 min vakarā (forma drīkst būt saudzīga).',
-      'Morning Pages katru rītu: Brīvi rakstīt bez perfekcionisma (ieteicamas 3 lappuses vai 1 īsa lappuse saudzīgā formā).',
-      'Īss vakara atskats (3 jautājumi): 1. Kā es šobrīd jūtos? · 2. Par ko es esmu pateicīgs? · 3. Ko es šodien iemācījos?',
-      'Ikdienas čekins WhatsApp grupā: Teksts, balss, video vai zvana laikā (dziļums un video brīvprātīgi).',
-      'Kopīgā stimulu robeža (Clean Shield): Bez pornogrāfijas; bez privātas sociālo tīklu ritināšanas un Reels/Shorts/TikTok; bez izklaides straumēšanas un videospēlēm. Darbs un kursa materiāli ir izņēmums, mūzika atļauta.',
-    ],
-    choices: ['Kopīgā bāze (ieteicams)', 'Bāze + personīgais plāns'],
-    descriptions: [
-      '2×15 min klusums, Morning Pages, 3 vakara jautājumi, WhatsApp čekins un kopīgā stimulu robeža.',
-      'Pievieno pēc izvēles: atteikšanos no alkohola/cukura, aukstu ūdeni, vakaru bez ekrāna, lasīšanu, kustību vai Buddy kontaktu — ja tas ir droši.',
-    ],
-  } : {
-    base: 'Core Base',
-    bullets: [
-      '2× 15 min Meditation/Stillness: 15 min morning & 15 min evening (form may be gentle).',
-      'Morning Pages every morning: Write freely without needing to make it pretty (3 pages recommended, 1 short page as gentle form).',
-      'Brief Evening Review (3 questions): 1. How am I feeling right now? · 2. What am I grateful for? · 3. What did I learn today?',
-      'Daily WhatsApp Group Check-in: Text, voice, video, or in a live call (depth & video voluntary, no Skool obligation).',
-      'Lean Stimulus Boundary (Clean Shield): No porn; no private social media scrolling or short-form videos (Reels/Shorts/TikTok); no entertainment streaming or video games. Work & course material exempt, music allowed.',
-    ],
-    choices: ['Shared basis (recommended)', 'Basis + personal plan'],
-    descriptions: [
-      '2×15 min stillness, Morning Pages, 3 evening questions, WhatsApp check-in & shared stimulus boundary.',
-      'Optionally add: no alcohol/sugar, cold water, Digital Sunset, reading, movement, buddy check-in, less caffeine/nicotine — only if supportive and safe.',
-    ],
-  };
+  const baseLine = isDe
+    ? 'Die gemeinsamen Basis-Routinen sind schon für dich drin.'
+    : isLv
+      ? 'Kopīgās bāzes rutīnas tev jau ir iekšā.'
+      : 'The shared base routines are already in for you.';
+  const promiseLead = isDe
+    ? 'Das Kernversprechen ist der eine Satz für diese zehn Tage. Du kommst jeden Tag darauf zurück.'
+    : isLv
+      ? 'Pamata solījums ir viens teikums šīm desmit dienām. Tu katru dienu pie tā atgriezies.'
+      : 'The core promise is the one sentence for these ten days. You come back to it each day.';
   const safetyText = isDe
     ? 'Ich passe den Plan an; Medikamente nicht selbst ändern, Entzug nur mit medizinischer Begleitung.'
     : isLv
@@ -151,7 +118,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     onConfirmKickoff(
       selectedLevel,
       [...challengeHabits,
-        ...getResetHabitsForLevel(selectedLevel, language).filter(
+        ...getResetHabitsForLevel(1, language).filter(
           (habit) => !challengeHabits.some((item) => item.id === habit.id)
         )],
       acceptedCommitments,
@@ -169,7 +136,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       onConfirmKickoff(
         selectedLevel,
         [...challengeHabits,
-          ...getResetHabitsForLevel(selectedLevel, language).filter(
+          ...getResetHabitsForLevel(1, language).filter(
             (habit) => !challengeHabits.some((item) => item.id === habit.id)
           )],
         [],
@@ -232,18 +199,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
             <ResetOverview language={language} headingRef={stepHeadingRef} />
           </>}
           {step === 2 && (
-            <div className="space-y-4">
-              <h4 className="text-base text-[var(--text-main)]">{plan.base}</h4>
-              <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-muted)]">
-                {plan.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-              </ul>
-              <div role="radiogroup" aria-label={isDe ? 'Start-Umfang' : isLv ? 'Sākuma apjoms' : 'Starting scope'} className="grid gap-2 sm:grid-cols-2">
-                {([1, 2] as const).map((level) => <label key={level} className={`flex min-h-[48px] cursor-pointer items-start gap-3 rounded-lg border p-3 ${selectedLevel === level ? 'border-[var(--accent)] bg-[var(--bg-accent-soft)]' : 'border-[var(--border-subtle)] bg-[var(--bg-card)]'}`}>
-                  <input type="radio" name="reset-level" checked={selectedLevel === level} onChange={() => setSelectedLevel(level)} className="mt-1 accent-[var(--accent)]" />
-                  <span><span className="block text-sm text-[var(--text-main)]">{plan.choices[level - 1]}</span><span className="block text-sm text-[var(--text-muted)]">{plan.descriptions[level - 1]}</span></span>
-                </label>)}
-              </div>
-            </div>
+            <p className="text-sm text-[var(--text-main)]">{baseLine}</p>
           )}
           {step === 3 && (
             <ResetChallengePicker
@@ -277,6 +233,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
                 />
                 <span>{safetyText}</span>
               </label>
+              <p className="text-[var(--text-main)]">{promiseLead}</p>
               <p>{CORE_PROMISE_TEXT[language]}</p>
               <button
                 type="button"

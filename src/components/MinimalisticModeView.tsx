@@ -41,7 +41,6 @@ import {
   Shield,
   Sun,
   Moon,
-  X,
 } from 'lucide-react';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { DailyReviewCard } from './DailyReviewCard';
@@ -267,7 +266,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span
-                  className={`text-xs sm:text-sm font-medium truncate ${
+                  className={`min-w-0 whitespace-normal break-words text-xs sm:text-sm font-medium ${
                     done ? 'line-through text-[#7C8B80]' : 'text-[#1C261F]'
                   }`}
                 >
@@ -410,7 +409,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
   );
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-4 sm:py-8 space-y-5 animate-fade-in text-[var(--text-main)]">
+    <div className="w-full space-y-5 py-4 animate-fade-in text-[var(--text-main)]">
       {/* 1. Kompakter Header: Datum & optionaler 10-Tage-Reset */}
       <div className="flex items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -559,7 +558,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
         </button>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4">
       <section className="rooted-card p-4 sm:p-5 space-y-3">
         <h2 className="t-label" style={{ color: 'var(--text-main)' }}>
           {isEn ? 'Daily routines' : isLv ? 'Dienas rutīnas' : 'Tägliche Routinen'}
@@ -672,27 +671,20 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       {isMorningModalOpen && (
         <RootedSheet
           ariaLabel={isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
+          title={isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
+          closeLabel={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
           onClose={() => setIsMorningModalOpen(false)}
+          footer={
+            <button
+              type="button"
+              onClick={() => setIsMorningModalOpen(false)}
+              className="rooted-btn-primary ml-auto min-h-[44px] px-5 py-2 text-xs cursor-pointer"
+            >
+              {isEn ? 'Done' : isLv ? 'Gatavs' : 'Fertig'}
+            </button>
+          }
         >
-        <div>
-          <div className="bg-[var(--bg-card)] p-4 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <Sun className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                <h3 className="font-serif font-bold text-base">
-                  {isEn ? 'Morning Check-In' : isLv ? 'Rīta pārskats' : 'Morgen Check-in'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsMorningModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--bg-muted)] cursor-pointer"
-                aria-label={isEn ? 'Close' : 'Schließen'}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
+          <div className="p-4 sm:p-6 space-y-4">
             {onSaveCheckIn && (
               <DailyCheckInCard
                 date={selectedDate}
@@ -707,18 +699,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
                 }}
               />
             )}
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setIsMorningModalOpen(false)}
-                className="rooted-btn-primary px-4 py-2 text-xs cursor-pointer"
-              >
-                {isEn ? 'Done' : isLv ? 'Gatavs' : 'Fertig'}
-              </button>
-            </div>
           </div>
-        </div>
         </RootedSheet>
       )}
 
@@ -726,27 +707,20 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       {isEveningModalOpen && (
         <RootedSheet
           ariaLabel={isEn ? 'Evening Check-In' : isLv ? 'Vakara pārskats' : 'Abend Check-in'}
+          title={isEn ? 'Evening Check-In' : isLv ? 'Vakara pārskats' : 'Abend Check-in'}
+          closeLabel={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
           onClose={() => setIsEveningModalOpen(false)}
+          footer={
+            <button
+              type="button"
+              onClick={() => setIsEveningModalOpen(false)}
+              className="rooted-btn-primary ml-auto min-h-[44px] px-5 py-2 text-xs cursor-pointer"
+            >
+              {isEn ? 'Done' : isLv ? 'Gatavs' : 'Fertig'}
+            </button>
+          }
         >
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <Moon className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                <h3 className="font-serif font-bold text-base">
-                  {isEn ? 'Evening Check-In' : isLv ? 'Vakara pārskats' : 'Abend Check-in'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEveningModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--bg-muted)] cursor-pointer"
-                aria-label={isEn ? 'Close' : 'Schließen'}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
+          <div className="p-4 sm:p-6 space-y-4">
             <DailyReviewCard
               date={selectedDate}
               review={currentReview}
@@ -755,18 +729,7 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               onSaveReview={onSaveReview}
               onCopyForNotion={onCopyNotion}
             />
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => setIsEveningModalOpen(false)}
-                className="rooted-btn-primary px-4 py-2 text-xs cursor-pointer"
-              >
-                {isEn ? 'Done' : isLv ? 'Gatavs' : 'Fertig'}
-              </button>
-            </div>
           </div>
-        </div>
         </RootedSheet>
       )}
 
@@ -774,27 +737,12 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
       {isResetModalOpen && (
         <RootedSheet
           ariaLabel={isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}
+          title={isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}
+          closeLabel={isEn ? 'Close' : isLv ? 'Aizvērt' : 'Schließen'}
           onClose={() => setIsResetModalOpen(false)}
         >
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[var(--bg-app)] border border-[var(--border-subtle)] shadow-2xl p-4 sm:p-6 space-y-4">
+          <div className="reset-modal p-4 sm:p-6 space-y-4">
             <PageAnchor page="reset" />
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                <h3 className="font-serif font-bold text-base">
-                  {isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsResetModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[var(--bg-muted)] cursor-pointer"
-                aria-label={isEn ? 'Close' : 'Schließen'}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
             {state.resetSettings?.enabled ? (
               <ResetDayCard
@@ -872,7 +820,6 @@ export const MinimalisticModeView: React.FC<MinimalisticModeViewProps> = ({
               </div>
             )}
           </div>
-        </div>
         </RootedSheet>
       )}
 

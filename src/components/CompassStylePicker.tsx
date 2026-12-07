@@ -15,9 +15,10 @@ function styleName(style: CompassStyle, language: Language) {
 
 export const CompassStylePreview: React.FC = () => {
   const [style] = useCompassStyle();
+  const src = compassPreviewSrc(style);
   return (
     <div className="rc-stylepreview" aria-hidden="true">
-      <i style={{ backgroundImage: `url("${compassPreviewSrc(style)}")` }} />
+      <img src={src} alt="" width={168} height={168} loading="eager" decoding="sync" fetchPriority="high" />
     </div>
   );
 };
@@ -45,9 +46,15 @@ export const CompassStylePicker: React.FC<{ language: Language; label: string }>
               data-selected={selected ? 'true' : 'false'}
               onClick={() => setStyle(option)}
             >
-              <span
-                className="thumb"
-                style={{ backgroundImage: `url("${compassPreviewSrc(option)}")` }}
+              <img
+                className={option === 'living-tree' ? 'thumb' : 'thumb thumb-round'}
+                src={compassPreviewSrc(option)}
+                alt=""
+                width={160}
+                height={104}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
               />
               <span className="name">{styleName(option, language)}</span>
             </button>

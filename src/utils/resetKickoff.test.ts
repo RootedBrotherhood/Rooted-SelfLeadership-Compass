@@ -180,4 +180,13 @@ describe('reset kickoff', () => {
     expect(habits.map((item) => item.id)).not.toContain('reset-challenge-reading');
     expect(habits.map((item) => item.id)).toContain(custom.id);
   });
+
+  it('does not duplicate a habit when an existing habit already has the same title', () => {
+    const existing = habit({ id: 'custom-cold', title: 'Kalt duschen', completedDates: ['2026-12-06'] });
+    const challengeHabits = getResetChallengeHabits(['cold-shower'], [], 'de');
+    const { habits } = mergeResetHabitsAndCommitments([existing], [], challengeHabits, []);
+
+    expect(habits.filter((item) => item.title.toLowerCase() === 'kalt duschen')).toHaveLength(1);
+    expect(habits.find((item) => item.id === 'custom-cold')).toEqual(existing);
+  });
 });

@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 interface RootedSheetProps {
   ariaLabel?: string;
   labelledBy?: string;
-  title?: string;
+  title?: React.ReactNode;
   showClose?: boolean;
   closeLabel?: string;
   footer?: React.ReactNode;
@@ -119,7 +119,12 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
   }
 
   return createPortal(
-    <div className="rooted-sheet-backdrop">
+    <div
+      className="rooted-sheet-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
       <div
         ref={dialogRef}
         className="rooted-sheet-frame"
@@ -128,6 +133,7 @@ export const RootedSheet: React.FC<RootedSheetProps> = ({
         aria-label={ariaLabel}
         aria-labelledby={labelledBy}
         tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
       >
         {title && (
           <header className="rooted-sheet-header">

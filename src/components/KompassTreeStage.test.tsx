@@ -3,6 +3,8 @@ import { act, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_EMPTY_STATE } from '../utils/storage';
+import { getLocalDateString } from '../utils/date';
+import { habit } from '../test/fixtures';
 import { KompassTreeStage } from './KompassTreeStage';
 import { TreeIdentityView } from './TreeIdentityView';
 
@@ -39,7 +41,7 @@ describe('Kompass tree stage', () => {
     expect(view.container.querySelector('[data-testid="kompass-tree-slot"] svg')).toBeTruthy();
     expect(view.container.querySelector('[data-testid="kompass-hotspot-crown"]')?.textContent).toContain('Krone');
     expect(view.container.querySelector('[data-testid="kompass-hotspot-trunk"]')?.textContent).toContain('Stamm');
-    expect(view.container.querySelector('[data-testid="kompass-hotspot-roots"]')?.textContent).toContain('Spiegelung');
+    expect(view.container.querySelector('[data-testid="kompass-hotspot-roots"]')?.textContent).toContain('Wurzeln');
 
     act(() => {
       view.container.querySelector<HTMLButtonElement>('[data-testid="kompass-hotspot-crown"]')?.click();
@@ -50,6 +52,7 @@ describe('Kompass tree stage', () => {
 
     expect(onOpenArea).toHaveBeenNthCalledWith(1, 'crown');
     expect(onOpenArea).toHaveBeenNthCalledWith(2, 'soil');
+    expect(view.container.textContent).toContain('deine Spiegelung, aus der alles wächst');
     expect(view.container.textContent).not.toContain('Wurzel-Baum');
     view.unmount();
   });
@@ -114,7 +117,7 @@ describe('Kompass sheets', () => {
       <TreeIdentityView {...baseProps} activeCompassLevel="roots" onOpenCompassLevel={onOpenCompassLevel} />
     );
     const dialog = document.querySelector('[role="dialog"]');
-    expect(dialog?.textContent).toContain('Spiegelung');
+    expect(dialog?.textContent).toContain('Wurzeln');
     expect(dialog?.textContent).toContain('Persönliche Werte');
     open.unmount();
 
@@ -128,14 +131,30 @@ describe('Kompass sheets', () => {
 
   it('opens routines and patterns from the area list', () => {
     const onOpenRoutines = vi.fn();
+    const today = getLocalDateString();
     const routines = render(
       <TreeIdentityView
         {...baseProps}
+        state={{
+          ...baseProps.state,
+          habits: [
+            habit({ id: 'still', title: 'Stille', completedDates: [today] }),
+            habit({ id: 'atem', title: 'Atem', completedDates: [] }),
+            habit({ id: 'seiten', title: 'Seiten', completedDates: [] }),
+            habit({ id: 'water', title: 'Wasser', completedDates: [] }),
+            habit({ id: 'walk', title: 'Spaziergang', completedDates: [] }),
+          ],
+        }}
         activeCompassLevel="trunk"
         onOpenRoutines={onOpenRoutines}
       />
     );
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Stamm');
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Heute 1 von 5.');
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Atem');
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Wasser');
+    expect(document.querySelector('[role="dialog"]')?.textContent).not.toContain('Spaziergang');
+    expect(document.querySelector('[role="dialog"]')?.textContent).not.toContain('Stille');
     act(() => {
       const button = Array.from(document.querySelectorAll('button')).find((item) =>
         item.textContent?.includes('Routinen öffnen')

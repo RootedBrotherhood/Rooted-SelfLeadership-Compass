@@ -5,6 +5,10 @@ import { KompassTreeStage } from './KompassTreeStage';
 import { CompassTreeFill } from './CompassHero';
 import { isHabitDueOnDate } from '../utils/habitConsistency';
 import { isHabitDoneOnDate } from '../utils/habitSteps';
+import { sortHabitsByTime } from '../utils/habitSchedule';
+import { compassIconSvg, RootedIcon } from './RootedIcon';
+import { valueIconSvg } from '../assets/icons';
+import type { AnchorPage } from '../design/useCompassStyle';
 import { PageAnchor } from './PageAnchor';
 import { ValuePathSpiegelung } from './ValuePathSpiegelung';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
@@ -169,6 +173,74 @@ interface TreeIdentityViewProps {
   onAdoptValue?: (lessonId: string) => void;
 }
 
+function sheetAnchor(level: CompassLevel): AnchorPage {
+  if (level === 'trunk') return 'routines';
+  if (level === 'branches' || level === 'crown') return 'goals';
+  if (level === 'soil') return 'learn';
+  if (level === 'fruits') return 'today';
+  return 'identity';
+}
+
+function TrunkRoutineBrief({
+  habits,
+  language,
+  onOpenRoutines,
+}: {
+  habits: Habit[];
+  language: Language;
+  onOpenRoutines: () => void;
+}) {
+  const today = getLocalDateString();
+  const due = sortHabitsByTime(habits.filter((habit) => isHabitDueOnDate(habit, today)));
+  const done = due.filter((habit) => isHabitDoneOnDate(habit, today)).length;
+  const open = due.filter((habit) => !isHabitDoneOnDate(habit, today)).slice(0, 3);
+  const isEn = language === 'en';
+  const isLv = language === 'lv';
+  const line =
+    due.length === 0
+      ? isEn
+        ? 'No routine today.'
+        : isLv
+          ? 'Šodien nav rutīnas.'
+          : 'Heute keine Routine.'
+      : isEn
+        ? `Today ${done} of ${due.length}.`
+        : isLv
+          ? `Šodien ${done} no ${due.length}.`
+          : `Heute ${done} von ${due.length}.`;
+  const openLabel = isEn ? 'Open routines' : isLv ? 'Atvērt rutīnas' : 'Routinen öffnen';
+
+  return (
+    <div className="space-y-4 py-2">
+      <p className="t-body">{line}</p>
+      {due.length > 0 && (
+        <div
+          className="rc-progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={due.length}
+          aria-valuenow={done}
+          aria-label={line}
+        >
+          <i style={{ width: `${(done / due.length) * 100}%` }} />
+        </div>
+      )}
+      {open.length > 0 && (
+        <ul className="space-y-1">
+          {open.map((habit) => (
+            <li key={habit.id} className="t-body">
+              {habit.title}
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="rooted-btn-primary min-h-11 px-4" onClick={onOpenRoutines}>
+        {openLabel}
+      </button>
+    </div>
+  );
+}
+
 export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   state,
   activeDaysCount: _activeDaysCount,
@@ -293,6 +365,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
           const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
           localStorage.setItem(HIGHER_SELF_AVATAR_KEY, dataUrl);
+          window.dispatchEvent(new Event('rooted-avatar'));
           setAvatarUrl(dataUrl);
         } catch {
           setAvatarError(
@@ -312,6 +385,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   const handleRemoveAvatar = () => {
     try {
       localStorage.removeItem(HIGHER_SELF_AVATAR_KEY);
+      window.dispatchEvent(new Event('rooted-avatar'));
     } catch {
       // ignore storage errors
     }
@@ -570,7 +644,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   ) : null;
 
   return (
-    <div className="mx-auto max-w-4xl animate-fade-in space-y-6 pb-12">
+    <div className="w-full animate-fade-in space-y-6 pb-12">
       <KompassTreeStage
         language={language}
         selectedId={highlightedArea}
@@ -585,11 +659,17 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       {activeCompassLevel && (
         <RootedSheet
           ariaLabel={compassLevelTitle}
-          title={compassLevelTitle}
+          title={
+            <span className="inline-flex items-center gap-2">
+              <RootedIcon svg={compassIconSvg(activeCompassLevel)} />
+              {compassLevelTitle}
+            </span>
+          }
           closeLabel={isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close'}
           onClose={onCloseCompassLevel}
         >
           <div className="min-h-full bg-[var(--bg-app)] px-4 pb-8 sm:bg-[var(--bg-surface)] sm:px-6">
+            <PageAnchor page={sheetAnchor(activeCompassLevel)} />
             {activeCompassLevel === 'soil' && shadowTrackerNode}
             {activeCompassLevel === 'fruits' && (
               <p className="t-body text-[var(--text-muted)]">
@@ -601,22 +681,11 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
               </p>
             )}
             {activeCompassLevel === 'trunk' && (
-              <div className="space-y-4 py-2">
-                <p className="t-body">
-                  {isDe
-                    ? 'Routinen, die dich tragen.'
-                    : isLv
-                    ? 'Rutīnas, kas tevi nes.'
-                    : 'Routines that carry you.'}
-                </p>
-                <button
-                  type="button"
-                  className="rooted-btn-primary min-h-11 px-4"
-                  onClick={onOpenRoutines}
-                >
-                  {isDe ? 'Routinen öffnen' : isLv ? 'Atvērt rutīnas' : 'Open routines'}
-                </button>
-              </div>
+              <TrunkRoutineBrief
+                habits={state.habits || []}
+                language={language}
+                onOpenRoutines={onOpenRoutines}
+              />
             )}
 
             {activeCompassLevel === 'roots' && (
@@ -627,7 +696,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   completion={state.lernwelt}
                   onAdopt={onAdoptValue}
                 />
-                <PageAnchor page="identity" />
                 <section className="mb-6 space-y-4">
                   <h3 className="t-title">
                     {isDe ? 'Werte und Skills' : isLv ? 'Vērtības un prasmes' : 'Values and skills'}
@@ -641,7 +709,10 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                             key={value}
                             className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
                           >
-                            <p className="t-label">{value}</p>
+                            <p className="t-label flex items-center gap-2">
+                              {valueIconSvg(value) ? <RootedIcon svg={valueIconSvg(value) as string} /> : null}
+                              {value}
+                            </p>
                             <div className="mt-2 space-y-1">
                               {skillsForValue.length > 0 ? (
                                 skillsForValue.map(renderValueSkill)
@@ -821,14 +892,15 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                 />
               </div>
 
-              <div className="p-4 bg-[#EAF0EB]/60 rounded-2xl border border-[#BFD4C3] space-y-2">
+              <div
+                className="space-y-2 rounded-2xl border p-4"
+                style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
+              >
                 <div className="flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-700" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1C261F]">
-                    {t.targetIdentityLabel}
-                  </h4>
+                  <Flame className="h-4 w-4" style={{ color: 'var(--color-accent)' }} />
+                  <h4 className="t-label">{t.targetIdentityLabel}</h4>
                 </div>
-                <p className="text-[11px] text-stone-600">
+                <p className="t-meta">
                   {isDe
                     ? 'Wer bist du in deiner höchsten Klarheit, Souveränität und Gelassenheit?'
                     : isLv
@@ -840,7 +912,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                   value={profile.targetIdentity}
                   onChange={(e) => handleFieldChange('targetIdentity', e.target.value)}
                   placeholder={t.targetIdentityPlaceholder}
-                  className="w-full text-xs px-3 py-2 bg-white border border-[#DDD6C8] rounded-xl text-[#1C261F] font-medium focus:outline-hidden focus:border-[#2E4736]"
+                  className="t-body w-full rounded-xl border px-3 py-2"
+                  style={{
+                    background: 'var(--color-surface-input)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text)',
+                  }}
                 />
               </div>
             </div>
@@ -1008,7 +1085,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-[#1C261F] flex items-center gap-1.5">
-                            <span></span>
+                            {valueIconSvg(valName) ? <RootedIcon svg={valueIconSvg(valName) as string} /> : null}
                             <span>{valName}</span>
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -1313,7 +1390,6 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {(activeCompassLevel === 'branches' || activeCompassLevel === 'crown') && (
               <>
-                <PageAnchor page="goals" />
                 {goalsVisionNode}
               </>
             )}
@@ -1324,8 +1400,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
       {/* ================= MODAL: SKILL DETAILS & REFLEXIONS-IMPULS ================= */}
       {selectedSkill && (
         <RootedSheet ariaLabel={selectedSkill.title} onClose={() => setSelectedSkill(null)}>
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+        <div className="w-full px-4 py-6">
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="p-2.5 rounded-2xl bg-white border border-[#DDD6C8] shadow-xs">
@@ -1557,8 +1633,8 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
             setEditingSkill(null);
           }}
         >
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C261F]/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div className="w-full px-4 py-6">
+          <div className="bg-[#FAF7F2] border border-[#DDD6C8] rounded-3xl w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold font-serif text-[#1C261F]">
                 {editingSkill

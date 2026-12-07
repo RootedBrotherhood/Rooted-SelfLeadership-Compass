@@ -19,6 +19,8 @@ import { CalmColumn } from './CalmColumn';
 import { quietCardClass, QuietCardTitle } from './QuietCard';
 import { RootedSheet } from './RootedSheet';
 import { PageAnchor } from './PageAnchor';
+import { RootedIcon } from './RootedIcon';
+import { learningIcons } from '../assets/icons';
 import { StartHereList } from './RootedVideoSections';
 import { YouTubeEmbed, extractYouTubeId, isYouTubeUrl } from './YouTubeEmbed';
 
@@ -138,6 +140,19 @@ function CourseModule({
         onClick={onToggle}
         className={quietCardClass}
       >
+        <RootedIcon
+          svg={
+            id === 'physiology'
+              ? learningIcons.physiology
+              : id === 'psychology'
+                ? learningIcons.psychology
+                : id === 'philosophy'
+                  ? learningIcons.philosophy
+                  : id === 'brotherhood'
+                    ? learningIcons.brotherhood
+                    : learningIcons['start-here']
+          }
+        />
         <QuietCardTitle title={title} line={line} />
         <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-[var(--text-muted)] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
@@ -257,7 +272,7 @@ export function ResetCoursePage({
     : '';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8" aria-label={pick(language, 'Reset-Kurs', 'Reset course', 'Reset kurss')}>
+    <div className="w-full space-y-8" aria-label={pick(language, 'Reset-Kurs', 'Reset course', 'Reset kurss')}>
       <PageAnchor page="reset" />
       <header className="space-y-3">
         <h1 className="t-title text-[var(--text-main)]">Reset</h1>
@@ -337,6 +352,7 @@ export function ResetCoursePage({
                       : 'border-[var(--border-subtle)] bg-[var(--bg-card)]'
                   }`}
                 >
+                  <RootedIcon svg={learningIcons.video} />
                   <span className="t-label shrink-0 text-[var(--text-main)]">{dayName(language, day)}</span>
                   <span className="t-body text-[var(--text-main)]">{lesson ? dayListTitle(lesson.title, day) : dayName(language, day)}</span>
                   {current && (
