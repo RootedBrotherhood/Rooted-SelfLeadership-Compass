@@ -118,7 +118,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
     onConfirmKickoff(
       selectedLevel,
       [...challengeHabits,
-        ...getResetHabitsForLevel(selectedLevel, language).filter(
+        ...getResetHabitsForLevel(1, language).filter(
           (habit) => !challengeHabits.some((item) => item.id === habit.id)
         )],
       acceptedCommitments,
@@ -136,7 +136,7 @@ export const ResetKickoffModal: React.FC<ResetKickoffModalProps> = ({
       onConfirmKickoff(
         selectedLevel,
         [...challengeHabits,
-          ...getResetHabitsForLevel(selectedLevel, language).filter(
+          ...getResetHabitsForLevel(1, language).filter(
             (habit) => !challengeHabits.some((item) => item.id === habit.id)
           )],
         [],

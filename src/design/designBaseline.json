@@ -1,10 +1,9 @@
 {
   "src/App.tsx": {
-    "font-semibold": 5,
+    "font-semibold": 3,
     "tracking": 1,
-    "small-text": 2,
-    "hex-color": 8,
-    "small-serif": 1
+    "small-text": 1,
+    "hex-color": 8
   },
   "src/components/AiChatDrawer.tsx": {
     "font-semibold": 3,
@@ -93,14 +92,14 @@
     "small-pill": 2
   },
   "src/components/HabitsView.tsx": {
-    "font-bold": 6,
-    "font-semibold": 33,
+    "font-bold": 5,
+    "font-semibold": 31,
     "uppercase": 15,
     "tracking": 15,
     "small-text": 34,
-    "hex-color": 175,
+    "hex-color": 156,
     "small-pill": 1,
-    "small-serif": 3
+    "small-serif": 2
   },
   "src/components/ItemModal.tsx": {
     "font-bold": 1,
@@ -127,21 +126,20 @@
     "small-serif": 3
   },
   "src/components/MinimalisticModeView.tsx": {
-    "font-bold": 3,
     "font-semibold": 7,
     "small-text": 10,
     "hex-color": 25,
     "small-pill": 2,
-    "small-serif": 4
+    "small-serif": 1
   },
   "src/components/ResetDayCard.tsx": {
-    "font-bold": 30,
-    "font-semibold": 19,
+    "font-bold": 28,
+    "font-semibold": 18,
     "uppercase": 15,
     "tracking": 15,
-    "small-text": 52,
-    "hex-color": 138,
-    "small-pill": 4,
+    "small-text": 46,
+    "hex-color": 129,
+    "small-pill": 3,
     "small-serif": 3
   },
   "src/components/ResetGuidelinesModal.tsx": {
@@ -158,9 +156,6 @@
     "hex-color": 39,
     "small-pill": 1,
     "small-serif": 1
-  },
-  "src/components/RootedBottomBar.tsx": {
-    "small-text": 1
   },
   "src/components/RootedLandingPage.tsx": {
     "font-semibold": 2,
@@ -199,7 +194,7 @@
   },
   "src/components/SettingsBackupView.tsx": {
     "font-bold": 24,
-    "font-semibold": 45,
+    "font-semibold": 44,
     "small-text": 36,
     "hex-color": 243,
     "small-pill": 9,
@@ -232,14 +227,14 @@
     "small-serif": 2
   },
   "src/components/TreeIdentityView.tsx": {
-    "font-bold": 39,
-    "font-semibold": 16,
-    "uppercase": 12,
-    "tracking": 12,
-    "small-text": 26,
-    "hex-color": 164,
+    "font-bold": 34,
+    "font-semibold": 12,
+    "uppercase": 11,
+    "tracking": 11,
+    "small-text": 25,
+    "hex-color": 146,
     "small-pill": 2,
-    "small-serif": 7
+    "small-serif": 4
   },
   "src/components/TreeMetaphor.tsx": {
     "font-bold": 7,

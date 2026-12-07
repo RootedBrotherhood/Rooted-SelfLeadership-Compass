@@ -46,4 +46,12 @@ describe('Mobile input zoom and contrast regression guards', () => {
     expect(markup).toContain('text-[var(--accent-text)]');
     expect(markup).not.toContain('bg-[var(--accent)] px-6 py-3 font-medium text-white');
   });
+
+  it('uses a roomy desktop sheet width and passes sticky header titles in MinimalisticModeView', () => {
+    const minimalistic = readDesignFile('src/components/MinimalisticModeView.tsx');
+    expect(indexCss).toContain('width: min(100%, 1080px)');
+    expect(minimalistic).toContain("title={isEn ? '10-Day Reset' : isLv ? '10 dienu Reset' : '10-Tage-Reset'}");
+    expect(minimalistic).not.toContain('<div className="reset-modal w-full max-w-2xl');
+    expect(minimalistic).not.toContain('w-full max-w-lg max-h-[90dvh]');
+  });
 });

@@ -225,7 +225,15 @@ h2, h3, b, strong {
   align-items: center;
   justify-content: space-between;
   padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-app);
+}
+
+.rooted-sheet-header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--text-main);
 }
 
 .rooted-sheet-header button {
@@ -235,8 +243,14 @@ h2, h3, b, strong {
   place-items: center;
   min-width: 44px;
   min-height: 44px;
+  color: var(--text-main);
+  border-radius: 9999px;
   pointer-events: auto;
   cursor: pointer;
+}
+
+.rooted-sheet-header button:hover {
+  background: var(--bg-muted);
 }
 
 .rooted-sheet-footer {
@@ -254,8 +268,8 @@ h2, h3, b, strong {
   }
 
   .rooted-sheet-frame {
-    width: min(100%, 960px);
-    height: 90dvh;
+    width: min(100%, 1080px);
+    height: 92dvh;
     border-radius: 24px;
   }
 }

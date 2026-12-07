@@ -328,9 +328,21 @@ export const mergeResetHabitsAndCommitments = (
   newHabits: Habit[],
   newCommitments: Commitment[]
 ): { habits: Habit[]; commitments: Commitment[] } => {
-  // Non-destructive: Preserve existing habits, append only missing reset habits
+  // Non-destructive: Preserve existing habits, append only missing reset habits (by ID or normalized title)
   const existingHabitIds = new Set(existingHabits.map((h) => h.id));
-  const habitsToAdd = newHabits.filter((h) => !existingHabitIds.has(h.id));
+  const existingHabitTitles = new Set(
+    existingHabits.map((h) => h.title.trim().toLowerCase()).filter(Boolean)
+  );
+  const seenNewTitles = new Set<string>();
+  const habitsToAdd = newHabits.filter((h) => {
+    if (existingHabitIds.has(h.id)) return false;
+    const normalizedTitle = h.title.trim().toLowerCase();
+    if (normalizedTitle && (existingHabitTitles.has(normalizedTitle) || seenNewTitles.has(normalizedTitle))) {
+      return false;
+    }
+    if (normalizedTitle) seenNewTitles.add(normalizedTitle);
+    return true;
+  });
 
   const existingCommitmentIds = new Set(existingCommitments.map((c) => c.id));
   const commitmentsToAdd = newCommitments.filter((c) => !existingCommitmentIds.has(c.id));
