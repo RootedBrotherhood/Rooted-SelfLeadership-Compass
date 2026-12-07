@@ -10,6 +10,7 @@ import { compassIconSvg, RootedIcon } from './RootedIcon';
 import { valueIconSvg } from '../assets/icons';
 import type { AnchorPage } from '../design/useCompassStyle';
 import { PageAnchor } from './PageAnchor';
+import { ValuePathSpiegelung } from './ValuePathSpiegelung';
 import { ShadowPatternTracker } from './ShadowPatternTracker';
 import { calculateSkillTree, calculateValueVitality, getSkillLevelLabel } from '../utils/skillTree';
 import { getLocalDateString } from '../utils/date';
@@ -169,6 +170,7 @@ interface TreeIdentityViewProps {
   onSaveShadowObservation?: (observation: ShadowObservation) => void;
   onDeleteShadowObservation?: (observationId: string) => void;
   onTransferPatternStepToToday?: (stepText: string, observationId: string) => boolean;
+  onAdoptValue?: (lessonId: string) => void;
 }
 
 function sheetAnchor(level: CompassLevel): AnchorPage {
@@ -261,6 +263,7 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
   onSaveShadowObservation,
   onDeleteShadowObservation,
   onTransferPatternStepToToday,
+  onAdoptValue,
 }) => {
   const t = getT(language);
   const isDe = language === 'de';
@@ -687,6 +690,12 @@ export const TreeIdentityView: React.FC<TreeIdentityViewProps> = ({
 
             {activeCompassLevel === 'roots' && (
               <>
+                <ValuePathSpiegelung
+                  language={language}
+                  path={state.valuePath}
+                  completion={state.lernwelt}
+                  onAdopt={onAdoptValue}
+                />
                 <section className="mb-6 space-y-4">
                   <h3 className="t-title">
                     {isDe ? 'Werte und Skills' : isLv ? 'Vērtības un prasmes' : 'Values and skills'}
