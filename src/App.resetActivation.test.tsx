@@ -24,7 +24,7 @@ describe('reset activation paths', () => {
   });
 
   const render = async (path: 'settings' | 'habits', given: boolean) => {
-    window.history.replaceState({}, '', `/?activeTab=${path}`);
+    window.history.replaceState({}, '', `/?classic=1&activeTab=${path}`);
     const state = baseState({
       hasCompletedOnboarding: true,
       hasSeenAccountPrompt: true,

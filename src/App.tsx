@@ -1,3 +1,5 @@
+import { ViewBoundary } from './components/compassV2/ViewBoundary';
+import { prefersV2, switchLabel } from './components/compassV2/version';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   RootedState,
@@ -70,6 +72,7 @@ import { CompassStylePreview } from './components/CompassStylePicker';
 import { SyncGate } from './utils/syncGate';
 import { getT } from './utils/i18n';
 import {
+  toggleHabitMiniOnDate,
   recalculateCompletedDatesForCurrentSteps,
   wouldCreateAnchorCycle,
 } from './utils/habitSteps';
@@ -130,6 +133,8 @@ import {
   PanelLeftOpen,
   ArrowLeft,
 } from 'lucide-react';
+
+const CompassV2 = React.lazy(() => import('./components/compassV2/CompassV2'));
 
 function updateHabitGameXp(
   state: RootedState,
@@ -195,6 +200,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     stateRef.current = next;
     setReactState(next);
   };
+  const [showV2, setShowV2] = useState(prefersV2);
   const [syncUser, setSyncUser] = useState<string | null>(null);
   const syncGate = useRef(new SyncGate());
   const [selectedDate, setSelectedDate] = useState<string>(() => getLocalDateString());
@@ -596,7 +602,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     });
     setHasDismissedLanding(true);
     setIsOnboardingOpen(false);
-    if (shouldOpenOnboardingKickoff(startReset, state.resetSettings?.enabled)) {
+    if (!showV2 && shouldOpenOnboardingKickoff(startReset, state.resetSettings?.enabled)) {
       setIsOnboardingKickoffOpen(true);
     }
   };
@@ -837,7 +843,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
   // Auto-Trigger per section on first visit (after main onboarding is complete)
   // #52 Throttle Auto-Tours: Do NOT auto-pop SectionTourModal on 'habits', 'tree', or 'book' during the first session (activeDays.length <= 1)
   useEffect(() => {
-    if (shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
+    if (showV2 || shouldShowLandingPage || state.hasCompletedOnboarding === false || isOnboardingOpen) return;
     const currentSection: TourSectionKey =
       activeTab === 'tree' ? 'tree' : activeTab === 'book' ? 'book' : 'today';
 
@@ -856,6 +862,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
     }
   }, [
     activeTab,
+    showV2,
     shouldShowLandingPage,
     state.hasCompletedOnboarding,
     isOnboardingOpen,
@@ -1831,6 +1838,8 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             linkedSkillId: habit.linkedSkillId,
             linkedSkillIds: habit.linkedSkillIds,
             completedDates: habit.completedDates || [],
+            customDays: habit.customDays,
+            timeSlot: habit.timeSlot,
             steps: habit.steps,
             stepCompletions: habit.stepCompletions,
             miniCompletedDates: habit.miniCompletedDates,
@@ -1887,6 +1896,21 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
           ? {
               resetSettings: updateHabitGameXp(prev, previousHabit, date, 'full'),
             }
+          : {}),
+      };
+    });
+  };
+
+  const handleToggleMini = (id: string, date: string) => {
+    setState((prev) => {
+      const current = prev.habits.find((habit) => habit.id === id);
+      if (!current || isHabitFullyCompletedOnDate(current, date)) return prev;
+      const next = toggleHabitMiniOnDate(current, date);
+      return {
+        ...prev,
+        habits: prev.habits.map((habit) => habit.id === id ? next : habit),
+        ...(next.miniCompletedDates?.includes(date)
+          ? { resetSettings: updateHabitGameXp(prev, current, date, 'mini') }
           : {}),
       };
     });
@@ -2079,27 +2103,82 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
             month: 'long',
           })
           .replace(',', ' ·');
+  const switchView = (next: boolean, tab?: PrimaryTab | 'settings') => {
+    if (next && currentPlayingChapter) handleCloseAudioPlayer();
+    setActiveTourSection(null);
+    if (tab) setActiveTab(tab);
+    if (tab === 'today') setSelectedDate(getLocalDateString());
+    if (next && !prefersV2()) {
+      const url = new URL(location.href);
+      url.searchParams.delete('classic');
+      history.replaceState(history.state, '', url);
+    }
+    setShowV2(next);
+    window.scrollTo?.(0, 0);
+  };
+  const v2User = state.supabaseSettings?.connected ? state.supabaseSettings.userId : undefined;
   const gearButton = (
-    <button
-      type="button"
-      className="rc-avatar"
-      onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
-      aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
-    >
-      {profileAvatar ? (
-        <img src={profileAvatar} alt="" />
-      ) : (
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" />
-        </svg>
-      )}
-    </button>
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        className="rc-avatar t-label"
+        aria-label={switchLabel[state.language]}
+        title={switchLabel[state.language]}
+        onClick={() => switchView(true)}
+      >
+        V2
+      </button>
+      <button
+        type="button"
+        className="rc-avatar"
+        onClick={() => setActiveTab((prev) => (prev === 'settings' ? 'today' : 'settings'))}
+        aria-label={isEn ? 'Profile and settings' : isLv ? 'Profils un iestatījumi' : 'Profil und Einstellungen'}
+      >
+        {profileAvatar ? (
+          <img src={profileAvatar} alt="" />
+        ) : (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.2 6.2l1.5 1.5M16.3 16.3l1.5 1.5M17.8 6.2l-1.5 1.5M7.7 16.3l-1.5 1.5" />
+          </svg>
+        )}
+      </button>
+    </div>
   );
 
   return (
-    <div className={`rc-screen app-shell pb-24 min-[600px]:pb-6${isSidebarCollapsed ? ' is-nav-collapsed' : ''}${heroPage ? ' has-page-hero' : ''}`}>
+    <>
       {storageWarning}
+      {showV2 ? (
+        <ViewBoundary language={state.language} onClassic={() => switchView(false)}>
+          <React.Suspense fallback={<main aria-busy="true"/>}>
+            <CompassV2
+              key={v2User || 'guest'}
+              userId={v2User}
+              tree={skills}
+              state={state}
+              onAccount={() => setIsAuthModalOpen(true)}
+              onToggleItem={handleToggleComplete}
+              onUpdateTodo={handleUpdateTodo}
+              onValues={values => setState(prev => ({
+                ...prev, identity: { ...prev.identity, values: [...new Set([...prev.identity.values, ...values])] },
+              }))}
+              onSaveHabit={handleSaveHabit}
+              onEditHabit={(id, patch) => setState(prev => ({
+                ...prev, habits: prev.habits.map(item => item.id === id ? { ...item, ...patch } : item),
+              }))}
+              onToggleHabit={handleToggleHabitForDate}
+              onToggleStep={handleToggleHabitStep}
+              onToggleMini={handleToggleMini}
+              onToggleTodo={handleToggleTodo}
+              onAddTodo={handleAddTodo}
+              onCheckIn={handleSaveCheckIn}
+              onReview={handleSaveReview}
+            />
+          </React.Suspense>
+        </ViewBoundary>
+      ) : (
+    <div className={`rc-screen app-shell pb-24 min-[600px]:pb-6${isSidebarCollapsed ? ' is-nav-collapsed' : ''}${heroPage ? ' has-page-hero' : ''}`}>
       {heroPage ? (
         <div className="page-hero-slot" data-hero={heroPage}>
           <div className="page-hero-bleed">
@@ -2585,8 +2664,12 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         language={state.language}
       />
 
+    </div>
+      )}
+
       {/* Onboarding Wizard mit Sprachauswahl & Account Setup */}
       <RootedOnboardingModal
+        journey={showV2}
         isOpen={isOnboardingOpen}
         initialLanguage={state.language}
         initialMode={state.appMode || 'minimal'}
@@ -2634,7 +2717,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         onOpenLernweltArea={handleOpenTourLernweltArea}
         onOpenPrivacy={() => setActiveTab('settings')}
       />
-    </div>
+    </>
   );
 };
 

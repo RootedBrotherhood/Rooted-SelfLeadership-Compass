@@ -1,0 +1,130 @@
+.rc2 .emblem { stroke-width: 1.4; filter: drop-shadow(0 2px 2px var(--mist)) }
+.rc2 [data-kind=profile] .medal { background: transparent; width: 44px; height: 44px }
+.rc2 [data-kind=profile] .medal canvas { border-radius: 50%; width: 44px; height: 44px; background: var(--mist) }
+.rc2 .mirrorMusic { display: flex; align-items: center; gap: 12px }
+.rc2 .mirrorMusic small { position: absolute; bottom: 100%; color: white; max-width: 240px }
+.rc2 .trackRows { text-align: left; width: 100%; margin-block: 16px }
+.rc2 .trackRows button {
+  width: 100%; padding: 12px 4px; justify-content: flex-start; text-align: start; gap: 16px;
+  border-bottom: 1px solid var(--line); border-radius: 0; font-size: var(--text-body-size);
+}
+.rc2 .trackRows button > svg { margin-left: auto }
+.rc2 .trackRows .album {
+  display: grid; place-items: center; width: 56px; height: 56px; flex: none;
+  border-radius: var(--radius-md); background-color: var(--mist);
+}
+.rc2 .album[data-land] { background: linear-gradient(#0003,#0006),var(--view) center / cover; color: white }
+.rc2 .musicVolume { width: 100%; display: flex; align-items: center; gap: 16px; margin: 8px auto 16px }
+.rc2 .musicVolume input[type=range] { height: 44px; margin: 0; padding: 0; cursor: pointer; accent-color: var(--ink); background: transparent; border: 0 }
+.rc2 :is([data-kind=music],[data-kind=profile]) .sheet { padding-bottom: max(32px,env(safe-area-inset-bottom)) }
+.rc2 .soundChoice { width: min(100%,392px); margin: auto; --line: #ffffff30 }
+.rc2 .soundChoice .album:not([data-land]) { background-color: #ffffff18 }
+.rc2 .soundChoice .musicVolume input[type=range] { accent-color: var(--paper) }
+.rc2 [data-kind=presence] .sheet {
+  display: flex; flex-direction: column; min-height: 100%; padding: max(12px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #04161769 5%,transparent 80%,#03151470); --mist: #ffffff14;
+}
+.rc2 [data-kind=presence] .sheet > .between { position: absolute; top: max(16px,env(safe-area-inset-top)); right: 20px }
+.rc2 [data-kind=presence] .sheet > .over { display: none }
+.rc2 [data-kind=presence] .sheet > h2 { margin: 12px 44px 4px; font-size: var(--text-title-size,32px); line-height: 1.2 }
+.rc2 .stillness {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; flex: 1; margin: auto; position: relative; gap: 12px; color: var(--paper);
+}
+.rc2 .stillness small { color: inherit; opacity: .8 }
+.rc2 .stillness .primary { display: inline-flex; background: var(--paper); color: var(--ink); margin: 4px auto; min-width: 200px }
+.rc2 .stillness button:disabled { opacity: .45 }
+.rc2 .nebula {
+  display: grid; place-items: center; width: min(100%,49dvh,520px); min-width: min(100%,248px);
+  aspect-ratio: 1; position: relative; isolation: isolate;
+  background: radial-gradient(closest-side, #06181955 48%,#ffdc8630 73%,#90f6e315 80%,transparent 96%);
+}
+.rc2 .nebula .particles { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; pointer-events: none }
+.rc2 .minutes { display: flex; align-items: center; justify-content: center; gap: 4px }
+.rc2 .minutes input,.rc2 .stillness .timer {
+  font: 400 clamp(44px,7dvh,76px)/1.12 var(--font-serif); color: var(--paper); font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em; background: transparent; text-align: center;
+}
+.rc2 dialog[data-kind="presence"] .minutes input[type=number] {
+  /* Keep the editable timer larger than the app-wide iOS input minimum. */
+  font-size: clamp(44px,7dvh,76px) !important;
+  min-height: 52px;
+  appearance: textfield; -moz-appearance: textfield; padding: 0; margin: 0; width: 1.88em; border: 0; border-radius: 8px }
+.rc2 .minutes input::-webkit-inner-spin-button,.rc2 .minutes input::-webkit-outer-spin-button { appearance: none; margin: 0 }
+.rc2 .duration span { font-size: var(--text-meta-size) }
+.rc2 .arrived { max-width: 62%; text-wrap: balance }
+.rc2 .arrived svg { margin: auto }
+.rc2 .arrived p { margin: 8px 0 }
+.rc2 .durations,.rc2 .guidance,.rc2 .stillTools { display: flex; justify-content: center; align-items: center; flex-wrap: wrap }
+.rc2 .durations { border-block: 1px solid #ffffff27; padding-block: 4px }
+.rc2 .guidance { background: #ffffff19; border-radius: var(--radius-pill); padding: 4px }
+.rc2 .guidance button { padding: 8px 16px }
+.rc2 :is(.guidance,.durations) [aria-pressed=true] { background: #ffffff36; box-shadow: inset 0 1px 1px #fffa }
+.rc2 .stillness .soundButton { padding: 8px 16px }
+.rc2 .stillness .soundButton span { font-size: var(--text-caption-size); opacity: .8; border-left: 1px solid #fff5; padding-left: 12px }
+.rc2 .stillness blockquote { max-width: min(92vw,512px); font-style: italic; min-height: 2.2em; text-wrap: balance; margin: 4px auto }
+.rc2 .stillTools { gap: 20px }
+@media (max-width:435px) {
+  .rc2 .durations button:nth-child(6),.rc2 .durations button:nth-child(8) { display:none }
+  .rc2 .guidance button { padding-inline: 12px }
+}
+@media (max-width:345px) {
+  .rc2 .durations button:nth-child(5) { display: none }
+  .rc2 .guidance button { font-size: var(--text-caption-size); padding-inline: 8px }
+  .rc2 .stillTools { gap: 12px }
+  .rc2 .stillTools .primary { min-width: 160px }
+}
+@media (max-height:710px) {
+  .rc2 .stillness { gap: 4px }
+  .rc2 .nebula { width: min(100%,43dvh) }
+  .rc2 .stillness .timer { font-size: 44px }
+}
+
+.rc2 .visitor span { padding: 4px 8px; max-width: none }
+.rc2 .visitor:is(:hover,:focus-visible) .sprite { filter: drop-shadow(0 0 8px var(--gold)) }
+.rc2 .visitor:is(:hover,:focus-visible) span { background: var(--paper); color: var(--ink) }
+.rc2 .switchRoom { text-shadow: 0 1px 5px var(--ink); margin-top: 4px; padding-inline: 8px }
+.rc2 .sky { z-index: 1; pointer-events: none }
+.rc2 .sky button { pointer-events: auto }
+.rc2 .firePortrait {
+  height: clamp(200px,34svh,352px); display: grid; place-items: center;
+  background: url('./art/valley.webp') center / cover; border-radius: var(--radius-xl);
+}
+.rc2 [data-kind=person] blockquote { margin-top: 20px; font-size: var(--text-title-size,28px); font-style: italic }
+.rc2 .firePortrait canvas.sprite { height: min(28svh,280px); width: auto; object-fit: contain; margin-top: 8% }
+.rc2 .attendees .line { gap: 12px; padding: 8px 0 }
+.rc2 .attendees canvas { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--mist) }
+.rc2 .attendees .line span { flex: 1 }
+.rc2 .liveTools { display: flex; padding-top: 24px; justify-content: space-evenly; gap: 8px }
+.rc2 .liveTools button { flex-direction: column; padding: 12px; font-size: var(--text-caption-size) }
+.rc2 .liveTools button[aria-pressed=true] { background: var(--mist) }
+@media (max-width:600px) {
+  .rc2 .visitor span { padding: 4px 8px; gap: 0 }
+  .rc2 .attendees .line { gap: 8px }
+  .rc2 .liveTools button { padding: 8px }
+}
+
+.rc2 .skillList h3 {
+  color: var(--zone); font: 500 var(--text-meta-size)/1.4 var(--font-ui);
+  margin: 24px 0 8px; text-align: left;
+}
+.rc2 .skillList .row { padding: 8px; gap: 16px }
+.rc2 .medal:has(.skillEmblem) {
+  position: relative; width: 48px; height: 48px;
+  background: color-mix(in srgb, var(--zone) 11%, transparent);
+}
+.rc2 .skillCheck {
+  position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; padding: 2px;
+  border-radius: 50%; border: 2px solid var(--paper); stroke-width: 3;
+  color: var(--paper); background: var(--ink);
+}
+.rc2 .skillList .row[aria-current=true] { background: color-mix(in srgb, var(--zone) 8%, transparent) }
+.rc2 .skillList .row[aria-current=true] .medal { box-shadow: 0 0 0 1px var(--zone) }
+.rc2 .fireRound .roundName { display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 4px }
+@media (min-width: 841px) {
+  .rc2 .treePage:has(.skillList) .reading { position: sticky; top: var(--head); align-self: start; margin-block: 36px }
+}
+@media (max-width: 420px) {
+  .rc2 .fireRound { font-size: var(--text-meta-size) }
+  .rc2 .fireRound button { max-width: 46%; white-space: normal }
+}
