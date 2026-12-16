@@ -1,0 +1,236 @@
+/* Same region, different compositions for landscape and portrait. */
+.rc2[data-land="0"],.rc2 [data-land="0"] { --view: url('./lake.webp'); --tall: url('./art/lake-tall.webp') }
+.rc2[data-land="1"],.rc2 [data-land="1"] { --view: url('./art/meadow.webp'); --tall: url('./art/meadow-tall.webp') }
+.rc2[data-land="2"],.rc2 [data-land="2"] { --view: url('./art/coast.webp'); --tall: url('./art/coast-tall.webp') }
+.rc2[data-land="3"],.rc2 [data-land="3"] { --view: url('./art/snow.webp'); --tall: url('./art/snow-tall.webp') }
+.rc2 .mirror::before {
+  background: linear-gradient(var(--paper),transparent 52%,transparent 66%,rgb(0 20 16 / 68%)),var(--view) center / cover no-repeat;
+  mask-image: none;
+}
+.rc2 .daypic,.rc2 .portrait { background-image: linear-gradient(transparent 46%,rgb(0 20 14 / 82%)),var(--view); background-position: center }
+.rc2 .scenes { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-block: 20px }
+.rc2 .scenes button {
+  background: linear-gradient(transparent 48%,rgb(0 20 16 / 78%)),var(--view) center / cover;
+  aspect-ratio: 1.48; align-items: flex-end; color: white; border-radius: var(--radius-xl); padding: 16px;
+}
+.rc2 .scenes button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 3px }
+.rc2 nav.glass { padding: 4px; background-color: rgb(255 255 255 / 24%); border: 1px solid rgb(255 255 255 / 56%) }
+.rc2 nav button { padding: 0 24px; gap: 8px; min-height: 48px; font-size: var(--text-meta-size) }
+.rc2 nav button svg { display: block }
+.rc2 button .sprite,.rc2 .actor .sprite { object-fit: contain; max-width: 100%; max-height: 100% }
+.rc2 .circle canvas.sprite { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 50% }
+.rc2 .portrait .actor .sprite { object-position: center bottom }
+.rc2 .portrait .actor { inset: 12% 10% 18% }
+.rc2 .portrait .actor::after { content: ''; position: absolute; bottom: -1%; left: 26%; width: 48%; height: 6%; background: rgb(0 0 0 / 35%); filter: blur(8px); border-radius: 100%; z-index: -1 }
+.rc2 .token { position: absolute; right: 16px; top: 16px; color: var(--ink); font-size: var(--text-meta-size) }
+.rc2 .miniGuide { width: 44px; height: 44px; border-radius: 50%; overflow: hidden }
+.rc2 .medal:has(.miniGuide) { width: 44px; height: 44px; background: var(--brand-cream) }
+.rc2 dialog[data-kind="guide"] { width: 100%; height: 100dvh; max-width: 100%; max-height: 100dvh; border-radius: 0 }
+.rc2 [data-kind="guide"] .sheet { width: min(1120px,100%); margin: auto; padding: calc(env(safe-area-inset-top) + 24px) 40px 48px }
+.rc2 [data-kind="guide"] .segments button { padding: 4px; gap: 8px }
+.rc2 .encounter { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center }
+.rc2 .encounter blockquote { margin-top: 16px; font-style: italic }
+.rc2 .companion { background: var(--view) center / cover; border-radius: var(--radius-2xl); height: clamp(320px,55svh,600px); padding: 28px }
+.rc2 .companion .guideSprite {
+  height: 100%; width: 100%; object-fit: contain; object-position: center bottom;
+  image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 22%));
+}
+.rc2 .companion,.rc2 .portrait { position: relative; overflow: hidden; isolation: isolate }
+.rc2 .companion::before,.rc2 .portrait::before {
+  content: ''; position: absolute; z-index: -1; inset: 84% -10% -15%;
+  background: radial-gradient(ellipse at 50% 0,#827451,#364f34 42%,#11291c 74%); border-radius: 50% 50% 0 0;
+  box-shadow: inset 0 3px 4px #b9a76475;
+}
+.rc2 .portrait::before { top: 76% }
+.rc2 .companion::after {
+  content: ''; position: absolute; z-index: -1; inset: auto 28% 7%; height: 4%;
+  background: #100d0b77; border-radius: 100%; filter: blur(4px);
+}
+
+/* The boots sit at the anchor, independent of how wide the name tag gets. */
+.rc2 .night {
+  background: linear-gradient(rgb(0 14 24 / 57%),rgb(0 14 24 / 5%) 54%,rgb(0 14 24 / 45%)),url('./art/valley.webp') center / 100% 100%;
+  min-height: 708px;
+}
+.rc2 .sky { top: max(var(--head),13%) }
+.rc2 .sky h1 { font-size: clamp(36px,5vw,68px) }
+.rc2 .clearing { top: 0; transform: translateX(-50%); height: 100%; width: min(94vw,1060px) }
+.rc2 .visitor { top: auto; width: 22%; height: auto; aspect-ratio: .90; bottom: 20%; display: block; padding: 0; transition: filter .2s }
+.rc2 .visitor .sprite { height: 100%; width: 100%; display: block; position: absolute; inset: 0; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 2px rgb(0 0 0 / 25%)) }
+.rc2 .visitor::before { content: ''; position: absolute; left: 8%; right: 8%; bottom: -1%; height: 10%; background: rgb(16 14 9 / 65%); filter: blur(4px); border-radius: 50% }
+.rc2 .visitor span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; border: 1px solid var(--color-border-overlay) }
+.rc2 .seat0,.rc2 .seat1 { width: 18%; bottom: 33% }
+.rc2 .seat0 { left: 25% }
+.rc2 .seat1 { right: 25% }
+.rc2 .seat2 { right: 3% }
+.rc2 .seat3 { left: 3% }
+.rc2 .seat3 .sprite { object-position: center bottom }
+.rc2 .fire {
+  position: absolute; bottom: 21%; left: 50%; width: min(14%,19svh); transform: translateX(-50%);
+  filter: drop-shadow(0 -8px 18px #ffa72b99); pointer-events: none;
+}
+.rc2 .blaze { transform-origin: 50% 80%; animation: rc2-blaze 1.35s steps(5) infinite alternate }
+.rc2 .sparks { animation: rc2-sparks 2.8s steps(12) infinite }
+@keyframes rc2-blaze {
+  0%, 62% { transform: scale(.96,.91) skewX(2deg) }
+  36%, 100% { transform: scale(1.05,1) skewX(-3deg) }
+}
+@keyframes rc2-sparks {
+  from { transform: translateY(10px); opacity: 0 }
+  32%, 76% { opacity: 1 }
+  to { transform: translate(2px,-3px); opacity: 0 }
+}
+.rc2 .chat .glass { padding: 12px 20px }
+.rc2 .chat .tools { justify-content: center }
+.rc2 .night .chat { bottom: calc(24px + var(--foot)) }
+.rc2 .fireDates { display: grid; grid-template-columns: repeat(7,1fr); margin: 12px 0 20px }
+.rc2 .fireDates button { flex-direction: column; border-radius: var(--radius-md); gap: 0; padding-block: 8px; position: relative; min-width: 0 }
+.rc2 .fireDates button[aria-pressed=true] { background: var(--brand-gold-light) }
+.rc2 .fireDates button svg { position: absolute; top: 0; right: 0 }
+.rc2 button:disabled { opacity: .48; cursor: default }
+.rc2 .slot { background: var(--mist); padding: 8px 16px }
+.rc2 .slot[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.rc2 [data-kind="meetings"] .line { justify-content: space-between; padding-block: 12px }
+
+/* Daily practice */
+.rc2 .practice { padding-top: 8px; margin-block: 8px 20px }
+.rc2 .practice .between { margin: 12px 0 4px; color: var(--soft) }
+.rc2 .practice .sectionTitle { font-size: var(--text-body-lg-size); color: var(--ink) }
+.rc2 .habitMeter { display: flex; height: 4px; gap: 4px; margin-bottom: 12px }
+.rc2 .habitMeter i { background: var(--mist); border-radius: 4px; flex: 1 }
+.rc2 .habitMeter [data-done=true] { background: var(--ink) }
+.rc2 .line { border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 4px; min-height: 52px; overflow-wrap: anywhere }
+.rc2 .lineBody { justify-content: space-between; text-align: left; flex: 1; border-radius: 4px; padding: 8px 0; font-size: var(--text-body-size) }
+.rc2 .tick span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--soft) }
+.rc2 .tick[aria-pressed=true] span { background: var(--ink); color: white }
+.rc2 .line input { background: transparent; padding: 8px 0; border: 0; margin: 0; min-width: 0 }
+.rc2 .line input[data-done=true] { text-decoration: line-through; color: var(--soft) }
+.rc2 .formPair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.rc2 .formPair label { min-width: 0 }
+.rc2 .picks,.rc2 .valueNames { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 8px 16px }
+.rc2 .picks button,.rc2 .valueNames span { border: 1px solid var(--line); padding: 8px 12px; border-radius: 12px }
+.rc2 .picks button[aria-pressed=true] { background: var(--ink); color: white }
+.rc2 .valueNames span { display: inline-flex; gap: 8px; align-items: center }
+.rc2 .mapTabs { width: min(300px,90%); margin: 8px auto 16px }
+.rc2 .treePage { min-height: calc(100svh - var(--head) - 80px) }
+.rc2 .stats { width: min(94vw,680px); margin: 32px auto; padding: 0 16px calc(32px + var(--foot)) }
+.rc2 .stats .between { flex-wrap: wrap }
+.rc2 .stats .between .segments { width: 196px; margin: 8px 0 }
+.rc2 .numbers,.rc2 .sequence { display: flex; gap: 12px; margin: 24px auto; justify-content: space-around; text-align: center }
+.rc2 .numbers span,.rc2 .sequence span { display: grid; justify-items: center; gap: 4px; font-size: var(--text-caption-size) }
+.rc2 .numbers b { font: 500 44px/1 var(--font-serif) }
+.rc2 .calendar { display: grid; gap: 4px; grid-template-columns: repeat(7,1fr) }
+.rc2 .calendar.days30 { grid-template-columns: repeat(10,1fr) }
+.rc2 .calendar button { min-width: 0; padding: 8px 4px; flex-direction: column; gap: 4px; border-radius: 12px; background: var(--mist) }
+.rc2 .calendar button i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold) }
+.rc2 .calendar [aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.rc2 .calendar [aria-pressed=true] small { color: inherit }
+.rc2 .summary { min-height: 68px; padding: 8px 4px }
+.rc2 .stats .amount { display: flex; align-items: center; gap: 4px }
+.rc2 .stats > small { margin: 16px 0 }
+
+
+.rc2 dialog[data-kind="presence"] {
+  width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh;
+  border-radius: 0; background: linear-gradient(rgb(0 20 24 / 42%),rgb(0 20 24 / 70%)),url('./night.webp') center / cover;
+  color: var(--paper); text-align: center;
+}
+.rc2 [data-kind="presence"] .sheet { padding: calc(env(safe-area-inset-top) + 32px) 20px; min-height: 96dvh }
+.rc2 [data-kind="presence"] .between { position: relative; z-index: 1; margin: auto }
+@media (min-width:841px) {
+  .rc2[data-page="1"] .daypic { position: sticky; top: 24px; align-self: start }
+  .rc2[data-page="1"] .reading { align-self: start; margin-block: 4px }
+}
+@media (orientation:landscape) and (min-width:1001px) {
+  .rc2 .question { top: max(108px,14svh) }
+  .rc2 .question h1 { margin-block: 1.8svh 2svh }
+}
+@media (orientation:portrait) {
+  .rc2 .mirror::before {
+    background: linear-gradient(rgb(255 254 234 / 38%),transparent 46%,transparent 58%,rgb(0 22 17 / 69%) 96%),var(--tall) center / cover;
+  }
+  .rc2 .night { background-size: cover; background-position: center bottom }
+}
+@media (orientation:portrait) and (max-height:740px) {
+  .rc2 .mirror::before { background-position: center bottom; background-size: cover, auto 134% }
+  .rc2 .mirror { min-height: 100svh }
+  .rc2 .question h1 { margin-block: 12px }
+}
+@media (max-width:1000px) {
+  .rc2 nav.glass { width: min(91vw,384px); background-color: color-mix(in srgb,var(--paper) 84%,transparent) }
+  .rc2:is([data-page="0"],[data-page="5"]) nav.glass { background-color: rgb(15 40 33 / 70%) }
+  .rc2 nav button { min-height: 52px; gap: 4px; padding: 4px; font-size: 13px }
+  .rc2 .night .chat { bottom: var(--foot) }
+  .rc2 .seat0,.rc2 .seat1 { bottom: 40%; width: 22% }
+  .rc2 .seat2,.rc2 .seat3 { bottom: 27%; width: 25% }
+  .rc2 .fire { bottom: 29% }
+}
+@media (max-width:840px) {
+  .rc2 .portrait .actor { inset-block: 5% 21% }
+  .rc2[data-page="1"] .layout { gap: 16px }
+  .rc2[data-page="1"] .artwork { height: 128px }
+  .rc2 .daypic .caption { inset: auto 20px 8px }
+  .rc2 .daypic .caption h2 { font-size: 28px; margin-bottom: 0 }
+  .rc2 .daypic .caption .over { color: white; text-shadow: 0 1px 5px var(--ink) }
+  .rc2 .daypic { background-image: linear-gradient(rgb(0 24 20 / 30%),rgb(0 20 14 / 82%)),var(--view) }
+  .rc2[data-page="1"] .reading h1 { font-size: 36px; margin-bottom: 12px }
+  .rc2 .focus { padding: 16px 20px; margin-bottom: 4px }
+  .rc2 .focus h2 { font-size: 26px; margin: 8px 0 12px }
+  .rc2 .practice { padding-top: 0 }
+  .rc2 [data-kind="guide"] .sheet { padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 36px) }
+  .rc2 [data-kind="guide"] .segments button { flex-direction: column; font-size: 12px; min-width: 0; gap: 4px }
+  .rc2 [data-kind="guide"] .segments { padding: 4px; margin: 16px auto }
+  .rc2 .encounter { grid-template-columns: 1fr; gap: 20px }
+  .rc2 .companion { height: clamp(212px,34svh,352px); padding: 16px }
+  .rc2 .encounter blockquote { font-size: 32px }
+  .rc2 .treePage h1 { font-size: 36px }
+}
+@media (max-width:600px) {
+  .rc2 .calendar.days30 { grid-template-columns: repeat(6,1fr) }
+  .rc2 .numbers span { font-size: 12px }
+  .rc2 .stats { margin: 24px auto; width: 100% }
+  .rc2 .scenes button { aspect-ratio: .94; padding: 8px }
+  .rc2 .night { min-height: 728px }
+  .rc2 .seat0,.rc2 .seat1 { width: 27%; bottom: 42% }
+  .rc2 .seat0 { left: 18% }
+  .rc2 .seat1 { right: 18% }
+  .rc2 .seat2,.rc2 .seat3 { width: 29%; bottom: 28% }
+  .rc2 .seat2 { right: 2% }
+  .rc2 .seat3 { left: 2% }
+  .rc2 .visitor span { padding: 4px 8px; max-width: 98%; overflow: hidden }
+  .rc2 .fire { width: 22%; bottom: 29% }
+  .rc2 .sky { top: max(100px,14%) }
+  .rc2 .chat .tools { gap: 8px }
+  .rc2 .chat .tools button { padding: 8px 12px; font-size: 13px }
+  .rc2 .chat .voice { padding: 4px }
+  .rc2 .chat .voice button { min-width: 80px }
+}
+@media (max-width:368px) {
+  .rc2 .chat .tools { flex-direction: column-reverse }
+  .rc2 .night { min-height: 836px }
+  .rc2 .fireDates { margin-inline: -12px }
+  .rc2 .calendar.days7 { gap: 2px }
+  .rc2 .formPair { grid-template-columns: 1fr }
+  .rc2 .fireDates button { width: 100% }
+}
+
+.rc2 .chapterTitle { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-3) }
+.rc2 .chapterTitle h2 { margin: 0 }
+.rc2 svg.elementMark { stroke-width: 1.5 }
+@media (prefers-reduced-motion: no-preference) {
+  .rc2 .elementMark .drop { animation: rc2-drop .75s ease-out }
+  .rc2 .elementMark .ripple { transform-origin: 28px 37px; animation: rc2-ripple 1.2s .35s ease-out backwards }
+  .rc2 .elementMark .drift { transform-origin: 22px 22px; animation: rc2-drift 1.6s ease-out }
+  .rc2 .elementMark .roots { stroke-dasharray: 1; animation: rc2-root 1.4s ease-out }
+  .rc2 .elementMark .sparks { animation: rc2-spark 1.15s ease-out }
+  .rc2 .elementMark .ember { transform-origin: 28px 42px; animation: rc2-ember 1.25s ease-in-out }
+  .rc2 .elementMark .settle { animation: rc2-settle 2s ease-in-out }
+  .rc2 .stations [aria-pressed=true] { animation: rc2-enter .25s ease-out }
+}
+@keyframes rc2-drop { from { transform: translateY(-8px); opacity: 0 } 60% { transform: translateY(3px) } }
+@keyframes rc2-ripple { from { transform: scale(.2); opacity: 0 } }
+@keyframes rc2-drift { from { transform: translate(-6px,-6px) rotate(-32deg) } 60% { transform: translateX(4px) rotate(12deg) } }
+@keyframes rc2-root { from { stroke-dashoffset: 1 } }
+@keyframes rc2-spark { from { opacity: 0; transform: translateY(12px) } }
+@keyframes rc2-ember { 25%,75% { transform: scale(.85,1.15) } 50% { transform: scale(1,.8) } }
+@keyframes rc2-settle { from { transform: translateY(-8px); opacity: .25 } }

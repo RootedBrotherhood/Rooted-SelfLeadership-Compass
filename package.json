@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@daily-co/daily-js": "0.95.0",
     "@rive-app/react-canvas": "^4.42.0",
     "@supabase/supabase-js": "^2.119.2",
     "clsx": "^2.1.1",

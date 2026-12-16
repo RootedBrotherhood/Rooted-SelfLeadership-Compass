@@ -1,0 +1,308 @@
+/* V2 has a light reading surface even when the classic navigation is dark. */
+.rc2 {
+  --ink: var(--brand-forest);
+  --paper: color-mix(in srgb, var(--brand-cream) 45%, white);
+  --gold: var(--brand-gold);
+  --mist: color-mix(in srgb, var(--ink) 7%, transparent);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --head: calc(100px + env(safe-area-inset-top));
+  --foot: 0px;
+  --pad: clamp(20px,4vw,80px);
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --shine: inset 0 1px 2px rgb(255 255 255 / 80%), inset 0 -2px 3px var(--mist), 0 6px 24px var(--mist);
+  color-scheme: light;
+  color: var(--ink);
+  font: var(--text-body-size)/1.5 var(--font-ui);
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 32% 15%, white, transparent 70%), var(--paper);
+  isolation: isolate;
+}
+.rc2 :is(h1,h2,blockquote,.quote,.brand,.nameplate) {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -.032em;
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rc2 h1 { font-size: clamp(44px,4.6vw,76px) }
+.rc2 h2,.rc2 blockquote { font-size: clamp(32px,3vw,48px) }
+.rc2 h3 { font-size: var(--text-title-sm-size); margin-top: 20px }
+.rc2 small { display: block; font-size: var(--text-meta-size); color: var(--soft); font-weight: 400 }
+.rc2 p { text-wrap: pretty; overflow-wrap: anywhere; margin-block: 12px }
+.rc2 svg { flex: none; stroke-width: 1.65 }
+.rc2 button {
+  min-height: var(--touch-min); min-width: var(--touch-min);
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 500 var(--text-meta-size)/1.35 var(--font-ui); color: inherit;
+  gap: var(--space-2); cursor: pointer; touch-action: manipulation;
+  border-radius: var(--radius-pill); transition: transform .18s, background-color .18s;
+}
+.rc2 button:hover { background-color: var(--mist) }
+.rc2 button:active { transform: scale(.97) }
+.rc2 main:focus { outline: none }
+.rc2 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+.rc2 main,.rc2 dialog[open] { animation: rc2-enter .28s ease-out }
+@keyframes rc2-enter { from { opacity: .55; transform: translateY(4px) } }
+.rc2 .tools,.rc2 .between,.rc2 .top,.rc2 .over,.rc2 .zones,.rc2 .segments,.rc2 .stations {
+  display: flex; align-items: center; gap: 12px;
+}
+.rc2 .between,.rc2 .top { justify-content: space-between }
+.rc2 .over { color: var(--soft); font-size: var(--text-overline-size); font-weight: 500 }
+.rc2 .over svg { width: 20px }
+.rc2 .glass {
+  background: linear-gradient(150deg, rgb(255 255 255 / 48%), rgb(255 255 255 / 16%) 66%, rgb(255 255 255 / 36%));
+  border: 1px solid rgb(255 255 255 / 60%); box-shadow: var(--shine);
+  backdrop-filter: blur(20px) saturate(155%); -webkit-backdrop-filter: blur(20px) saturate(155%);
+}
+.rc2 .circle { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 50%; flex: none }
+.rc2 .circle .sprite { width: 36px; border-radius: inherit }
+.rc2 .primary {
+  padding: 12px 24px; min-height: 52px; font-size: var(--text-label-size);
+  background: var(--ink); color: var(--paper); box-shadow: var(--shine);
+}
+.rc2 .primary:hover { background-color: var(--ink); filter: brightness(1.18) }
+.rc2 .top { position: relative; z-index: 5; height: var(--head); padding: env(safe-area-inset-top) var(--pad) 0 }
+.rc2:is([data-page="0"],[data-page="5"]) .top { position: absolute; inset: 0 0 auto }
+.rc2 button.brand { font-family: var(--font-serif); font-size: 36px; gap: 8px; letter-spacing: -.04em }
+.rc2 nav {
+  display: flex; padding: 4px; border-radius: var(--radius-pill); position: absolute;
+  left: 50%; transform: translateX(-50%); white-space: nowrap;
+}
+.rc2 nav button { padding: 0 clamp(12px,1.2vw,24px) }
+.rc2 nav [aria-current],.rc2 .segments [aria-pressed=true],.rc2 .stations [aria-pressed=true] {
+  background: var(--ink); color: var(--paper); box-shadow: var(--shine)
+}
+.rc2 nav [aria-current] { animation: rc2-glass .4s ease-out }
+@keyframes rc2-glass { from { transform: scale(.9); box-shadow: inset 0 0 20px white } }
+.rc2 .mobile { display: none }
+.rc2 .warning { position: relative; z-index: 10; background: var(--paper); color: var(--ink); text-align: center; margin: 0; padding: 8px }
+.rc2[data-page="5"] { background: var(--ink); color: var(--paper) }
+.rc2[data-page="5"] :where(.top,.night) :is(.glass,.primary),.rc2 .mirror .primary {
+  background-color: color-mix(in srgb,var(--paper) 94%,transparent); color: var(--ink)
+}
+.rc2[data-page="5"] nav [aria-current] { background: var(--ink); color: var(--paper) }
+
+/* Spiegel */
+.rc2 .mirror,.rc2 .night { height: 100svh; min-height: 600px; position: relative; overflow: hidden; text-align: center; isolation: isolate }
+.rc2 .mirror { background: color-mix(in srgb,var(--brand-gold-light) 60%,white) }
+.rc2 .mirror::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to bottom,var(--paper),transparent 54%, transparent 64%, rgb(0 20 16 / 66%)),
+    url('./lake.webp') center bottom / max(100%,125svh) 91% no-repeat;
+  mask-image: linear-gradient(transparent,black 30%);
+}
+.rc2 .question { position: absolute; top: max(116px,17svh); left: 4%; right: 4% }
+.rc2 .stamp,.rc2 .question .tools { justify-content: center; color: var(--ink) }
+.rc2 .stamp::before,.rc2 .stamp::after { content: ''; width: 32px; border-top: 1px solid var(--gold) }
+.rc2 .question h1 { font-size: clamp(56px,min(7.5vw,10svh),116px); line-height: .96; margin: 2.4svh auto 2.8svh; letter-spacing: -.04em }
+.rc2 .question .long { font-size: clamp(40px,min(5.2vw,7.3svh),80px) }
+.rc2 .question .longer { font-size: clamp(32px,min(4.5vw,6.6svh),76px) }
+.rc2 .answer,.rc2 .corners,.rc2 .chat { position: absolute; bottom: calc(var(--foot) + 32px); left: var(--pad); right: var(--pad); color: white }
+.rc2 .answer,.rc2 .chat { bottom: calc(var(--foot) + 8svh); display: grid; justify-items: center; gap: 8px; z-index: 1; width: fit-content; margin: auto }
+.rc2 .answer button:not(.primary),.rc2 .corners { text-shadow: 0 1px 4px var(--ink) }
+.rc2 .trip { text-align: left; gap: 12px }
+.rc2 .trip small,.rc2 .caption .over,.rc2 .sky .over { color: var(--brand-cream) }
+.rc2 .trip .circle svg { padding: 8px; width: 40px; height: 40px; background: var(--ink); border-radius: inherit }
+
+/* Shared reading layouts and sheets */
+.rc2 .layout {
+  width: min(1192px,91vw); margin: auto; min-height: calc(100svh - var(--head));
+  display: grid; grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+  gap: clamp(40px,6.5vw,112px); align-items: center; padding: 20px 0 calc(var(--foot) + 44px);
+}
+.rc2 .artwork {
+  position: relative; height: clamp(548px, calc(100svh - var(--head) - 72px),820px); overflow: hidden;
+  border-radius: 32px; background-position: center; background-size: cover;
+  color: white; box-shadow: var(--shine);
+}
+.rc2 .daypic,.rc2 .portrait { background-image: linear-gradient(transparent 48%,rgb(0 20 14 / 82%)),url('./lake.webp'); background-position: 34% center }
+.rc2 .trail { background-image: linear-gradient(transparent 24%,rgb(0 20 14 / 88%)),url('./trail.webp') }
+.rc2 .caption { position: absolute; inset: auto 8% 7% }
+.rc2 .caption h2 { margin: 8px auto }
+.rc2 .reading { min-width: 0; width: 100%; max-width: 528px; margin: auto }
+.rc2 .reading h1 { margin-bottom: 24px }
+.rc2 .reading h2 { margin: 12px auto 16px }
+.rc2 .reading > .tools { margin: 24px 0; flex-wrap: wrap }
+.rc2 .focus {
+  background: linear-gradient(120deg,color-mix(in srgb,var(--brand-gold-light) 50%,transparent),var(--brand-cream));
+  padding: 24px 28px; border-radius: var(--radius-2xl); margin-bottom: 16px;
+}
+.rc2 .focus h2 { font-size: clamp(28px,2.4vw,40px); line-height: 1.08 }
+.rc2 .focus .tools { flex-wrap: wrap }
+.rc2 .row {
+  text-align: left; width: 100%; padding: 12px 0; justify-content: flex-start; gap: 12px;
+  font-size: var(--text-label-size); border-radius: 0; border-top: 1px solid var(--line);
+}
+.rc2 .row span:nth-child(2) { flex: 1; overflow-wrap: anywhere }
+.rc2 .row small { margin-top: 4px }
+.rc2 .medal { background: var(--mist); height: 40px; width: 40px; border-radius: 50%; display: grid; place-items: center; flex: none }
+.rc2 dialog {
+  background: var(--paper); color: var(--ink); padding: 0; border: 0; width: min(968px,94vw);
+  max-height: 90dvh; margin: auto; border-radius: 32px; overscroll-behavior: contain;
+}
+.rc2 dialog::backdrop { background: rgb(0 20 14 / 46%); backdrop-filter: blur(12px) }
+.rc2 .sheet { padding: 24px max(32px,14%) 56px; min-height: 44svh }
+.rc2 .sheet > .between { margin: 0 -16px 16px }
+.rc2 .sheet h2 { margin: 4px 0 28px }
+.rc2 .sheet .primary { display: flex; margin: 24px 0 16px }
+.rc2 .sheet p { margin: 20px 0 }
+.rc2 .sheet label { display: block; margin-top: 16px }
+.rc2 :is(textarea,input,select) {
+  background: white; color: var(--ink); border-radius: var(--radius-md);
+  padding: 12px 16px; width: 100%; border: 1px solid var(--line); margin: 8px 0; font-size: 16px;
+}
+.rc2 ::placeholder { color: var(--soft) }
+.rc2 .segments { background: var(--mist); padding: 4px; border-radius: 24px; gap: 0; margin: 20px 0 }
+.rc2 .segments button { flex: 1; padding: 4px; font-size: var(--text-caption-size) }
+
+
+/* Compass and path */
+.rc2 .oak {
+  position: relative; width: min(100%,max(400px,100svh - 284px)); aspect-ratio: 1;
+  margin: 20px auto 12px;
+}
+.rc2 .oak::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url('./art/tree-dawn.webp') center / contain no-repeat; mix-blend-mode: multiply;
+}
+.rc2 .treePage h1 { font-size: clamp(36px,3.5vw,56px) }
+.rc2 [data-zone="0"] { --zone: color-mix(in srgb,var(--color-error) 46%,var(--ink)) }
+.rc2 [data-zone="1"] { --zone: color-mix(in srgb,var(--gold) 64%,var(--ink)) }
+.rc2 [data-zone="2"] { --zone: color-mix(in srgb,var(--color-success) 30%,var(--ink)) }
+.rc2 .bud {
+  position: absolute; translate: -50% -50%; height: clamp(44px,4.6vw,60px);
+  aspect-ratio: 1; background: var(--paper); color: var(--zone); border: 2px solid currentColor;
+  box-shadow: 0 4px 16px var(--line); padding: 0;
+}
+.rc2 .bud .skillEmblem { width: min(80%,40px); height: auto }
+.rc2 .bud:hover { background: white; box-shadow: 0 0 0 3px var(--paper), 0 4px 16px var(--line) }
+.rc2 .bud[aria-pressed=true] {
+  background: var(--paper); z-index: 1;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--zone), 0 4px 16px var(--line);
+}
+.rc2 .bud:focus-visible { outline-offset: 6px }
+.rc2 .zones { justify-content: center; gap: 20px }
+.rc2 .zones button::before { content: ''; border-radius: 50%; width: 12px; height: 12px; background: var(--zone) }
+.rc2 .zones [aria-pressed=true] { text-decoration: underline; text-underline-offset: 6px }
+.rc2 .quote { font-size: var(--text-title-lg-size); line-height: 1.12; font-style: italic; margin: 24px auto }
+.rc2 .stations { flex-wrap: wrap; gap: 4px; margin: 24px 0 }
+.rc2 .stations button { background: var(--mist); position: relative }
+.rc2 .stations button svg { position: absolute; bottom: -4px; background: var(--ink); color: white; border-radius: 50% }
+.rc2 .stations button[aria-pressed=true] { background: var(--ink) }
+.rc2 progress { accent-color: var(--brand-gold-light) }
+
+/* Figure and simulated rooms */
+.rc2 .palette .circle[aria-pressed=true] { outline: 1px solid; outline-offset: 3px }
+.rc2 .palette .circle svg { color: white; filter: drop-shadow(0 1px 2px var(--ink)) }
+.rc2 .palette { margin: 20px auto }
+.rc2 .actor { position: absolute; inset: 24% 16% 20%; filter: drop-shadow(0 8px 0 var(--line)) }
+.rc2 .actor .sprite { height: 100%; width: 100%; animation: rc2-breathe 5s ease-in-out infinite; transform-origin: center bottom }
+@keyframes rc2-breathe { 50% { transform: scaleY(.986) translateY(-4px) } }
+.rc2 button.nameplate { position: absolute; inset: auto 8% 6%; font: 500 36px/1 var(--font-serif); overflow-wrap: anywhere }
+.rc2 .night { min-height: 680px; background: linear-gradient(rgb(0 14 24 / 50%),transparent 56%,rgb(0 14 24 / 56%)),url('./night.webp') center / cover }
+.rc2 .sky { position: absolute; top: max(116px,15%); left: 4%; right: 4%; text-shadow: 0 1px 8px var(--ink) }
+.rc2 .sky .over { justify-content: center; margin-bottom: 12px }
+.rc2 .clearing { position: absolute; top: 60%; left: 50%; transform: translate(-50%,-50%); width: min(800px,83vw,92svh); height: min(372px,39svh) }
+.rc2 .visitor { flex-direction: column; position: absolute; width: 25%; height: 54%; gap: 0; justify-content: end }
+.rc2 .visitor .sprite { height: calc(100% - 32px); max-width: 100% }
+.rc2 .visitor span { display: flex; padding: 4px 12px; border-radius: 24px; align-items: center; gap: 4px; background: var(--ink) }
+.rc2 .seat0 { left: 18%; top: -4% }
+.rc2 .seat1 { right: 18%; top: -4% }
+.rc2 .seat2 { right: 2%; bottom: 0 }
+.rc2 .seat3 { left: 2%; bottom: 0 }
+.rc2 :is(.seat1,.seat2) .sprite { transform: scaleX(-1) }
+.rc2 .chat { bottom: calc(var(--foot) + 32px) }
+.rc2 .voice { display: flex; border-radius: 36px; padding: 8px }
+.rc2 .voice button { padding: 8px 16px }
+.rc2 .voice button[aria-pressed=true] { background: var(--mist) }
+
+@media (min-width:1001px) and (max-width:1220px) {
+  .rc2 nav svg { display: none }
+}
+@media (max-width:1000px) {
+  .rc2 { --head: calc(80px + env(safe-area-inset-top)); --foot: calc(96px + env(safe-area-inset-bottom)) }
+  .rc2 nav {
+    position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(95vw,580px); z-index: 9;
+    background-color: color-mix(in srgb,var(--paper) 78%,transparent);
+  }
+  .rc2[data-page="0"] nav,.rc2[data-page="5"] nav.glass { background: color-mix(in srgb,var(--ink) 70%,transparent); color: white }
+  .rc2:is([data-page="0"],[data-page="5"]) nav [aria-current] { color: white; background: rgb(255 255 255 / 24%) }
+  .rc2 nav button { flex: 1; flex-direction: column; gap: 4px; padding: 4px 0; min-height: 56px; font-size: 12px }
+  .rc2 .desktop { display: none }
+  .rc2 .mobile { display: inline }
+  .rc2 .layout { gap: 32px }
+  .rc2 .corners { bottom: calc(var(--foot) + 4px) }
+  .rc2 .answer { bottom: calc(var(--foot) + 56px) }
+  .rc2 .clearing { top: 54%; height: 34% }
+  .rc2 .chat { bottom: var(--foot) }
+}
+@media (max-width:840px) {
+  .rc2 .layout { grid-template-columns: minmax(0,1fr); gap: 24px; padding-top: 8px; max-width: 560px }
+  .rc2 .artwork { height: clamp(176px,26svh,268px); border-radius: var(--radius-xl) }
+  .rc2 .portrait { height: clamp(284px,40svh,440px) }
+  .rc2 .actor { inset-block: 8% 24% }
+  .rc2 .nameplate { bottom: 4% }
+  .rc2 .treePage { gap: 12px }
+  .rc2 .oak { max-width: 460px; margin: 8px auto }
+  .rc2 #rc2-detail { scroll-margin-block: 24px calc(var(--foot) + 28px) }
+  .rc2 .quote { margin: 12px 0; font-size: 28px }
+  .rc2 .reading > .tools,.rc2 .stations { margin: 16px 0 }
+  .rc2 .reading h1 { margin-bottom: 16px }
+  .rc2 .focus { padding: 20px }
+  .rc2 .caption h2 { font-size: 32px; margin: 4px 0 }
+  .rc2 .caption p { margin: 4px 0 }
+  .rc2 .segments { flex-wrap: wrap }
+  .rc2 .segments button { font-size: 12px; min-width: max-content; padding: 0 8px }
+  .rc2 .sky { top: max(96px,14%) }
+  .rc2 .clearing { width: 96vw }
+}
+@media (max-width:600px) {
+  .rc2 .top .tools { gap: 4px }
+  .rc2 button.brand { font-size: 30px; gap: 4px }
+  .rc2 .brand img { width: 32px }
+  .rc2 .mirror::before { background-size: auto,max(100%,108svh) 91% }
+  .rc2 .question { top: max(104px,16svh); left: 3%; right: 3% }
+  .rc2 .question h1 { font-size: clamp(36px,11.8vw,64px); margin-block: 20px }
+  .rc2 .question .long { font-size: clamp(28px,8.5vw,48px) }
+  .rc2 .question .longer { font-size: clamp(24px,7.6vw,44px) }
+  .rc2 .stamp { font-size: 12px }
+  .rc2 .answer { gap: 4px }
+  .rc2 .trip { gap: 8px }
+  .rc2 .between { gap: 8px }
+  .rc2 .zones { gap: 12px }
+  .rc2 .zones button,.rc2 .reading .between button { font-size: var(--text-caption-size) }
+  .rc2 dialog { width: 100%; height: 100dvh; max-height: 100dvh; max-width: 100%; border-radius: 0 }
+  .rc2 .sheet { padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 36px); min-height: 100% }
+  .rc2 .sheet > .between { margin-inline: -4px }
+  .rc2 .voice button { flex-direction: column; font-size: 12px; padding: 4px 12px }
+  .rc2 .visitor { width: 28%; height: 48% }
+  .rc2 .visitor span { font-size: 12px }
+  .rc2 .sky h1 { font-size: 40px }
+}
+@media (max-width:364px) {
+  .rc2 .mobile { font-size: 12px; letter-spacing: -.04em }
+  .rc2 .palette .tools { gap: 8px }
+  .rc2 button.brand { font-size: 26px }
+  .rc2 .zones { gap: 8px }
+  .rc2 .zones button { font-size: 12px }
+  .rc2 .segments button { flex-basis: 44% }
+}
+@media (max-height:740px) {
+  .rc2 .question { top: calc(96px + env(safe-area-inset-top)) }
+  .rc2 .question h1 { font-size: min(11vw,56px) }
+  .rc2 .question .long { font-size: min(8vw,40px) }
+  .rc2 .question .longer { font-size: min(7vw,32px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc2 * { animation: none !important; transition: none !important }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rc2 .glass { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none }
+  .rc2:is([data-page="0"],[data-page="5"]) nav.glass { background: var(--ink) }
+}
+
+
+:root[data-theme="high-contrast"] .rc2 { --ink: black; --paper: white; --soft: black }
+:root[data-theme="high-contrast"] .rc2 .glass { background: white; color: black; border-color: currentColor }
+:root[data-theme="high-contrast"] .rc2 nav [aria-current] { background: black; color: white }

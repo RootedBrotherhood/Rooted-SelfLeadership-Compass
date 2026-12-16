@@ -1,483 +1,142 @@
-import React, { useEffect, useId, useState } from 'react';
-import { PageAnchor } from './PageAnchor';
-import {
-  detectInitialLandingLanguage,
-  LANDING_COPY,
-  LandingLanguage,
-  persistLandingLanguage,
-} from './landing/landingCopy';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Globe2, Menu, Pause, Play, Plus, X } from 'lucide-react';
+import { detectInitialLandingLanguage, LANDING_COPY, persistLandingLanguage, type LandingLanguage } from './landing/landingCopy';
+import { chapterIds, Experience, JourneyPreview, jump } from './landing/Experience';
+import { usePlayer } from './compassV2/usePlayer';
+import summit from './landing/summit.webp';
+import portrait from './landing/summit-tall.webp';
+import './landing/story.css';
 
 export interface RootedLandingPageProps {
-  initialLanguage?: 'de' | 'en';
-  onLanguageChange?: (lang: 'de' | 'en') => void;
-  onCreateAccount: (lang: 'de' | 'en') => void;
-  onSignIn: (lang: 'de' | 'en') => void;
+  initialLanguage?: LandingLanguage;
+  returning?: boolean;
+  onLanguageChange?: (lang: LandingLanguage) => void;
+  onCreateAccount: (lang: LandingLanguage) => void;
+  onSignIn: (lang: LandingLanguage) => void;
 }
 
-export const RootedLandingPage: React.FC<RootedLandingPageProps> = ({
-  initialLanguage,
-  onLanguageChange,
-  onCreateAccount,
-  onSignIn,
-}) => {
-  const [lang, setLang] = useState<LandingLanguage>(() =>
-    detectInitialLandingLanguage(initialLanguage)
-  );
-  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
-  const privacyTitleId = useId();
-  const privacyIntroId = useId();
+function Rose() {
+  return <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" aria-hidden="true">
+    <circle cx="24" cy="24" r="18.8" strokeWidth="1.5"/>
+    <circle cx="24" cy="24" r="15.5" strokeDasharray="1 3.06"/>
+    <g className="story-needle">
+      {[0, 90, 180, 270].map(deg => <g key={deg} transform={`rotate(${deg} 24 24)`}>
+        <path d="M24 24 20.5 20.5 24 1l3.5 19.5Z"/>
+        <path d="M24 24 20.5 20.5 24 1Z" fill="currentColor"/>
+        <path d="m27.5 20.5 7-7-4 8Z" fill="currentColor"/>
+      </g>)}
+    </g>
+    <circle cx="24" cy="24" r="3.5" fill="var(--brand-gold-light)"/>
+  </svg>;
+}
 
+export function RootedLandingPage({ initialLanguage, onLanguageChange, onCreateAccount, onSignIn, returning }: RootedLandingPageProps) {
+  const [lang, setLang] = useState(() => detectInitialLandingLanguage(initialLanguage));
+  const [menu, setMenu] = useState(false);
+  const [paused, pause] = useState(false);
+  const [faq, answer] = useState<number | null>(null);
+  const privacy = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const music = usePlayer(32);
+  const t = LANDING_COPY[lang];
+  const notice = t.privacyModal;
+  const questions = [{ question: t.forWhom, answer: t.audience }, ...t.faqItems];
+
+  useEffect(() => { if (initialLanguage) setLang(initialLanguage); }, [initialLanguage]);
   useEffect(() => {
-    if (initialLanguage === 'de' || initialLanguage === 'en') {
-      setLang((prev) => (prev === initialLanguage ? prev : initialLanguage));
-    }
-  }, [initialLanguage]);
-
-  const copy = LANDING_COPY[lang];
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-
     document.documentElement.lang = lang;
-    document.title = copy.metaTitle;
+    document.title = t.metaTitle;
+    const desc = document.querySelector('meta[name="description"]');
+    desc?.setAttribute('content', t.metaDescription);
+  }, [lang, t]);
 
-    let metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', copy.metaDescription);
-  }, [lang, copy.metaTitle, copy.metaDescription]);
+  const openApp = () => { window.location.assign('/app'); };
+  const nav = () => { setMenu(false); jump(chapterIds[0]); };
 
-  useEffect(() => {
-    if (!isPrivacyOpen || typeof window === 'undefined') return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsPrivacyOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isPrivacyOpen]);
-
-  const handleSelectLanguage = (nextLang: LandingLanguage) => {
-    setLang(nextLang);
-    persistLandingLanguage(nextLang);
-    onLanguageChange?.(nextLang);
-  };
-
-  return (
-    <div
-      className="min-h-screen w-full font-sans antialiased selection:bg-[var(--bg-accent-soft)] selection:text-[var(--text-main)]"
-      style={{
-        backgroundColor: 'var(--bg-app)',
-        color: 'var(--text-main)',
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        paddingLeft: 'env(safe-area-inset-left, 0px)',
-        paddingRight: 'env(safe-area-inset-right, 0px)',
-      }}
-    >
-      {/* Top Bar */}
-      <header
-        aria-label={copy.ariaHeaderNav}
-        className="mx-auto flex w-full max-w-[42rem] items-center justify-between px-6 pt-6 pb-2 sm:px-8 sm:pt-10"
-      >
-        <span
-          className="font-serif text-lg font-medium tracking-tight"
-          style={{ color: 'var(--text-main)' }}
-        >
-          {copy.eyebrow}
-        </span>
-
-        <div
-          role="group"
-          aria-label={copy.ariaChooseLanguage}
-          className="inline-flex items-center rounded-[var(--radius-btn)] p-0.5"
-          style={{
-            backgroundColor: 'var(--bg-muted)',
-            border: '1px solid var(--border-subtle)',
-          }}
-        >
-          <span className="sr-only" aria-live="polite">
-            {copy.ariaCurrentLanguage}
-          </span>
-          <button
-            type="button"
-            onClick={() => handleSelectLanguage('de')}
-            aria-pressed={lang === 'de'}
-            lang="de"
-            className="min-h-[44px] min-w-[44px] px-3 text-xs font-medium tracking-wide rounded-[calc(var(--radius-btn)-2px)] transition-colors motion-reduce:transition-none cursor-pointer"
-            style={{
-              backgroundColor: lang === 'de' ? 'var(--bg-card)' : 'transparent',
-              color: lang === 'de' ? 'var(--text-main)' : 'var(--text-muted)',
-              boxShadow: lang === 'de' ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
-            }}
-          >
-            {copy.languageToggleDe}
-          </button>
-          <span
-            aria-hidden="true"
-            className="text-xs select-none"
-            style={{ color: 'var(--border-strong)' }}
-          >
-            {copy.languageSeparator}
-          </span>
-          <button
-            type="button"
-            onClick={() => handleSelectLanguage('en')}
-            aria-pressed={lang === 'en'}
-            lang="en"
-            className="min-h-[44px] min-w-[44px] px-3 text-xs font-medium tracking-wide rounded-[calc(var(--radius-btn)-2px)] transition-colors motion-reduce:transition-none cursor-pointer"
-            style={{
-              backgroundColor: lang === 'en' ? 'var(--bg-card)' : 'transparent',
-              color: lang === 'en' ? 'var(--text-main)' : 'var(--text-muted)',
-              boxShadow: lang === 'en' ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
-            }}
-          >
-            {copy.languageToggleEn}
+  return <div className="story" data-paused={paused} id="anfang" tabIndex={-1}>
+    <header className="story-sky" aria-label={t.ariaHeaderNav} onKeyDown={e => {
+      if (e.key === 'Escape' && menu) { setMenu(false); trigger.current?.focus(); }
+    }}>
+      <picture aria-hidden="true">
+        <source media="(max-aspect-ratio: 4/5)" srcSet={portrait}/>
+        <img src={summit} alt="" decoding="async"/>
+      </picture>
+      <svg className="story-flock" aria-hidden="true" viewBox="0 0 120 60" fill="currentColor">
+        {['translate(10 22)', 'translate(50 34) scale(.8)', 'translate(82 14) scale(.68)'].map(placement =>
+          <g key={placement} transform={placement}>
+            <path d="M0 0Q7-1 13 5Q18-1 27 1Q17 2 13 8Q9 2 0 0"/>
+          </g>)}
+      </svg>
+      <div className="story-pollen" aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => <i key={i} style={{
+          left: (i * 37 % 100) + '%', bottom: (i * 13 % 34) + '%',
+          animationDelay: -(i * 1.7 % 13) + 's', animationDuration: (7 + i % 8) + 's',
+        }}/>)}
+      </div>
+      <div className="story-top" onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
+      }}>
+        <span className="story-brand"><Rose/>{t.brand}</span>
+        <button className="story-menu" ref={trigger} aria-expanded={menu} aria-controls="story-links"
+          aria-label={t.menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
+        <nav id="story-links" data-open={menu}>
+          {t.sections.map((title, i) => <button key={i} onClick={() => { setMenu(false); jump(chapterIds[i]); }}>{title}</button>)}
+          <label>
+            <Globe2 size={17}/>{lang === 'de' ? t.languageToggleDe : t.languageToggleEn}<ChevronDown size={14}/>
+            <select value={lang} aria-label={t.ariaChooseLanguage} onChange={event => {
+              const next = event.target.value as LandingLanguage;
+              persistLandingLanguage(next);
+              setLang(next);
+              onLanguageChange?.(next);
+            }}>
+              <option value="de" lang="de">{LANDING_COPY.de.ariaCurrentLanguage}</option>
+              <option value="en" lang="en">{LANDING_COPY.en.ariaCurrentLanguage}</option>
+            </select>
+          </label>
+        </nav>
+        <div className="story-tools">
+          <button className="story-login" onClick={returning ? openApp : () => onSignIn(lang)}>
+            {returning ? t.openApp : t.signInLink}<ArrowUpRight size={17}/>
           </button>
         </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-[42rem] px-6 sm:px-8">
-        <PageAnchor page="today" />
-        {/* Section 1 — Hero */}
-        <section className="relative py-16 sm:py-24 animate-fade-in motion-reduce:animate-none">
-          {/* Single subtle compass emblem */}
-          <div className="mb-8 flex items-center" aria-hidden="true">
-            <svg
-              viewBox="0 0 64 64"
-              className="h-12 w-12"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="32"
-                cy="32"
-                r="28"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                style={{ color: 'var(--accent)', opacity: 0.35 }}
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r="18"
-                stroke="currentColor"
-                strokeWidth="1"
-                style={{ color: 'var(--accent)', opacity: 0.2 }}
-              />
-              <line
-                x1="32"
-                y1="10"
-                x2="32"
-                y2="54"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                style={{ color: 'var(--accent)', opacity: 0.45 }}
-              />
-              <line
-                x1="16"
-                y1="32"
-                x2="48"
-                y2="32"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeLinecap="round"
-                style={{ color: 'var(--accent)', opacity: 0.25 }}
-              />
-              <circle
-                cx="32"
-                cy="32"
-                r="2.5"
-                fill="currentColor"
-                style={{ color: 'var(--accent)', opacity: 0.7 }}
-              />
-            </svg>
-          </div>
-
-          <p
-            className="text-xs font-medium uppercase tracking-[0.14em]"
-            style={{ color: 'var(--accent)' }}
-          >
-            {copy.eyebrow}
-          </p>
-
-          <h1
-            className="mt-3 font-serif text-3xl sm:text-5xl font-normal leading-[1.15] tracking-tight"
-            style={{ color: 'var(--text-main)' }}
-          >
-            {copy.headline}
-          </h1>
-
-          <p
-            className="mt-6 text-base sm:text-lg leading-relaxed"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            {copy.lead}
-          </p>
-
-          <div className="mt-10 flex flex-col items-start gap-4">
-            <button
-              type="button"
-              onClick={() => onCreateAccount(lang)}
-              className="rooted-btn-primary min-h-[48px] w-full sm:w-auto px-7 py-3.5 text-base font-medium motion-reduce:transition-none cursor-pointer"
-            >
-              {copy.primaryCta}
-            </button>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 pt-1">
-              <button
-                type="button"
-                onClick={() => onSignIn(lang)}
-                className="min-h-[44px] inline-flex items-center text-sm font-normal underline underline-offset-4 transition-colors motion-reduce:transition-none cursor-pointer"
-                style={{
-                  color: 'var(--text-muted)',
-                  textDecorationColor: 'var(--border-subtle)',
-                }}
-              >
-                {copy.signInLink}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2 — Was Rooted ist / What Rooted is */}
-        <section
-          className="py-16 sm:py-24"
-          style={{ borderTop: '1px solid var(--border-subtle)' }}
-        >
-          <h2
-            className="font-serif text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: 'var(--text-main)' }}
-          >
-            {copy.whatRootedIsTitle}
-          </h2>
-
-          <div className="mt-6 space-y-5 text-base sm:text-[1.0625rem] leading-relaxed">
-            {copy.whatRootedIsParagraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                style={{
-                  color: index === 0 ? 'var(--text-main)' : 'var(--text-muted)',
-                }}
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 3 — Wie es funktioniert / How it works */}
-        <section
-          className="py-16 sm:py-24"
-          style={{ borderTop: '1px solid var(--border-subtle)' }}
-        >
-          <h2
-            className="font-serif text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: 'var(--text-main)' }}
-          >
-            {copy.howItWorksTitle}
-          </h2>
-
-          <ol className="mt-8 space-y-6">
-            {copy.howItWorksSteps.map((step) => (
-              <li
-                key={step.number}
-                className="rooted-card p-5 sm:p-6 flex items-baseline gap-4"
-                style={{ backgroundColor: 'var(--bg-surface)' }}
-              >
-                <span
-                  className="font-serif text-lg font-medium shrink-0"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  {step.number}
-                </span>
-                <div>
-                  <h3
-                    className="font-serif text-lg sm:text-xl font-normal"
-                    style={{ color: 'var(--text-main)' }}
-                  >
-                    {step.title}
-                  </h3>
-                  <p
-                    className="mt-1 text-sm sm:text-base leading-relaxed"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {step.question}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <p
-            className="mt-8 text-base sm:text-[1.0625rem] leading-relaxed font-serif italic"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            {copy.howItWorksClosing}
-          </p>
-        </section>
-
-        {/* Section 4 — Für wen / Who it is for */}
-        <section
-          className="py-16 sm:py-24"
-          style={{ borderTop: '1px solid var(--border-subtle)' }}
-        >
-          <h2
-            className="font-serif text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: 'var(--text-main)' }}
-          >
-            {copy.whoItIsForTitle}
-          </h2>
-
-          <p
-            className="mt-6 text-base sm:text-[1.0625rem] leading-relaxed"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            {copy.whoItIsForText}
-          </p>
-        </section>
-
-        {/* Section 5 — FAQ & Footer */}
-        <section
-          className="py-16 sm:py-24"
-          style={{ borderTop: '1px solid var(--border-subtle)' }}
-        >
-          <h2
-            className="font-serif text-2xl sm:text-3xl font-normal tracking-tight"
-            style={{ color: 'var(--text-main)' }}
-          >
-            {copy.faqTitle}
-          </h2>
-
-          <dl className="mt-8 space-y-8">
-            {copy.faqItems.map((item, idx) => (
-              <div key={idx} className="space-y-2">
-                <dt
-                  className="font-sans text-base font-semibold"
-                  style={{ color: 'var(--text-main)' }}
-                >
-                  {item.question}
-                </dt>
-                <dd
-                  className="text-sm sm:text-base leading-relaxed"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {item.answer}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <footer
-            aria-label={copy.ariaFooterNav}
-            className="mt-16 pt-8 flex items-center justify-between text-sm"
-            style={{ borderTop: '1px solid var(--border-subtle)' }}
-          >
-            <span
-              className="font-serif tracking-tight"
-              style={{ color: 'var(--text-soft)' }}
-            >
-              {copy.eyebrow}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setIsPrivacyOpen(true)}
-              aria-expanded={isPrivacyOpen}
-              aria-haspopup="dialog"
-              className="min-h-[44px] px-2 inline-flex items-center text-sm underline underline-offset-4 transition-colors motion-reduce:transition-none cursor-pointer"
-              style={{
-                color: 'var(--text-muted)',
-                textDecorationColor: 'var(--border-strong)',
-              }}
-            >
-              {copy.footerPrivacyLink}
-            </button>
-          </footer>
-        </section>
-      </main>
-
-      {/* Honest Privacy & Data Handling Sheet / Modal */}
-      {isPrivacyOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 sm:p-6"
-          style={{ backgroundColor: 'rgba(26, 26, 25, 0.45)' }}
-          onClick={() => setIsPrivacyOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={privacyTitleId}
-            aria-describedby={privacyIntroId}
-            className="rooted-card w-full max-w-[38rem] max-h-[85vh] overflow-y-auto p-6 sm:p-8"
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-main)',
-              borderColor: 'var(--border-strong)',
-            }}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h2
-                id={privacyTitleId}
-                className="font-serif text-xl sm:text-2xl font-normal"
-                style={{ color: 'var(--text-main)' }}
-              >
-                {copy.privacyModal.title}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsPrivacyOpen(false)}
-                aria-label={copy.privacyModal.ariaClose}
-                className="rooted-btn-secondary min-h-[44px] px-3.5 text-xs font-medium shrink-0 motion-reduce:transition-none cursor-pointer"
-              >
-                {copy.privacyModal.closeLabel}
-              </button>
-            </div>
-
-            <p
-              id={privacyIntroId}
-              className="mt-4 text-sm sm:text-base leading-relaxed"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {copy.privacyModal.intro}
-            </p>
-
-            <div className="mt-6 space-y-5">
-              {copy.privacyModal.items.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-[var(--radius-btn)]"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <h3
-                    className="text-sm font-semibold"
-                    style={{ color: 'var(--text-main)' }}
-                  >
-                    {item.heading}
-                  </h3>
-                  <p
-                    className="mt-1.5 text-xs sm:text-sm leading-relaxed"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {item.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-export default RootedLandingPage;
+      </div>
+      <div className="story-intro">
+        <h1>{t.headline[0]}<br/><em>{t.headline[1]}</em></h1>
+        <p>{t.lead}</p>
+        <button className="story-cta" onClick={() => { setMenu(false); jump(chapterIds[0], 'phone-preview'); }}>{t.primaryCta}<ArrowRight size={20}/></button>
+      </div>
+      <div className="story-bottom">
+        <button className="story-sound" aria-pressed={music.active} onClick={() => music.active ? music.stop() : music.play(0)}>
+          <span aria-hidden="true">{Array.from({length: 5}, (_, i) => <i key={i}/>)}</span>
+          {music.failed ? t.soundError : music.active ? t.silence : t.listen}
+        </button>
+        <button className="story-down" aria-label={t.explore} onClick={nav}><ArrowDown strokeWidth={1.4} size={24}/></button>
+        <button className="story-motion" aria-label={t.motion[Number(paused)]} title={t.motion[Number(paused)]}
+          onClick={() => pause(!paused)}>{paused ? <Play size={16}/> : <Pause size={16}/>}</button>
+      </div>
+    </header>
+    <main>
+      <Experience t={t} paused={paused}/>
+      <JourneyPreview t={t} cta={returning ? t.openApp : t.begin} enter={returning ? openApp : () => onCreateAccount(lang)}/>
+      <section className="story-faq" id={chapterIds[3]} tabIndex={-1} aria-labelledby="questions-title">
+        <h2 id="questions-title">{t.faqTitle}</h2>
+        <div>{questions.map(({ question, answer: text }, i) => <div key={i}>
+          <button aria-expanded={faq === i} aria-controls={'answer-' + i}
+            onClick={() => answer(faq === i ? null : i)}>{question}<Plus size={20}/></button>
+          <p hidden={faq !== i} id={'answer-' + i}>{text}</p>
+        </div>)}</div>
+      </section>
+    </main>
+    <footer aria-label={t.ariaFooterNav}>
+      <span className="story-brand"><Rose/>{t.brand}</span>
+      <button onClick={() => privacy.current?.showModal()}>{t.footerPrivacyLink}</button>
+      <button onClick={() => jump('anfang')} aria-label={t.goUp}><ArrowUp size={20}/></button>
+    </footer>
+    <dialog ref={privacy} aria-labelledby="privacy-title" aria-describedby="privacy-intro">
+      <form method="dialog"><button aria-label={notice.ariaClose}><X/></button></form>
+      <h2 id="privacy-title">{notice.title}</h2><p id="privacy-intro">{notice.intro}</p>
+      {notice.items.map(({ heading, body }) => <div key={heading}><h3>{heading}</h3><p>{body}</p></div>)}
+      <button className="story-cta" onClick={() => privacy.current?.close()}>{notice.closeLabel}</button>
+    </dialog>
+  </div>;
+}

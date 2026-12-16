@@ -29,8 +29,11 @@ const isFirstVisit =
 const hasAuthCallback =
   new URLSearchParams(window.location.search).has('code') ||
   /access_token|refresh_token|error/.test(window.location.hash);
+const preview = /^\/entdecken\/?$/.test(window.location.pathname);
+const previewLanguage = preview && new URLSearchParams(window.location.search).get('lang');
 const startsOnLanding =
-  isFirstVisit && window.location.pathname !== '/app' && !hasAuthCallback;
+  !hasAuthCallback && (preview ||
+    (isFirstVisit && window.location.pathname !== '/app'));
 
 if (startsOnLanding) {
   window.history.replaceState(
@@ -69,7 +72,8 @@ const AppEntryPoint: React.FC = () => {
   const [view, setView] = useState<'landing' | 'app'>(startsOnLanding ? 'landing' : 'app');
   const [entryAction, setEntryAction] = useState<AppEntryAction | null>(null);
   const [landingLanguage, setLandingLanguage] = useState<LandingLanguage>(() =>
-    detectInitialLandingLanguage(hasStoredState ? storedState.language : undefined)
+    previewLanguage === 'de' || previewLanguage === 'en' ? previewLanguage :
+      detectInitialLandingLanguage(hasStoredState ? storedState.language : undefined)
   );
   const [hasExplicitLanguage, setHasExplicitLanguage] = useState(false);
 
@@ -111,6 +115,7 @@ const AppEntryPoint: React.FC = () => {
 
   return view === 'landing' ? (
     <RootedLandingPage
+      returning={!isFirstVisit}
       initialLanguage={landingLanguage}
       onLanguageChange={(language) => {
         setLandingLanguage(language);

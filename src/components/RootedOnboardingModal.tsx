@@ -5,6 +5,7 @@ import { RootedSheet } from './RootedSheet';
 
 interface RootedOnboardingModalProps {
   isOpen: boolean;
+  journey?: boolean;
   initialLanguage: Language;
   initialMode: AppMode;
   onComplete: (
@@ -21,6 +22,7 @@ type OnboardingStep = 'name' | 'reset' | 'today';
 
 export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
   isOpen,
+  journey = false,
   initialLanguage,
   initialMode,
   onComplete,
@@ -51,11 +53,11 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
     finish: isDe ? 'Heute beginnen' : isLv ? 'Sākt šodien' : 'Begin today',
     close: isDe ? 'Schließen' : isLv ? 'Aizvērt' : 'Close',
   };
-  const steps: OnboardingStep[] = ['name', 'reset', 'today'];
+  const steps: OnboardingStep[] = journey ? ['name', 'today'] : ['name', 'reset', 'today'];
   const stepIndex = steps.indexOf(step);
 
   const advance = () => {
-    if (step === 'name') setStep('reset');
+    if (step === 'name') setStep(journey ? 'today' : 'reset');
     else if (step === 'reset') setStep('today');
     else onComplete(initialLanguage, initialMode, todayFocus.trim(), startReset, name.trim());
   };
@@ -73,7 +75,7 @@ export const RootedOnboardingModal: React.FC<RootedOnboardingModalProps> = ({
         className="flex min-h-[100dvh] w-full flex-col bg-[var(--bg-app)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:min-h-[min(34rem,85dvh)] sm:max-w-2xl sm:rounded-3xl sm:p-10"
       >
         <header className="flex items-center justify-between">
-          <span className="text-sm text-[var(--text-muted)]">{stepIndex + 1} / 3</span>
+          <span className="text-sm text-[var(--text-muted)]">{stepIndex + 1} / {steps.length}</span>
           <button
             type="button"
             onClick={onClose}
