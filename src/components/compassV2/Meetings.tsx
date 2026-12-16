@@ -1,14 +1,14 @@
+import { useTexts } from './texts';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Moon, RefreshCw, Sunrise } from 'lucide-react';
 import { getSupabaseClient } from '../../utils/supabaseClient';
 import { parseLocalDate, shiftDateString } from '../../utils/date';
 import { Sheet, CTA } from './ui';
-import { soundCopy as t } from './soundCopy';
-import { words } from './experience';
 import { useView } from './useCompass';
 import { berlin, calendar, conflicts, dailyTimes, duration, instantAt, localBooking, seats, weekFrom, type Slot } from './schedule';
 
 export function Meetings() {
+  const { t, words, locale } = useTexts();
   const { extras, state, update, userId, open, onAccount, close } = useView();
   const [now, setNow] = useState(Date.now);
   const today = berlin(new Date(now)).slice(0, 10);
@@ -97,7 +97,7 @@ export function Meetings() {
     {guest && <CTA onClick={() => { close(); onAccount(); }}>{t.signIn}</CTA>}
     <div className="between">
       <button disabled={!offset} aria-label={words.previous} onClick={() => move(-7)}><ChevronLeft/></button>
-      <span>{parseLocalDate(day).toLocaleDateString('de-DE',{ day: 'numeric', month: 'long' })} · Berlin</span>
+      <span>{parseLocalDate(day).toLocaleDateString(locale,{ day: 'numeric', month: 'long' })} · Berlin</span>
       <button disabled={offset >= 21} aria-label={words.following} onClick={() => move(7)}><ChevronRight/></button>
     </div>
     <div className="fireDates">{dates.map(d => {

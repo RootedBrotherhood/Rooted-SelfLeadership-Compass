@@ -1,13 +1,11 @@
+import { TextContext } from './texts';
 import { GuideStory } from './GuideStory';
 import { Presence } from './Presence';
 import { Voice } from './Voice';
 import { Meetings } from './Meetings';
 import { Options } from './Options';
-import { words } from './experience';
-import { copy } from './copy';
 import { useEffect, useRef } from 'react';
 import { BookOpen, Compass, Flame, Orbit, Sunrise } from 'lucide-react';
-import { pages } from './catalog';
 import { Context, useCompass } from './useCompass';
 import { Emblem } from './Emblem';
 import { MusicPanel, SoundProvider } from './Music';
@@ -47,12 +45,16 @@ function Overlay({ panel }: { panel: Panel }) {
 
 export default function CompassV2(props: Props) {
   const view = useCompass(props);
+  const { copy, words, pages, lang } = view.texts;
+  useEffect(() => {
+    document.title = copy.pageTitle;
+  }, [copy.pageTitle]);
   const { page, open, extras, panel, navigate, storageFailed } = view;
   const Content = screens[page];
   const main = useRef<HTMLElement>(null);
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [page]);
-  return <Context.Provider value={view}><SoundProvider>
-    <div className="rc2" lang="de" data-page={page} data-land={extras.landscape ?? Math.floor(view.visit.station / 3) % 4}>
+  return <Context.Provider value={view}><TextContext.Provider value={view.texts}><SoundProvider>
+    <div className="rc2" lang={lang} data-page={page} data-land={extras.landscape ?? Math.floor(view.visit.station / 3) % 4}>
       <header className="top">
         <button className="brand" onClick={() => navigate(0)} aria-label={copy.mirrorLink}>
           <img alt="" src="/assets/logo-lebensbaum.svg" width={36} height={36}/>{copy.brand}
@@ -76,5 +78,5 @@ export default function CompassV2(props: Props) {
       <main key={page} tabIndex={-1} ref={main}><Content key={view.room ?? 'outside'}/></main>
       {panel && <Overlay key={JSON.stringify(panel)} panel={panel}/>}
     </div>
-  </SoundProvider></Context.Provider>;
+  </SoundProvider></TextContext.Provider></Context.Provider>;
 }

@@ -38,8 +38,8 @@ export function companionDays(habits: Habit[], extras: Extras, date: string, ind
 
 export const phase = (n: number) => n >= 7 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
 
-export function companionsFor(habits: Habit[], extras: Extras, date: string) {
-  return guides.map((guide, index) => {
+export function companionsFor(habits: Habit[], extras: Extras, date: string, characters = guides) {
+  return characters.map((guide, index) => {
     const count = companionDays(habits, extras, date, index);
     const stage = phase(count);
     return { ...guide, count, stage, question: guide.questions[stage] };

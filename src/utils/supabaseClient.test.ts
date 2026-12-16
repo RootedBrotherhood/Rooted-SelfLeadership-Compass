@@ -47,7 +47,7 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
 }));
 
-import { uploadStateToSupabase } from './supabaseClient';
+import { mergeDownloadedStatePreservingLocalSecrets, uploadStateToSupabase } from './supabaseClient';
 
 function state(title?: string, updatedAt?: string): RootedState {
   return baseState({
@@ -59,6 +59,14 @@ function state(title?: string, updatedAt?: string): RootedState {
     }] : [],
   });
 }
+
+it('retains the chosen interface language when a newer cloud copy arrives', () => {
+  for (const [chosen, incoming] of [['de', 'en'], ['en', 'de']] as const) {
+    const remote = baseState({ language: incoming, lastModifiedAt: '2026-03-05T05:30:00Z' });
+    const local = baseState({ language: chosen, lastModifiedAt: '2026-03-04T05:30:00Z' });
+    expect(mergeDownloadedStatePreservingLocalSecrets(remote, local).language).toBe(chosen);
+  }
+});
 
 describe('guarded cloud upload', () => {
   beforeEach(() => {

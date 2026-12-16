@@ -1,9 +1,8 @@
+import { useTexts } from './texts';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Minus, Music2, Pause, Play, Plus, VolumeX } from 'lucide-react';
 import { useView } from './useCompass';
-import { words } from './experience';
 import { Sheet, CTA } from './ui';
-import { soundCopy as t } from './soundCopy';
 import { Particles } from './Particles';
 import { usePlayer, validLevel, validTrack } from './usePlayer';
 import { TrackPicker, Volume } from './Music';
@@ -12,6 +11,7 @@ const presets = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 export const validMinutes = (n: number) => Number.isInteger(n) && n >= 1 && n <= 180;
 
 export function Presence() {
+  const { words, t } = useTexts();
   const { extras, date, close, update } = useView();
   const pref = extras.meditation;
   const [input, edit] = useState(String(pref?.minutes ?? 3));

@@ -1,24 +1,17 @@
+import { useTexts } from './texts';
 import { DailyLists } from './DailyLists';
-import { words } from './experience';
-import { copy } from './copy';
 import { useState } from 'react';
 import { BookOpen, Calendar, Check, ChevronRight, Leaf, Moon, Pause, Repeat, Sparkles, Sunrise, TreeDeciduous, Undo2 } from 'lucide-react';
 import { todosVisibleOnDate } from '../../utils/dayTodos';
 import type { EnergyLevel } from '../../types';
-import { chapters, guides } from './catalog';
-import { dayLabel, weekOf } from './model';
+import { weekOf } from './model';
 import { CTA, Row, Sheet } from './ui';
 import { useView } from './useCompass';
 
-const outcomes = [
-  copy.discover,
-  copy.agree,
-  copy.feeling,
-  copy.askAgain,
-];
-const energies: Record<EnergyLevel, string> = { low: copy.low, medium: copy.medium, high: copy.high };
 
 export function Today() {
+  const { words, copy, chapters, dayLabel } = useTexts();
+  const energies: Record<EnergyLevel, string> = { low: copy.low, medium: copy.medium, high: copy.high };
   const { station, visit, date, current, action, navigate, open, checkIn, change,
     done, review, mini, complete, log } = useView();
   const picked = visit.task || current.kind === 'focus';
@@ -56,6 +49,8 @@ export function Today() {
 }
 
 function CheckIn() {
+  const { copy } = useTexts();
+  const energies: Record<EnergyLevel, string> = { low: copy.low, medium: copy.medium, high: copy.high };
   const { date, checkIn, onCheckIn, change, visit, close } = useView();
   const [energy, setEnergy] = useState(checkIn?.energyLevel);
   return <Sheet title={copy.energy} label={copy.arrive}>
@@ -86,6 +81,7 @@ function CheckIn() {
 }
 
 export function DayPanel() {
+  const { copy, guides, dayLabel } = useTexts();
   const { panel, action, current, state, open, close, change, choose, date, review, navigate,
     checkIn, onReview, onToggleTodo, onAddTodo, done, mini, undo, log, setFigureTab } = useView();
   if (panel.kind === 'checkIn') return <CheckIn/>;
@@ -108,6 +104,7 @@ export function DayPanel() {
     <p>{copy.preserved}</p>
     <CTA onClick={() => { change({ paused: true }); close(); }}>{copy.pauseDay}</CTA>
   </Sheet>;
+  const outcomes = [copy.discover, copy.agree, copy.feeling, copy.askAgain];
   const prompt = log?.outcome == null ? action.prompt : outcomes[log.outcome];
   if (panel.kind === 'review') return <Sheet title={copy.reflectTitle} label={copy.evening}>
     <form onSubmit={event => {

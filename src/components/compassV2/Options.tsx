@@ -1,11 +1,11 @@
+import { useTexts } from './texts';
 import { Check, Compass, Image, Leaf, Sparkles } from 'lucide-react';
 import { CTA, Row, Sheet } from './ui';
 import { useView } from './useCompass';
-import { words } from './experience';
-import { dayLabel } from './model';
 import { shiftDateString } from '../../utils/date';
 
 export function Options() {
+  const { words, dayLabel } = useTexts();
   const { extras, state, onValues, update, close, panel, navigate, date, change, open } = useView();
   if (panel.kind === 'landscapes') return <Sheet title={words.landscapes}>
     <Row icon={Image} label={words.auto} detail={words.every}

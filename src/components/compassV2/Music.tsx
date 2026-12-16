@@ -1,7 +1,7 @@
+import { useTexts } from './texts';
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { Check, Music2, Pause, Play, Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useView } from './useCompass';
-import { soundCopy as t } from './soundCopy';
 import { Sheet } from './ui';
 import { usePlayer, validLevel, validTrack } from './usePlayer';
 
@@ -42,6 +42,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
 export function useMusic() { return useContext(Background)!; }
 
 export function MirrorPlayer() {
+  const { t } = useTexts();
   const { open } = useView();
   const music = useMusic();
   return <div className="mirrorMusic">
@@ -54,6 +55,7 @@ export function MirrorPlayer() {
 }
 
 export function Volume({ level, set }: { level: number; set: (value: number) => void }) {
+  const { t } = useTexts();
   return <div className="musicVolume">
     {level ? <Volume1 size={20}/> : <VolumeX size={20}/>}
     <input type="range" min="0" max="100" step="1" value={level} aria-label={t.volume}
@@ -65,6 +67,7 @@ export function Volume({ level, set }: { level: number; set: (value: number) => 
 export function TrackPicker({ selected, playing, choose, quiet = false }: {
   selected: number; playing: boolean; choose: (index: number) => void; quiet?: boolean;
 }) {
+  const { t } = useTexts();
   return <div className="trackRows">
     {quiet && <button aria-pressed={selected === -1} onClick={() => choose(-1)}>
       <span className="album"><VolumeX size={20}/></span>{t.quiet}{selected === -1 && <Check size={18}/>}
@@ -81,6 +84,7 @@ export function TrackPicker({ selected, playing, choose, quiet = false }: {
 }
 
 export function MusicPanel() {
+  const { t } = useTexts();
   const player = useMusic();
   return <Sheet title={t.music}>
     <TrackPicker selected={player.track} playing={player.active} choose={player.choose}/>
