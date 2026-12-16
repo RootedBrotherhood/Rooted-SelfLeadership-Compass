@@ -8,6 +8,7 @@ export interface Props {
   tree: SkillNode[];
   onEditHabit: (id: string, patch: Partial<Omit<Habit, 'id' | 'completedDates' | 'miniCompletedDates' | 'stepCompletions'>>) => void;
   onAccount: () => void;
+  onLanguage: (language: 'de' | 'en') => void;
   onValues: (values: string[]) => void;
   onToggleItem: (id: string) => void;
   onUpdateTodo: (id: string, text: string) => void;
@@ -106,8 +107,8 @@ export function visitFor(extras: Extras, date: string): Visit {
 const byId = new Map(skills.map(skill => [skill.id, skill]));
 
 // Fixed skills follow the V2 tree. Personal skills keep their own names and use their zone's motif.
-export function skillDisplay(node: SkillNode) {
-  const skill = byId.get(node.id);
+export function skillDisplay(node: SkillNode, catalog = byId) {
+  const skill = catalog.get(node.id);
   return {
     id: node.id,
     title: node.custom || node.scope === 'personal' ? node.title : skill?.title ?? node.title,
@@ -129,7 +130,7 @@ export function skillFor(habit: Habit) {
 }
 
 export const weekOf = (station: number) => Math.min(4, Math.floor(station / 7));
-export const dayLabel = (date: string) => parseLocalDate(date).toLocaleDateString('de-DE', {
+export const dayLabel = (date: string, locale = 'de-DE') => parseLocalDate(date).toLocaleDateString(locale, {
   weekday: 'long', month: 'long', day: 'numeric',
 });
 

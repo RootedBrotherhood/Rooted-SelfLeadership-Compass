@@ -1,17 +1,18 @@
+import { useTexts } from './texts';
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronRight, Plus } from 'lucide-react';
 import { todosVisibleOnDate } from '../../utils/dayTodos';
 import { isHabitDoneOnDate, isHabitMiniDoneOnDate, getCompletedStepsOnDate } from '../../utils/habitSteps';
 import { useView } from './useCompass';
-import { words } from './experience';
-import { copy } from './copy';
 
 function Tick({ title, checked, onClick }: {title: string; checked: boolean; onClick: () => void}) {
+  const { words } = useTexts();
   return <button className="tick" aria-pressed={checked} aria-label={(checked ? words.uncheck : words.toggle) + ' · ' + title}
     onClick={onClick}><span>{checked && <Check size={18}/>}</span></button>;
 }
 
 export function DailyLists() {
+  const { words, copy } = useTexts();
   const { date, due, open, onToggleHabit, onToggleMini, state, onToggleTodo, onAddTodo, onUpdateTodo, onToggleItem, navigate, setInsights } = useView();
   const todos = todosVisibleOnDate(state.todos || [], date);
   const items = state.items.filter(i => i.date === date).sort((a, b) => (a.startTime || '99').localeCompare(b.startTime || '99'));

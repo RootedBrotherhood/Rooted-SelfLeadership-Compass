@@ -4,12 +4,14 @@ import { isHabitDueOnDate } from '../../utils/habitConsistency';
 import { isHabitDoneOnDate, isHabitMiniDoneOnDate } from '../../utils/habitSteps';
 import { sortHabitsByTime } from '../../utils/habitSchedule';
 import { companionsFor } from './practice';
-import { branches, days, firstJourney, guides, skills } from './catalog';
+import { textFor } from './texts';
 import { extrasKey, loadExtras, skillFor, skillId, taskId, visitFor,
   type Extras, type Panel, type Props, type Task, type Visit } from './model';
 
 export function useCompass(props: Props) {
   const { state } = props;
+  const texts = textFor(state.language);
+  const { branches, days, firstJourney, guides, skills } = texts;
   const [page, setPage] = useState(0);
   const [insights, setInsights] = useState(false);
   const [selected, select] = useState(skillId(0));
@@ -24,7 +26,7 @@ export function useCompass(props: Props) {
   const [room, setRoom] = useState<number | null>(null);
   const [figureTab, setFigureTab] = useState(0);
 
-  const companions = useMemo(() => companionsFor(state.habits, extras, date), [state.habits, extras, date]);
+  const companions = useMemo(() => companionsFor(state.habits, extras, date, guides), [state.habits, extras, date, guides]);
   const visit = visitFor(extras, date);
   const station = visit.station % days.length;
   const checkIn = state.checkIns[date];
@@ -139,7 +141,11 @@ export function useCompass(props: Props) {
     else change({ logs: visit.logs.filter(l => l !== log) });
     close();
   }
-  return { ...props, page, navigate, companions, insights, setInsights, selected, select, date, extras, visit, station, change, update,
+  const tree = useMemo(() => props.tree.map(node => {
+    const { title } = texts.skillDisplay(node);
+    return node.title === title ? node : { ...node, title };
+  }), [props.tree, texts]);
+  return { ...props, tree, texts, page, navigate, companions, insights, setInsights, selected, select, date, extras, visit, station, change, update,
     checkIn, review, due, panel, open, replace, back, close, canGoBack: panels.length > 1,
     room, setRoom, muted, setMuted, figureTab, setFigureTab, storageFailed,
     current, habit, action, describe, log, done, mini, choose, complete, undo };

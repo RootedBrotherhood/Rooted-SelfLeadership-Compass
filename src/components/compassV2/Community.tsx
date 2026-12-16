@@ -1,10 +1,8 @@
-import { copy } from './copy';
+import { useTexts } from './texts';
 import { useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Flame, Hand, LogOut, Mic, MicOff, Pencil, Volume2, VolumeX } from 'lucide-react';
-import { soundCopy as t } from './soundCopy';
-import { words } from './experience';
 import { Avatar, Guide } from './Avatar';
-import { colors, colourNames, guides, rooms, visitors, type Figure } from './catalog';
+import { colors, visitors, type Figure } from './catalog';
 import { archetypes } from './Path';
 import { Row, Sheet, CTA } from './ui';
 import { useView } from './useCompass';
@@ -29,12 +27,13 @@ export function Campfire() {
   </svg>;
 }
 
-const tabs = [copy.appearance, copy.clothing, copy.keepsakes, copy.companions];
 const features = ['skin', 'hair', 'coat', 'scarf'] as const;
-const labels = [copy.skin, copy.hair, copy.coat, copy.scarf];
-const styles = words.looks;
 
 export function Character() {
+  const { copy, words, colourNames, guides } = useTexts();
+  const tabs = [copy.appearance, copy.clothing, copy.keepsakes, copy.companions];
+  const labels = [copy.skin, copy.hair, copy.coat, copy.scarf];
+  const styles = words.looks;
   const { extras, state, update, open, navigate, companions, figureTab: tab, setFigureTab } = useView();
   const figure = extras.figure;
   function edit(changes: Partial<Figure>) { update({ figure: { ...figure, ...changes } }); }
@@ -84,6 +83,7 @@ export function Character() {
 }
 
 export function Circle() {
+  const { copy, t, words, rooms } = useTexts();
   const { extras, room, setRoom, open, muted, setMuted } = useView();
   const [mic, setMic] = useState(false);
   const [hand, setHand] = useState(false);
@@ -123,6 +123,7 @@ export function Circle() {
 }
 
 export function CommunityPanel() {
+  const { copy, t, rooms } = useTexts();
   const { panel, state, extras, update, room, setRoom, replace, close, navigate, muted, setMuted } = useView();
   if (panel.kind === 'name') return <Sheet title={copy.displayName}>
     <form onSubmit={event => {

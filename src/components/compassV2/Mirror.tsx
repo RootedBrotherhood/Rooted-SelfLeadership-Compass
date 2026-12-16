@@ -1,23 +1,21 @@
-import { words } from './experience';
+import { useTexts } from './texts';
 import { Image, Gem, Route as RouteIcon } from 'lucide-react';
-import { copy } from './copy';
 import { Avatar } from './Avatar';
 import { Emblem } from './Emblem';
 import { MirrorPlayer, useMusic } from './Music';
-import { soundCopy as t } from './soundCopy';
-import { ArrowRight, BookOpen, Bookmark, ChevronRight, Info, NotebookPen, Repeat, Route, Settings, Shuffle, UserRound, Music2 } from 'lucide-react';
-import { chapters, days, questions } from './catalog';
-import { dayLabel, weekOf } from './model';
+import { ArrowRight, BookOpen, Bookmark, ChevronRight, Info, NotebookPen, Repeat, Route, Settings, Shuffle, UserRound, Music2, Languages } from 'lucide-react';
+import { weekOf } from './model';
 import { useView } from './useCompass';
 import { CTA, Row, Sheet } from './ui';
 
 export function Mirror() {
+  const { words, copy, chapters, days, dayLabel } = useTexts();
   const { date, station, visit, extras, change, update, navigate, open } = useView();
   const q = visit.question, question = days[q].question;
   const marked = extras.bookmarks.includes(q);
   const saved = extras.notes.some(n => n.date === date && n.question === q);
   const parts = question.split(' ');
-  const split = q === 0 ? 4 : parts.reduce((best, _, i) => {
+  const split = q === 0 && parts.length > 4 ? 4 : parts.reduce((best, _, i) => {
     const diff = (n: number) => Math.abs(parts.slice(0, n).join(' ').length - question.length / 2);
     return i && diff(i) < diff(best) ? i : best;
   }, 1);
@@ -52,8 +50,9 @@ export function Mirror() {
 }
 
 export function Journal() {
+  const { words, copy, t, questions, dayLabel } = useTexts();
   const music = useMusic();
-  const { panel, open, onAccount, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
+  const { panel, open, onAccount, onLanguage, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
   if (panel.kind === 'profile') return <Sheet title={copy.yourCompass} label={words.services}>
     <Row icon={UserRound} art={<Avatar figure={extras.figure} head/>} label={copy.yourFigure} detail={extras.figure.name || state.identity.name} onClick={() => navigate(4)}/>
     <Row icon={BookOpen} art={<Emblem kind="journal"/>} label={copy.journal} onClick={() => open({ kind: 'journal' })}/>
@@ -63,6 +62,7 @@ export function Journal() {
     <Row icon={Image} art={<Emblem kind="landscape"/>} label={words.landscapes} onClick={() => open({ kind: 'landscapes' })}/>
     <Row icon={Music2} art={<Emblem kind="music"/>} label={t.music}
       detail={t.tracks[music.track].title} onClick={() => open({ kind: 'music' })}/>
+    <Row icon={Languages} label={copy.language} detail={copy.languageSwitch} onClick={() => onLanguage(state.language === 'en' ? 'de' : 'en')}/>
     <Row icon={Settings} label={words.account} onClick={() => { close(); onAccount(); }}/>
     <Row icon={Info} label={copy.whatShared} onClick={() => open({ kind: 'about' })}/>
 

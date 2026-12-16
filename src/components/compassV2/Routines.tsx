@@ -1,4 +1,4 @@
-import { copy } from './copy';
+import { useTexts } from './texts';
 import { Check, Circle, Leaf, ListChecks, Pencil, Repeat, Sunrise, TreeDeciduous, Undo2 } from 'lucide-react';
 import { EditRoutine } from './EditRoutine';
 import { getCompletedStepsOnDate, isHabitDoneOnDate, isHabitMiniDoneOnDate } from '../../utils/habitSteps';
@@ -8,6 +8,7 @@ import { CTA, Row, Sheet } from './ui';
 import { useView } from './useCompass';
 
 export function Routines() {
+  const { copy } = useTexts();
   const { panel, date, state, due, tree, open, navigate, choose, onToggleHabit, onToggleStep, onToggleMini } = useView();
   if (panel.kind === 'value') return <Sheet title={panel.id}>
     {state.habits.filter(h => h.linkedValueIds?.includes(panel.id)).map(h =>

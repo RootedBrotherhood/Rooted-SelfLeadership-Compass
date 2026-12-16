@@ -50,7 +50,7 @@ export function RootedLandingPage({ initialLanguage, onLanguageChange, onCreateA
     desc?.setAttribute('content', t.metaDescription);
   }, [lang, t]);
 
-  const openApp = () => { window.location.assign('/app'); };
+  const openApp = () => { window.location.assign('/app?lang=' + lang); };
   const nav = () => { setMenu(false); jump(chapterIds[0]); };
 
   return <div className="story" data-paused={paused} id="anfang" tabIndex={-1}>

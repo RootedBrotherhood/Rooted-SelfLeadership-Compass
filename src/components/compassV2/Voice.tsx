@@ -1,15 +1,15 @@
+import { useTexts } from './texts';
 import { useEffect, useRef, useState } from 'react';
 import { Hand, LogOut, Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import type { DailyCall, DailyParticipant } from '@daily-co/daily-js';
 import { useView } from './useCompass';
 import { CTA, Sheet } from './ui';
-import { soundCopy as t } from './soundCopy';
-import { copy } from './copy';
 import { Avatar, Guide } from './Avatar';
 import { getSupabaseClient } from '../../utils/supabaseClient';
 import { berlin, duration } from './schedule';
 
 function RemoteSound({ track, muted }: { track: MediaStreamTrack; muted: boolean }) {
+  const { t } = useTexts();
   const ref = useRef<HTMLAudioElement>(null);
   const [blocked, block] = useState(false);
   useEffect(() => {
@@ -30,6 +30,7 @@ function RemoteSound({ track, muted }: { track: MediaStreamTrack; muted: boolean
 
 type Phase = 'ready' | 'joining' | 'in' | 'failed' | 'ended';
 export function Voice({ starts }: { starts: string }) {
+  const { t, copy } = useTexts();
   const { close, extras, state, userId } = useView();
   const [phase, setPhase] = useState<Phase>('ready');
   const current = useRef<DailyCall | null>(null);

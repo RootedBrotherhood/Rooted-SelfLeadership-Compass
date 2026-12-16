@@ -1,13 +1,11 @@
+import { useTexts } from './texts';
 import { ElementMark } from './ElementMark';
 import { SkillEmblem } from './SkillEmblem';
 import { Guide } from './Avatar';
-import { words } from './experience';
 import { Insights } from './Insights';
-import { copy } from './copy';
 import { useEffect, useState } from 'react';
 import { Activity, BookOpen, Check, ChevronLeft, ChevronRight, Crown, Gem, Heart, History, List, Mic, Moon, Mountain, Pen, RotateCcw, Sparkles, Sprout, Sunrise, Target, TreeDeciduous, Users } from 'lucide-react';
-import { branches, chapters, days, guides, skills, zones } from './catalog';
-import { dayLabel, related, skillDisplay, weekOf } from './model';
+import { related, weekOf } from './model';
 import { CTA, Row, Sheet } from './ui';
 import { useView } from './useCompass';
 
@@ -15,6 +13,7 @@ const symbols = [Sprout, Heart, Gem, RotateCcw, Activity, Moon, Target, Pen, Use
 export const archetypes = [Heart, Sparkles, Crown, Mountain];
 
 export function Tree() {
+  const { words, copy, guides, skills, zones, skillDisplay } = useTexts();
   const { tree, selected, select, state, extras, choose, open, companions, insights, setInsights } = useView();
   const [list, setList] = useState(false);
   const index = skills.findIndex(s => s.id === selected);
@@ -79,6 +78,7 @@ export function Tree() {
 }
 
 export function Journey() {
+  const { words, copy, chapters, days, skills, dayLabel } = useTexts();
   const { station, extras, date, choose, open, visit, companions } = useView();
   const [picked, pick] = useState(station);
   useEffect(() => pick(station), [station]);
@@ -126,6 +126,7 @@ export function Journey() {
 }
 
 export function StoryPanel() {
+  const { words, copy, branches, guides, dayLabel } = useTexts();
   const { panel, state, choose, open, replace, visit, extras, action, log, change, describe, companions } = useView();
   if (panel.kind === 'week') return <Sheet title={copy.keepWhat} label={copy.after30}>
     <p>{copy.planHint}</p>

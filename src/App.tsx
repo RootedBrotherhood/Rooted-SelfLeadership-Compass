@@ -166,9 +166,10 @@ interface AppEntryAction {
 
 interface AppProps {
   initialEntry?: AppEntryAction;
+  initialLanguage?: 'de' | 'en';
 }
 
-export const App: React.FC<AppProps> = ({ initialEntry }) => {
+export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
   const [appInitialization] = useState(() => {
     const hasSavedState = hasStoredRootedState();
     const loadedState = loadRootedState();
@@ -182,7 +183,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
       state:
         shouldApplyEntryLanguage && entryAction
           ? { ...loadedState, language: entryAction.language }
-          : loadedState,
+          : initialLanguage ? { ...loadedState, language: initialLanguage } : loadedState,
     };
   });
   const [state, setReactState] = useState<RootedState>(appInitialization.state);
@@ -528,6 +529,11 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
 
   const applyLandingLanguage = (language: 'de' | 'en') => {
     persistLandingLanguage(language);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.delete('lang');
+      window.history.replaceState(window.history.state, '', url);
+    }
     handleUpdateLanguage(language);
   };
 
@@ -2039,7 +2045,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
         {storageWarning}
         <RootedLandingPage
           initialLanguage={
-            appInitialization.hasSavedState
+            appInitialization.hasSavedState || initialLanguage
               ? state.language === 'lv'
                 ? 'en'
                 : state.language === 'en'
@@ -2158,6 +2164,7 @@ export const App: React.FC<AppProps> = ({ initialEntry }) => {
               tree={skills}
               state={state}
               onAccount={() => setIsAuthModalOpen(true)}
+              onLanguage={applyLandingLanguage}
               onToggleItem={handleToggleComplete}
               onUpdateTodo={handleUpdateTodo}
               onValues={values => setState(prev => ({

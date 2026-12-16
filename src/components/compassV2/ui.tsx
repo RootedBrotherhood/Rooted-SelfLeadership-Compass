@@ -1,4 +1,4 @@
-import { copy } from './copy';
+import { useTexts } from './texts';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, X, type LucideIcon } from 'lucide-react';
 import { useView } from './useCompass';
@@ -20,6 +20,7 @@ export function CTA({ children, onClick }: { children: ReactNode; onClick?: () =
 }
 
 export function Sheet({ title, label, children }: { title: string; label?: string; children: ReactNode }) {
+  const { copy } = useTexts();
   const { panel, close, back, canGoBack } = useView();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {

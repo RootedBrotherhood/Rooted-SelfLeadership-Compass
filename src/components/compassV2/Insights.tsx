@@ -1,15 +1,15 @@
+import { useTexts } from './texts';
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronRight, Gem, Info, Leaf, Link2 } from 'lucide-react';
 import { parseLocalDate } from '../../utils/date';
 import { useView } from './useCompass';
-import { related, dayLabel, skillDisplay, skillFor } from './model';
+import { related, skillFor } from './model';
 import { SkillEmblem } from './SkillEmblem';
-import { words } from './experience';
-import { copy } from './copy';
 import { summarize } from './practice';
 import { Row } from './ui';
 
 export function Insights() {
+  const { dayLabel, skillDisplay, words, copy } = useTexts();
   const { state, date, open, tree, navigate, extras } = useView();
   const [period, setPeriod] = useState<7 | 30>(7);
   const [picked, pick] = useState(date);

@@ -1,12 +1,12 @@
+import { useTexts } from './texts';
 import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import type { Habit } from '../../types';
-import { words } from './experience';
-import { copy } from './copy';
 import { useView } from './useCompass';
 import { CTA, Sheet } from './ui';
 
 export function EditRoutine({ habit }: { habit?: Habit }) {
+  const { words, copy } = useTexts();
   const { tree, state, onSaveHabit, onEditHabit, replace, onValues } = useView();
   const [frequency, setFrequency] = useState<Habit['frequency']>(habit?.frequency || 'daily');
   const [week, setWeek] = useState<number[]>(habit?.customDays || []);

@@ -300,6 +300,8 @@ export function mergeDownloadedStatePreservingLocalSecrets(
   return {
     ...merged,
     version: 1,
+    // Language is a browser preference, excluded from field timestamps by stampChangedEntries.
+    language: localState.language,
     aiSettings,
     aiConsent: localState.aiConsent,
     supabaseSettings: localState.supabaseSettings,

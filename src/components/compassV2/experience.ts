@@ -35,7 +35,7 @@ export const words = {
   booking: 'Dein Platz', timeSlot: 'Uhrzeit', newSlot: 'Eigene Zeit anbieten', local: 'Lokaler Plan · Nur in diesem Browser sichtbar.',
   bookingLive: 'Für Mitglieder sichtbar · Zeiten auf deinem Gerät', fullSlot: 'Runde vollständig', starts: 'Tag', seats: 'Plätze belegt',
   booked: 'Reserviert', host: 'Termin anbieten', changeSlot: 'Andere Zeit wählen', join: 'Zum Feuer', session: 'Sitzung',
-  noRounds: 'Die heutigen Runden sind vorbei. Wähle morgen oder biete eine eigene Zeit an.',
+  noRounds: 'Die heutigen Runden sind vorbei. Wähle einen anderen Tag.',
   overlap: 'Du hast zu dieser Zeit schon einen Platz am Feuer.', invalidTime: 'Wähle eine zukünftige Uhrzeit.', wait: 'Termine laden …', failure: 'Der Kalender ist gerade nicht erreichbar. Deine Buchung wurde nicht bestätigt.',
   retry: 'Aktualisieren', connected: 'Gemeinsamer Kalender', bookInfo: 'Runden dauern 30 Minuten. Der Sprachraum ist eine Vorschau.',
   liveConfirm: 'Termin mit den Mitgliedern teilen und einen Platz belegen', demo: 'Sprachraum · Vorschau',

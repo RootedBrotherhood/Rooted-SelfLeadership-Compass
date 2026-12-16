@@ -1,9 +1,8 @@
+import { useTexts } from './texts';
 import { useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Compass, Flame, Mountain, Waves, Wind } from 'lucide-react';
 import { Avatar, Guide } from './Avatar';
 import { Campfire } from './Community';
-import { copy } from './copy';
-import { words } from './experience';
 import { Sheet } from './ui';
 import { useView } from './useCompass';
 
@@ -15,6 +14,7 @@ const elements = [
 ];
 
 export function GuideStory() {
+  const { copy, words } = useTexts();
   const { companions, extras, page, back, canGoBack } = useView();
   const [scene, setScene] = useState(0);
   const last = companions.length + 1;

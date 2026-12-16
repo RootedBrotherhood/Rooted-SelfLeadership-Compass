@@ -30,7 +30,8 @@ const hasAuthCallback =
   new URLSearchParams(window.location.search).has('code') ||
   /access_token|refresh_token|error/.test(window.location.hash);
 const preview = /^\/entdecken\/?$/.test(window.location.pathname);
-const previewLanguage = preview && new URLSearchParams(window.location.search).get('lang');
+const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+const previewLanguage = requestedLanguage === 'en' || requestedLanguage === 'de' ? requestedLanguage : undefined;
 const startsOnLanding =
   !hasAuthCallback && (preview ||
     (isFirstVisit && window.location.pathname !== '/app'));
@@ -72,10 +73,10 @@ const AppEntryPoint: React.FC = () => {
   const [view, setView] = useState<'landing' | 'app'>(startsOnLanding ? 'landing' : 'app');
   const [entryAction, setEntryAction] = useState<AppEntryAction | null>(null);
   const [landingLanguage, setLandingLanguage] = useState<LandingLanguage>(() =>
-    previewLanguage === 'de' || previewLanguage === 'en' ? previewLanguage :
+    previewLanguage ??
       detectInitialLandingLanguage(hasStoredState ? storedState.language : undefined)
   );
-  const [hasExplicitLanguage, setHasExplicitLanguage] = useState(false);
+  const [hasExplicitLanguage, setHasExplicitLanguage] = useState(!!previewLanguage);
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -134,7 +135,7 @@ const AppEntryPoint: React.FC = () => {
         />
       }
     >
-      <App initialEntry={entryAction || undefined} />
+      <App initialEntry={entryAction || undefined} initialLanguage={previewLanguage}/>
     </Suspense>
   );
 };
