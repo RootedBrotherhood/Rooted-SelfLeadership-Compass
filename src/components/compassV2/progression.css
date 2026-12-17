@@ -1,0 +1,45 @@
+.rc2[data-preview=true] { position: relative; --bar: calc(44px + env(safe-area-inset-top)) }
+.rc2 .testDays {
+  position: sticky; top: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  gap: var(--space-2); background: var(--ink); color: var(--paper); height: var(--bar);
+  padding-top: env(safe-area-inset-top); font-size: var(--text-meta-size);
+}
+.rc2 .testDays button { min-width: 44px; min-height: 44px }
+.rc2 .testDays button:hover { background: #ffffff20 }
+.rc2 .testDays button:disabled { opacity: .35; cursor: default }
+.rc2 .testDays span { text-align: center; font-variant-numeric: tabular-nums }
+.rc2[data-preview=true]:is([data-page="0"],[data-page="5"]) .top { top: var(--bar) }
+.rc2[data-preview=true] .mirror { height: calc(100svh - var(--bar)); min-height: 560px }
+.rc2[data-guided=true][data-page="3"] .lake {
+  min-height: calc(100svh - var(--head) - var(--bar,0px));
+  padding-bottom: calc(var(--foot) + 32px)
+}
+.rc2[data-guided=true] .lake section { margin-top: var(--space-2) }
+.rc2 .sprouting { display: flex; align-items: center; gap: var(--space-2); color: var(--soft); margin: var(--space-2) 0 }
+.rc2 .sprouting i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold) }
+.rc2 .oak .bud[data-new=true] { box-shadow: var(--shine), 0 0 0 3px var(--gold) }
+@media (prefers-reduced-motion: no-preference) {
+  .rc2 .oak .bud[data-new=true] { animation: unfoldBud .65s ease-out }
+}
+@keyframes unfoldBud { from { opacity: 0; scale: .6 } to { opacity: 1; scale: 1 } }
+@media (min-width:1001px) and (max-width:1280px) {
+  .rc2[data-guided=true] nav button { padding-inline: 12px }
+}
+@media (max-width: 390px) {
+  .rc2 .testDays { gap: 0 }
+  .rc2[data-guided=true] nav button { font-size: 12px }
+}
+.rc2 .mentor {
+  display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3);
+  border-radius: var(--radius-xl); background: var(--mist); margin-block: var(--space-3);
+  font-size: var(--text-meta-size); text-align: left;
+}
+.rc2 .mentor > div { flex: 1 }
+.rc2 .mentor .miniGuide { flex: none }
+.rc2 .mentor small { margin-bottom: var(--space-1); font-weight: 600 }
+.rc2 .mentor div button { display: flex; text-decoration: underline; text-underline-offset: 4px }
+.rc2 .chapterLine { display: flex; gap: var(--space-1); justify-content: center; margin: var(--space-3) auto; max-width: 260px }
+.rc2 .chapterLine i { flex: 1; height: 3px; border-radius: var(--radius-pill); background: var(--line) }
+.rc2 .chapterLine i[data-past=true] { background: var(--ink) }
+.rc2 .chapterLine i[aria-current] { background: var(--gold) }
+.rc2 .lake .lessonLink { background: var(--mist); padding-inline: var(--space-4); margin-top: var(--space-2) }

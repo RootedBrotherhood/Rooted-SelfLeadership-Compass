@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { useState } from 'react';
 import { BookOpen, Check, ChevronLeft, ChevronRight, Flame, Hand, LogOut, Mic, MicOff, Pencil, Volume2, VolumeX } from 'lucide-react';
@@ -34,7 +35,7 @@ export function Character() {
   const tabs = [copy.appearance, copy.clothing, copy.keepsakes, copy.companions];
   const labels = [copy.skin, copy.hair, copy.coat, copy.scarf];
   const styles = words.looks;
-  const { extras, state, update, open, navigate, companions, figureTab: tab, setFigureTab } = useView();
+  const { journeyDay, guideIndex, extras, state, update, open, navigate, companions, figureTab: tab, setFigureTab } = useView();
   const figure = extras.figure;
   function edit(changes: Partial<Figure>) { update({ figure: { ...figure, ...changes } }); }
   return <section className="layout">
@@ -47,6 +48,7 @@ export function Character() {
     </div>
     <div className="reading">
       <div className="over">{copy.yourCharacter}</div><h1>{copy.yourFeminine} <em>{copy.figure}</em></h1>
+    <Mentor area="figure"/>
       <div className="segments">
         {tabs.map((name, i) => <button key={i} aria-pressed={i === tab} onClick={() => setFigureTab(i)}>{name}</button>)}
       </div>
@@ -67,11 +69,12 @@ export function Character() {
           <button aria-pressed={figure.glasses} onClick={() => edit({ glasses: !figure.glasses })}>{copy.glasses}</button>
         </div>
       </>}
-      {tab === 3 && <button className="meetStory" onClick={() => open({ kind: 'prologue' })}>
+      {tab === 3 && journeyDay > 30 && <button className="meetStory" onClick={() => open({ kind: 'prologue' })}>
         <BookOpen size={18}/>{copy.meetGuides}
       </button>}
       {tab >= 2 && companions.map((g, index) => {
         const available = extras.gifts.includes(index), item = tab === 2;
+        if (journeyDay <= 30 && index !== guideIndex && !(item && available)) return null;
         return <Row key={index} icon={archetypes[index]} art={<Guide index={index} stage={g.stage} small/>} label={item ? g.gift : g.title}
           detail={item ? available ? g.meaning : copy.toTask + ' ' + g.title : g.question}
           onClick={() => item && available ? edit({ prop: index }) : open({ kind: 'guide', index })}
@@ -124,7 +127,7 @@ export function Circle() {
 
 export function CommunityPanel() {
   const { copy, t, rooms } = useTexts();
-  const { panel, state, extras, update, room, setRoom, replace, close, navigate, muted, setMuted } = useView();
+  const { stage, panel, state, extras, update, room, setRoom, replace, close, navigate, muted, setMuted } = useView();
   if (panel.kind === 'name') return <Sheet title={copy.displayName}>
     <form onSubmit={event => {
       event.preventDefault();
@@ -145,7 +148,7 @@ export function CommunityPanel() {
         {me ? <Avatar figure={extras.figure} seat/> : <Guide index={[3, 1, 0][index]} sit/>}
       </div>
       {!me && <blockquote>{t.voices[index]}</blockquote>}
-      {me ? <CTA onClick={() => navigate(4)}>{room == null ? copy.edit : copy.leaveAndEdit}</CTA> : <>
+      {me ? stage.character && <CTA onClick={() => navigate(4)}>{room == null ? copy.edit : copy.leaveAndEdit}</CTA> : <>
         <p>{copy.simulated}</p>
         {room == null ? <CTA onClick={() => replace({ kind: 'room', index: 0 })}>{copy.pickRoom}</CTA> :
           <CTA onClick={() => {

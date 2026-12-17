@@ -3,6 +3,8 @@ import { days, defaultFigure, firstJourney, questions, skills, type Figure } fro
 import { parseLocalDate } from '../../utils/date';
 
 export interface Props {
+  newUser?: boolean;
+  preview?: { day: number; move: (day: number) => void; restart: () => void };
   state: RootedState;
   userId?: string;
   tree: SkillNode[];
@@ -52,6 +54,8 @@ export interface Note {
 
 // Only data unique to V2 lives here. Core records always come from App.
 export interface Extras {
+  introduced?: string[];
+  lake?: import('./lake').Lake;
   journeyEdition?: 2;
   visits: Record<string, Visit>;
   notes: Note[];
@@ -69,8 +73,9 @@ export interface Extras {
 
 export const extrasKey = (userId?: string) => 'rooted.compass.extras.1.' + (userId || 'guest');
 
-export function loadExtras(key: string) {
+export function loadExtras(key: string, preview = false) {
   const empty: Extras = { journeyEdition: 2, visits: {}, notes: [], bookmarks: [], figure: defaultFigure, gifts: [0] };
+  if (preview) return { data: empty, writable: true };
   try {
     const source = localStorage.getItem(key);
     if (!source) return { data: empty, writable: true };

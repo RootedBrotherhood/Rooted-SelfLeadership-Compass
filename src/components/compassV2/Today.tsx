@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { DailyLists } from './DailyLists';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { useView } from './useCompass';
 export function Today() {
   const { words, copy, chapters, dayLabel } = useTexts();
   const energies: Record<EnergyLevel, string> = { low: copy.low, medium: copy.medium, high: copy.high };
-  const { station, visit, date, current, action, navigate, open, checkIn, change,
+  const { journeyDay, station, visit, date, current, action, navigate, open, checkIn, change,
     done, review, mini, complete, log } = useView();
   const picked = visit.task || current.kind === 'focus';
   return <section className="layout">
@@ -23,7 +24,10 @@ export function Today() {
     </div></div>
     <div className="reading">
       <div className="over">{dayLabel(date)}</div><h1>{copy.your} <em>{copy.day}</em></h1>
-      <div className="focus">
+      {journeyDay <= 14 && !picked ? <div className="focus">
+        <div className="over">{chapters[weekOf(station)]}</div>
+        <CTA onClick={() => navigate(3)}>{copy.yourJourney}</CTA>
+      </div> : <div className="focus">
         <div className="over">{done ? <Check/> : <Leaf/>}
           {visit.paused ? copy.pause : done ? copy.completed : mini ? copy.mini : picked ? copy.nextStep : copy.invite}
         </div>
@@ -35,13 +39,14 @@ export function Today() {
               : <CTA onClick={() => change({ task: current })}>{copy.choose}</CTA>}
             <button onClick={() => open({ kind: 'task' })}>{done ? copy.viewEntry : copy.adjust}</button>
           </div>}
-      </div>
+      </div>}
       <DailyLists/>
+    <Mentor area="today"/>
       <Row icon={Sunrise} label={copy.arrive} detail={checkIn?.energyLevel ? copy.energyLabel(energies[checkIn.energyLevel]) : copy.energy}
         onClick={() => open({ kind: 'checkIn' })}/>
       <Row icon={Moon} label={copy.evening} detail={review ? copy.viewReview : copy.takeAway} onClick={() => open({ kind: 'review' })}/>
       <div className="between">
-        <button onClick={() => open({ kind: 'story' })}><BookOpen size={18}/>{copy.saturday}</button>
+        {journeyDay > 14 && <button onClick={() => open({ kind: 'story' })}><BookOpen size={18}/>{copy.saturday}</button>}
         {!visit.paused && <button onClick={() => open({ kind: 'pause' })}><Pause size={16}/>{copy.pauseToday}</button>}
       </div>
     </div>

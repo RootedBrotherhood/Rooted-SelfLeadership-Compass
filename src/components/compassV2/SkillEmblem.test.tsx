@@ -8,6 +8,7 @@ import { defaultFigure, skills } from './catalog';
 import { copy } from './copy';
 import { words } from './experience';
 import { companionsFor } from './practice';
+import { progression } from './progression';
 import { Tree } from './Path';
 import { Context } from './useCompass';
 
@@ -23,7 +24,7 @@ it('keeps the same skill illustrations across the tree, list and linked Insights
   });
   const navigate = vi.fn();
   const extras = { visits: {}, figure: defaultFigure, bookmarks: [], gifts: [], notes: [] };
-  const view = { state, tree: calculateSkillTree(state), date, selected: 'skill-return', extras, navigate,
+  const view = { stage: progression(0), journeyDay: 31, state, tree: calculateSkillTree(state), date, selected: 'skill-return', extras, navigate,
     companions: companionsFor(state.habits, extras, date) };
   const host = document.createElement('div');
   const root = createRoot(host);

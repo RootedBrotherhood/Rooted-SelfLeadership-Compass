@@ -13,7 +13,7 @@ function Tick({ title, checked, onClick }: {title: string; checked: boolean; onC
 
 export function DailyLists() {
   const { words, copy } = useTexts();
-  const { date, due, open, onToggleHabit, onToggleMini, state, onToggleTodo, onAddTodo, onUpdateTodo, onToggleItem, navigate, setInsights } = useView();
+  const { stage, date, due, open, onToggleHabit, onToggleMini, state, onToggleTodo, onAddTodo, onUpdateTodo, onToggleItem, navigate, setInsights } = useView();
   const todos = todosVisibleOnDate(state.todos || [], date);
   const items = state.items.filter(i => i.date === date).sort((a, b) => (a.startTime || '99').localeCompare(b.startTime || '99'));
   const [more, expand] = useState(false);
@@ -21,7 +21,7 @@ export function DailyLists() {
   return <div className="practice">
     <div className="between">
       <button className="sectionTitle" onClick={() => open({ kind: 'routines' })}>{copy.routines}<ChevronRight size={20}/></button>
-      <button onClick={() => { navigate(2); setInsights(true); }}>{words.insights}<ArrowUpRight size={16}/></button>
+      {stage.insights && <button onClick={() => { navigate(2); setInsights(true); }}>{words.insights}<ArrowUpRight size={16}/></button>}
     </div>
     {!!due.length && <div className="habitMeter" role="progressbar" aria-label={copy.routines} aria-valuenow={total} aria-valuemax={due.length}>
       {due.map(h => <i key={h.id} data-done={isHabitDoneOnDate(h, date)}/>)}

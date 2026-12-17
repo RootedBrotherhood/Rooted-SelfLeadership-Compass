@@ -9,6 +9,7 @@ import type { LandingLanguage } from './components/landing/landingCopy';
 import { hasStoredRootedState, loadRootedState } from './utils/storage';
 import './index.css';
 
+const AppPreview = import.meta.env.DEV ? lazy(() => import('./components/compassV2/AppPreview')) : null;
 const App = lazy(() => import('./App'));
 
 type AppEntryAction = {
@@ -147,7 +148,8 @@ const AppEntryPoint: React.FC = () => {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <AppEntryPoint />
+    {AppPreview && new URLSearchParams(location.search).get('week') === 'preview'
+      ? <Suspense fallback={null}><AppPreview/></Suspense> : <AppEntryPoint />}
   </React.StrictMode>
 );
 
