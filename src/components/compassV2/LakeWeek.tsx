@@ -1,15 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { Compass, Shuffle, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { Compass, Shuffle } from 'lucide-react';
 import type { Habit } from '../../types';
-import { getLocalDateString, shiftDateString } from '../../utils/date';
 import { isHabitDoneOnDate, isHabitMiniDoneOnDate } from '../../utils/habitSteps';
 import { Avatar, Guide } from './Avatar';
-import { defaultFigure } from './catalog';
 import { SkillEmblem } from './SkillEmblem';
 import { textFor } from './texts';
-import { dialogue, followUp, guideWords, guidedDays } from './dialogue';
+import { dialogue, followUp, guideWords } from './dialogue';
 import { useView } from './useCompass';
-import { lakeCopy, startLake, type Lake } from './lake';
+import { lakeCopy, type Lake } from './lake';
 import type { Extras } from './model';
 import './compass.css';
 import './lake.css';
@@ -25,23 +23,21 @@ interface WeekProps {
   anchor: (moment: string) => void;
   toggle: (mini: boolean) => void;
   practice: () => void;
-  exit?: () => void;
+  exit: () => void;
+  activeDate: string;
+  mirrorQuestion?: number;
   tools: ReactNode;
 }
 
-function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, practice, exit, tools }: WeekProps) {
+function Week({ activeDate, mirrorQuestion, lang, lake, day, extras, update, habit, save, anchor, toggle, practice, exit, tools }: WeekProps) {
   const t = lakeCopy[lang];
-  const { questions, skills, guides } = textFor(lang);
-  const date = lake.dates[day];
-  const skill = skills[textFor(lang).days[day].skill];
+  const { questions, skills, chapters, days } = textFor(lang);
+  const date = activeDate;
+  const skill = skills[days[day].skill];
   const done = lake.completed.includes(day);
-  const [question, setQuestion] = useState(day);
+  const [question, setQuestion] = useState(mirrorQuestion ?? day);
   const [answer, setAnswer] = useState('');
   const [read, setRead] = useState(false);
-  const [breath, setBreath] = useState(false);
-  const [showMirror, setShowMirror] = useState(false);
-  const [journal, setJournal] = useState(false);
-  const [dress, setDress] = useState(false);
   const [custom, setCustom] = useState('');
   const [mini, setMini] = useState('');
   const [choosing, setChoosing] = useState(false);
@@ -60,7 +56,7 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
     if (done) update({ lake: { ...lake, answers } });
     else finish({ answers });
   }
-  const previous = extras.notes.filter(n => n.date < date && n.date >= lake.dates[0]);
+  const previous = extras.notes.filter(n => n.date < date && n.date >= (lake.firstDate ?? ''));
   const checked = habit && isHabitDoneOnDate(habit, date);
   const small = habit && isHabitMiniDoneOnDate(habit, date);
   const current = extras.notes.find(n => n.date === date && n.question === question);
@@ -72,7 +68,6 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
   function write() {
     if (!answer.trim()) return;
     update({ notes: [...extras.notes.filter(n => n !== current), { date, question, text: answer.trim() }] });
-    setShowMirror(false);
     setAnswer('');
     if (!day) finish();
   }
@@ -102,21 +97,22 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
       <button disabled={!custom.trim() || !mini.trim()} onClick={() => create(custom.trim(), mini.trim())}>{t.create}</button>
     </details>
   </div>;
-  return <main className="lake" data-air={mage}>
-    <div className="lakeTools">{tools}</div>
+  return <div className="lake" data-air={mage}>
     <section>
-      <div className="lakeLabel">{t.day} {day + 1} / {guidedDays} · {day && !goodbye ? guides[Number(mage)].title : mage ? words.air : t.lake}</div>
+      <div className="lakeLabel">{t.day} {day + 1} / {days.length} · {goodbye ? mage ? words.air : t.lake : chapters[Number(mage)]}</div>
+      <div className="chapterLine" aria-hidden>{Array.from({ length: 7 }, (_, i) =>
+        <i key={i} data-past={i < day % 7} aria-current={i === day % 7 ? 'step' : undefined}/>)}</div>
       <div className="lakeScene" key={String(done)+String(goodbye)} data-wave={done}>
-        {day > 0 && (!goodbye || leaving) && <span className={leaving ? 'lakeLeave' : ''}
+        {(day > 0 || done) && (!goodbye || leaving) && <span className={leaving ? 'lakeLeave' : ''}
           onAnimationEnd={e => { if (e.target === e.currentTarget) setLeaving(false); }}>
           <Guide index={Number(mage)} stage={Math.min(3, Math.floor((day % 7 + Number(done))/2))}/></span>}
         {last && <Avatar figure={extras.figure}/>}
-        {!day && <Compass size={62} strokeWidth={1} aria-hidden/>}
+        {!day && !done && <Compass size={62} strokeWidth={1} aria-hidden/>}
       </div>
       <div className="lakeBody" key={String(done)} aria-live="polite">
         {(day > 0 || done) && <h1>{goodbye ? mage ? words.air : t.still : mage ? scene[0] : t.titles[day]}</h1>}
-        {goodbye ? !mage ? <p>{words.handoff}</p> : exit ? <button className="primary" onClick={exit}>{t.compass}</button>
-          : <p>{t.end}</p> : <>
+        {goodbye ? !mage ? <p>{words.handoff}</p> : <button className="primary" onClick={exit}>{t.compass}</button>
+          : <>
           {!done && !personal && memory && <small>{words.memory} · “{memory}”</small>}
           {!done && day === 7 && <small>{lake.choice === undefined ? words.intro : words.remember + ' “' + t.choices[lake.choice] + '”'}</small>}
           {mage ? <p>{done ? reply : personal ?? scene[1]}</p> : <p>{reply ?? (done ? t.replies[day] : personal ?? t.lines[day])}</p>}
@@ -136,7 +132,7 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
           {t.anchors.map(a => <button key={a} onClick={() => { anchor(a); finish(); }}>{a}</button>)}
         </div> : <button onClick={() => finish()}>{t.later}</button>)}
         {day === 5 && !done && previous.length > 0 && <button onClick={() => setRead(!read)}>{read ? t.close : t.first}</button>}
-        {read && !done && <blockquote>{previous[0].text}</blockquote>}
+        {read && !done && previous.length > 0 && <blockquote>{previous[0].text}</blockquote>}
         {!done && day === 6 && <div className="lakeOptions">
           {t.choices.map((label, choice) => <button key={label} onClick={() => finish({ choice })}>{label}</button>)}
         </div>}
@@ -154,79 +150,49 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
         {checked ? <button onClick={() => toggle(!!small)}>✓ {small ? habit.smallVersion : habit.title} · {t.undo}</button> :
           <><button onClick={() => toggle(false)}>{t.done}</button><button onClick={() => toggle(true)}>Mini · {habit.smallVersion}</button></>}
       </div>}
-      {(day > 0 || done) && <div className="lakeTray">
-        <button aria-expanded={showMirror} onClick={() => setShowMirror(!showMirror)}>{t.mirror}</button>
-        {day >= 1 && <button aria-expanded={breath} onClick={() => setBreath(!breath)}>{t.breathe}</button>}
-        {day >= 5 && <button aria-expanded={journal} onClick={() => setJournal(!journal)}>Journal</button>}
-        {day >= 9 && pattern.length > 0 && <button aria-expanded={patterns} onClick={() => showPatterns(!patterns)}>{words.path}</button>}
-        {day >= 6 && <button aria-expanded={dress} onClick={() => setDress(!dress)}>{t.avatar}</button>}
+      {!goodbye && tools}
+      {day >= 9 && pattern.length > 0 && <div className="lakeTray">
+        <button aria-expanded={patterns} onClick={() => showPatterns(!patterns)}>{words.path}</button>
       </div>}
       {patterns && <div className="lakePattern">
         {pattern.map(item => <p key={item.day}><small>{words.labels[[9,11,12].indexOf(item.day)]}</small>{item.text}</p>)}
         <small>{words.repeat}</small>
       </div>}
-      {breath && <div className="lakeBreath">{t.pace}</div>}
-      {showMirror && mirror}
-      {journal && <div>{extras.notes.length ? extras.notes.filter(n => n.date <= date).slice().reverse().map(n => <blockquote key={n.date+n.question}><small>{n.date} · {questions[n.question]}</small>{n.text}</blockquote>) : t.empty}</div>}
-      {dress && <div className="lakeDress"><Avatar figure={extras.figure}/>{(['coat','scarf'] as const).map((part,i) =>
-        <button key={part} onClick={() => update({ figure: { ...extras.figure, [part]: (extras.figure[part]+1)%5 } })}>{t.clothes[i]} ↻</button>)}</div>}
     </section>
-  </main>;
+  </div>;
 }
 
 export function GuidedWeek({ lake }: { lake: Lake }) {
   const v = useView();
-  const { lang, copy } = v.texts;
+  const { lang, copy, words } = v.texts;
   const t = lakeCopy[lang];
   const habit = v.state.habits.find(h => h.id === lake.habitId);
-  const exit = () => v.update({ lake: { ...lake, paused: true } });
-  return <Week key={v.date} lake={lake} day={lake.dates.length-1} extras={v.extras} update={v.update} habit={habit}
-    lang={lang} exit={exit} save={v.onSaveHabit} anchor={moment => habit && v.onEditHabit(habit.id, { anchorMoment: moment })}
+  const tasks: [string, () => void][] = [
+    [copy.journal, () => v.open({ kind: 'journal' })],
+    [words.presence, () => v.open({ kind: 'presence' })],
+    [copy.routines, () => v.open({ kind: 'routines' })],
+    [copy.startDay, () => v.navigate(1)],
+    [copy.compass, () => v.navigate(2, 'skill-return')],
+    [copy.journal, () => v.open({ kind: 'journal' })],
+    [t.avatar, () => v.navigate(4)],
+    [words.insights, () => { v.navigate(2); v.setInsights(true); }],
+    [copy.compass, () => v.navigate(2, 'skill-morning')],
+    [copy.startDay, () => v.navigate(1)],
+    [t.mirror, () => v.navigate(0)],
+    [words.values, () => v.open({ kind: 'values' })],
+    [copy.circle, () => v.navigate(5)],
+    [copy.journal, () => v.open({ kind: 'journal' })],
+  ];
+  const [label, action] = tasks[v.station];
+  return <Week key={v.date + ':' + v.station} lake={lake} activeDate={v.date} mirrorQuestion={v.visit.question} day={v.station} extras={v.extras} update={v.update} habit={habit}
+    lang={lang} exit={() => v.navigate(2)} save={v.onSaveHabit} anchor={moment => habit && v.onEditHabit(habit.id, { anchorMoment: moment })}
     toggle={mini => habit && (mini ? v.onToggleMini : v.onToggleHabit)(habit.id, v.date)}
     practice={() => {
-      const index = lake.dates.length - 1;
+      const index = v.station;
       if (!v.visit.logs.some(l => l.task.kind === 'day' && l.task.index === index))
         v.change({ logs: [...v.visit.logs, { task: { kind: 'day', index }, skillId: v.texts.skills[v.texts.days[index].skill].id }] });
     }}
-    tools={<><button onClick={exit}>{t.all}</button>
-      <button onClick={() => v.open({ kind: 'profile' })} aria-label={copy.settings}><Compass/></button></>}/>;
-}
-
-function sandbox(): Extras {
-  return { lake: startLake(getLocalDateString()), visits: {}, notes: [], figure: defaultFigure, bookmarks: [], gifts: [] };
-}
-
-export default function LakePreview() {
-  const [extras, set] = useState(sandbox);
-  const [habit, save] = useState<Habit>();
-  const [day, select] = useState(0);
-  const [lang, language] = useState<'de'|'en'>(() => new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'de');
-  const lake = extras.lake!;
-  const date = lake.dates[day];
-  const de = lang === 'de';
-  const t = lakeCopy[lang];
-  function reset() { set(sandbox()); save(undefined); select(0); }
-  function move(next: number) {
-    if (lake.dates.length <= next) set({ ...extras, lake: { ...lake, dates: [...lake.dates, shiftDateString(date, 1)] } });
-    select(next);
-    window.scrollTo?.(0, 0);
-  }
-  return <div className="rc2" lang={lang}>
-    <Week key={day} lang={lang} day={day} lake={lake} extras={extras} habit={habit} save={save}
-      update={patch => set(old => ({ ...old, ...patch }))} practice={() => {}}
-      anchor={anchorMoment => habit && save({ ...habit, anchorMoment })}
-      toggle={mini => {
-        if (!habit) return;
-        const key = mini ? 'miniCompletedDates' : 'completedDates';
-        const list = habit[key] || [];
-        save({ ...habit, [key]: list.includes(date) ? list.filter(d => d !== date) : [...list, date] });
-      }}
-      tools={<>
-        <button aria-label={t.restart} onClick={reset}><RotateCcw size={17}/></button>
-        <button disabled={!day} aria-label={t.back} onClick={() => move(day-1)}><ChevronLeft/></button>
-        <small>{t.preview} · {day+1}/{guidedDays}</small>
-        <button disabled={day===guidedDays-1} aria-label={t.nextDay} onClick={() => move(day+1)}><ChevronRight/></button>
-        <button onClick={() => language(de ? 'en' : 'de')}>{de ? 'EN' : 'DE'}</button>
-      </>}/>
-  </div>;
+    tools={<div className="lakeTray">
+      <button className="lessonLink" onClick={action}>{label} →</button>
+    </div>}/>;
 }

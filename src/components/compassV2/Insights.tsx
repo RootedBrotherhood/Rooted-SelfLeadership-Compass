@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { useState } from 'react';
 import { ArrowUpRight, Check, ChevronRight, Gem, Info, Leaf, Link2 } from 'lucide-react';
@@ -22,6 +23,7 @@ export function Insights() {
     : values.map(value => ({ label: value, id: value, skill: undefined, rows: rows.filter(r => r.habit.linkedValueIds?.includes(value)) }));
   const minutes = dates.reduce((sum, d) => sum + (extras.presence?.[d] || 0), 0);
   return <section className="stats">
+    <Mentor area="insights"/>
     <div className="between">
       <h2>{words.trace}</h2>
       <div className="segments">{words.days.map((label, i) =>

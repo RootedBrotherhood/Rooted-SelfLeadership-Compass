@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { Check, Compass, Image, Leaf, Sparkles } from 'lucide-react';
 import { CTA, Row, Sheet } from './ui';
@@ -18,6 +19,7 @@ export function Options() {
     <small>{words.worldHint}</small>
   </Sheet>;
   if (panel.kind === 'values') return <Sheet title={words.values}>
+    <Mentor area="values"/>
     <p>{words.valueHint}</p>
     <div className="valueNames">{state.identity.values.map(v => <span key={v}><Leaf size={16}/>{v}</span>)}</div>
     <form onSubmit={event => {

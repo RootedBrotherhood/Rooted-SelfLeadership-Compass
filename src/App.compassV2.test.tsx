@@ -138,7 +138,14 @@ it('uses shared check-ins, reviews and todos, keeping free mirror notes outside 
   expect(document.body.textContent).toContain('V2-Testnotiz');
 });
 
+function completedJourney() {
+  const extras = loadExtras(extrasKey()).data;
+  extras.visits[date] = { station: 30, question: 0, logs: [] };
+  localStorage.setItem(extrasKey(), JSON.stringify(extras));
+}
+
 it('keeps journey, stories, character and mock voice rooms separate from the reset', async () => {
+  completedJourney();
   const original = saved();
   await click('V2');
   await click('Kompass');
@@ -167,7 +174,7 @@ it('keeps journey, stories, character and mock voice rooms separate from the res
   await click('Verlassen');
   const extras = loadExtras(extrasKey()).data;
   expect(extras.figure.prop).toBe(2);
-  expect(visitFor(extras, shiftDateString(date, 5)).station).toBe(12);
+  expect(visitFor(extras, shiftDateString(date, 5)).station).toBe(31);
   expect(saved()).toEqual(original);
 });
 
@@ -211,7 +218,7 @@ it('opens V2 by default, records daily practice in place and shows its connectio
   await act(async () => root.unmount());
   window.history.replaceState({}, '', '/app');
   await mount();
-  expect([...document.querySelectorAll('.rc2 nav button')].map(b => b.textContent)).toEqual(['Heute', 'Kompass', 'Kreis']);
+  expect([...document.querySelectorAll('.rc2 nav button')].map(b => b.textContent)).toEqual(['Reise', 'Heute', 'Kompass', 'Kreis']);
   await click('Heute');
   await click('Abhaken · Tee aufgießen');
   await click('Abhaken · Ein Paket abholen');
@@ -227,7 +234,8 @@ it('opens V2 by default, records daily practice in place and shows its connectio
   expect(document.querySelector('.bud[aria-pressed=true]')?.getAttribute('aria-label')).toBe('Innere Verwurzelung');
 });
 
-it('moves through four elemental weeks, brings them together in presence and returns to day one', async () => {
+it('moves through four elemental weeks, brings them together in presence and returns to day one in the archive', async () => {
+  completedJourney();
   await click('V2');
   await click('Profil und Einstellungen');
   await click('Deine Reise');
@@ -251,12 +259,14 @@ it('moves through four elemental weeks, brings them together in presence and ret
 it('updates the chosen day after setting a shared start date and can pin a landscape', async () => {
   await click('V2');
   await click('Profil und Einstellungen');
-  await click('Deine Reise');
   await click('Gemeinsam starten');
   const start = shiftDateString(date, -7);
   fill('start', start);
   await click('Starttag übernehmen');
-  expect(document.querySelector('.stations button[aria-pressed=true]')?.getAttribute('aria-label')).toBe('Tag 8');
+  await click('Reise');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('Tag 8 / 30');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('Magier');
+  expect(document.querySelector('.stations')).toBeNull();
   expect(loadExtras(extrasKey()).data.start).toBe(start);
   expect(document.querySelector('.rc2')?.getAttribute('data-land')).toBe('2');
   await click('Profil und Einstellungen');
@@ -491,12 +501,9 @@ it('switches the V2 interface and journey live, keeping the same notes, day and 
   expect(document.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('Mein eigener Gedanke');
   await click('Close');
   await click('Day 1 of 30');
-  await click('Meet your guides');
-  await click('Take a seat');
-  expect(document.querySelector('dialog')?.textContent).toContain('The Lover');
-  await click('Close');
-  await click('Next week');
-  expect(document.querySelector('.chapterTitle')?.textContent).toBe('Magician · Air');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('Lover · Water');
+  expect(document.body.textContent).not.toContain('Next week');
+  expect(document.body.textContent).not.toContain('Meet your guides');
   await click('Today');
   expect(document.body.textContent).toContain('Tee aufgießen');
   await click('Compass');

@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { Check, Circle, Leaf, ListChecks, Pencil, Repeat, Sunrise, TreeDeciduous, Undo2 } from 'lucide-react';
 import { EditRoutine } from './EditRoutine';
@@ -9,7 +10,7 @@ import { useView } from './useCompass';
 
 export function Routines() {
   const { copy } = useTexts();
-  const { panel, date, state, due, tree, open, navigate, choose, onToggleHabit, onToggleStep, onToggleMini } = useView();
+  const { stage, panel, date, state, due, tree, open, navigate, choose, onToggleHabit, onToggleStep, onToggleMini } = useView();
   if (panel.kind === 'value') return <Sheet title={panel.id}>
     {state.habits.filter(h => h.linkedValueIds?.includes(panel.id)).map(h =>
       <Row key={h.id} icon={Leaf} label={h.title} onClick={() => open({ kind: 'habit', id: h.id })}/>)}
@@ -36,7 +37,7 @@ export function Routines() {
       {done ? <Row icon={Undo2} label={mini ? copy.undoMini : copy.undo}
         onClick={() => (mini ? onToggleMini : onToggleHabit)(h.id, date)}/> : <>
         <Row icon={Leaf} label={copy.doneMini} onClick={() => onToggleMini(h.id, date)}/>
-        <Row icon={Sunrise} label={copy.chooseRoutine} onClick={() => choose({ kind: 'habit', id: h.id })}/>
+        {stage.today && <Row icon={Sunrise} label={copy.chooseRoutine} onClick={() => choose({ kind: 'habit', id: h.id })}/>}
       </>}
       {links.map(s => <Row key={s.id} icon={TreeDeciduous} label={s.title}
         detail={copy.dayCount(total)} onClick={() => navigate(2, s.id)}/>)}
@@ -47,6 +48,7 @@ export function Routines() {
   const all = panel.kind === 'all';
   const habits = all ? sortHabitsByTime(state.habits) : due;
   return <Sheet title={all ? copy.allRoutines : copy.routines} label={all ? copy.rhythm : copy.today}>
+    <Mentor area="routines"/>
     {!habits.length && <p>{copy.noPlans}</p>}
     {habits.map(h => <Row key={h.id} icon={isHabitDoneOnDate(h, date) ? Check : Repeat} label={h.title}
       detail={isHabitMiniDoneOnDate(h, date) ? copy.miniDone : isHabitDoneOnDate(h, date) ? copy.done :

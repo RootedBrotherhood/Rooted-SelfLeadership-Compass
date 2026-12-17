@@ -1,3 +1,4 @@
+import { Mentor } from './Mentor';
 import { useTexts } from './texts';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Minus, Music2, Pause, Play, Plus, VolumeX } from 'lucide-react';
@@ -71,6 +72,7 @@ export function Presence() {
   const elapsed = duration.current * 60 - (remaining || 0);
   const cue = Math.min(words.prompts.length - 1, Math.floor(elapsed / (duration.current * 60) * words.prompts.length));
   return <Sheet title={words.presence}>
+    {remaining === null && <Mentor area="presence"/>}
     <div className="stillness">
       {music ? <div className="soundChoice">
         <h3>{t.track}</h3>

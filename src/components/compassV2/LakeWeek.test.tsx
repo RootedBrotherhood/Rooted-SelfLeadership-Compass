@@ -5,9 +5,11 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { baseState } from '../../test/fixtures';
 import { shiftDateString } from '../../utils/date';
 import CompassV2 from './CompassV2';
-import LakePreview from './LakeWeek';
+import LakePreview from './AppPreview';
+HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+HTMLDialogElement.prototype.close = function () { this.open = false; };
 import { dialogue, followUp } from './dialogue';
-import { arrive, startLake } from './lake';
+import { startLake } from './lake';
 import { extrasKey, loadExtras, type Props } from './model';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -31,14 +33,21 @@ it('steps through the isolated week and leaves saved records alone', () => {
   app = root();
   act(() => app.render(<LakePreview/>));
   const next = () => click('Nächster Tag');
-  expect(document.querySelector('canvas')).toBeNull();
+  click('Kreis');
+  expect(document.querySelector('.night')).toBeTruthy();
+  click('Rooted · zum Spiegel');
   click('Andere Frage');
+  click('Gedanken festhalten');
   const field = document.querySelector('textarea')!;
   act(() => {
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, 'Im Moment müde');
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  click('Gedanken festhalten');
+  click('Ins Journal legen');
+  click('Mein Journal');
+  expect(document.body.textContent).toContain('Im Moment müde');
+  click('Schließen');
+  click('Reise');
   click('Nähe');
   expect(document.body.textContent).toContain('gegenübersitzen');
   next();
@@ -53,7 +62,7 @@ it('steps through the isolated week and leaves saved records alone', () => {
   click('Mini');
   click('Rückgängig');
   next();
-  expect(document.body.textContent).not.toContain('Journal');
+  expect(document.querySelector('button[aria-label="Mein Journal"]')).toBeTruthy();
   click('Ich habe zugehört');
   next();
   expect(document.body.textContent).not.toContain('Im Moment müde');
@@ -61,7 +70,8 @@ it('steps through the isolated week and leaves saved records alone', () => {
   expect(document.body.textContent).toContain('Im Moment müde');
   next();
   click('Meine Figur');
-  click('Mantel');
+  expect(document.querySelector('.nameplate')).toBeTruthy();
+  click('Reise');
   click('Ich brauche Ruhe');
   click('Bis bald');
   expect(document.querySelector('.guideSprite')).toBeNull();
@@ -88,9 +98,9 @@ it('steps through the isolated week and leaves saved records alone', () => {
   expect(document.body.textContent).toContain('Ich kann eine Stunde');
   click('Bis bald');
   click('EN');
-  expect(document.body.textContent).toContain('End of preview');
+  expect(document.body.textContent).toContain('Open Compass');
   click('Restart');
-  expect(document.querySelector('textarea')).toBeTruthy();
+  expect(document.querySelector('.mirror')).toBeTruthy();
   expect(localStorage.getItem(key)).toBe('untouched');
   expect(localStorage.length).toBe(1);
 });
@@ -106,6 +116,7 @@ it('advances once per active date and writes to the actual Compass callbacks', (
   const show = (n: number) => {
     date(n);
     act(() => app.render(<CompassV2 {...props} key={n}/>));
+    if (n < 17) click('Reise');
   };
   app = root();
   show(0);
@@ -126,21 +137,40 @@ it('advances once per active date and writes to the actual Compass callbacks', (
   click('Mini');
   expect(props.onToggleMini).toHaveBeenCalledWith(h.id,shiftDateString(today,6));
   show(7); show(8); show(9); show(10);
-  expect(document.querySelector('nav')).toBeNull();
+  expect(document.querySelector('.lake')).toBeTruthy();
   click('Ein schnelles Ja');
   show(11);
   click('Was gestern war');
   expect(loadExtras(extrasKey('lake')).data.visits[shiftDateString(today,11)].logs[0].skillId).toBe('skill-morning');
   show(12); show(13); show(14); show(15); show(16); show(17);
-  expect(document.querySelector('nav')).toBeTruthy();
-  expect(loadExtras(extrasKey('lake')).data.lake?.dates.length).toBe(15);
+  expect(document.querySelector('.lake')).toBeNull();
+  click('Reise');
+  expect(document.querySelector('.chapterTitle')?.textContent).toContain('König');
+  expect(document.querySelector('.stations button:not(:disabled)')).toBeNull();
+  expect(loadExtras(extrasKey('lake')).data.visits[shiftDateString(today,17)].station).toBe(14);
 });
 
-it('respects pauses and clock rollback', () => {
-  const lake = startLake('2026-01-04');
-  expect(arrive(lake,'2026-01-03')).toBe(lake);
-  expect(arrive(lake,'2026-01-04')).toBe(lake);
-  expect(arrive({ ...lake, paused: true }, '2026-01-07').dates).toHaveLength(1);
+it('uses the same journey for the mirror, navigation and journal without exposing future weeks', () => {
+  app = root();
+  act(() => app.render(<LakePreview/>));
+  click('Profil und Einstellungen');
+  expect(document.querySelector('dialog')?.textContent).not.toContain('Geführte Reise');
+  click('Schließen');
+  click('Reise');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('1 / 30');
+  click('Mein Journal');
+  expect(document.querySelector('.mentor')?.textContent).toContain('Liebender');
+  click('Schließen');
+  for (let i=1; i<8; i++) click('Nächster Tag');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('Magier');
+  click('Mein Journal');
+  expect(document.querySelector('.mentor')?.textContent).toContain('Magier');
+  click('Schließen');
+  click('Kompass');
+  expect(document.querySelector('.mentor')?.textContent).toContain('Magier');
+  click('Deine Reise');
+  expect(document.querySelector('.lakeLabel')?.textContent).toContain('8 / 30');
+  expect(document.querySelector('.stations')).toBeNull();
 });
 
 it('carries all three answers across the lake and the ridge in both languages', () => {
@@ -157,4 +187,35 @@ it('carries all three answers across the lake and the ridge in both languages', 
       expect(new Set(paths).size).toBe(3);
     }
   }
+});
+
+it('opens Journal and Circle immediately and grows the live map and list together', () => {
+  app = root();
+  act(() => app.render(<LakePreview/>));
+  const buds = () => document.querySelectorAll('.oak .bud').length;
+  const nav = () => document.querySelector('nav')?.textContent;
+  expect(nav()).toContain('Kreis');
+  expect(nav()).not.toContain('Heute');
+  expect(nav()).not.toContain('Kompass');
+  click('Mein Journal');
+  click('Schließen');
+  click('Nächster Tag');
+  click('Kompass');
+  expect(buds()).toBe(1);
+  click('Nächster Tag');
+  expect(buds()).toBe(2);
+  click('Alle Fähigkeiten');
+  expect(document.querySelectorAll('.skillList .row')).toHaveLength(2);
+  click('Nächster Tag');
+  expect(nav()).toContain('Heute');
+  expect(document.querySelectorAll('.skillList .row')).toHaveLength(3);
+  click('Heute');
+  expect(document.querySelector('.practice')).toBeTruthy();
+  click('Kompass');
+  for (let i=4; i<14; i++) click('Nächster Tag');
+  expect(buds()).toBe(11);
+  click('Zurück');
+  expect(buds()).toBe(10);
+  click('Neu starten');
+  expect(nav()).not.toContain('Kompass');
 });

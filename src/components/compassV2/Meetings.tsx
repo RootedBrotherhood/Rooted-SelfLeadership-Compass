@@ -9,7 +9,7 @@ import { berlin, calendar, conflicts, dailyTimes, duration, instantAt, localBook
 
 export function Meetings() {
   const { t, words, locale } = useTexts();
-  const { extras, state, update, userId, open, onAccount, close } = useView();
+  const { preview, extras, state, update, userId, open, onAccount, close } = useView();
   const [now, setNow] = useState(Date.now);
   const today = berlin(new Date(now)).slice(0, 10);
   const [day, select] = useState(today);
@@ -20,7 +20,7 @@ export function Meetings() {
   const [busy, setBusy] = useState(false);
   const [revision, refresh] = useState(0);
   const production = window.location.origin === 'https://rooted-self-leadership-compass.vercel.app';
-  const calendarEnabled = (import.meta.env.VITE_ROOTED_CIRCLES ?? String(production)) === 'true';
+  const calendarEnabled = !preview && (import.meta.env.VITE_ROOTED_CIRCLES ?? String(production)) === 'true';
   const shared = !!userId && calendarEnabled;
   const guest = !userId && calendarEnabled;
   const audioEnabled = shared && (import.meta.env.VITE_ROOTED_VOICE ?? String(production)) === 'true';
