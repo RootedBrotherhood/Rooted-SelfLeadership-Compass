@@ -1,5 +1,5 @@
 import { useTexts } from './texts';
-import { Image, Gem, Route as RouteIcon } from 'lucide-react';
+import { MessageCircle, Image, Gem, Route as RouteIcon } from 'lucide-react';
 import { Avatar } from './Avatar';
 import { Emblem } from './Emblem';
 import { MirrorPlayer, useMusic } from './Music';
@@ -55,6 +55,8 @@ export function Journal() {
   const { panel, open, onAccount, onLanguage, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
   if (panel.kind === 'profile') return <Sheet title={copy.yourCompass} label={words.services}>
     <Row icon={UserRound} art={<Avatar figure={extras.figure} head/>} label={copy.yourFigure} detail={extras.figure.name || state.identity.name} onClick={() => navigate(4)}/>
+    <Row icon={Languages} label={copy.language} detail={copy.languageSwitch} onClick={() => onLanguage(state.language === 'en' ? 'de' : 'en')}/>
+    <Row icon={MessageCircle} label={copy.feedback} onClick={() => open({ kind: 'feedback' })}/>
     <Row icon={BookOpen} art={<Emblem kind="journal"/>} label={copy.journal} onClick={() => open({ kind: 'journal' })}/>
     <Row icon={Repeat} art={<Emblem kind="habits"/>} label={copy.routines} onClick={() => open({ kind: 'routines' })}/>
     <Row icon={RouteIcon} art={<Emblem kind="trail"/>} label={copy.yourJourney} onClick={() => navigate(3)}/>
@@ -62,7 +64,6 @@ export function Journal() {
     <Row icon={Image} art={<Emblem kind="landscape"/>} label={words.landscapes} onClick={() => open({ kind: 'landscapes' })}/>
     <Row icon={Music2} art={<Emblem kind="music"/>} label={t.music}
       detail={t.tracks[music.track].title} onClick={() => open({ kind: 'music' })}/>
-    <Row icon={Languages} label={copy.language} detail={copy.languageSwitch} onClick={() => onLanguage(state.language === 'en' ? 'de' : 'en')}/>
     <Row icon={Settings} label={words.account} onClick={() => { close(); onAccount(); }}/>
     <Row icon={Info} label={copy.whatShared} onClick={() => open({ kind: 'about' })}/>
 

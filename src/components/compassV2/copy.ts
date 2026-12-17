@@ -1,5 +1,9 @@
 // German UI copy. Journey and story choices live in catalog.ts.
 export const copy = {
+  feedback: 'Feedback geben', feedbackQuestion: 'Was hat dir geholfen, was hat gefehlt?',
+  feedbackHint: 'Wähle Lasse als Empfänger. Teile nur deinen Text, ohne persönliche Einträge.',
+  shareText: 'App zum Teilen wählen', copyText: 'Text kopieren', copied: 'Kopiert. Jetzt in deine Nachricht an Lasse einfügen.',
+  copyManually: 'Markiere den Text und kopiere ihn selbst.', shareFailed: 'Teilen nicht möglich. Kopiere den Text stattdessen.',
   pageTitle: 'Rooted Compass — Dein Weg zurück zu dir', language: 'Sprache', languageSwitch: 'Switch to English',
   dayNumber: (day: number) => `Tag ${day} von 30`,
   dayCount: (total: number) => `${total} ${total === 1 ? 'Tag' : 'Tage'} geübt`,

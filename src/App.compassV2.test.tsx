@@ -514,3 +514,28 @@ it('switches the V2 interface and journey live, keeping the same notes, day and 
   expect(saved().language).toBe('de');
   expect(loadExtras(extrasKey()).data).toEqual(previous);
 });
+
+it('shares only the feedback text and keeps it out of saved app data', async () => {
+  const share = vi.fn().mockResolvedValue(undefined);
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const agent = navigator;
+  vi.stubGlobal('navigator', Object.assign(Object.create(agent), { share, clipboard: { writeText } }));
+  try {
+    await click('Zu Rooted V2 wechseln');
+    await click('Profil und Einstellungen');
+    await click('Feedback geben');
+    const field = document.querySelector<HTMLTextAreaElement>('dialog textarea')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    act(() => {
+      set.call(field, '  Mehr Musik  ');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await click('App zum Teilen wählen');
+    expect(share).toHaveBeenCalledWith({ title: 'Rooted', text: 'Mehr Musik' });
+    await click('Text kopieren');
+    expect(writeText).toHaveBeenCalledWith('Mehr Musik');
+    expect(JSON.stringify(localStorage)).not.toContain('Mehr Musik');
+  } finally {
+    vi.stubGlobal('navigator', agent);
+  }
+});

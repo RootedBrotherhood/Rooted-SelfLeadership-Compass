@@ -27,7 +27,12 @@ describe('detectInitialLandingLanguage', () => {
     expect(detectInitialLandingLanguage('lv')).toBe('en');
   });
 
-  it('detects German from any preferred browser language', () => {
+  it('respects the first supported language, even with German second', () => {
+    vi.stubGlobal('navigator', { languages: ['en-GB', 'de-DE'] });
+    expect(detectInitialLandingLanguage()).toBe('en');
+  });
+
+  it('skips unsupported preferences', () => {
     vi.stubGlobal('navigator', {
       languages: ['fr-FR', 'de-CH'],
       language: 'fr-FR',

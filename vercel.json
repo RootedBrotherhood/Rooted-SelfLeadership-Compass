@@ -24,6 +24,11 @@
   ],
   "rewrites": [
     {
+      "source": "/entdecken",
+      "has": [{ "type": "query", "key": "lang", "value": "en" }],
+      "destination": "/share-en.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
