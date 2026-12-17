@@ -1,3 +1,4 @@
+import { Feedback } from './Feedback';
 import { TextContext } from './texts';
 import { GuideStory } from './GuideStory';
 import { Presence } from './Presence';
@@ -26,6 +27,7 @@ const screens = [Mirror, Today, Tree, Journey, Character, Circle];
 function Overlay({ panel }: { panel: Panel }) {
   switch (panel.kind) {
     case 'prologue': return <GuideStory/>;
+    case 'feedback': return <Feedback/>;
     case 'music': return <MusicPanel/>;
     case 'presence': return <Presence/>;
     case 'voice': return <Voice starts={panel.starts}/>;

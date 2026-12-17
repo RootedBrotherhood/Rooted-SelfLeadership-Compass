@@ -120,6 +120,11 @@ const AppEntryPoint: React.FC = () => {
       initialLanguage={landingLanguage}
       onLanguageChange={(language) => {
         setLandingLanguage(language);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('lang')) {
+          url.searchParams.set('lang', language);
+          window.history.replaceState(window.history.state, '', url);
+        }
         setHasExplicitLanguage(true);
       }}
       onCreateAccount={(language) => enterApp('signup', language)}
@@ -135,7 +140,7 @@ const AppEntryPoint: React.FC = () => {
         />
       }
     >
-      <App initialEntry={entryAction || undefined} initialLanguage={previewLanguage}/>
+      <App initialEntry={entryAction || undefined} initialLanguage={previewLanguage ?? (hasStoredState ? undefined : landingLanguage)}/>
     </Suspense>
   );
 };

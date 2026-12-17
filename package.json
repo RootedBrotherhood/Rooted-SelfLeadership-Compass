@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/share.mjs",
     "test": "vitest run",
     "design:baseline": "node src/design/designRules.mjs",
     "preview": "vite preview"

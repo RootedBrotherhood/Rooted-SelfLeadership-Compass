@@ -137,7 +137,7 @@ export const dayLabel = (date: string, locale = 'de-DE') => parseLocalDate(date)
 export const skillId = (index: number) => skills[index].id;
 
 export type Panel =
-  | { kind: 'journal' | 'profile' | 'routines' | 'all' | 'prologue' | 'story' | 'outcome' | 'checkIn'
+  | { kind: 'journal' | 'profile' | 'feedback' | 'routines' | 'all' | 'prologue' | 'story' | 'outcome' | 'checkIn'
       | 'review' | 'task' | 'pause' | 'done' | 'plan' | 'name' | 'week' | 'about' | 'landscapes' | 'presence' | 'game' | 'cohort' | 'meetings' | 'values' | 'music' }
   | { kind: 'voice'; starts: string }
   | { kind: 'habit' | 'editHabit' | 'history' | 'value'; id: string }

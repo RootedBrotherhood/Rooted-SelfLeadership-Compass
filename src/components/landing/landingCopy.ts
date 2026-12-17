@@ -1,3 +1,4 @@
+import metadata from './meta.json';
 import { days } from '../compassV2/catalog';
 
 export type LandingLanguage = 'de' | 'en';
@@ -110,9 +111,9 @@ export function detectInitialLandingLanguage(storedStateLang?: string): LandingL
           : [];
 
     for (const entry of candidates) {
-      if (typeof entry === 'string' && entry.trim().toLowerCase().startsWith('de')) {
-        return 'de';
-      }
+      if (typeof entry !== 'string') continue;
+      const language = entry.trim().toLowerCase().split('-')[0];
+      if (language === 'de' || language === 'en') return language;
     }
   }
 
@@ -130,8 +131,7 @@ export function persistLandingLanguage(lang: LandingLanguage): void {
 
 export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
   de: {
-    metaTitle: 'Rooted Compass — Dein Weg zurück zu dir',
-    metaDescription: 'Entdecke Rooted Compass. Eine tägliche Frage, kleine Routinen und eine 30-Tage-Reise für die Beziehung zu dir selbst.',
+    ...metadata.de,
     brand: 'Rooted Compass',
     menu: 'Menü',
     sections: ['Die App', 'Lebensbaum', '30-Tage-Reise', 'Fragen'],
@@ -234,8 +234,7 @@ export const LANDING_COPY: Record<LandingLanguage, LandingCopy> = {
     },
   },
   en: {
-    metaTitle: 'Rooted Compass — Find your way back to yourself',
-    metaDescription: 'Discover Rooted Compass. A daily question, small routines and a 30-day journey to reconnect with yourself.',
+    ...metadata.en,
     brand: 'Rooted Compass',
     menu: 'Menu',
     sections: ['The app', 'Tree of life', '30-day journey', 'Questions'],

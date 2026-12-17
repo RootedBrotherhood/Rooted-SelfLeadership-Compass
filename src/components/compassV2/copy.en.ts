@@ -1,6 +1,10 @@
 import type { copy as german } from './copy';
 
 export const copy: typeof german = {
+  feedback: 'Give feedback', feedbackQuestion: 'What helped? What got in your way?',
+  feedbackHint: 'Choose Lasse as the recipient. Share only your message and leave out personal entries.',
+  shareText: 'Choose an app to share', copyText: 'Copy message', copied: 'Copied. Paste it into your message to Lasse.',
+  copyManually: 'Select the text and copy it manually.', shareFailed: 'Sharing unavailable. Copy your message instead.',
   pageTitle: 'Rooted Compass — Your way back to yourself', language: 'Language', languageSwitch: 'Auf Deutsch wechseln',
   dayNumber: day => `Day ${day} of 30`,
   dayCount: total => `${total} ${total === 1 ? 'day' : 'days'} of practice`,
