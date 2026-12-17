@@ -1,4 +1,8 @@
+import { guidedDays } from './dialogue';
+
 export interface Lake {
+  answers?: Record<number, number>;
+  mageGoodbye?: boolean;
   dates: string[];
   paused?: boolean;
   habitId?: string;
@@ -11,7 +15,7 @@ export const startLake = (date: string): Lake => ({ dates: [date], completed: []
 
 // A day away costs nothing. Clock changes and reloads never advance the story.
 export function arrive(lake: Lake, date: string): Lake {
-  if (lake.paused || lake.dates.length >= 8 || date <= lake.dates[lake.dates.length - 1]) return lake;
+  if (lake.paused || lake.dates.length > guidedDays || date <= lake.dates[lake.dates.length - 1]) return lake;
   return { ...lake, dates: [...lake.dates, date] };
 }
 

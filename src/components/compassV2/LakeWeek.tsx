@@ -7,6 +7,7 @@ import { Avatar, Guide } from './Avatar';
 import { defaultFigure } from './catalog';
 import { SkillEmblem } from './SkillEmblem';
 import { textFor } from './texts';
+import { dialogue, followUp, guideWords, guidedDays } from './dialogue';
 import { useView } from './useCompass';
 import { lakeCopy, startLake, type Lake } from './lake';
 import type { Extras } from './model';
@@ -32,6 +33,7 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
   const t = lakeCopy[lang];
   const { questions, skills, guides } = textFor(lang);
   const date = lake.dates[day];
+  const skill = skills[textFor(lang).days[day].skill];
   const done = lake.completed.includes(day);
   const [question, setQuestion] = useState(day);
   const [answer, setAnswer] = useState('');
@@ -44,14 +46,27 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
   const [mini, setMini] = useState('');
   const [choosing, setChoosing] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const goodbye = day === 6 && lake.goodbye;
+  const mage = day >= 7;
+  const last = day === 6 || day === 13;
+  const goodbye = last && (mage ? lake.mageGoodbye : lake.goodbye);
+  const words = guideWords[lang];
+  const personal = followUp(lang, lake, day);
+  const { scene, reply, memory, pattern } = dialogue(lang, lake, day);
+  const [patterns, showPatterns] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const next = mage ? dialogue(lang, lake, day + 1).scene?.[0] ?? words.tomorrow : t.next[day];
+  function respond(option: number) {
+    const answers = { ...lake.answers, [day]: option };
+    if (done) update({ lake: { ...lake, answers } });
+    else finish({ answers });
+  }
   const previous = extras.notes.filter(n => n.date < date && n.date >= lake.dates[0]);
   const checked = habit && isHabitDoneOnDate(habit, date);
   const small = habit && isHabitMiniDoneOnDate(habit, date);
   const current = extras.notes.find(n => n.date === date && n.question === question);
   function finish(patch: Partial<Lake> = {}) {
     if (done) return;
-    if ([1, 4].includes(day)) practice();
+    if ([1, 4, 8, 9].includes(day)) practice();
     update({ lake: { ...lake, ...patch, completed: [...lake.completed, day] } });
   }
   function write() {
@@ -72,7 +87,7 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
   }
   const mirror = <div className="lakeInput">
     <h2 aria-live="polite">{questions[question]}</h2>
-    <button disabled={!!answer} onClick={() => setQuestion((question + 1) % 7)}><Shuffle size={16}/>{t.another}</button>
+    <button disabled={!!answer} onClick={() => setQuestion((mage ? 7 : 0) + (question + 1) % 7)}><Shuffle size={16}/>{t.another}</button>
     {current ? <blockquote>{current.text}</blockquote> : <>
       <textarea rows={2} value={answer} aria-label={questions[question]} placeholder={t.placeholder} onChange={e => setAnswer(e.target.value)}/>
       <button className="primary" disabled={!answer.trim()} onClick={write}>{t.save}</button>
@@ -87,25 +102,36 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
       <button disabled={!custom.trim() || !mini.trim()} onClick={() => create(custom.trim(), mini.trim())}>{t.create}</button>
     </details>
   </div>;
-  return <main className="lake">
+  return <main className="lake" data-air={mage}>
     <div className="lakeTools">{tools}</div>
     <section>
-      <div className="lakeLabel">{t.day} {day + 1} / 7 · {day && !goodbye ? guides[0].title : t.lake}</div>
+      <div className="lakeLabel">{t.day} {day + 1} / {guidedDays} · {day && !goodbye ? guides[Number(mage)].title : mage ? words.air : t.lake}</div>
       <div className="lakeScene" key={String(done)+String(goodbye)} data-wave={done}>
         {day > 0 && (!goodbye || leaving) && <span className={leaving ? 'lakeLeave' : ''}
           onAnimationEnd={e => { if (e.target === e.currentTarget) setLeaving(false); }}>
-          <Guide index={0} stage={Math.min(3, Math.floor((day + Number(done))/2))}/></span>}
-        {day === 6 && <Avatar figure={extras.figure}/>}
+          <Guide index={Number(mage)} stage={Math.min(3, Math.floor((day % 7 + Number(done))/2))}/></span>}
+        {last && <Avatar figure={extras.figure}/>}
         {!day && <Compass size={62} strokeWidth={1} aria-hidden/>}
       </div>
       <div className="lakeBody" key={String(done)} aria-live="polite">
-        {(day > 0 || done) && <h1>{goodbye ? t.still : t.titles[day]}</h1>}
-        {goodbye ? exit ? <button className="primary" onClick={exit}>{t.compass}</button>
-          : <p>{t.end}</p> :
-          <p>{done ? t.replies[day] : t.lines[day]}</p>}
+        {(day > 0 || done) && <h1>{goodbye ? mage ? words.air : t.still : mage ? scene[0] : t.titles[day]}</h1>}
+        {goodbye ? !mage ? <p>{words.handoff}</p> : exit ? <button className="primary" onClick={exit}>{t.compass}</button>
+          : <p>{t.end}</p> : <>
+          {!done && !personal && memory && <small>{words.memory} · “{memory}”</small>}
+          {!done && day === 7 && <small>{lake.choice === undefined ? words.intro : words.remember + ' “' + t.choices[lake.choice] + '”'}</small>}
+          {mage ? <p>{done ? reply : personal ?? scene[1]}</p> : <p>{reply ?? (done ? t.replies[day] : personal ?? t.lines[day])}</p>}
+          {done && day === 2 && habit && <small>{words.saved} · {habit.smallVersion}</small>}
+          {done && day === 3 && habit?.anchorMoment && <small>{habit.anchorMoment} · {words.link} „{habit.title}“</small>}
+          {scene && (mage ? !done : done && !reply && !quiet) && <div className="lakeOptions">
+            {!mage && <strong>{scene[1]}</strong>}
+            {scene[2].map((label, option) => <button key={label} onClick={() => respond(option)}>{label}</button>)}
+            {!mage && <button onClick={() => setQuiet(true)}>{words.later}</button>}
+          </div>}
+          {day === 13 && done && <p>{words.farewell}</p>}
+        </>}
         {!day && !done && mirror}
         {day === 2 && !done && (!habit ? picker : <button onClick={() => finish()}>{habit.title}</button>)}
-        {day >= 3 && !habit && (choosing ? picker : <button onClick={() => setChoosing(true)}>{t.choose}</button>)}
+        {day >= 3 && !goodbye && !habit && (choosing ? picker : <button onClick={() => setChoosing(true)}>{t.choose}</button>)}
         {day === 3 && !done && (habit ? <div className="lakeOptions"><strong>{habit.title}</strong>
           {t.anchors.map(a => <button key={a} onClick={() => { anchor(a); finish(); }}>{a}</button>)}
         </div> : <button onClick={() => finish()}>{t.later}</button>)}
@@ -116,12 +142,12 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
         </div>}
         {day === 6 && done && !goodbye && lake.choice !== undefined && <blockquote>{t.responses[lake.choice]}</blockquote>}
         {!done && day > 0 && day < 6 && t.actions[day] && <button className="primary" onClick={() => finish()}>{t.actions[day]}</button>}
-        {done && day === 1 && <div className="lakeRoot"><SkillEmblem icon="lotus" zone={0}/>{skills[0].title} · {skills[0].value}</div>}
-        {done && !goodbye && <small>{t.tomorrow} · {t.next[day]}</small>}
-        {day === 6 && done && !goodbye && <button className="primary" onClick={() => {
+        {done && [1,8,9].includes(day) && <div className="lakeRoot"><SkillEmblem icon={skill.icon} zone={skill.zone}/>{skill.title} · {skill.value}</div>}
+        {done && !goodbye && <small>{t.tomorrow} · {next}</small>}
+        {last && done && !goodbye && <button className="primary" onClick={() => {
           setLeaving(!!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches);
-          update({ lake: { ...lake, goodbye: true } });
-        }}>{t.bye}</button>}
+          update({ lake: { ...lake, [mage ? 'mageGoodbye' : 'goodbye']: true } });
+        }}>{mage ? words.leave : t.bye}</button>}
       </div>
       {day >= 3 && habit && (day > 3 || done) && <div className="lakeToday">
         <small>{t.today}{habit.anchorMoment && ' · ' + habit.anchorMoment}</small><strong>{habit.title}</strong>
@@ -132,7 +158,12 @@ function Week({ lang, lake, day, extras, update, habit, save, anchor, toggle, pr
         <button aria-expanded={showMirror} onClick={() => setShowMirror(!showMirror)}>{t.mirror}</button>
         {day >= 1 && <button aria-expanded={breath} onClick={() => setBreath(!breath)}>{t.breathe}</button>}
         {day >= 5 && <button aria-expanded={journal} onClick={() => setJournal(!journal)}>Journal</button>}
-        {day === 6 && <button aria-expanded={dress} onClick={() => setDress(!dress)}>{t.avatar}</button>}
+        {day >= 9 && pattern.length > 0 && <button aria-expanded={patterns} onClick={() => showPatterns(!patterns)}>{words.path}</button>}
+        {day >= 6 && <button aria-expanded={dress} onClick={() => setDress(!dress)}>{t.avatar}</button>}
+      </div>}
+      {patterns && <div className="lakePattern">
+        {pattern.map(item => <p key={item.day}><small>{words.labels[[9,11,12].indexOf(item.day)]}</small>{item.text}</p>)}
+        <small>{words.repeat}</small>
       </div>}
       {breath && <div className="lakeBreath">{t.pace}</div>}
       {showMirror && mirror}
@@ -155,7 +186,7 @@ export function GuidedWeek({ lake }: { lake: Lake }) {
     practice={() => {
       const index = lake.dates.length - 1;
       if (!v.visit.logs.some(l => l.task.kind === 'day' && l.task.index === index))
-        v.change({ logs: [...v.visit.logs, { task: { kind: 'day', index }, skillId: v.texts.skills[0].id }] });
+        v.change({ logs: [...v.visit.logs, { task: { kind: 'day', index }, skillId: v.texts.skills[v.texts.days[index].skill].id }] });
     }}
     tools={<><button onClick={exit}>{t.all}</button>
       <button onClick={() => v.open({ kind: 'profile' })} aria-label={copy.settings}><Compass/></button></>}/>;
@@ -193,8 +224,8 @@ export default function LakePreview() {
       tools={<>
         <button aria-label={t.restart} onClick={reset}><RotateCcw size={17}/></button>
         <button disabled={!day} aria-label={t.back} onClick={() => move(day-1)}><ChevronLeft/></button>
-        <small>{t.preview} · {day+1}/7</small>
-        <button disabled={day===6} aria-label={t.nextDay} onClick={() => move(day+1)}><ChevronRight/></button>
+        <small>{t.preview} · {day+1}/{guidedDays}</small>
+        <button disabled={day===guidedDays-1} aria-label={t.nextDay} onClick={() => move(day+1)}><ChevronRight/></button>
         <button onClick={() => language(de ? 'en' : 'de')}>{de ? 'EN' : 'DE'}</button>
       </>}/>
   </div>;

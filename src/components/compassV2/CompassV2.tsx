@@ -1,3 +1,4 @@
+import { guidedDays } from './dialogue';
 import { GuidedWeek } from './LakeWeek';
 import { Feedback } from './Feedback';
 import { TextContext } from './texts';
@@ -59,7 +60,7 @@ export default function CompassV2(props: Props) {
   return <Context.Provider value={view}><TextContext.Provider value={view.texts}><SoundProvider>
     <div className="rc2" lang={lang} data-page={page} data-land={extras.landscape ?? Math.floor(view.visit.station / 3) % 4}>
       {storageFailed && <p role="alert" className="warning">{copy.storageFailed}</p>}
-      {page === 0 && extras.lake && !extras.lake.paused && extras.lake.dates.length <= 7
+      {page === 0 && extras.lake && !extras.lake.paused && extras.lake.dates.length <= guidedDays
         ? <GuidedWeek lake={extras.lake}/> : <>
       <header className="top">
         <button className="brand" onClick={() => navigate(0)} aria-label={copy.mirrorLink}>

@@ -53,3 +53,15 @@
   .rc2 .lakeScene .lakeLeave .sprite { animation: none }
 }
 @keyframes lakeLeave { to { opacity: 0; transform: translate(-45%, -10%) scale(.75) } }
+.rc2 .lake[data-air=true] {
+  background-image: linear-gradient(180deg, #fff8, transparent 34%, #fff6), url('./art/coast-tall.webp');
+}
+.rc2 .lake[data-air=true] .lakeScene::after, .rc2 .lake[data-air=true] .lakeScene::before {
+  border-inline-color: transparent; border-bottom-color: transparent; transform: rotate(-8deg);
+}
+.rc2 .lakePattern p { border-left: 2px solid var(--gold); padding-left: var(--space-2); text-align: left }
+.rc2 .lakeOptions strong, .rc2 .lakeBody small { margin-block: var(--space-2); overflow-wrap: anywhere }
+@media (prefers-reduced-motion: no-preference) {
+  .rc2 .lake[data-air=true] .lakeScene::after { animation: lakeWind 4s ease-in-out infinite }
+}
+@keyframes lakeWind { from { opacity: 0; transform: translateX(-36%) rotate(-8deg) } 50% { opacity: .8 } to { opacity: 0; transform: translateX(36%) rotate(-8deg) } }
