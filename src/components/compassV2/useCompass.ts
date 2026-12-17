@@ -1,3 +1,4 @@
+import { arrive, startLake } from './lake';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { getLocalDateString } from '../../utils/date';
 import { isHabitDueOnDate } from '../../utils/habitConsistency';
@@ -20,7 +21,12 @@ export function useCompass(props: Props) {
   const [date, setDate] = useState(() => getLocalDateString());
   const key = extrasKey(props.userId);
   const [initial] = useState(() => loadExtras(key));
-  const [extras, setExtras] = useState(initial.data);
+  const [extras, setExtras] = useState(() => {
+    const data = initial.data;
+    return props.newUser && initial.writable && !data.lake && !Object.keys(data.visits).length &&
+      !state.habits.length
+      ? { ...data, lake: startLake(date) } : data;
+  });
   const [storageFailed, setStorageFailed] = useState(!initial.writable);
   const [muted, setMuted] = useState<number[]>([]);
   const [room, setRoom] = useState<number | null>(null);
@@ -47,8 +53,10 @@ export function useCompass(props: Props) {
   }, [panel]);
 
   useEffect(() => {
-    setExtras(old => old.visits[date] ? old : {
-      ...old, visits: { ...old.visits, [date]: visitFor(old, date) },
+    setExtras(old => {
+      const lake = old.lake && arrive(old.lake, date);
+      if (old.visits[date] && lake === old.lake) return old;
+      return { ...old, lake, visits: { ...old.visits, [date]: visitFor(old, date) } };
     });
   }, [date]);
 

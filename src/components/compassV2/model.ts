@@ -3,6 +3,7 @@ import { days, defaultFigure, firstJourney, questions, skills, type Figure } fro
 import { parseLocalDate } from '../../utils/date';
 
 export interface Props {
+  newUser?: boolean;
   state: RootedState;
   userId?: string;
   tree: SkillNode[];
@@ -52,6 +53,7 @@ export interface Note {
 
 // Only data unique to V2 lives here. Core records always come from App.
 export interface Extras {
+  lake?: import('./lake').Lake;
   journeyEdition?: 2;
   visits: Record<string, Visit>;
   notes: Note[];

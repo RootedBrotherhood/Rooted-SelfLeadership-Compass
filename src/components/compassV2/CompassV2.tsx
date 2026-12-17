@@ -1,3 +1,4 @@
+import { GuidedWeek } from './LakeWeek';
 import { Feedback } from './Feedback';
 import { TextContext } from './texts';
 import { GuideStory } from './GuideStory';
@@ -57,6 +58,9 @@ export default function CompassV2(props: Props) {
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [page]);
   return <Context.Provider value={view}><TextContext.Provider value={view.texts}><SoundProvider>
     <div className="rc2" lang={lang} data-page={page} data-land={extras.landscape ?? Math.floor(view.visit.station / 3) % 4}>
+      {storageFailed && <p role="alert" className="warning">{copy.storageFailed}</p>}
+      {page === 0 && extras.lake && !extras.lake.paused && extras.lake.dates.length <= 7
+        ? <GuidedWeek lake={extras.lake}/> : <>
       <header className="top">
         <button className="brand" onClick={() => navigate(0)} aria-label={copy.mirrorLink}>
           <img alt="" src="/assets/logo-lebensbaum.svg" width={36} height={36}/>{copy.brand}
@@ -76,8 +80,7 @@ export default function CompassV2(props: Props) {
           </button>
         </div>
       </header>
-      {storageFailed && <p role="alert" className="warning">{copy.storageFailed}</p>}
-      <main key={page} tabIndex={-1} ref={main}><Content key={view.room ?? 'outside'}/></main>
+      <main key={page} tabIndex={-1} ref={main}><Content key={view.room ?? 'outside'}/></main></>}
       {panel && <Overlay key={JSON.stringify(panel)} panel={panel}/>}
     </div>
   </SoundProvider></TextContext.Provider></Context.Provider>;

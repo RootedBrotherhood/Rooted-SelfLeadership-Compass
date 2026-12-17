@@ -1,0 +1,55 @@
+.rc2 .lake {
+  min-height: 100svh;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px);
+  text-align: center;
+  background: linear-gradient(180deg, #fff8, transparent 34%, #fff6), url('./art/lake-tall.webp') center 55% / cover fixed;
+}
+.rc2 .lakeTools, .rc2 .lake section {
+  margin: auto;
+  width: min(100%, 480px);
+  border: 1px solid #fffc;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shine);
+}
+.rc2 .lakeTools { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px; border-radius: var(--radius-pill) }
+.rc2 .lake section { margin-top: clamp(12px,5svh,64px); border-radius: 32px; padding: clamp(16px,4vw,32px) }
+.rc2 .lakeLabel { text-transform: uppercase; letter-spacing: .15em; color: var(--soft); font-size: var(--text-meta-size) }
+.rc2 .lakeScene { display: flex; align-items: end; justify-content: center; position: relative; margin: 12px auto 20px; isolation: isolate }
+.rc2 .lakeScene::after, .rc2 .lakeScene::before {
+  content: ''; position: absolute; width: 45%; bottom: -6px; height: 22px;
+  border: 1px solid var(--gold); border-radius: 50%; z-index: -1; opacity: .48;
+}
+.rc2 .lakeScene::before { transform: scale(.65) }
+.rc2 .lakeScene svg { color: var(--gold); margin: 10px }
+.rc2 .lake .sprite { height: clamp(94px,17svh,156px); width: auto; image-rendering: pixelated; transform-origin: bottom }
+.rc2 .lake h1, .rc2 .lake h2 { font-size: clamp(30px,5vw,39px); line-height: 1.08; text-wrap: balance; margin: 0 }
+.rc2 .lake button:not(.primary) { padding-inline: 10px }
+.rc2 .lake button:disabled { opacity: .42; cursor: default }
+.rc2 .lake button[aria-expanded=true], .rc2 .lakeToday button { background: var(--mist) }
+.rc2 .lake textarea, .rc2 .lake input { width: 100%; margin-bottom: 10px; font-size: max(16px,var(--text-body-size)); background: #fffa }
+.rc2 .lakeInput, .rc2 .lakeOptions { display: grid; gap: 5px; margin-top: 12px }
+.rc2 .lakeOptions button { display: flex; flex-direction: column; background: var(--mist); gap: 0; padding-block: 8px; border-radius: 18px }
+.rc2 .lakeOptions button:hover { background: var(--line) }
+.rc2 .lake summary { padding: 14px; cursor: pointer }
+.rc2 .lakeToday, .rc2 .lakeTray { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px }
+.rc2 .lakeToday strong, .rc2 .lakeDress .sprite { display: block; margin: 6px auto; overflow-wrap: anywhere }
+.rc2 .lakeToday button { margin: 3px }
+.rc2 .lake blockquote { font-size: 24px; padding: 12px; overflow-wrap: anywhere; white-space: pre-wrap }
+.rc2 .lakeRoot { display: flex; align-items: center; gap: 8px; justify-content: center; margin-bottom: 12px }
+.rc2 .lakeBreath::before { content: ''; display: block; margin: 20px auto; width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(var(--gold),transparent 72%) }
+@media (prefers-reduced-motion: no-preference) {
+  .rc2 .lakeScene .sprite, .rc2 .lakeBody { animation: lakeEnter .6s ease-out }
+  .rc2 .lakeScene svg { animation: lakeNorth 1.8s ease-in-out }
+  .rc2 .lakeScene[data-wave=true]::after { animation: lakeRipple 2s ease-out 2 }
+  .rc2 .lakeBreath::before { animation: lakePulse 9s ease-in-out infinite }
+}
+@keyframes lakeNorth { from { transform: rotate(-120deg) } 70% { transform: rotate(12deg) } }
+@keyframes lakeRipple { from { transform: scale(.3) } to { transform: scale(1.9); opacity: 0 } }
+@keyframes lakeEnter { from { opacity: 0; transform: translateY(10px) } }
+@keyframes lakePulse { 0%,100% { transform: scale(.6) } 45% { transform: scale(1.6) } }
+@media (prefers-reduced-motion: no-preference) {
+  .rc2 .lakeScene .lakeLeave { animation: lakeLeave 1.2s ease-in forwards }
+  .rc2 .lakeScene .lakeLeave .sprite { animation: none }
+}
+@keyframes lakeLeave { to { opacity: 0; transform: translate(-45%, -10%) scale(.75) } }

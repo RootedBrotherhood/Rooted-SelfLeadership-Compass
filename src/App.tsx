@@ -201,6 +201,7 @@ export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
     stateRef.current = next;
     setReactState(next);
   };
+  const [guidedUser, setGuidedUser] = useState<string>();
   const [showV2, setShowV2] = useState(prefersV2);
   const [syncUser, setSyncUser] = useState<string | null>(null);
   const syncGate = useRef(new SyncGate());
@@ -442,9 +443,12 @@ export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
           ? mergeDownloadedStatePreservingLocalSecrets(download.state, current)
           : current;
         backupIfOverwritten(current, merged, true);
+        const guided = prefersV2() && !merged.habits.length && !current.hasCompletedOnboarding &&
+          !download.state?.hasCompletedOnboarding;
+        setGuidedUser(guided ? currentUser.id : undefined);
         setSyncedState({
           ...merged,
-          hasCompletedOnboarding: Boolean(current.hasCompletedOnboarding || download.state?.hasCompletedOnboarding),
+          hasCompletedOnboarding: Boolean(guided || current.hasCompletedOnboarding || download.state?.hasCompletedOnboarding),
           hasSeenAccountPrompt: true,
           supabaseSettings: {
             ...current.supabaseSettings,
@@ -459,7 +463,7 @@ export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
         setSyncUser(currentUser.id);
         setIsAuthModalOpen(false);
         setHasDismissedLanding(true);
-        if (!current.hasCompletedOnboarding && !download.state?.hasCompletedOnboarding) {
+        if (!guided && !current.hasCompletedOnboarding && !download.state?.hasCompletedOnboarding) {
           setIsOnboardingOpen(true);
         }
         if (window.location.hash && window.location.hash.includes('access_token')) {
@@ -2159,6 +2163,7 @@ export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
         <ViewBoundary language={state.language} onClassic={() => switchView(false)}>
           <React.Suspense fallback={<main aria-busy="true"/>}>
             <CompassV2
+              newUser={v2User ? guidedUser === v2User : !appInitialization.hasSavedState && !state.hasCompletedOnboarding}
               key={v2User || 'guest'}
               userId={v2User}
               tree={skills}

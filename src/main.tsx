@@ -9,6 +9,7 @@ import type { LandingLanguage } from './components/landing/landingCopy';
 import { hasStoredRootedState, loadRootedState } from './utils/storage';
 import './index.css';
 
+const LakePreview = lazy(() => import('./components/compassV2/LakeWeek'));
 const App = lazy(() => import('./App'));
 
 type AppEntryAction = {
@@ -147,7 +148,8 @@ const AppEntryPoint: React.FC = () => {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <AppEntryPoint />
+    {new URLSearchParams(location.search).get('week') === 'preview'
+      ? <Suspense fallback={null}><LakePreview/></Suspense> : <AppEntryPoint />}
   </React.StrictMode>
 );
 

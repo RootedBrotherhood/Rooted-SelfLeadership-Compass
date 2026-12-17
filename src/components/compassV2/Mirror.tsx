@@ -1,3 +1,4 @@
+import { startLake, arrive } from './lake';
 import { useTexts } from './texts';
 import { MessageCircle, Image, Gem, Route as RouteIcon } from 'lucide-react';
 import { Avatar } from './Avatar';
@@ -55,6 +56,13 @@ export function Journal() {
   const { panel, open, onAccount, onLanguage, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
   if (panel.kind === 'profile') return <Sheet title={copy.yourCompass} label={words.services}>
     <Row icon={UserRound} art={<Avatar figure={extras.figure} head/>} label={copy.yourFigure} detail={extras.figure.name || state.identity.name} onClick={() => navigate(4)}/>
+    {(!extras.lake || extras.lake.dates.length <= 7) && <Row icon={RouteIcon}
+      label={state.language === 'en' ? 'Seven days by the lake' : 'Sieben Tage am See'}
+      detail={state.language === 'en' ? 'Guided week with the Lover' : 'Geführte Woche mit dem Liebenden'}
+      onClick={() => {
+        update({ lake: extras.lake ? arrive({ ...extras.lake, paused: false }, date) : startLake(date) });
+        navigate(0);
+      }}/>}
     <Row icon={Languages} label={copy.language} detail={copy.languageSwitch} onClick={() => onLanguage(state.language === 'en' ? 'de' : 'en')}/>
     <Row icon={MessageCircle} label={copy.feedback} onClick={() => open({ kind: 'feedback' })}/>
     <Row icon={BookOpen} art={<Emblem kind="journal"/>} label={copy.journal} onClick={() => open({ kind: 'journal' })}/>
