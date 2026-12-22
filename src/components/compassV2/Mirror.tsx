@@ -9,7 +9,7 @@ import { useView } from './useCompass';
 import { CTA, Row, Sheet } from './ui';
 
 export function Mirror() {
-  const { words, copy, chapters, days, dayLabel } = useTexts();
+  const { lang, words, copy, chapters, days, dayLabel } = useTexts();
   const { date, station, visit, extras, change, update, navigate, open } = useView();
   const q = visit.question, question = days[q].question;
   const marked = extras.bookmarks.includes(q);
@@ -33,9 +33,9 @@ export function Mirror() {
         </button>
       </div>
     </div>
-    <div className="answer">
-      <button className="primary" onClick={() => open({ kind: 'note', date, question: q })}>
-        <NotebookPen size={20}/>{saved ? copy.readThought : copy.writeThought}
+    <div className="answer" data-compact={lang==="de"}>
+      <button className="primary" title={saved ? copy.readThought : copy.writeThought} aria-label={saved ? copy.readThought : copy.writeThought} onClick={() => open({ kind: 'note', date, question: q })}>
+        <NotebookPen size={20}/><span>{lang==='de' ? (saved?'Ansehen':'Schreiben') : (saved ? copy.readThought : copy.writeThought)}</span>
       </button>
       <button onClick={() => navigate(1)}>{copy.startDay} <ArrowRight size={18}/></button>
     </div>
@@ -49,10 +49,10 @@ export function Mirror() {
   </section>;
 }
 
-export function Journal() {
+export function Journal({replay}:{replay?:()=>void}={}) {
   const { words, copy, t, questions, dayLabel } = useTexts();
   const music = useMusic();
-  const { panel, open, onAccount, onLanguage, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
+  const { panel, open, userId, onAccount, onLanguage, extras, update, back, close, navigate, visit, date, state, storageFailed } = useView();
   if (panel.kind === 'profile') return <Sheet title={copy.yourCompass} label={words.services}>
     <Row icon={UserRound} art={<Avatar figure={extras.figure} head/>} label={copy.yourFigure} detail={extras.figure.name || state.identity.name} onClick={() => navigate(4)}/>
     <Row icon={Languages} label={copy.language} detail={copy.languageSwitch} onClick={() => onLanguage(state.language === 'en' ? 'de' : 'en')}/>
@@ -64,7 +64,12 @@ export function Journal() {
     <Row icon={Image} art={<Emblem kind="landscape"/>} label={words.landscapes} onClick={() => open({ kind: 'landscapes' })}/>
     <Row icon={Music2} art={<Emblem kind="music"/>} label={t.music}
       detail={t.tracks[music.track].title} onClick={() => open({ kind: 'music' })}/>
-    <Row icon={Settings} label={words.account} onClick={() => { close(); onAccount(); }}/>
+    <Row icon={Settings} label={words.account}
+      detail={replay && !userId && !state.supabaseSettings?.userEmail && extras.notes.length
+        ? 'Deine Gastnotizen bleiben in diesem Browser. Nach der Anmeldung hast du ein eigenes Tagebuch.' : undefined}
+      onClick={() => { close(); onAccount(); }}/>
+    {replay && <Row icon={UserRound} label="Über Lasse" detail="Philosophie und Männerarbeit" onClick={()=>open({kind:'accompaniment'})}/>}
+    {replay && <Row icon={Info} label="Einführung erneut ansehen" onClick={replay}/>}
     <Row icon={Info} label={copy.whatShared} onClick={() => open({ kind: 'about' })}/>
 
   </Sheet>;
@@ -81,12 +86,12 @@ export function Journal() {
       <CTA onClick={() => { update({ notes: rest }); close(); }}>{copy.deleteNote}</CTA>
       <button onClick={back}>{copy.cancel}</button>
     </Sheet>;
-    return <Sheet title={questions[question]} label={dayLabel(when)}>
+    return <Sheet title={existing?.prompt ?? questions[question]} label={dayLabel(when)}>
       <form onSubmit={event => {
         event.preventDefault();
         const text = String(new FormData(event.currentTarget).get('text')).trim();
         if (!text) return;
-        update({ notes: [...rest, { date: when, question, text }] });
+        update({ notes: [...rest, { ...existing, date: when, question, text }] });
         back();
       }}>
         <textarea name="text" aria-label={copy.note} rows={6} required maxLength={4000} placeholder={copy.placeholder} defaultValue={existing?.text}/>
@@ -98,7 +103,7 @@ export function Journal() {
   }
   return <Sheet title={copy.journal} label={copy.localMirror}>
     {[...extras.notes].reverse().map(n => <Row key={n.date + n.question} icon={NotebookPen} label={n.text.slice(0, 90)}
-      detail={dayLabel(n.date)} onClick={() => open({ kind: 'note', question: n.question, date: n.date })}/>)}
+      detail={n.prompt ?? dayLabel(n.date)} onClick={() => open({ kind: 'note', question: n.question, date: n.date })}/>)}
     <CTA onClick={() => open({ kind: 'note', question: visit.question, date })}>{copy.question}</CTA>
     {extras.bookmarks.map(i => <Row key={i} icon={Bookmark} label={questions[i]} onClick={() => open({ kind: 'note', date, question: i })}/>)}
   </Sheet>;

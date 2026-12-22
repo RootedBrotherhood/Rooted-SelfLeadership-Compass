@@ -3,6 +3,8 @@ import { getLocalDateString } from '../../utils/date';
 import { isHabitDueOnDate } from '../../utils/habitConsistency';
 import { isHabitDoneOnDate, isHabitMiniDoneOnDate } from '../../utils/habitSteps';
 import { sortHabitsByTime } from '../../utils/habitSchedule';
+import { bookEntry } from './book';
+import { keepGuest } from './entry';
 import { companionsFor } from './practice';
 import { textFor } from './texts';
 import { extrasKey, loadExtras, skillFor, skillId, taskId, visitFor,
@@ -12,10 +14,16 @@ export function useCompass(props: Props) {
   const { state } = props;
   const texts = textFor(state.language);
   const { branches, days, firstJourney, guides, skills } = texts;
-  const [page, setPage] = useState(0);
+  const [reading] = useState(() => bookEntry());
+  const [page, setPage] = useState(reading === null ? 0 : 6);
   const [insights, setInsights] = useState(false);
   const [selected, select] = useState(skillId(0));
-  const [panels, setPanels] = useState<Panel[]>([]);
+  const [panels, setPanels] = useState<Panel[]>(() => reading === null ? [] : [{kind:'reading',index:reading}]);
+  useEffect(() => {
+    if (reading === null || bookEntry() === null) return;
+    if (!props.userId && !state.supabaseSettings?.userEmail) keepGuest();
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }, [reading,props.userId,state.supabaseSettings?.userEmail]);
   const panel = panels[panels.length - 1];
   const [date, setDate] = useState(() => getLocalDateString());
   const key = extrasKey(props.userId);
@@ -72,7 +80,9 @@ export function useCompass(props: Props) {
     }));
   }
 
-  function open(next: Panel) { setPanels(old => [...old, next]); }
+  function open(next: Panel, resume?: Panel) {
+    setPanels(old => resume ? [...old.slice(0,-1),resume,next] : [...old,next]);
+  }
   function replace(next: Panel) { setPanels([next]); }
   function back() { setPanels(old => old.slice(0, -1)); }
   function close() { setPanels([]); }

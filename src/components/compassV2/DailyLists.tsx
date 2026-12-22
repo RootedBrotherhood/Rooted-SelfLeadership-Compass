@@ -12,7 +12,7 @@ function Tick({ title, checked, onClick }: {title: string; checked: boolean; onC
 }
 
 export function DailyLists() {
-  const { words, copy } = useTexts();
+  const { lang, words, copy } = useTexts();
   const { date, due, open, onToggleHabit, onToggleMini, state, onToggleTodo, onAddTodo, onUpdateTodo, onToggleItem, navigate, setInsights } = useView();
   const todos = todosVisibleOnDate(state.todos || [], date);
   const items = state.items.filter(i => i.date === date).sort((a, b) => (a.startTime || '99').localeCompare(b.startTime || '99'));
@@ -39,10 +39,10 @@ export function DailyLists() {
       </div>;
     })}
     {due.length > 4 && <button onClick={() => expand(!more)}>{more ? words.less : copy.allRoutines + ' (' + due.length + ')'}</button>}
-    {!due.length && <button onClick={() => open({ kind: 'all' })}><Plus size={16}/>{copy.viewRoutines}</button>}
+    {lang==='de' && !state.habits.length ? <button className="primary" aria-label={copy.addRoutine} onClick={()=>open({kind:'editHabit',id:''})}><Plus size={16}/>Erste Routine anlegen</button> : !due.length && <button onClick={() => open({ kind: 'all' })}><Plus size={16}/>{copy.viewRoutines}</button>}
     <div className="between">
       <button className="sectionTitle" onClick={() => open({ kind: 'plan' })}>{copy.plan}<ChevronRight size={20}/></button>
-      <button aria-label={copy.addRoutine} onClick={() => open({ kind: 'editHabit', id: '' })}><Plus size={16}/>{words.habit}</button>
+      {(lang!=='de' || !!state.habits.length) && <button aria-label={copy.addRoutine} onClick={() => open({ kind: 'editHabit', id: '' })}><Plus size={16}/>{words.habit}</button>}
     </div>
     {items.map(item => <div key={item.id} className="line">
       <Tick checked={item.isCompleted} title={item.title} onClick={() => onToggleItem(item.id)}/>
@@ -58,12 +58,12 @@ export function DailyLists() {
           else e.currentTarget.value = t.text;
         }}/>
     </div>)}
-    <form className="line" onSubmit={e => {
+    {(lang!=='de' || items.length+todos.length>0) && <form className="line" onSubmit={e => {
       e.preventDefault();
       onAddTodo(String(new FormData(e.currentTarget).get('add')), date);
       e.currentTarget.reset();
     }}><button aria-label={copy.addTask} type="submit"><Plus size={20}/></button>
       <input name="add" aria-label={copy.newTask} placeholder={copy.newTask} required/>
-    </form>
+    </form>}
   </div>;
 }

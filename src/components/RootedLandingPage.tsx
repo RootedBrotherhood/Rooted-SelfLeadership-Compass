@@ -103,14 +103,19 @@ export function RootedLandingPage({ initialLanguage, onLanguageChange, onCreateA
       <div className="story-intro">
         <h1>{t.headline[0]}<br/><em>{t.headline[1]}</em></h1>
         <p>{t.lead}</p>
-        <button className="story-cta" onClick={() => { setMenu(false); jump(chapterIds[0], 'phone-preview'); }}>{t.primaryCta}<ArrowRight size={20}/></button>
+        {lang === 'de' && !returning && <button className="story-cta" onClick={()=>{
+          const samePage=location.pathname==='/app' && location.search==='?lang=de';
+          location.assign('/app?lang=de#anfang');
+          if(samePage)location.reload();
+        }}>Ohne Konto ausprobieren<ArrowRight size={20}/></button>}
+        {(lang!=='de'||returning) && <button className="story-cta" onClick={() => { setMenu(false); jump(chapterIds[0], 'phone-preview'); }}>{t.primaryCta}<ArrowRight size={20}/></button>}
       </div>
       <div className="story-bottom">
         <button className="story-sound" aria-pressed={music.active} onClick={() => music.active ? music.stop() : music.play(0)}>
           <span aria-hidden="true">{Array.from({length: 5}, (_, i) => <i key={i}/>)}</span>
           {music.failed ? t.soundError : music.active ? t.silence : t.listen}
         </button>
-        <button className="story-down" aria-label={t.explore} onClick={nav}><ArrowDown strokeWidth={1.4} size={24}/></button>
+        <button className="story-down" aria-label={lang==='de' && !returning?'Vorschau ansehen':t.explore} onClick={lang==='de' && !returning?()=>jump(chapterIds[0],'phone-preview'):nav}><ArrowDown strokeWidth={1.4} size={24}/></button>
         <button className="story-motion" aria-label={t.motion[Number(paused)]} title={t.motion[Number(paused)]}
           onClick={() => pause(!paused)}>{paused ? <Play size={16}/> : <Pause size={16}/>}</button>
       </div>

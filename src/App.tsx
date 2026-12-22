@@ -134,6 +134,8 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 
+import { bookEntry } from './components/compassV2/book';
+import { readEntry, resumesGuest, wantsIntro } from './components/compassV2/entry';
 const CompassV2 = React.lazy(() => import('./components/compassV2/CompassV2'));
 
 function updateHabitGameXp(
@@ -274,7 +276,7 @@ export const App: React.FC<AppProps> = ({ initialEntry, initialLanguage }) => {
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
   const [storageError, setStorageError] = useState(false);
   const [hasDismissedLanding, setHasDismissedLanding] = useState<boolean>(
-    Boolean(appInitialization.entryAction)
+    Boolean(appInitialization.entryAction || readEntry() || bookEntry() !== null || wantsIntro() || resumesGuest())
   );
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [isOnboardingKickoffOpen, setIsOnboardingKickoffOpen] = useState(false);
