@@ -1,3 +1,4 @@
+import { SkillActions } from './Learning';
 import { useTexts } from './texts';
 import { ElementMark } from './ElementMark';
 import { SkillEmblem } from './SkillEmblem';
@@ -13,7 +14,7 @@ const symbols = [Sprout, Heart, Gem, RotateCcw, Activity, Moon, Target, Pen, Use
 export const archetypes = [Heart, Sparkles, Crown, Mountain];
 
 export function Tree() {
-  const { words, copy, guides, skills, zones, skillDisplay } = useTexts();
+  const { lang, words, copy, guides, skills, zones, skillDisplay } = useTexts();
   const { tree, selected, select, state, extras, choose, open, companions, insights, setInsights } = useView();
   const [list, setList] = useState(false);
   const index = skills.findIndex(s => s.id === selected);
@@ -48,13 +49,16 @@ export function Tree() {
           {group.map(skill => <Row key={skill.id} icon={TreeDeciduous} art={<SkillEmblem {...skill}/>}
             label={skill.title} detail={skill.detail} current={selected === skill.id} onClick={() => pick(skill.id)}/>)}
         </section>)}</div> :
-        <div className="oak">{skills.map(item =>
+        <div className="oak">{lang==='de' ? <div className="seedZones">
+          {['Spüren','Erkennen','Wählen'].map((verb,i)=><button key={verb} aria-pressed={s?.zone===i}
+            onClick={()=>pick(skills[[0,4,2][i]].id)}><span>{zones[i]}</span>{verb}</button>)}
+        </div> : skills.map(item =>
           <button key={item.id} className="bud" style={{ left: item.x + '%', top: item.y + '%' }}
             data-zone={item.zone} aria-pressed={selected === item.id} onClick={() => pick(item.id)}
             aria-label={entries.find(n => n.id === item.id)?.title || item.title}>
             <SkillEmblem {...item}/>
           </button>)}</div>}
-      {!list && <div className="zones">{zones.map((zone, i) => {
+      {!list && lang!=='de' && <div className="zones">{zones.map((zone, i) => {
         const choices = skills.filter(entry => entry.zone === i);
         return <button key={zone} data-zone={i} aria-pressed={s?.zone === i} onClick={() =>
           pick(choices[(choices.indexOf(s) + 1) % choices.length].id)}>{zone}</button>;
@@ -64,14 +68,15 @@ export function Tree() {
       <div className="over">{s ? zones[s.zone] + ' · ' + s.value : node?.category}</div>
       <h2>{entries.find(entry => entry.id === selected)?.title || s?.title}</h2>
       <p className="quote">{s?.question || node?.reflectionPrompt}</p>
-      <p>{s?.action || node?.description}</p>
-      {s && <div className="tools">
+      {lang==='de' && s ? <SkillActions index={index}/> : <p>{s?.action || node?.description}</p>}
+      {s && lang!=='de' && <div className="tools">
         <CTA onClick={() => choose({ kind: 'skill', index }, false)}>{copy.choose}</CTA>
         <button onClick={() => choose({ kind: 'skill', index }, true)}>{copy.mini}</button>
       </div>}
+      {s && lang==='de' && <button className="seedAll" onClick={()=>{setList(true);window.scrollTo(0,0)}}>Alle Fähigkeiten anzeigen <ChevronRight size={16}/></button>}
       <Row icon={History} label={count ? count + ' ' + copy.practiced : copy.practice} detail={copy.history}
         onClick={() => open({ kind: 'history', id: selected })}/>
-      {s && <Row icon={archetypes[s.guide]} art={<Guide index={s.guide} stage={companions[s.guide].stage} small/>} label={guides[s.guide].title} detail={copy.perspective}
+      {s && lang!=='de' && <Row icon={archetypes[s.guide]} art={<Guide index={s.guide} stage={companions[s.guide].stage} small/>} label={guides[s.guide].title} detail={copy.perspective}
         onClick={() => open({ kind: 'guide', index: s.guide })}/>}
     </div>
   </section></div>;

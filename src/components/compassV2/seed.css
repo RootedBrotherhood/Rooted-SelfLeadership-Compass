@@ -1,0 +1,114 @@
+/* A single scene fills the viewport. Let short screens and the software keyboard scroll. */
+.rc2 main.seedPage {
+  min-height:100svh; display:flex; flex-direction:column; position:relative; isolation:isolate;
+  padding:calc(env(safe-area-inset-top) + 12px) var(--pad) calc(env(safe-area-inset-bottom) + 32px);
+  background:var(--paper); color:var(--ink);
+}
+.rc2 .seedPage::before {
+  content:""; position:absolute; inset:auto 0 0; height:55svh; z-index:-1;
+  background:linear-gradient(to bottom,var(--paper),transparent 82%), var(--view) center 62% / cover;
+}
+.rc2 .seedPage:not(.seedWalk) {padding-bottom:max(24svh,calc(env(safe-area-inset-bottom) + 16px))}
+.rc2 .seedPage.seedWalk::before {display:none}
+.rc2 .seedRail,.rc2 .seedRail span,.rc2 .seedDone,.rc2 .seedChapters {display:flex;align-items:center;gap:8px;justify-content:center}
+.rc2 .seedRail {justify-content:space-between;font-size:var(--text-label-size);min-height:56px}
+.rc2 .seedRail img {height:32px}
+.rc2 .seedContent {width:min(100%,520px);margin:auto;text-align:center;padding:24px 0;animation:rc2-enter .4s ease-out}
+.rc2 .seedContent h1,.rc2 .seedLearning h1 {font-size:clamp(36px,5vw,60px);margin:12px auto 24px;font-weight:400;text-wrap:balance;line-height:1.04}
+.rc2 .seedContent h1:focus{outline:0}
+.rc2 .seedContent .primary,.rc2 .seedLearning .primary {display:flex;margin:20px auto 4px;max-width:100%}
+.rc2 .seedContent .primary + button,.rc2 .seedAside button {font-size:var(--text-meta-size);padding:4px 12px}
+.rc2 .seedAside {border-top:1px solid var(--line);margin:16px auto 0;padding-top:8px}
+.rc2 .seedContent textarea {resize:vertical;min-height:96px;border-radius:var(--radius-xl);padding:16px;box-shadow:var(--shine);line-height:1.5}
+.rc2 .seedPrior {display:block;text-align:left;color:var(--soft);font-size:var(--text-meta-size)}
+.rc2 .seedPrior textarea {min-height:64px}
+.rc2 .seedDone {font-size:var(--text-label-size);margin-bottom:20px}
+.rc2 .seedListen {margin:0 auto 8px;max-width:400px}
+.rc2 .seedListen>button {background:var(--mist);padding:8px 20px}
+.rc2 .seedListen small {margin-top:8px}
+.rc2 .seedListen small button {text-decoration:underline;text-underline-offset:4px}
+.rc2 .seedWalk .seedContent {max-width:580px;padding-top:4px}
+.rc2 .seedWalk h1 {font-size:clamp(32px,5vw,52px);margin:20px auto 12px}
+.rc2 .seedWalk p {max-width:37ch;margin:12px auto;text-wrap:balance}
+.rc2 .seedStage {height:clamp(152px,31svh,328px);width:100%;display:grid;place-items:center;position:relative}
+.rc2 .seedLandscape,.rc2 .seedArt {height:100%;width:100%;border-radius:var(--radius-2xl);background:var(--view) center 61%/cover}
+.rc2 .seedLandscape[data-night=true]{background-image:url('./night.webp')}
+.rc2 .seedGlow {width:100%;height:100%;border-radius:var(--radius-2xl);background:linear-gradient(var(--mist),var(--ink)),url('./night.webp') center /cover}
+.rc2 .seedGlow span,.rc2 .seedOak i {display:block;border-radius:50%;width:32px;height:32px;background:var(--brand-cream);box-shadow:0 0 16px 8px var(--gold),0 0 80px 20px var(--gold);animation:seedBreathe 4s ease-in-out infinite alternate}
+.rc2 .seedGlow[aria-pressed=true] span {animation:none;transform:scale(1.3);outline:2px solid var(--brand-cream);outline-offset:28px}
+@keyframes seedBreathe {to {transform:scale(.8);opacity:.74}}
+.rc2 .seedOak {height:100%;aspect-ratio:1;position:relative;max-width:100%;background:url('./art/tree-dawn.webp') center /contain no-repeat;mix-blend-mode:multiply}
+.rc2 .seedOak i {position:absolute;top:80%;left:48%;width:12px;height:12px}
+.rc2 .seedPeople {display:flex;width:100%;align-items:center;justify-content:center}
+.rc2 .seedPeople .sprite {width:22%;height:auto;max-height:28svh;object-fit:contain;image-rendering:pixelated}
+.rc2 button.seedPreview {background:white;border:1px solid var(--line);padding:12px 20px;gap:12px;box-shadow:var(--shine);border-radius:var(--radius-xl)}
+.rc2 .seedPreview i {display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--soft);flex:none}
+.rc2 .seedPreview[aria-pressed=true] i {background:var(--ink);color:var(--paper)}
+.rc2 .seedLearning {width:min(90%,616px);margin:24px auto;text-align:center;padding-bottom:calc(var(--foot) + 36px)}
+.rc2 .seedLearning .over {justify-content:center}
+.rc2 .seedLearning article {padding-bottom:32px}
+.rc2 .seedLearning .row {text-align:left}
+.rc2 .seedChapters {gap:4px;justify-content:space-evenly}
+.rc2 .seedChapters button {flex:1;padding:4px;font-size:var(--text-meta-size)}
+.rc2 .seedChapters button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.rc2 .seedArt {height:clamp(128px,25svh,260px);margin:16px 0 20px;background-image:url('./lake.webp')}
+.rc2 .seedArt[data-part="1"] {background-image:url('./trail.webp')}
+.rc2 .seedArt[data-part="2"] {background-image:url('./art/meadow.webp')}
+.rc2 .seedAsk {font-size:var(--text-body-l-size);text-wrap:balance}
+.rc2 .seedPicker {display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;gap:4px}
+.rc2 .seedPicker button {flex-direction:column;border-radius:var(--radius-lg);padding:8px 0}
+.rc2 .seedPicker [aria-pressed=true] {background:var(--mist);box-shadow:inset 0 0 0 1px var(--soft)}
+.rc2 .seedPicker .miniGuide {width:min(13vw,68px);height:auto;image-rendering:pixelated}
+.rc2 .seedZones {position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,1fr);place-items:center}
+.rc2 .seedZones button {flex-direction:column;gap:0;min-width:108px;padding:8px 16px;box-shadow:var(--shine);background:var(--paper);border:1px solid var(--line)}
+.rc2 .seedZones button span {font-size:var(--text-caption-size);opacity:.8}
+.rc2 .seedZones button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.rc2 .seedZones button:nth-child(1) {grid-row:3;grid-column:1;justify-self:start;margin-left:10%}
+.rc2 .seedZones button:nth-child(2) {grid-row:2;grid-column:1;justify-self:end;margin-right:8%}
+.rc2 .seedZones button:nth-child(3) {grid-row:1;grid-column:1;justify-self:start;margin-left:16%}
+.rc2 .reading .seedAll {margin-top:8px}
+.rc2[lang=de] .treePage .reading >.primary {margin:0 0 20px}
+.rc2[lang=de] .mirror .answer[data-compact=true] {bottom:calc(var(--foot) + 32px);width:auto;left:auto;right:var(--pad)}
+.rc2[lang=de] .mirror .answer[data-compact=true] .primary {border-radius:50%;padding:0;width:52px}
+.rc2 .answer[data-compact=true]>button:nth-child(2),.rc2[lang=de] .mirror .trip{display:none}
+.rc2[lang=de] .mirror .corners{right:auto}
+.rc2[lang=de] .top nav button {padding-inline:clamp(8px,1vw,16px)}
+@media(max-width:1100px) and (min-width:841px){
+ .rc2[lang=de] .top nav svg{display:none}
+ .rc2[lang=de] .top nav button{padding-inline:8px}
+ .rc2[lang=de] .top{padding-inline:16px}
+}
+@media(max-width:840px) {
+ .rc2[lang=de] .top nav button {padding-inline:0;gap:4px}
+ .rc2[lang=de] .mirror .answer[data-compact=true] {bottom:calc(var(--foot) + 4px)}
+ .rc2 .seedPage::before {background-image:linear-gradient(var(--paper),transparent),var(--tall)}
+ .rc2 .seedPicker button,.rc2 .seedChapters button {font-size:var(--text-caption-size)}
+ .rc2 .seedLearning {margin-top:8px}
+ .rc2 .seedContent h1 {font-size:clamp(32px,9vw,44px)}
+ .rc2 .seedLearning h2 {font-size:var(--text-title-lg-size)}
+ .rc2[lang=de] .treePage .oak{max-width:36svh}
+}
+@media(max-width:355px){.rc2 .seedPicker{grid-template-columns:1fr 1fr}.rc2 .seedChapters {gap:0}.rc2 .seedChapters button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rc2 .seedContent,.rc2 .seedGlow span,.rc2 .seedOak i{animation:none}}
+.rc2[lang=de] .mirror .answer[data-compact=true] .primary {display:flex;gap:8px;width:auto;min-width:52px;padding:0 16px;border-radius:var(--radius-pill);font-size:var(--text-meta-size)}
+@media(max-width:840px) {.rc2[lang=de] .treePage .reading{padding-bottom:68px}.rc2[lang=de] .mirror .answer[data-compact=true] .primary{min-height:44px}}
+.rc2[lang=de] .seedToday .practice >.primary{margin:8px 0 16px}
+.rc2[lang=de] .seedToday .caption .over{color:inherit}
+.rc2[lang=de] .seedToday .reading .focus{margin-top:16px}
+@media(max-width:840px) {
+ .rc2[lang=de] .seedToday .daypic {order:2;min-height:110px}
+ .rc2[lang=de] .seedToday .reading {padding-top:12px}
+}
+
+/* Buchauszüge und ausdrücklich externe Links */
+.rc2 .seedReader .seedPager,.rc2 .seedOutside {display:flex;align-items:center;justify-content:center;gap:12px}
+.rc2 .seedReader .seedPager button{min-width:44px;min-height:44px}
+.rc2 .seedReader .seedPager button:disabled{opacity:.35}
+.rc2 .seedQuotation {display:grid;grid-template-columns:clamp(62px,19vw,108px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,25px);text-align:left;margin:16px 0 25px}
+.rc2 .seedQuotation img{width:100%;height:auto;border-radius:2px 6px 6px 2px;box-shadow:0 6px 14px #48250526}
+.rc2 .seedQuotation blockquote{margin:8px 0 0;padding:0;border:none;text-align:left;font-size:clamp(21px,4.6vw,27px);line-height:1.19;text-wrap:pretty;overflow-wrap:anywhere}
+.rc2 .seedOutside{padding:14px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;line-height:1.45;min-height:44px}
+.rc2 .seedPortal {justify-content:space-between;text-decoration:none;text-align:left;border-bottom:1px solid currentColor}
+.rc2 .seedOutside:is(:hover,:focus-visible){text-decoration:underline}
+.rc2 .seedPortal small{display:block}
+.rc2 .seedReader .primary{white-space:normal;height:auto;min-height:50px;padding-block:12px}

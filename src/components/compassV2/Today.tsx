@@ -10,20 +10,23 @@ import { useView } from './useCompass';
 
 
 export function Today() {
-  const { words, copy, chapters, dayLabel } = useTexts();
+  const { lang, words, copy, chapters, dayLabel } = useTexts();
   const energies: Record<EnergyLevel, string> = { low: copy.low, medium: copy.medium, high: copy.high };
   const { station, visit, date, current, action, navigate, open, checkIn, change,
     done, review, mini, complete, log } = useView();
   const picked = visit.task || current.kind === 'focus';
-  return <section className="layout">
+  const [invited,invite] = useState(false);
+  const simple=lang==='de' && !picked && !visit.paused && !done;
+  return <section className="layout seedToday">
     <div className="artwork daypic"><div className="caption">
-      <div className="over">{visit.station < 30 ? copy.dayNumber(station + 1) : copy.after30}</div>
-      <h2>{visit.station >= 30 ? words.free : chapters[weekOf(station)]}</h2>
+      {lang==='de' ? <div className="over">Die 30-Tage-Reise</div> : <div className="over">{visit.station < 30 ? copy.dayNumber(station + 1) : copy.after30}</div>}
+      {lang!=='de' && <h2>{visit.station >= 30 ? words.free : chapters[weekOf(station)]}</h2>}
       <button onClick={() => navigate(3)}>{copy.yourJourney} <ChevronRight size={18}/></button>
     </div></div>
     <div className="reading">
       <div className="over">{dayLabel(date)}</div><h1>{copy.your} <em>{copy.day}</em></h1>
-      <div className="focus">
+      {lang==='de' && <DailyLists/>}
+      {simple && !invited ? <Row icon={Leaf} label="Einen Impuls für heute ansehen" onClick={()=>invite(true)}/> : <div className="focus">
         <div className="over">{done ? <Check/> : <Leaf/>}
           {visit.paused ? copy.pause : done ? copy.completed : mini ? copy.mini : picked ? copy.nextStep : copy.invite}
         </div>
@@ -35,15 +38,15 @@ export function Today() {
               : <CTA onClick={() => change({ task: current })}>{copy.choose}</CTA>}
             <button onClick={() => open({ kind: 'task' })}>{done ? copy.viewEntry : copy.adjust}</button>
           </div>}
-      </div>
-      <DailyLists/>
+      </div>}
+      {lang!=='de' && <DailyLists/>}
       <Row icon={Sunrise} label={copy.arrive} detail={checkIn?.energyLevel ? copy.energyLabel(energies[checkIn.energyLevel]) : copy.energy}
         onClick={() => open({ kind: 'checkIn' })}/>
       <Row icon={Moon} label={copy.evening} detail={review ? copy.viewReview : copy.takeAway} onClick={() => open({ kind: 'review' })}/>
-      <div className="between">
+      {(!simple || invited) && <div className="between">
         <button onClick={() => open({ kind: 'story' })}><BookOpen size={18}/>{copy.saturday}</button>
         {!visit.paused && <button onClick={() => open({ kind: 'pause' })}><Pause size={16}/>{copy.pauseToday}</button>}
-      </div>
+      </div>}
     </div>
   </section>;
 }

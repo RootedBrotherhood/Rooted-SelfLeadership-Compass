@@ -45,6 +45,7 @@ export interface Visit {
 }
 
 export interface Note {
+  prompt?: string;
   date: string;
   question: number;
   text: string;
@@ -55,6 +56,7 @@ export interface Extras {
   journeyEdition?: 2;
   visits: Record<string, Visit>;
   notes: Note[];
+  explored?: string[];
   bookmarks: number[];
   figure: Figure;
   gifts: number[];
@@ -140,6 +142,11 @@ export type Panel =
   | { kind: 'journal' | 'profile' | 'feedback' | 'routines' | 'all' | 'prologue' | 'story' | 'outcome' | 'checkIn'
       | 'review' | 'task' | 'pause' | 'done' | 'plan' | 'name' | 'week' | 'about' | 'landscapes' | 'presence' | 'game' | 'cohort' | 'meetings' | 'values' | 'music' }
   | { kind: 'voice'; starts: string }
-  | { kind: 'habit' | 'editHabit' | 'history' | 'value'; id: string }
+  | { kind: 'habit' | 'history' | 'value'; id: string }
+  | { kind: 'editHabit'; id: string; seed?: {skill:string;title:string} }
+  | { kind: 'reading'; index: number }
+  | { kind: 'accompaniment' }
+  | { kind: 'lesson'; index:number; stage?:number; choice?:number }
+  | { kind: 'lenses'; index:number }
   | { kind: 'note' | 'deleteNote'; date: string; question: number }
   | { kind: 'branch' | 'guide' | 'room' | 'person'; index: number };

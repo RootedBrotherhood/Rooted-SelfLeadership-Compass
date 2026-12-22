@@ -18,11 +18,11 @@ const before = shiftDateString(date, -1);
 const saved = (): RootedState => JSON.parse(localStorage.getItem('rooted_state_v1')!);
 let root: Root;
 
-async function mount() {
+async function mount(initialLanguage?: "de"|"en") {
   const container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => { root.render(<App/>); await vi.dynamicImportSettled(); });
+  await act(async () => { root.render(<App initialLanguage={initialLanguage}/>); await vi.dynamicImportSettled(); });
   await act(async () => { await vi.dynamicImportSettled(); });
 }
 
@@ -113,7 +113,7 @@ it('uses shared check-ins, reviews and todos, keeping free mirror notes outside 
   await click('V2');
   await click('Gedanken festhalten');
   fill('text', 'V2-Testnotiz');
-  await click('Ins Journal legen');
+  await click('Im Tagebuch speichern');
   expect(JSON.stringify(saved())).not.toContain('V2-Testnotiz');
   expect(loadExtras(extrasKey()).data.notes[0].text).toBe('V2-Testnotiz');
   expect(loadExtras(extrasKey('other')).data.notes).toHaveLength(0);
@@ -134,7 +134,7 @@ it('uses shared check-ins, reviews and todos, keeping free mirror notes outside 
   await act(async () => root.unmount());
   await mount();
   expect(document.querySelector('.rc2')).toBeTruthy();
-  await click('Mein Journal');
+  await click('Mein Tagebuch');
   expect(document.body.textContent).toContain('V2-Testnotiz');
 });
 
@@ -142,7 +142,7 @@ it('keeps journey, stories, character and mock voice rooms separate from the res
   const original = saved();
   await click('V2');
   await click('Kompass');
-  expect(document.querySelectorAll('.bud')).toHaveLength(11);
+  expect([...document.querySelectorAll('.seedZones button span')].map(e=>e.textContent)).toEqual(['Wurzeln','Stamm','Krone']);
   await click('Verlauf und Routinen');
   expect(document.querySelector('dialog')?.textContent).toContain('Tee aufgießen');
   await click('Schließen');
@@ -211,7 +211,7 @@ it('opens V2 by default, records daily practice in place and shows its connectio
   await act(async () => root.unmount());
   window.history.replaceState({}, '', '/app');
   await mount();
-  expect([...document.querySelectorAll('.rc2 nav button')].map(b => b.textContent)).toEqual(['Heute', 'Kompass', 'Kreis']);
+  expect([...document.querySelectorAll('.rc2 nav button')].map(b => b.textContent)).toEqual(['Spiegel', 'Heute', 'Kompass', 'Lernen', 'Kreis']);
   await click('Heute');
   await click('Abhaken · Tee aufgießen');
   await click('Abhaken · Ein Paket abholen');
@@ -224,7 +224,8 @@ it('opens V2 by default, records daily practice in place and shows its connectio
   await click('Fähigkeit');
   expect(document.querySelector('.stats')?.textContent).toContain('Innere Verwurzelung');
   await click('Innere Verwurzelung');
-  expect(document.querySelector('.bud[aria-pressed=true]')?.getAttribute('aria-label')).toBe('Innere Verwurzelung');
+  expect(document.querySelector('.seedZones [aria-pressed=true] span')?.textContent).toBe('Wurzeln');
+  expect(document.querySelector('#rc2-detail h2')?.textContent).toBe('Innere Verwurzelung');
 });
 
 it('moves through four elemental weeks, brings them together in presence and returns to day one', async () => {
@@ -432,7 +433,8 @@ it('groups eleven distinct illustrations by the visible tree and opens the corre
   await click('Verbundenheit');
   expect(document.querySelector('#rc2-detail h2')?.textContent).toBe('Verbundenheit');
   await click('Baum zeigen');
-  expect(document.querySelector('.bud[aria-pressed=true]')?.getAttribute('aria-label')).toBe('Verbundenheit');
+  expect(document.querySelector('.seedZones [aria-pressed=true] span')?.textContent).toBe('Krone');
+  expect(document.querySelector('#rc2-detail h2')?.textContent).toBe('Verbundenheit');
   expect(saved()).toEqual(initial);
 });
 
@@ -467,7 +469,7 @@ it('keeps answers and bookmarks connected to the original question after a journ
   localStorage.setItem(extrasKey(), JSON.stringify(data));
   await click('V2');
   await click('Profil und Einstellungen');
-  await click('Journal');
+  await click('Tagebuch');
   await click('Den Wecker');
   expect(document.querySelector('dialog h2')?.textContent).toContain('Was greifst du morgens ganz automatisch?');
   const current = loadExtras(extrasKey()).data;
@@ -479,7 +481,7 @@ it('switches the V2 interface and journey live, keeping the same notes, day and 
   await click('V2');
   await click('Gedanken festhalten');
   fill('text', 'Mein eigener Gedanke');
-  await click('Ins Journal legen');
+  await click('Im Tagebuch speichern');
   const previous = loadExtras(extrasKey()).data;
   await click('Profil und Einstellungen');
   await click('Switch to English');
@@ -538,4 +540,53 @@ it('shares only the feedback text and keeps it out of saved app data', async () 
   } finally {
     vi.stubGlobal('navigator', agent);
   }
+});
+
+it('opens a specific reflection without signing in and keeps the original title and guest journal on return',async()=>{
+  await act(async()=>root.unmount());
+  localStorage.clear();
+  history.replaceState({},'','/app?lang=de#spiegel/pause');
+  await mount('de');
+  expect(document.querySelector('main h1')?.textContent).toBe('Was würde dir gerade guttun?');
+  const box=document.querySelector('textarea')!;
+  const setText=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!;
+  await act(async()=>{setText.call(box,'Nur als Test');box.dispatchEvent(new Event('input',{bubbles:true}));});
+  expect(loadExtras(extrasKey()).data.notes).toHaveLength(0);
+  await click('Im Tagebuch speichern');
+  expect(loadExtras(extrasKey()).data.notes[0]).toMatchObject({text:'Nur als Test',prompt:'Was würde dir gerade guttun?'});
+  expect(JSON.stringify(saved())).not.toContain('Nur als Test');
+  expect(saved().hasCompletedOnboarding).toBeFalsy();
+  expect(location.hash).toBe('');
+  await act(async()=>root.unmount());
+  await mount();
+  expect(document.querySelector('.mirror')).toBeTruthy();
+  await click('Mein Tagebuch');
+  await click('Nur als Test');
+  expect(document.querySelector('dialog h2')?.textContent).toBe('Was würde dir gerade guttun?');
+});
+
+it('links a lesson to a real routine only after confirmation and preserves the existing ones',async()=>{
+  const existing=saved().habits.length;
+  await click('V2');
+  await click('Lernen');
+  await click('Ausprobieren');
+  await click('Weiter');
+  await click('Am Körper');
+  await click('Eine andere Frage');
+  await click('Wählen');
+  await click('Zurück');
+  expect(document.querySelector('dialog')?.textContent).toContain('Spür kurz, wo du den Boden');
+  await click('Übung abschließen');
+  await click('Als Routine planen');
+  expect(saved().habits).toHaveLength(existing);
+  await click('Routine speichern');
+  const added=saved().habits.find(h=>h.title==='Beim Hinsetzen kurz den Boden spüren');
+  expect(added?.linkedSkillIds).toEqual(['skill-grounding']);
+  expect(saved().habits).toHaveLength(existing+1);
+  await click('Schließen');
+  await click('Heute');
+  await click('Abhaken · Beim Hinsetzen kurz den Boden spüren');
+  expect(saved().habits.find(h=>h.id===added?.id)?.completedDates).toContain(date);
+  await click('Kompass');
+  expect(document.querySelector('#rc2-detail')?.textContent).toContain('Beim Hinsetzen kurz den Boden spüren');
 });

@@ -11,7 +11,7 @@ import { companionsFor } from './practice';
 import { Tree } from './Path';
 import { Context } from './useCompass';
 
-it('keeps the same skill illustrations across the tree, list and linked Insights rows', () => {
+it('keeps the same skill illustrations in the list and linked Insights rows after selecting the three-zone tree', () => {
   const date = '2026-03-31';
   const state = baseState({
     habits: [
@@ -41,9 +41,13 @@ it('keeps the same skill illustrations across the tree, list and linked Insights
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   try {
     render(false);
+    expect(host.querySelectorAll('.seedZones button')).toHaveLength(3);
+    act(() => button(copy.allSkills).click());
     const motifs = skills.map(skill => art(skill.title));
     expect(motifs.every(Boolean)).toBe(true);
     expect(new Set(motifs).size).toBe(skills.length);
+    act(() => button(copy.showTree).click());
+    expect(host.querySelectorAll('.seedZones button')).toHaveLength(3);
     act(() => button(copy.allSkills).click());
     expect(skills.map(skill => art(skill.title))).toEqual(motifs);
     const personal = art('Neugier');

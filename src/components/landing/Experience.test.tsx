@@ -34,7 +34,7 @@ function click(name: string) {
 it.each(LANDING_COPY.de.choices)('maps %s to a real step and the corresponding branch without storing it', choice => {
   const index = LANDING_COPY.de.choices.indexOf(choice);
   const branch = LANDING_COPY.de.branches[index];
-  click('App ausprobieren');
+  click('Vorschau ansehen');
   expect(document.activeElement?.id).toBe('spiegel');
   click(choice);
   expect(document.querySelector('#spiegel')?.textContent).toContain(branch.action);
@@ -75,10 +75,10 @@ it('centres the test phone from the hero and keeps the interactive preview usabl
   const scrollIntoView = vi.fn();
   stage.scrollIntoView = scrollIntoView;
   expect(stage.textContent).toContain(LANDING_COPY.de.tryHere);
-  click('App ausprobieren');
+  click('Vorschau ansehen');
   expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'center', behavior: 'smooth' });
   click('Bewegung pausieren');
-  click('App ausprobieren');
+  click('Vorschau ansehen');
   expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'center', behavior: 'instant' });
   expect(stage.style.getPropertyValue('--tilt')).toBe('');
   click('Einen Moment Ruhe');

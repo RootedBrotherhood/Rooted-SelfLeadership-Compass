@@ -7,19 +7,23 @@ import { CTA, Sheet } from './ui';
 
 export function EditRoutine({ habit }: { habit?: Habit }) {
   const { words, copy } = useTexts();
+  const {panel} = useView();
+  const seed = panel.kind==='editHabit' ? panel.seed : undefined;
   const { tree, state, onSaveHabit, onEditHabit, replace, onValues } = useView();
   const [frequency, setFrequency] = useState<Habit['frequency']>(habit?.frequency || 'daily');
   const [week, setWeek] = useState<number[]>(habit?.customDays || []);
   const [initialSkills] = useState(() => [...new Set([...(habit?.linkedSkillIds || []),
     ...(habit?.linkedSkillId ? [habit.linkedSkillId] : [])])]);
-  const [skillIds, setSkills] = useState(initialSkills);
+  const [skillIds, setSkills] = useState(seed ? [seed.skill] : initialSkills);
   const [values, setValues] = useState(habit?.linkedValueIds || []);
+  const [advanced,expand] = useState(!seed);
   const [details, setDetails] = useState(false);
   const [missing, setMissing] = useState(false);
   const [steps, setSteps] = useState(habit?.steps || []);
   const toggle = <T,>(set: T[], id: T) => set.includes(id) ? set.filter(v => v !== id) : [...set, id];
   const assigned = [...new Set([...state.identity.values, ...values])];
   return <Sheet title={habit ? copy.editRoutine : copy.newRoutine} label={copy.rhythm}>
+    {seed && <small>{tree.find(n=>n.id===seed.skill)?.title}</small>}
     <form onSubmit={event => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
@@ -46,8 +50,8 @@ export function EditRoutine({ habit }: { habit?: Habit }) {
       else onSaveHabit(patch);
       replace({ kind: 'all' });
     }}>
-      <label>{copy.title}<input name="title" required defaultValue={habit?.title}/></label>
-      <label>{copy.mini}<input name="small" defaultValue={habit?.smallVersion}/></label>
+      <label>{copy.title}{seed?<textarea name="title" rows={2} required defaultValue={seed.title}/>:<input name="title" required defaultValue={habit?.title}/>}</label>
+      <label hidden={!advanced}>{copy.mini}<input name="small" defaultValue={habit?.smallVersion}/></label>
       <div className="formPair">
         <label>{words.schedule}<select name="frequency" value={frequency} onChange={e => setFrequency(e.target.value as Habit['frequency'])}>
           {Object.entries(words.frequencies).map(([v, title]) => <option key={v} value={v}>{title}</option>)}
@@ -59,6 +63,8 @@ export function EditRoutine({ habit }: { habit?: Habit }) {
           onClick={() => setWeek(toggle(week, i + 1))}>{name}</button>)}</div>
         {missing && !week.length && <p role="alert">{words.chooseWeek}</p>}
       </>}
+      {seed && <button type="button" aria-expanded={advanced} onClick={()=>expand(!advanced)}>{advanced?'Weniger anzeigen':'Fähigkeiten und Schritte anpassen'}</button>}
+      <div hidden={!advanced}>
       <div className="segments">
         <button type="button" aria-pressed={!details} onClick={() => setDetails(false)}>{words.connections}</button>
         <button type="button" aria-pressed={details} onClick={() => setDetails(true)}>{words.detail}</button>
@@ -79,6 +85,7 @@ export function EditRoutine({ habit }: { habit?: Habit }) {
           onClick={() => setValues(toggle(values, value))}>{value}</button>)}</div>
       </>}
       <label>{words.addValue}<input name="value" maxLength={70} placeholder={words.example}/></label>
+      </div>
       <CTA>{copy.saveRoutine}</CTA>
     </form>
   </Sheet>;
